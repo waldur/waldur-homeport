@@ -141,6 +141,8 @@ export const STEP_KINDS: StepKind[] = [
       'min_contributions',
       'max_contributions',
       'min_score_threshold',
+      'passing_score_total',
+      'passing_score_per_criterion',
       'criteria',
       'release_to_applicant',
       'collects_reviewer_suggestions',

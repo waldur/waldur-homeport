@@ -44,6 +44,7 @@ export * from './configuration/projectDetailsFields';
 export * from './configuration/ProposalFieldsSection';
 export * from './files';
 export * from './review/reviewScale';
+export * from './review/ReopenedNotice';
 export * from './inputs/queries';
 export * from './inputs/AwaitsResultsBadge';
 export * from './inputs/StepAnswerValue';

@@ -41,6 +41,8 @@ const STEP_FIELD_LABELS = (): Record<string, string> => ({
   assigns_roles: translate('Assigns roles'),
   checklist: translate('Checklist'),
   min_score_threshold: translate('Minimum score'),
+  passing_score_total: translate('Passing line: score'),
+  passing_score_per_criterion: translate('Passing line: each criterion'),
   responsible_role: translate('Completed by'),
   kind: translate('Kind'),
   completer: translate('Completed by'),

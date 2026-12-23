@@ -4,7 +4,6 @@
  */
 export {
   proposalContributionsKey,
-  useContributionReopenings,
   useOfferingAssessments,
   useProposalContributions,
   useStepContributionAnswers,

@@ -4,7 +4,7 @@ import { SPACE_CLASSES, Space } from 'waldur-form';
 
 import { formatRelative } from '@/core/dateUtils';
 import { translate } from '@/i18n';
-import { reviewScaleOf } from '@/proposals/review/reviewScale';
+import { overallScaleOf } from '@/proposals/review/reviewScale';
 import { ProposalReview } from '@/proposals/types';
 
 import { ReviewComment } from './ReviewComment';
@@ -37,7 +37,7 @@ export const FieldReviewComments = ({
       image: review.reviewer_image,
       comment: review[fieldName],
       score: hasScore ? (review.summary_score ?? undefined) : undefined,
-      scale: reviewScaleOf(review),
+      scale: overallScaleOf(review),
       time: review.modified ? formatRelative(review.modified) : null,
     }))
     .filter((item) => item.comment || item.score !== undefined);

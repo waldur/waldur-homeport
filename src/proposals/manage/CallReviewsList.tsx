@@ -163,7 +163,7 @@ export const CallReviewsList: FC<CallReviewsListProps> = ({ call }) => {
         {
           title: translate('State'),
           render: ReviewStateRenderer,
-          keys: ['state'],
+          keys: ['state', 'reopening'],
           id: 'state',
           filter: 'state',
           inlineFilter: (row) =>

@@ -1423,6 +1423,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "A mark for the call team; it blocks nothing.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "A message cannot be empty. Delete it instead.": {
     "context": {
       "feature_area": "chat"
@@ -12125,6 +12130,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Being revised": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Being set up": {
     "context": {
       "primary_ui_type": "title",
@@ -12145,6 +12155,16 @@
   "Below minimum": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Below passing line": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
+  "Below the passing line": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "Below this average score the step can only decline. A step without contributors that reads input steps takes the score of the latest of them that has one: its reviews' average, else its rating answers (a consensus grading).": {
@@ -30946,6 +30966,12 @@
     }
   },
   "Evaluation results": {},
+  "Evaluation score": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "ranking"
+    }
+  },
   "Evaluation start": {
     "context": {
       "feature_area": "workflow-check"
@@ -37954,6 +37980,11 @@
   "How the request moved through approval: submission, each approval step starting and finishing, changes made to it for you, the decision, and your response to what was granted.": {
     "context": {
       "feature_area": "activity"
+    }
+  },
+  "How the scores of the criteria make a review's overall score, and the rating questions of a step's form its score. A sum goes up to the highest score times the number of criteria, such as 15 for three criteria scored up to 5. Cannot be changed once the call has a score on it.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "How the service desk ticket for a new order describes the request. YAML puts the order, organization, project, resource and every option in one document, and names the sites of a Kubernetes cluster.": {
@@ -47350,6 +47381,11 @@
     }
   },
   "Message to the contributor": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
+  "Message to the reviewer": {
     "context": {
       "feature_area": "contributions"
     }
@@ -58372,6 +58408,16 @@
       "feature_area": "conflicts"
     }
   },
+  "Optional. Left empty, it is due with its step.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
+  "Optional. Left empty, the step's duration counts from now.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Optional. Limit the token to actions on the listed organizations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.": {
     "context": {
       "feature_area": "wizard"
@@ -60442,6 +60488,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "offering-merges"
+    }
+  },
+  "Passing line: each criterion": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "Passing line: score": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Passkey": {},
@@ -70386,24 +70442,32 @@
       "feature_area": "meeting-notes"
     }
   },
-  "Reopen this additional assessment for its author to revise and submit again? Its answers are kept, and the step does not wait for it. The applicant is not told.": {
-    "context": {
-      "feature_area": "contributions"
-    }
-  },
-  "Reopen this contribution for its contributor to revise and submit again? Its answers are kept; its outcome counts again once resubmitted. The applicant is not told.": {
-    "context": {
-      "feature_area": "contributions"
-    }
-  },
   "Reopen work": {
     "context": {
       "feature_area": "dry-run"
     }
   },
-  "Reopened for changes": {
+  "Reopened {date} by {name}.": {
     "context": {
-      "feature_area": "contributions"
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "review"
+    }
+  },
+  "Reopened {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "review"
     }
   },
   "Reorder column {title}": {
@@ -74109,6 +74173,16 @@
       "feature_area": "configuration"
     }
   },
+  "Revised and submitted again {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "review"
+    }
+  },
   "Revision": {
     "context": {
       "primary_ui_type": "title",
@@ -76647,7 +76721,24 @@
         "threshold": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "workflow"
+    }
+  },
+  "Score {score} of {max} / threshold {threshold}": {
+    "context": {
+      "variables": {
+        "score": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        },
+        "threshold": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow"
     }
   },
   "Scored reviews: {count}": {
@@ -84200,6 +84291,11 @@
       "feature_area": "credits"
     }
   },
+  "Sum of the criteria": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Summary": {
     "context": {
       "primary_ui_type": "title",
@@ -86293,6 +86389,11 @@
       "feature_area": "proposal"
     }
   },
+  "The applicant is not told.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "The applicant may decline what is awarded on this offering while accepting the rest of the award. A declined item is not provisioned.": {
     "context": {
       "feature_area": "offerings"
@@ -86419,6 +86520,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "structure"
+    }
+  },
+  "The author revises the additional assessment and submits it again. Its answers are kept, and the step does not wait for it.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "The availability is calculated from the promises of the offerings in use, once the server supports it.": {
@@ -87235,6 +87341,11 @@
   "The contribution is yours to fill in.": {
     "context": {
       "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
+  "The contributor revises the contribution and submits it again. Its answers are kept; its outcome counts again once resubmitted.": {
+    "context": {
       "feature_area": "contributions"
     }
   },
@@ -88615,7 +88726,17 @@
       "feature_area": "api-key"
     }
   },
+  "The lowest score a proposal passes the step with. One below it is marked for the call team; nothing is blocked or rejected.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "The lowest score cannot be below 0.": {},
+  "The lowest score each criterion, or rating question of the step's form, passes with, averaged over the submitted work.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "The mail cannot be previewed.": {},
   "The mail server accepted it. Mail returned later is not seen here.": {
     "context": {
@@ -89370,12 +89491,14 @@
       "feature_area": "workflow"
     }
   },
-  "The overall score is the average of the criteria.": {
+  "The overall score is the average of the criteria.": {},
+  "The overall score is the sum of the criteria.": {
     "context": {
       "feature_area": "create-review"
     }
   },
-  "The overall score is the weighted average of the criteria.": {
+  "The overall score is the weighted average of the criteria.": {},
+  "The overall score is the weighted sum of the criteria.": {
     "context": {
       "feature_area": "create-review"
     }
@@ -90527,6 +90650,12 @@
       "feature_area": "lifecycle"
     }
   },
+  "The review has been reopened.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
   "The review process has two stages. Stage 1 builds the reviewer pool - inviting experts to participate in the call. Stage 2 assigns specific proposals to accepted pool members for review. Reviewers see the proposals only once they are assigned.": {
     "context": {
       "feature_area": "reviewer-pool"
@@ -90546,6 +90675,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer-suggestions"
+    }
+  },
+  "The reviewer revises the review and submits it again. Its scores and comments are kept to start from; its score counts again once resubmitted.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "The reviewer will be asked to confirm they have no conflict of interest with this proposal before the review can be submitted.": {
@@ -91284,6 +91418,11 @@
   "The step starts together with the step before it, and the steps after both wait until both have ended.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The step stays completed and the proposal stays where it is; later steps read the revised version.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "The step was added without its form.": {
@@ -92873,6 +93012,11 @@
   "This call's workflow has no review step.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "This cannot be changed once the call has a score on it.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "This change costs {amount} for the rest of the term. VAT is not included.": {
@@ -100693,6 +100837,12 @@
       "feature_area": "workflow"
     }
   },
+  "Unable to reopen the review.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
+    }
+  },
   "Unable to reopen the round report.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -108419,6 +108569,11 @@
   },
   "Weight given to keyword matching in the affinity calculation (0-1)": {},
   "Weight given to text similarity (TF-IDF) in the affinity calculation (0-1)": {},
+  "Weighted average of the criteria": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Weighted combination of keyword and TF-IDF scores. Default: 40% keyword + 60% text.": {},
   "Weights should sum to 1.0 for optimal results. Current sum: {sum}": {
     "context": {
@@ -112888,6 +113043,16 @@
   "becomes": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "below passing line ({failures})": {
+    "context": {
+      "variables": {
+        "failures": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ranking"
     }
   },
   "below {value}": {
@@ -122862,6 +123027,21 @@
       "feature_area": "plans"
     }
   },
+  "{name} {score}, at least {required} to pass": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "score": {
+          "type": "unknown"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{name} {total} ({monthly} per month × {months})": {
     "context": {
       "variables": {
@@ -125555,6 +125735,18 @@
         }
       },
       "feature_area": "resource-pools"
+    }
+  },
+  "{score} of {max}": {
+    "context": {
+      "variables": {
+        "score": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{seconds} seconds": {

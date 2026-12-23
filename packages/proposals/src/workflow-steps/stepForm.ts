@@ -71,6 +71,9 @@ export interface StepFormValues {
   contributors_lead_only: boolean;
   delegable_to: string;
   min_score_threshold: string | null;
+  /** Below either, the proposal is marked for the call team. */
+  passing_score_total: string | null;
+  passing_score_per_criterion: string | null;
   blind_review: boolean;
   /** A tracked Matrix discussion for the people working on the step. */
   has_discussion: boolean;
@@ -151,6 +154,8 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   contributors_lead_only: false,
   delegable_to: '',
   min_score_threshold: null,
+  passing_score_total: null,
+  passing_score_per_criterion: null,
   blind_review: false,
   has_discussion: false,
   saved_has_discussion: false,
@@ -245,6 +250,8 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   contributors_lead_only: step.contributors_lead_only ?? false,
   delegable_to: delegableToValue(step),
   min_score_threshold: step.min_score_threshold ?? null,
+  passing_score_total: step.passing_score_total ?? null,
+  passing_score_per_criterion: step.passing_score_per_criterion ?? null,
   blind_review: step.blind_review ?? false,
   has_discussion: step.has_discussion ?? false,
   saved_has_discussion: step.has_discussion ?? false,
@@ -417,6 +424,13 @@ export const buildStepBody = (
   if (has('delegable_to')) body.delegable_to = delegableToBody(values);
   if (has('min_score_threshold')) {
     body.min_score_threshold = values.min_score_threshold || null;
+  }
+  if (has('passing_score_total')) {
+    body.passing_score_total = values.passing_score_total || null;
+  }
+  if (has('passing_score_per_criterion')) {
+    body.passing_score_per_criterion =
+      values.passing_score_per_criterion || null;
   }
   if (has('blind_review')) body.blind_review = !!values.blind_review;
   // The discussion settings are edited only while Matrix chat is enabled;
@@ -746,6 +760,8 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   on_negative: 'evaluation',
   min_reviewers: 'evaluation',
   min_score_threshold: 'evaluation',
+  passing_score_total: 'evaluation',
+  passing_score_per_criterion: 'evaluation',
   criteria: 'evaluation',
   blind_review: 'evaluation',
   has_discussion: 'evaluation',

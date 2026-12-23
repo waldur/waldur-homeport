@@ -29,8 +29,10 @@ import { SectionCard } from 'waldur-layout';
 import { useNotify } from 'waldur-notifications';
 import { uploadingFilesReason } from 'waldur-projects';
 import {
+  isContributionOpen,
   proposalContributionsKey,
   proposalWorkflowStatesKey,
+  ReopenedNotice,
   StepChecklistActions,
   StepChecklistForm,
   stepChecklistQuery,
@@ -164,10 +166,7 @@ const handedOnBy = (contribution: StepContribution, userUuid?: string) =>
 const isWritable = (
   step: ProposalWorkflowStepInstance,
   contribution: StepContribution,
-) =>
-  step.status === 'active' &&
-  contribution.can_fill &&
-  OPEN_CONTRIBUTION.includes(contribution.status);
+) => contribution.can_fill && isContributionOpen(step, contribution);
 
 /**
  * Whether the user may change the report: not on an archived call, whose
@@ -950,6 +949,7 @@ const ReportBody = ({
   const handedOn = contribution && handedOnBy(contribution, userUuid);
   return (
     <div className="flex flex-col gap-4">
+      <ReopenedNotice own reopening={contribution?.reopening} />
       <EarlierReports proposalUuid={proposal.uuid} step={step} />
       {archived ? (
         <p className="mb-0 text-sm text-tertiary" data-testid="report-archived">

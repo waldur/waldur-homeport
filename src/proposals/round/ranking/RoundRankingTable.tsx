@@ -19,13 +19,18 @@ import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import {
+  describePassingLineFailures,
+  formatStepScore,
+  StepScoreValue,
+} from '@/proposals/workflow/StepScore';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import Table from '@/table/Table';
-import { TableFullExport } from '@/table/types';
+import { Column, TableFullExport } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
@@ -81,6 +86,37 @@ const RecommendationCell: FC<{ row: ProposalRanking }> = ({ row }) => {
     </div>
   );
 };
+
+/** What the evaluation gave the proposal, a line per scored step. */
+const StepScoresCell: FC<{ row: ProposalRanking }> = ({ row }) =>
+  row.step_scores?.length ? (
+    <div className="flex flex-col gap-1">
+      {row.step_scores.map((score) => (
+        <div key={score.step_uuid}>
+          <span className="text-quaternary">{score.step_name}</span>{' '}
+          <StepScoreValue score={score} />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <>{renderFieldOrDash(null)}</>
+  );
+
+const exportStepScores = (row: ProposalRanking) =>
+  (row.step_scores ?? [])
+    .map((score) =>
+      [
+        `${score.step_name}: ${formatStepScore(score)}`,
+        score.below_passing_line
+          ? translate('below passing line ({failures})', {
+              failures: describePassingLineFailures(score),
+            })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    )
+    .join('; ') || DASH_ESCAPE_CODE;
 
 const RankingRowActions: FC<{
   row: ProposalRanking;
@@ -247,6 +283,11 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
     [editable, round, refetch],
   );
 
+  // Only the call team is given the steps' scores.
+  const hasStepScores = (tableProps.rows ?? []).some(
+    (row) => row.step_scores?.length,
+  );
+
   const lockedReason = translate(
     'The ranking was fixed when the round went to its decision.',
   );
@@ -308,9 +349,20 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               ) : null}
             </div>
           ),
-          width: '28%',
+          width: hasStepScores ? '22%' : '28%',
           ellipsis: false,
         },
+        ...(hasStepScores
+          ? [
+              {
+                title: translate('Evaluation score'),
+                export: exportStepScores,
+                render: StepScoresCell,
+                width: '22%',
+                ellipsis: false,
+              } satisfies Column<ProposalRanking>,
+            ]
+          : []),
         {
           title: translate('Final score'),
           orderField: 'final_score',
@@ -337,7 +389,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               )
               .join('; ') || DASH_ESCAPE_CODE,
           render: RecommendationCell,
-          width: '26%',
+          width: hasStepScores ? '18%' : '26%',
           ellipsis: false,
         },
         {
@@ -348,7 +400,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               {renderFieldOrDash(row.notes)}
             </span>
           ),
-          width: '22%',
+          width: hasStepScores ? '14%' : '22%',
           ellipsis: false,
         },
       ]}

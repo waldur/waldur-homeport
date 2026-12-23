@@ -73,7 +73,7 @@ export const AdminReviewsList: FC = () => {
           filter: 'state',
           inlineFilter: (row) =>
             ProposalReviewStateOptions.filter((s) => s.value === row.state),
-          keys: ['state'],
+          keys: ['state', 'reopening'],
           id: 'state',
         },
         {

@@ -6,6 +6,7 @@ import {
   formatScore,
   isScaleScore,
   nearestScore,
+  overallScaleOf,
   picksFromSegments,
   picksWithStars,
   reviewScaleOf,
@@ -73,5 +74,18 @@ describe('reviewScale', () => {
     expect(nearestScore(3.5, { min: 1, max: 5, step: 1 })).toBe(4);
     expect(nearestScore(1.75, halves)).toBe(2);
     expect(nearestScore(1.7, halves)).toBe(1.5);
+  });
+
+  it('reads a summed score against its own maximum, as a number', () => {
+    const review = {
+      score_scale: { min: 1, max: 5, step: 1 },
+      summary_score_max: 15,
+    };
+    const summed = overallScaleOf({ ...review, score_aggregation: 'sum' });
+    expect(formatScore(12, summed)).toBe('12/15');
+    expect(showsAsStars({ ...summed, max: 10 })).toBe(false);
+    expect(overallScaleOf({ ...review, score_aggregation: 'mean' })).toEqual(
+      review.score_scale,
+    );
   });
 });

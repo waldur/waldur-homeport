@@ -60,3 +60,33 @@ export const weightedOverall = <C extends WeightedCriterion>(
   if (!totalWeight) return null;
   return nearestScore(total / totalWeight, scale);
 };
+
+/**
+ * The score of a review on a call that sums its criteria: the number of
+ * criteria times their weighted average, to two decimals and not rounded to
+ * the scale, as the backend derives it. Its maximum is `summedMax`. Unscored
+ * criteria are left out; null until one is scored.
+ */
+export const weightedSum = <C extends WeightedCriterion>(
+  criteria: C[],
+  scoreOf: (criterion: C) => number | null | undefined,
+): number | null => {
+  const totalWeight = criteria.reduce((sum, c) => sum + weightOf(c), 0);
+  let total = 0;
+  let scored = false;
+  for (const criterion of criteria) {
+    const score = scoreOf(criterion);
+    if (score === null || score === undefined) continue;
+    scored = true;
+    total += weightOf(criterion) * score;
+  }
+  if (!scored) return null;
+  const sum = (criteria.length * total) / totalWeight;
+  // The epsilon keeps half a hundredth from rounding down on a binary
+  // fraction just below it.
+  return Math.floor(sum * 100 + 0.5 + 1e-9) / 100;
+};
+
+/** The highest sum the criteria can reach on the scale. */
+export const summedMax = (criteria: unknown[], scale: ReviewScale) =>
+  Math.max(criteria.length, 1) * scale.max;

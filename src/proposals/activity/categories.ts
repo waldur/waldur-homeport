@@ -15,6 +15,7 @@ const WORKFLOW_EVENT_TYPES = [
   ProposalEnum.proposal_submitted,
   ProposalEnum.proposal_step_started,
   ProposalEnum.proposal_step_completed,
+  ProposalEnum.proposal_step_revised,
   ProposalEnum.proposal_applicant_responded,
   ProposalEnum.proposal_decision_held,
   ProposalEnum.proposal_decision_published,

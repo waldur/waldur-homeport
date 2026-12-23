@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { StepScoreGate } from 'waldur-js-client';
 
+import { formatScoreNumber } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -8,17 +9,23 @@ import { translate } from '@/i18n';
 /** The one outcome a step below its score threshold can still take. */
 export const OUTCOME_ALLOWED_BELOW_THRESHOLD = 'declined';
 
-const formatScore = (value: number) => String(Math.round(value * 100) / 100);
-
-/** "Score 2.8 / threshold 3 (Consensus report)" */
+/** "Score 2.8 of 5 / threshold 3 (Consensus report)" */
 const formatScoreGate = (gate: StepScoreGate): string => {
-  const text = translate('Score {score} / threshold {threshold}', {
-    score:
-      gate.score === null || gate.score === undefined
-        ? translate('none yet')
-        : formatScore(gate.score),
-    threshold: formatScore(gate.threshold),
-  });
+  const threshold = formatScoreNumber(gate.threshold);
+  const hasScore = gate.score !== null && gate.score !== undefined;
+  const text =
+    hasScore && gate.max_score
+      ? translate('Score {score} of {max} / threshold {threshold}', {
+          score: formatScoreNumber(gate.score),
+          max: formatScoreNumber(gate.max_score),
+          threshold,
+        })
+      : translate('Score {score} / threshold {threshold}', {
+          score: hasScore
+            ? formatScoreNumber(gate.score)
+            : translate('none yet'),
+          threshold,
+        });
   return gate.source_step_name ? `${text} (${gate.source_step_name})` : text;
 };
 

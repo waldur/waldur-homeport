@@ -35,7 +35,7 @@ export const formatShare = (value: Num): string =>
     : '';
 
 /** "4.36": a mean review score, in points of its call's scale. */
-export const formatScore = (value: Num): string =>
+const formatScore = (value: Num): string =>
   isNumber(value) ? formatUsageValue(value, false, 2) : '';
 
 /** "81.4%": a score's place on its scale, 0% at the lowest score. */
@@ -49,15 +49,22 @@ export const hasMixedScales = (block: {
 }) => !isNumber(block.mean_score) && isNumber(block.mean_score_percent);
 
 /**
- * A block's mean review score: in points where its reviews share a scale,
+ * A block's mean review score: in points, out of the most they can be, where
+ * its reviews share a scale,
  * else as the mean place of each score on its own call's scale, "84% of
  * scale". Empty without scored reviews.
  */
 export const formatMeanScore = (block: {
   mean_score?: Num;
+  mean_score_max?: Num;
   mean_score_percent?: Num;
 }): string => {
-  if (!hasMixedScales(block)) return formatScore(block.mean_score);
+  if (!hasMixedScales(block)) {
+    const score = formatScore(block.mean_score);
+    return score && isNumber(block.mean_score_max)
+      ? `${score} / ${formatScore(block.mean_score_max)}`
+      : score;
+  }
   return translate('{percent} of scale', {
     percent: formatScorePercent(block.mean_score_percent),
   });

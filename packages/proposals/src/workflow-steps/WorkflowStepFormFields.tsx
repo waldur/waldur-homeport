@@ -821,6 +821,38 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           </div>
         )}
 
+        {(show('passing_score_total') ||
+          show('passing_score_per_criterion')) && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
+            {show('passing_score_total') && (
+              <div>
+                <NumberGroup
+                  name="passing_score_total"
+                  label={translate('Passing line: score')}
+                  description={translate(
+                    'The lowest score a proposal passes the step with. One below it is marked for the call team; nothing is blocked or rejected.',
+                  )}
+                  min={0}
+                  step={0.1}
+                />
+              </div>
+            )}
+            {show('passing_score_per_criterion') && (
+              <div>
+                <NumberGroup
+                  name="passing_score_per_criterion"
+                  label={translate('Passing line: each criterion')}
+                  description={translate(
+                    "The lowest score each criterion, or rating question of the step's form, passes with, averaged over the submitted work.",
+                  )}
+                  min={0}
+                  step={0.1}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         {show('criteria') && (
           <FormGroup label={translate('Criteria')}>
             <CriteriaListField

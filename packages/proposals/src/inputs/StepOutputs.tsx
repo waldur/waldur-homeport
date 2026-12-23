@@ -11,7 +11,8 @@ import { AlertItem, Badge, EmptyState } from 'waldur-ui';
 
 import { contributionTitle } from '../contributions/contributionText';
 import { outcomeLabel } from '../outcomes';
-import { formatScore, reviewScaleOf } from '../review/reviewScale';
+import { ReopenedNotice } from '../review/ReopenedNotice';
+import { formatScore, overallScaleOf } from '../review/reviewScale';
 
 import { AwaitsResultsBadge } from './AwaitsResultsBadge';
 import { StepAnswerValue } from './StepAnswerValue';
@@ -53,11 +54,15 @@ const ReviewOutput: FC<{ review: ProposalReview }> = ({ review }) => {
           review.summary_score !== undefined && (
             <Badge variant="info" tone="outline">
               {translate('Score {score}', {
-                score: formatScore(review.summary_score, reviewScaleOf(review)),
+                score: formatScore(
+                  review.summary_score,
+                  overallScaleOf(review),
+                ),
               })}
             </Badge>
           )}
       </div>
+      <ReopenedNotice reopening={review.reopening} />
       {review.summary_public_comment && (
         <Paragraph>{review.summary_public_comment}</Paragraph>
       )}
@@ -106,6 +111,7 @@ export const ContributionOutput: FC<{
       </div>
       {/* Only by name: without its uuid the name is an anonymous label. */}
       {contribution.is_per_offering &&
+        !contribution.reopening?.is_being_revised &&
         contribution.contributor_uuid &&
         contribution.contributor_full_name && (
           <span className="text-quaternary text-xs">
@@ -114,6 +120,7 @@ export const ContributionOutput: FC<{
             })}
           </span>
         )}
+      <ReopenedNotice reopening={contribution.reopening} />
       {contribution.comment && <Paragraph>{contribution.comment}</Paragraph>}
       {answers.length > 0 && (
         <dl className="mb-0">

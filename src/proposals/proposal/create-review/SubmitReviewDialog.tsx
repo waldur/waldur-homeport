@@ -5,6 +5,7 @@ import {
   proposalReviewsSubmit,
 } from 'waldur-js-client';
 
+import { ReopenedNotice } from 'waldur-proposals';
 import {
   BaseButton,
   FormHeading,
@@ -23,10 +24,13 @@ import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
 import {
   criterionLabel,
   hasUnequalWeights,
+  summedMax,
   weightedOverall,
+  weightedSum,
 } from '@/proposals/review/criteriaScore';
 import {
   formatScoreNumber,
+  isSummedReview,
   picksFromSegments,
   picksWithStars,
   reviewScaleOf,
@@ -77,6 +81,18 @@ const unscoredCriteria = (criteria: Criterion[], values: ReviewFormValues) =>
 
 const offScaleReason = () =>
   translate('Correct the scores that are not on the scale.');
+
+/** How the overall score comes from the criteria, before one is rated. */
+const describeOverall = (summed: boolean, weighted: boolean) => {
+  if (summed) {
+    return weighted
+      ? translate('The overall score is the weighted sum of the criteria.')
+      : translate('The overall score is the sum of the criteria.');
+  }
+  return weighted
+    ? translate('The overall score is the weighted average of the criteria.')
+    : translate('The overall score is the average of the criteria.');
+};
 
 const RatingField: FC<{
   name: string;
@@ -207,6 +223,7 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
   );
   const hasCriteria = criteria.length > 0;
   const scale = reviewScaleOf(review);
+  const summed = isSummedReview(review);
 
   const initialValues: ReviewFormValues = {
     summary_score: review.summary_score ?? undefined,
@@ -273,14 +290,14 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
       {({ handleSubmit, values, hasValidationErrors }) => {
         const unscored = hasCriteria ? unscoredCriteria(criteria, values) : [];
         // The summary score the backend derives: the criteria's weighted
-        // average, on the nearest score of the scale.
-        const overall = hasCriteria
-          ? weightedOverall(
-              criteria,
-              (criterion) => criterionScore(criterion, values),
-              scale,
-            )
-          : null;
+        // average, on the nearest score of the scale, or their sum.
+        const scoreOfCriterion = (criterion: Criterion) =>
+          criterionScore(criterion, values);
+        const overall = !hasCriteria
+          ? null
+          : summed
+            ? weightedSum(criteria, scoreOfCriterion)
+            : weightedOverall(criteria, scoreOfCriterion, scale);
         const coiMissing = coiRequired && !values.coi_confirmed;
         return (
           <form onSubmit={handleSubmit}>
@@ -331,6 +348,11 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
                 </>
               }
             >
+              <ReopenedNotice
+                own
+                reopening={review.reopening}
+                className="mb-5.5"
+              />
               {hasCriteria ? (
                 <div className="mb-5.5">
                   <FormHeading>{translate('Rate each criterion')}</FormHeading>
@@ -348,15 +370,11 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
                     {overall !== null
                       ? translate('Overall score: {score} of {max}', {
                           score: formatScoreNumber(overall),
-                          max: formatScoreNumber(scale.max),
+                          max: formatScoreNumber(
+                            summed ? summedMax(criteria, scale) : scale.max,
+                          ),
                         })
-                      : hasUnequalWeights(criteria)
-                        ? translate(
-                            'The overall score is the weighted average of the criteria.',
-                          )
-                        : translate(
-                            'The overall score is the average of the criteria.',
-                          )}
+                      : describeOverall(summed, hasUnequalWeights(criteria))}
                   </div>
                 </div>
               ) : (

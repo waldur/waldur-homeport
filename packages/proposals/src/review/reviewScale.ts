@@ -112,6 +112,33 @@ export const formatScoreNumber = (value: number | string) =>
 export const formatScore = (value: number | string, scale: ReviewScale) =>
   `${formatScoreNumber(value)}/${formatScoreNumber(scale.max)}`;
 
+/** What a review tells of its overall score. */
+export interface ScoredReview {
+  summary_score?: number | string | null;
+  summary_score_max?: number | null;
+  score_scale?: Partial<ReviewScale> | null;
+  score_aggregation?: string | null;
+}
+
+/** Whether the review's overall score is the sum of its criteria. */
+export const isSummedReview = (review?: ScoredReview | null) =>
+  review?.score_aggregation === 'sum';
+
+/**
+ * The scale a review's overall score is read on. A sum goes up to its own
+ * maximum, not the scale's, and in steps too fine for stars.
+ */
+export const overallScaleOf = (review?: ScoredReview | null): ReviewScale => {
+  const scale = reviewScaleOf(review);
+  return isSummedReview(review)
+    ? {
+        min: scale.min,
+        max: numberOr(review?.summary_score_max, scale.max),
+        step: 0.01,
+      }
+    : scale;
+};
+
 /** The scale in words: "1 to 5", "0 to 5 in steps of 0.5". */
 export const describeScale = (scale: ReviewScale) =>
   scale.step === 1
