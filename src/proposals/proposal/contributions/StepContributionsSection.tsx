@@ -337,7 +337,7 @@ const submissionLine = (contribution: StepContribution): string | null =>
         ? translate('Due {date}', { date: formatDate(contribution.due_at) })
         : null;
 
-const ContributionStatusBadge: FC<{
+export const ContributionStatusBadge: FC<{
   contribution: StepContribution;
   stepActive: boolean;
 }> = ({ contribution, stepActive }) => (

@@ -1,28 +1,48 @@
 import {
   CrownSimpleIcon,
   UserMinusIcon,
-  UserPlusIcon,
+  UserSwitchIcon,
 } from '@phosphor-icons/react';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { FC, useCallback, useMemo, useRef } from 'react';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  createElement,
+  FC,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   CallProposalRole,
   ProposalRoleAssignment,
+  proposalProposalsContributionsList,
   proposalProposalsRevokeRoleAssignment,
   proposalProposalsRoleAssignmentCandidatesList,
   proposalProposalsSetRoleLead,
+  ProposalWorkflowStepInstance,
+  StepContribution,
 } from 'waldur-js-client';
 
-import { AccordionCard, Badge, cn } from 'waldur-ui';
+import {
+  AccordionCard,
+  Badge,
+  cn,
+  Switch,
+  usePageBreakpointDown,
+} from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
+import { formatDateTime } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
+import { LoadingErred } from '@/core/LoadingErred';
+import { OWN_ERROR_STATE } from '@/core/queryRetry';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
+import { SimpleTable } from '@/table/SimpleTable';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
@@ -41,10 +61,15 @@ import {
 import {
   MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY,
   proposalRoleAssignmentsKey,
+  useEndedProposalRoleAssignments,
   useProposalRoleAssignments,
 } from '../../proposal-roles/queries';
+import { evaluatorRoleIcons } from '../../proposal-roles/roleIcons';
 import { Proposal } from '../../types';
+import { contributionStatusLabel } from '../../workflow/constants';
 import { proposalWorkflowStatesKey } from '../../workflow/queries';
+import { proposalContributionsKey } from '../contributions/queries';
+import { ContributionStatusBadge } from '../contributions/StepContributionsSection';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
 const AssignEvaluatorDialog = lazyComponent(() =>
@@ -138,6 +163,7 @@ interface ProposalEvaluatorsSectionProps {
    * takes neither the lead nor anyone else's role.
    */
   changesAnyHolder: boolean;
+  workflowStates?: ProposalWorkflowStepInstance[];
 }
 
 interface RoleSection {
@@ -145,6 +171,7 @@ interface RoleSection {
   name: string;
   role?: CallProposalRole;
   rows: ProposalRoleAssignment[];
+  ended: ProposalRoleAssignment[];
 }
 
 /**
@@ -154,20 +181,27 @@ interface RoleSection {
 export const groupByRole = (
   roles: CallProposalRole[],
   rows: ProposalRoleAssignment[],
+  ended: ProposalRoleAssignment[] = [],
 ): RoleSection[] => {
   const sections: RoleSection[] = roles.map((role) => ({
     uuid: role.uuid,
     name: role.name,
     role,
     rows: [],
+    ended: [],
   }));
-  for (const row of rows) {
+  for (const row of [...rows, ...ended]) {
     let section = sections.find((s) => s.uuid === row.role_uuid);
     if (!section) {
-      section = { uuid: row.role_uuid, name: row.role_name, rows: [] };
+      section = {
+        uuid: row.role_uuid,
+        name: row.role_name,
+        rows: [],
+        ended: [],
+      };
       sections.push(section);
     }
-    section.rows.push(row);
+    (row.revoked_at ? section.ended : section.rows).push(row);
   }
   return sections;
 };
@@ -263,6 +297,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
 }) => {
   const user = useUser();
   const { openDialog } = useModal();
+  const isPhone = usePageBreakpointDown('sm');
   const counted = sections.filter((section) => section.role);
   const resolveFor = (section: RoleSection) => ({
     proposal,
@@ -278,6 +313,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   });
   const assignable = canManage ? counted : [];
   const unassignable = useUnassignableReasons(proposal, assignable);
+  const roleIcons = evaluatorRoleIcons(roles);
   if (!counted.length) return null;
   return (
     <div
@@ -289,25 +325,35 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           dialog={AssignEvaluatorDialog}
           resolve={resolveFor(assignable[0])}
           size="md"
-          buttonSize="sm"
+          buttonSize={isPhone ? 'lg' : 'sm'}
           // Outline: the step's Complete is the page's one primary.
           variant="tertiary"
           title={translate('Assign {role}', { role: assignable[0].name })}
+          iconNode={<UserSwitchIcon weight="bold" />}
           disabled={Boolean(unassignable[assignable[0].uuid])}
           disabledReason={unassignable[assignable[0].uuid]}
         />
       ) : assignable.length > 1 ? (
         <ActionsMenu
           side="bottom"
-          toggle="add"
-          variant="tertiary"
-          label={translate('Assign')}
+          // Not the "add" toggle: its plus stands for adding something new.
+          toggle="labeled"
+          toggleClassName=""
+          size={isPhone ? 'lg' : 'sm'}
+          label={
+            <>
+              <UserSwitchIcon weight="bold" size={20} />
+              {translate('Assign')}
+            </>
+          }
         >
           {assignable.map((section) => (
             <ActionItem
               key={section.uuid}
-              title={translate('Assign {role}', { role: section.name })}
-              iconNode={<UserPlusIcon weight="bold" />}
+              title={section.name}
+              iconNode={createElement(roleIcons[section.uuid], {
+                weight: 'bold',
+              })}
               disabled={Boolean(unassignable[section.uuid])}
               tooltip={unassignable[section.uuid]}
               action={() =>
@@ -320,6 +366,93 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           ))}
         </ActionsMenu>
       ) : null}
+    </div>
+  );
+};
+
+const isSubmitted = (contribution: StepContribution) =>
+  contribution.status === 'submitted' && Boolean(contribution.submitted_at);
+
+/**
+ * Which of a person's assignments in a role a contribution belongs to: a
+ * submitted one to the assignment held when it was submitted, any other to
+ * the latest. The API has no decline time, so an earlier decline shows on
+ * the latest row.
+ */
+const ownerOf = (
+  contribution: StepContribution,
+  held: ProposalRoleAssignment[],
+) => {
+  const latest = held[held.length - 1];
+  if (!isSubmitted(contribution)) return latest;
+  const at = Date.parse(contribution.submitted_at);
+  const givenBefore = held.filter((a) => Date.parse(a.created) <= at);
+  return (
+    givenBefore.find((a) => !a.revoked_at || at < Date.parse(a.revoked_at)) ??
+    givenBefore[givenBefore.length - 1] ??
+    held[0]
+  );
+};
+
+/**
+ * What a holder contributed to their role's steps, as contributor or as the
+ * completer of a step nobody contributes to.
+ */
+export const contributionsOf = (
+  row: ProposalRoleAssignment,
+  section: Pick<RoleSection, 'rows' | 'ended'>,
+  contributions: StepContribution[],
+  steps: ProposalWorkflowStepInstance[],
+) => {
+  const all = [...section.rows, ...section.ended];
+  if (!all.some((other) => other.uuid === row.uuid)) all.push(row);
+  const held = all
+    .filter(
+      (other) =>
+        other.user_uuid === row.user_uuid && other.role_uuid === row.role_uuid,
+    )
+    .sort((a, b) => Date.parse(a.created) - Date.parse(b.created));
+  return contributions.flatMap((contribution) => {
+    const step = steps.find((s) => s.uuid === contribution.proposal_step_uuid);
+    const stepRole =
+      step?.contributor_proposal_role_uuid ??
+      step?.completer_proposal_role_uuid;
+    if (
+      !step ||
+      contribution.contributor_uuid !== row.user_uuid ||
+      stepRole !== row.role_uuid
+    ) {
+      return [];
+    }
+    return ownerOf(contribution, held)?.uuid === row.uuid
+      ? [{ contribution, step }]
+      : [];
+  });
+};
+
+/** When, by whom and why an assignment ended; none is given for one ended by hand. */
+const endedCell = (row: ProposalRoleAssignment) => {
+  const reason = row.approval_reason || row.revoked_reason;
+  return (
+    <div className="flex max-w-80 flex-col">
+      <span className="truncate">
+        <span className="whitespace-nowrap">
+          {formatDateTime(row.revoked_at)}
+        </span>
+        {row.revoked_by_full_name && (
+          <>
+            {' · '}
+            <span>{row.revoked_by_full_name}</span>
+          </>
+        )}
+      </span>
+      {reason ? (
+        <span className="truncate text-quaternary" title={reason}>
+          {reason}
+        </span>
+      ) : (
+        <span className="text-quaternary">{translate('Revoked manually')}</span>
+      )}
     </div>
   );
 };
@@ -362,6 +495,90 @@ const coiCell = (
     </Badge>
   ) : (
     <span className="text-quaternary">{label}</span>
+  );
+};
+
+interface EndedHoldersTableProps {
+  section: RoleSection;
+  contributions: StepContribution[];
+  contributionsErred: boolean;
+  reloadContributions(): void;
+  workflowStates: ProposalWorkflowStepInstance[];
+}
+
+const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
+  section,
+  contributions,
+  contributionsErred,
+  reloadContributions,
+  workflowStates,
+}) => {
+  const contributionColumn: Column<ProposalRoleAssignment> = {
+    title: translate('Contribution'),
+    render: ({ row }) => {
+      const made = contributionsOf(row, section, contributions, workflowStates);
+      if (made.length === 1) {
+        return (
+          <ContributionStatusBadge
+            contribution={made[0].contribution}
+            stepActive={made[0].step.status === 'active'}
+          />
+        );
+      }
+      // Several steps: one line of statuses, as a badge each would not fit.
+      const labels = made.map(({ contribution, step }) => ({
+        step: contribution.step_name,
+        status: contributionStatusLabel(
+          contribution.status,
+          step.status === 'active',
+        ),
+      }));
+      return renderFieldOrDash(
+        labels.length ? (
+          <span title={labels.map((l) => `${l.step}: ${l.status}`).join(', ')}>
+            {labels.map((l) => l.status).join(', ')}
+          </span>
+        ) : null,
+      );
+    },
+  };
+  const columns: Column<ProposalRoleAssignment>[] = [
+    {
+      title: translate('Evaluator'),
+      className: 'ps-4',
+      headerClassName: 'ps-4',
+      render: ({ row }) => (
+        <div className="flex max-w-56 flex-col">
+          <span className="truncate">{row.user_full_name}</span>
+          {row.user_email && (
+            <span className="truncate text-quaternary" title={row.user_email}>
+              {row.user_email}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    // Unread contributions are not shown as none: the error says so below.
+    ...(contributionsErred ? [] : [contributionColumn]),
+    {
+      title: translate('Ended'),
+      render: ({ row }) => endedCell(row),
+    },
+  ];
+  return (
+    <div className="mt-4 overflow-hidden rounded-lg border border-secondary">
+      <div className="flex min-h-10 items-center border-b border-secondary px-4 text-sm font-medium">
+        {translate('{role}: ended assignments', { role: section.name })}
+      </div>
+      <SimpleTable columns={columns} rows={section.ended} />
+      {contributionsErred && (
+        <LoadingErred
+          className="border-t border-secondary p-4"
+          message={translate('Unable to load what they contributed.')}
+          loadData={reloadContributions}
+        />
+      )}
+    </div>
   );
 };
 
@@ -408,26 +625,31 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
       title: translate('Evaluator'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="text-primary">
-            {row.user_full_name}
-            {row.is_lead && (
-              <Badge
-                variant="primary"
-                size="sm"
-                shape="pill"
-                tone="outline"
-                className="ms-1.5"
-              >
-                {translate('Lead')}
-              </Badge>
-            )}
-          </span>
+          <span className="text-primary">{row.user_full_name}</span>
           {row.user_email && (
             <span className="text-quaternary">{row.user_email}</span>
           )}
         </div>
       ),
     },
+    ...(section.role?.allows_lead || section.rows.some((row) => row.is_lead)
+      ? [
+          {
+            title: translate('Role'),
+            width: '125px',
+            render: ({ row }) => (
+              <Badge
+                variant={row.is_lead ? 'info' : 'neutral'}
+                size="sm"
+                shape="pill"
+                tone="outline"
+              >
+                {row.is_lead ? translate('Lead') : section.name}
+              </Badge>
+            ),
+          },
+        ]
+      : []),
     {
       title: translate('Conflict of interest'),
       render: ({ row }) =>
@@ -537,11 +759,28 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   roles,
   canManage,
   changesAnyHolder,
+  workflowStates = [],
 }) => {
   const openState = useSectionOpenState();
   const queryClient = useQueryClient();
   const { data, isLoading, isError, dataUpdatedAt } =
     useProposalRoleAssignments(proposal.uuid);
+  // The history is for those overseeing the call, not for a fellow evaluator.
+  const [endedToggled, setEndedToggled] = useState(false);
+  const showEnded = changesAnyHolder && endedToggled;
+  const history = useEndedProposalRoleAssignments(proposal.uuid, showEnded);
+  // Its own query: the page's shared one reads a failure as no contributions.
+  const endedContributions = useQuery({
+    queryKey: [...proposalContributionsKey(proposal.uuid), 'ended'],
+    queryFn: () =>
+      proposalProposalsContributionsList({
+        path: { uuid: proposal.uuid },
+      }).then((response) => response.data ?? []),
+    enabled: showEnded,
+    refetchOnWindowFocus: false,
+    retry: false,
+    meta: OWN_ERROR_STATE,
+  });
 
   // The assignment step's gate depends on the holders, so the step actions
   // re-read the workflow after every change; and the viewer may have been
@@ -550,13 +789,18 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
     for (const queryKey of [
       proposalRoleAssignmentsKey(proposal.uuid),
       proposalWorkflowStatesKey(proposal.uuid),
+      proposalContributionsKey(proposal.uuid),
       [MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY],
     ]) {
       queryClient.invalidateQueries({ queryKey });
     }
   }, [queryClient, proposal.uuid]);
 
-  const sections = useMemo(() => groupByRole(roles, data ?? []), [roles, data]);
+  const ended = showEnded ? history.data : undefined;
+  const sections = useMemo(
+    () => groupByRole(roles, data ?? [], ended),
+    [roles, data, ended],
+  );
 
   let content;
   if (isLoading) {
@@ -588,6 +832,15 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
           changesAnyHolder={changesAnyHolder}
           refetch={refetch}
         />
+        {section.ended.length > 0 && (
+          <EndedHoldersTable
+            section={section}
+            contributions={endedContributions.data ?? []}
+            contributionsErred={endedContributions.isError}
+            reloadContributions={() => endedContributions.refetch()}
+            workflowStates={workflowStates}
+          />
+        )}
       </section>
     ));
   }
@@ -595,24 +848,49 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   return (
     <AccordionCard
       id="step-evaluators"
+      actionsBelowOnPhone
       title={translate('Evaluators')}
       subtitle={translate(
         'Who evaluates the proposal in the call’s evaluator roles. The applicant does not see them.',
       )}
       actions={
         isLoading || isError ? undefined : (
-          <EvaluatorsHeader
-            proposal={proposal}
-            roles={roles}
-            sections={sections}
-            canManage={canManage}
-            changesAnyHolder={changesAnyHolder}
-            refetch={refetch}
-          />
+          <div className="flex items-center gap-4 whitespace-nowrap page-max-sm:flex-wrap">
+            {changesAnyHolder && (
+              <Switch
+                // The card's header is bold, and the label would take it on.
+                className="font-normal"
+                label={translate('Show ended')}
+                checked={endedToggled}
+                onCheckedChange={setEndedToggled}
+              />
+            )}
+            <EvaluatorsHeader
+              proposal={proposal}
+              roles={roles}
+              sections={sections}
+              canManage={canManage}
+              changesAnyHolder={changesAnyHolder}
+              refetch={refetch}
+            />
+          </div>
         )
       }
       {...sectionOpenProps(openState, 'step-evaluators', true)}
     >
+      {showEnded && history.isLoading && (
+        <p className="text-quaternary">{translate('Loading...')}</p>
+      )}
+      {showEnded && history.isError && (
+        <p className="text-quaternary">
+          {translate('Unable to load ended assignments.')}
+        </p>
+      )}
+      {ended?.length === 0 && (
+        <p className="text-quaternary">
+          {translate('No evaluator assignment has ended on this proposal.')}
+        </p>
+      )}
       {content}
     </AccordionCard>
   );
