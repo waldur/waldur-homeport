@@ -240,11 +240,8 @@ export const AvailabilitySection = () => {
         isEmpty={!rows.length}
         empty={
           <NoResult
-            icon={<CalendarCheckIcon weight="bold" size={24} />}
-            title={translate('No cut-off asks for your availability')}
-            message={translate(
-              'A cut-off appears here once you sit on a panel of its call, until its results are out.',
-            )}
+            title={translate('No cut-offs found')}
+            message={translate('There are no cut-offs yet.')}
             noAction
           />
         }

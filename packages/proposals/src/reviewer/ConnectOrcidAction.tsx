@@ -1,3 +1,4 @@
+import { LinkSimpleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -32,8 +33,8 @@ export const ConnectOrcidAction: FC<ConnectOrcidActionProps> = ({
 
   return (
     <BaseButton
-      size="sm"
-      variant="success"
+      variant="secondary"
+      iconNode={<LinkSimpleIcon weight="bold" />}
       onClick={() => mutate()}
       pending={isPending}
       label={translate('Connect ORCID')}

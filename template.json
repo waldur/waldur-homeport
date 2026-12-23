@@ -1157,11 +1157,6 @@
       "feature_area": "call-templates"
     }
   },
-  "A call that requires a disclosure before review asks for one filed for that call, even when you have no conflict.": {
-    "context": {
-      "feature_area": "profile"
-    }
-  },
   "A call that requires a disclosure before review counts only one filed for that call.": {
     "context": {
       "feature_area": "profile"
@@ -1322,11 +1317,6 @@
   "A custom .png image file for login page": {},
   "A custom PNG icon for Keycloak login button": {},
   "A custom favicon .png image file": {},
-  "A cut-off appears here once you sit on a panel of its call, until its results are out.": {
-    "context": {
-      "feature_area": "profile"
-    }
-  },
   "A daily check runs at 08:00 server time. On the scheduled day, the system collects data for each project in the organization. Archived and blocked organizations are skipped.": {
     "context": {
       "feature_area": "project-digest"
@@ -4263,11 +4253,6 @@
   "Add the environments the infosystem runs in. Each gets its own components, costs and protection; a name left empty is the environment kind.": {
     "context": {
       "feature_area": "infosystem"
-    }
-  },
-  "Add the keywords of your fields, or connect ORCID to bring them in.": {
-    "context": {
-      "feature_area": "profile"
     }
   },
   "Add the networks behind your gateway that use the tunnel.": {
@@ -18760,11 +18745,6 @@
       "feature_area": "reviewer"
     }
   },
-  "Connect ORCID and import them.": {
-    "context": {
-      "feature_area": "profile"
-    }
-  },
   "Connect ORCID first.": {
     "context": {
       "feature_area": "profile"
@@ -23106,6 +23086,7 @@
   },
   "DOI": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "reviewer"
     }
   },
@@ -42651,6 +42632,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Last synced": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Last update {time}": {
     "context": {
       "variables": {
@@ -50837,7 +50823,7 @@
       "feature_area": "rounds"
     }
   },
-  "No cut-off asks for your availability": {
+  "No cut-offs found": {
     "context": {
       "feature_area": "profile"
     }
@@ -50953,7 +50939,7 @@
     }
   },
   "No differences.": {},
-  "No disclosure filed": {
+  "No disclosures found": {
     "context": {
       "feature_area": "profile"
     }
@@ -51113,11 +51099,6 @@
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
-    }
-  },
-  "No expertise yet": {
-    "context": {
-      "feature_area": "profile"
     }
   },
   "No explanation": {
@@ -51347,6 +51328,11 @@
   "No keys in this project yet.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "No keywords found": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No known site": {
@@ -52241,7 +52227,7 @@
       "feature_area": "team"
     }
   },
-  "No publications yet": {
+  "No publications found": {
     "context": {
       "feature_area": "profile"
     }
@@ -69952,16 +69938,6 @@
         }
       },
       "feature_area": "common"
-    }
-  },
-  "Remove {keyword}": {
-    "context": {
-      "variables": {
-        "keyword": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "profile"
     }
   },
   "Remove {name}": {
@@ -91909,6 +91885,16 @@
       "feature_area": "comments"
     }
   },
+  "There are no cut-offs yet.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "There are no disclosures yet.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "There are no environments.": {
     "context": {
       "feature_area": "infosystem"
@@ -91932,6 +91918,11 @@
   "There are no invoices.": {
     "context": {
       "feature_area": "payments"
+    }
+  },
+  "There are no keywords yet.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "There are no offerings available in this section.": {
@@ -92018,6 +92009,11 @@
   "There are no proposals in this round.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "There are no publications yet.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "There are no questions in this checklist yet": {
@@ -110430,6 +110426,7 @@
   },
   "Years of experience": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "reviewer"
     }
   },
@@ -113760,11 +113757,6 @@
   "every step reached": {
     "context": {
       "feature_area": "scenarios"
-    }
-  },
-  "excluded from matching": {
-    "context": {
-      "feature_area": "profile"
     }
   },
   "expected per month": {},
@@ -127013,16 +127005,6 @@
         }
       },
       "action_type": "create"
-    }
-  },
-  "{years} years": {
-    "context": {
-      "variables": {
-        "years": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "profile"
     }
   },
   "~{days} days": {

@@ -1,3 +1,4 @@
+import { LinkBreakIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -32,8 +33,8 @@ export const DisconnectOrcidAction: FC<DisconnectOrcidActionProps> = ({
 
   return (
     <BaseButton
-      size="sm"
       variant="danger"
+      iconNode={<LinkBreakIcon weight="bold" />}
       onClick={() => mutate()}
       pending={isPending}
       label={translate('Disconnect ORCID')}
