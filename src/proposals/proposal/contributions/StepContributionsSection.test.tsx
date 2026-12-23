@@ -121,6 +121,66 @@ describe('StepContributionsSection', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('tells an additional assessment of an offering from its own, each with its author', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page([
+        slot({
+          uuid: 'c-own',
+          offering_name: 'HPC',
+          status: 'submitted',
+          outcome: 'accepted',
+          contributor_uuid: 'u-1',
+          contributor_full_name: 'Ada Own',
+        }),
+        slot({
+          uuid: 'c-extra',
+          offering_name: 'HPC',
+          is_additional: true,
+          status: 'submitted',
+          outcome: 'rejected',
+          contributor_uuid: 'u-2',
+          contributor_full_name: 'Bo Further',
+        }),
+      ]),
+    );
+
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+
+    expect(await screen.findAllByText('HPC')).toHaveLength(2);
+    expect(screen.getByText('Additional assessment')).toBeInTheDocument();
+    expect(screen.getByText('Submitted by Ada Own')).toBeInTheDocument();
+    expect(screen.getByText('Submitted by Bo Further')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Additional assessments are shown for reference/),
+    ).toBeInTheDocument();
+  });
+
+  it('names the author of an additional assessment still open, not as its submitter', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page([
+        slot({
+          uuid: 'c-extra',
+          offering_name: 'HPC',
+          is_additional: true,
+          status: 'pending',
+          contributor_uuid: 'u-2',
+          contributor_full_name: 'Bo Further',
+        }),
+      ]),
+    );
+
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+
+    expect(
+      await screen.findByText('Additional assessment · Bo Further'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Submitted by/)).not.toBeInTheDocument();
+  });
+
   it('tells the team what the proposal asks of its offering and how to answer', async () => {
     vi.mocked(proposalProposalsResourcesList).mockImplementation(() =>
       page([

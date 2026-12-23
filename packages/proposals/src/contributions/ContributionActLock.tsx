@@ -13,7 +13,9 @@ export interface ContributionViewer {
  * Whether ``user`` would act on ``contribution`` from outside the team it
  * belongs to: a per-offering slot whose offering they hold no role on, and
  * that is neither handed to them nor written by them -- the call's
- * managers, staff. Its actions are theirs too, but not to take lightly.
+ * managers, staff. An additional assessment is its author's alone, so it is
+ * from outside for the offering's team too. Its actions are theirs too, but
+ * not to take lightly.
  */
 export const actsAsOutsider = (
   user: ContributionViewer | null | undefined,
@@ -25,6 +27,7 @@ export const actsAsOutsider = (
     | 'contributor_uuid'
     | 'can_fill'
     | 'can_delegate'
+    | 'is_additional'
   >,
 ): boolean => {
   if (!user || !contribution.is_per_offering || !contribution.offering_uuid) {
@@ -37,6 +40,7 @@ export const actsAsOutsider = (
   ) {
     return false;
   }
+  if (contribution.is_additional) return true;
   return !(user.permissions ?? []).some(
     (grant) =>
       grant.scope_type === 'offering' &&
@@ -44,8 +48,50 @@ export const actsAsOutsider = (
   );
 };
 
+type OwnedContribution = Pick<
+  StepContribution,
+  'offering_name' | 'is_additional' | 'contributor_full_name'
+>;
+
+/** Whose work ``contribution`` is, as asked and told before acting for them:
+ *  its offering's team's, or an additional assessment's author's. */
+export const actingForTexts = (contribution: OwnedContribution) => {
+  if (contribution.is_additional) {
+    const name = contribution.contributor_full_name || translate('its author');
+    return {
+      question: translate('Act for {name}?', { name }),
+      whose: translate(
+        'This additional assessment is by {name}. What you fill in or submit is done for them, without asking them first.',
+        { name },
+      ),
+      whoseToUnlock: translate(
+        'This additional assessment is by {name}. What you fill in or submit is done for them, without asking them first. Unlock only to act on their behalf.',
+        { name },
+      ),
+      acting: translate('You are acting for {name}', { name }),
+      readOnly: translate('Read-only: additional assessment by {name}', {
+        name,
+      }),
+    };
+  }
+  const team = contribution.offering_name || translate('the offering');
+  return {
+    question: translate('Act for {team}’s team?', { team }),
+    whose: translate(
+      'This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first.',
+      { team },
+    ),
+    whoseToUnlock: translate(
+      'This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first. Unlock only to act on their behalf.',
+      { team },
+    ),
+    acting: translate('You are acting for {team}’s team', { team }),
+    readOnly: translate('Read-only: {team}’s team’s contribution', { team }),
+  };
+};
+
 interface ContributionActLockProps {
-  contribution: Pick<StepContribution, 'offering_name'>;
+  contribution: OwnedContribution;
   unlocked: boolean;
   onChange(unlocked: boolean): void;
 }
@@ -62,18 +108,13 @@ export const ContributionActLock: FC<ContributionActLockProps> = ({
   onChange,
 }) => {
   const { confirm } = useModal();
-  const team = contribution.offering_name || translate('the offering');
+  const texts = actingForTexts(contribution);
 
   const unlock = async () => {
     try {
-      await confirm(
-        translate('Act for {team}’s team?', { team }),
-        translate(
-          'This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first. Unlock only to act on their behalf.',
-          { team },
-        ),
-        { positiveButton: translate('Unlock contribution') },
-      );
+      await confirm(texts.question, texts.whoseToUnlock, {
+        positiveButton: translate('Unlock contribution'),
+      });
       onChange(true);
     } catch {
       // Cancelled: it stays locked.
@@ -85,7 +126,7 @@ export const ContributionActLock: FC<ContributionActLockProps> = ({
       variant="warning"
       type="floating"
       data-testid="contribution-unlocked"
-      title={translate('You are acting for {team}’s team', { team })}
+      title={texts.acting}
       body={translate('Lock it again when you are done.')}
       actions={
         <BaseButton
@@ -101,7 +142,7 @@ export const ContributionActLock: FC<ContributionActLockProps> = ({
       variant="info"
       type="floating"
       data-testid="contribution-locked"
-      title={translate('Read-only: {team}’s team’s contribution', { team })}
+      title={texts.readOnly}
       body={translate(
         'You may act on it for them, but it is their work. It stays read-only until you unlock it.',
       )}

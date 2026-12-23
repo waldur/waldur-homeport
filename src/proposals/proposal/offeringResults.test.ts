@@ -34,6 +34,18 @@ describe('getStepOfferingResults', () => {
     });
   });
 
+  it('lists an additional assessment without counting its offering twice', () => {
+    const results = getStepOfferingResults([
+      row('Cluster', 'submitted', 'accepted'),
+      { ...row('Cluster', 'submitted', 'rejected'), is_additional: true },
+    ] as any);
+    expect(results.tech.summary).toBe('1 accepted');
+    expect(results.tech.results).toEqual([
+      { offering: 'Cluster', result: 'Accepted' },
+      { offering: 'Cluster (additional assessment)', result: 'Rejected' },
+    ]);
+  });
+
   it('has nothing for a viewer who reads no assessments', () => {
     expect(getStepOfferingResults(undefined)).toEqual({});
   });

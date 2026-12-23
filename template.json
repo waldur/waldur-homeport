@@ -2821,14 +2821,23 @@
       "feature_area": "provider-calls"
     }
   },
+  "Act for {name}?": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "Act for {team}’s team?": {
     "context": {
       "variables": {
         "team": {
           "type": "unknown"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Action": {
@@ -4583,6 +4592,11 @@
   "Additional affiliations": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Additional assessment": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Additional configuration": {
@@ -56557,6 +56571,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "One contribution per requested offering, filled by its team, decides. Additional assessments are shown for reference.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "One contribution per requested offering, filled by its team.": {
     "context": {
       "feature_area": "contributions"
@@ -67949,6 +67968,16 @@
       "feature_area": "team"
     }
   },
+  "Read-only: additional assessment by {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "Read-only: you are not on this proposal’s team": {
     "context": {
       "feature_area": "create"
@@ -67960,8 +67989,7 @@
         "team": {
           "type": "unknown"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Readiness": {
@@ -70328,6 +70356,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "meeting-notes"
+    }
+  },
+  "Reopen this additional assessment for its author to revise and submit again? Its answers are kept, and the step does not wait for it. The applicant is not told.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Reopen this contribution for its contributor to revise and submit again? Its answers are kept; its outcome counts again once resubmitted. The applicant is not told.": {
@@ -83690,7 +83723,8 @@
         "name": {
           "type": "string"
         }
-      }
+      },
+      "feature_area": "contributions"
     }
   },
   "Submitted proposals": {
@@ -92500,6 +92534,26 @@
       "feature_area": "team"
     }
   },
+  "This additional assessment is by {name}. What you fill in or submit is done for them, without asking them first.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
+  "This additional assessment is by {name}. What you fill in or submit is done for them, without asking them first. Unlock only to act on their behalf.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "This address is not opened from here: it could run a script or lead to another site than it shows.": {},
   "This also turns on “Pay earlier invoices” for the project credit, so what is still not covered is paid at the end of each month. Payments are not undone when it is turned off.": {
     "context": {
@@ -92882,8 +92936,7 @@
         "team": {
           "type": "unknown"
         }
-      },
-      "feature_area": "provider-calls"
+      }
     }
   },
   "This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first. Unlock only to act on their behalf.": {
@@ -92892,8 +92945,7 @@
         "team": {
           "type": "unknown"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "This course project enables creation of short-lived course accounts.": {
@@ -110738,14 +110790,23 @@
       "feature_area": "service-accounts"
     }
   },
+  "You are acting for {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "You are acting for {team}’s team": {
     "context": {
       "variables": {
         "team": {
           "type": "unknown"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "You are already in this call.": {
@@ -114271,6 +114332,11 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "its author": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "its report can be released to the applicant": {
@@ -123681,6 +123747,15 @@
       "feature_area": "details"
     }
   },
+  "{offering} (additional assessment)": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{offering} / {component}": {
     "context": {
       "variables": {
@@ -125715,6 +125790,16 @@
         }
       },
       "feature_area": "diagram"
+    }
+  },
+  "{step} (additional assessment)": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
     }
   },
   "{step} ({count})": {

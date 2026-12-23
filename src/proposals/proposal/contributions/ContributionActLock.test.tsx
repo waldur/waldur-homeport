@@ -53,6 +53,14 @@ describe('who acts on an offering team’s contribution from outside it', () => 
     ).toBe(false);
     expect(actsAsOutsider(onOffering('cluster') as any, slot)).toBe(true);
   });
+
+  it('is everyone but its author on an additional assessment', () => {
+    const extra = { ...slot, is_additional: true, contributor_uuid: 'w' };
+    expect(actsAsOutsider(onOffering('booster') as any, extra)).toBe(true);
+    expect(actsAsOutsider({ uuid: 'w', permissions: [] } as any, extra)).toBe(
+      false,
+    );
+  });
 });
 
 describe('ContributionActLock', () => {
@@ -79,6 +87,33 @@ describe('ContributionActLock', () => {
       { positiveButton: 'Unlock contribution' },
     );
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(true));
+  });
+
+  it('names the author of an additional assessment, not the team', async () => {
+    const confirm = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useModal).mockReturnValue({ confirm } as any);
+    renderWithProviders(
+      <ContributionActLock
+        contribution={{
+          ...slot,
+          is_additional: true,
+          contributor_full_name: 'Bo Further',
+        }}
+        unlocked={false}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('contribution-locked')).toHaveTextContent(
+      'Read-only: additional assessment by Bo Further',
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Unlock' }));
+    expect(confirm).toHaveBeenCalledWith(
+      'Act for Bo Further?',
+      expect.stringContaining('is by Bo Further'),
+      { positiveButton: 'Unlock contribution' },
+    );
   });
 
   it('keeps saying so while unlocked, and locks again', async () => {
