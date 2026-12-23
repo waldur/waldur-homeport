@@ -57,6 +57,7 @@ export const ResourcesAllListTable: FC<ResourcesAllListTableProps> = (
       columns={getResourceAllListColumns(
         props.hasCustomerColumn,
         props.hasProjectColumn,
+        { hasStateColumn: Boolean(props.activeColumns?.state) },
       )}
       hasOptionalColumns
       title={translate('Resources')}

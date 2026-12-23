@@ -4,7 +4,9 @@ import { Resource } from 'waldur-js-client';
 
 import {
   getResourceErrorReason,
+  getResourceStateExport,
   getResourceStateVariant,
+  isStateShownAsPaused,
   ResourceStateField,
 } from './ResourceStateField';
 
@@ -111,6 +113,43 @@ describe('ResourceStateField', () => {
 
   it('shows the backend state when there is no runtime state', () => {
     renderState({ state: 'OK', backend_metadata: { state: 'OK' } });
+    expect(screen.getByTestId('state-indicator')).toHaveTextContent('OK');
+  });
+});
+
+describe('a paused resource', () => {
+  const paused = (fields: object = {}) =>
+    ({
+      state: 'OK',
+      paused: true,
+      offering_plugin_options: { supports_pausing: true },
+      ...fields,
+    }) as unknown as Resource;
+
+  it('reads Paused instead of a healthy OK, also when exported', () => {
+    renderState(paused());
+    expect(screen.getByTestId('state-indicator')).toHaveTextContent('Paused');
+    expect(getResourceStateVariant(paused())).toBe('danger');
+    expect(getResourceStateExport(paused())).toBe('Paused');
+  });
+
+  it.each(['Creating', 'Updating', 'Terminating', 'Erred', 'Terminated'])(
+    'keeps the %s state',
+    (state) => {
+      renderState(paused({ state }));
+      expect(screen.getByTestId('state-indicator')).toHaveTextContent(state);
+      expect(isStateShownAsPaused(paused({ state }))).toBe(false);
+    },
+  );
+
+  it('keeps a failure the cloud reports', () => {
+    const erred = paused({ backend_metadata: { runtime_state: 'ERROR' } });
+    renderState(erred);
+    expect(screen.getByTestId('state-indicator')).toHaveTextContent('Erred');
+  });
+
+  it('stays OK where the offering does not support pausing', () => {
+    renderState(paused({ offering_plugin_options: {} }));
     expect(screen.getByTestId('state-indicator')).toHaveTextContent('OK');
   });
 });

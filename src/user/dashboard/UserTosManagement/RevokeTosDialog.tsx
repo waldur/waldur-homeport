@@ -117,7 +117,7 @@ export const RevokeTosDialog = ({
                     {resources.map((resource: any) => (
                       <TableRow key={resource.uuid}>
                         <TableCell>
-                          <ResourceNameField row={resource} />
+                          <ResourceNameField row={resource} hasStateColumn />
                         </TableCell>
                         <TableCell>
                           {renderFieldOrDash(resource.project_name)}

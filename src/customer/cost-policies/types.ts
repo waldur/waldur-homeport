@@ -16,3 +16,9 @@ export interface CostPolicyFormData {
 }
 
 export type CostPolicyType = 'project' | 'organization';
+
+/** A project as the policy form's project field holds it. */
+export type CostPolicyProject = Pick<
+  Project,
+  'name' | 'uuid' | 'url' | 'billing_price_estimate' | 'project_credit'
+>;

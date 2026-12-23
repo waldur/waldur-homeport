@@ -36,7 +36,7 @@ export const ProviderProjectResourcesList: FunctionComponent<{
       columns={[
         {
           title: translate('Name'),
-          render: ResourceNameField,
+          render: ({ row }) => <ResourceNameField row={row} hasStateColumn />,
           orderField: 'name',
         },
         {

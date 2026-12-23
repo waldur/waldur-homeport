@@ -1,10 +1,14 @@
 import { capitalize, lowerCase } from 'es-toolkit/compat';
-import { Resource } from 'waldur-js-client';
+import { Resource, ResourceFieldEnum } from 'waldur-js-client';
 
 import { BadgeShape, BadgeTone, BadgeVariant } from 'waldur-ui';
 
 import { StateIndicator } from '@/core/StateIndicator';
 import { translate } from '@/i18n';
+import {
+  getFlagReason,
+  isResourcePaused,
+} from '@/marketplace/resources/details/ResourceFlags';
 
 // Runtime states of a stopped resource, as each backend reports them:
 // OpenStack SHUTOFF, VMware POWERED_OFF, and so on.
@@ -45,8 +49,51 @@ export const getResourceErrorReason = (resource: Resource): string | null => {
   return null;
 };
 
+/** What the state reads besides `state` itself: whether the resource is paused,
+ * and why. A list that names its fields has to ask for these. */
+export const RESOURCE_STATE_FIELDS = [
+  'state',
+  'backend_metadata',
+  'paused',
+  'offering_plugin_options',
+  'attributes',
+  'usage_limit_restriction',
+  'is_in_grace_period',
+  'grace_period_end_date',
+] as const satisfies readonly ResourceFieldEnum[];
+
+const isResourceActive = (resource: Resource) => {
+  const backendState = resource.backend_metadata?.state;
+  return (
+    ['Creating', 'Updating', 'Terminating'].includes(resource.state) ||
+    Boolean(backendState && !['OK', 'ERRED', 'Deleted'].includes(backendState))
+  );
+};
+
+/**
+ * Whether the state reads Paused: a paused resource that is otherwise fine. An
+ * operation in progress or a failure says more, so those keep their own label.
+ */
+export const isStateShownAsPaused = (resource: Resource): boolean =>
+  resource.state === 'OK' &&
+  isResourcePaused(resource) &&
+  !isResourceActive(resource) &&
+  !getResourceErrorReason(resource);
+
+/** The state as exported: the same word the badge shows for a paused one. */
+export const getResourceStateExport = (resource: Resource): string =>
+  isStateShownAsPaused(resource)
+    ? translate('Paused')
+    : resource.backend_metadata?.runtime_state ||
+      resource.backend_metadata?.state ||
+      resource.state;
+
 export const getResourceStateVariant = (resource: Resource): BadgeVariant => {
   if (getResourceErrorReason(resource)) {
+    return 'danger';
+  }
+  if (isStateShownAsPaused(resource)) {
+    // As the Paused badge and the bar on the resource's page.
     return 'danger';
   }
   const runtimeState = resource.backend_metadata?.runtime_state;
@@ -72,23 +119,26 @@ export const ResourceStateField = ({
 }) => {
   const runtimeState = resource.backend_metadata?.runtime_state;
   const backendState = resource.backend_metadata?.state;
-  const isActive =
-    ['Creating', 'Updating', 'Terminating'].includes(resource.state) ||
-    (backendState && !['OK', 'ERRED', 'Deleted'].includes(backendState));
+  const isActive = isResourceActive(resource);
+  const isPaused = isStateShownAsPaused(resource);
 
   // Label, colour and tooltip all follow the same decision, so a red badge
   // never carries a healthy label such as OK or Active.
   const errorReason = getResourceErrorReason(resource);
   const label = errorReason
     ? translate('Erred')
-    : formatState(runtimeState || backendState || resource.state);
+    : isPaused
+      ? translate('Paused')
+      : formatState(runtimeState || backendState || resource.state);
   const tooltip = errorReason
     ? [errorReason, resource.error_message].filter(Boolean).join(' ')
-    : resource.backend_metadata?.action
-      ? translate('{action} in progress', {
-          action: resource.backend_metadata.action,
-        })
-      : '';
+    : isPaused
+      ? getFlagReason(resource, 'paused')
+      : resource.backend_metadata?.action
+        ? translate('{action} in progress', {
+            action: resource.backend_metadata.action,
+          })
+        : '';
   return (
     <StateIndicator
       label={label}

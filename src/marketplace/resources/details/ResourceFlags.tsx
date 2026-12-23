@@ -80,14 +80,21 @@ export const getGracePeriodPauseReason = (
     : translate('Paused because this resource is in its grace period.');
 };
 
-/** Why a flag no policy explains is set (``getAttribution`` is null). */
+/** Whether the record says staff set the flag. Without a record, or for a
+ * reader it is withheld from, anything may have set it. */
+export const isSetByStaff = (resource: Resource, field: string): boolean =>
+  getEntry(resource, field)?.source === 'staff';
+
+/** Why a flag no policy explains is set (``getAttribution`` is null). Empty
+ * when that is not known. */
 export const getNonPolicyReason = (
   resource: Resource,
   field: string,
 ): string =>
   resource.usage_limit_restriction === field
     ? translate('Set automatically because reported usage reached the limit')
-    : (getGracePeriodPauseReason(resource, field) ?? translate('Manually set'));
+    : (getGracePeriodPauseReason(resource, field) ??
+      (isSetByStaff(resource, field) ? translate('Manually set') : ''));
 
 export const POLICY_LABELS: Record<string, string> = {
   ProjectEstimatedCostPolicy: 'Project cost policy',
@@ -114,6 +121,19 @@ const formatAttribution = (attr: PolicyAttribution): string => {
   return parts.join(' ');
 };
 
+/** Who or what set a flag, in one line. */
+export const getFlagReason = (resource: Resource, field: string): string => {
+  const attribution = getAttribution(resource, field);
+  return attribution
+    ? formatAttribution(attribution)
+    : getNonPolicyReason(resource, field);
+};
+
+/** Whether the resource is paused in a way its offering acts on. */
+export const isResourcePaused = (resource: Resource): boolean =>
+  Boolean(resource.paused) &&
+  (resource.offering_plugin_options as any)?.supports_pausing === true;
+
 const FlagBadge = ({
   resource,
   field,
@@ -128,8 +148,6 @@ const FlagBadge = ({
   label: string;
   tipId?: string;
 }) => {
-  const attribution = getAttribution(resource, field);
-
   const badge = (
     <Badge
       variant={variant}
@@ -142,12 +160,8 @@ const FlagBadge = ({
     </Badge>
   );
 
-  const tooltipLabel = attribution
-    ? formatAttribution(attribution)
-    : getNonPolicyReason(resource, field);
-
   return (
-    <Tooltip label={tooltipLabel}>
+    <Tooltip label={getFlagReason(resource, field)}>
       <span>{badge}</span>
     </Tooltip>
   );
@@ -183,9 +197,15 @@ const TERMINAL_STATES = new Set(['Terminated', 'Terminating']);
 export const isResourceTerminal = (state?: string) =>
   TERMINAL_STATES.has(state as string);
 
-export const ResourceFlags = ({ resource }: { resource: Resource }) => {
+export const ResourceFlags = ({
+  resource,
+  hidePaused = false,
+}: {
+  resource: Resource;
+  /** Set where the resource's state, shown next to it, already says Paused. */
+  hidePaused?: boolean;
+}) => {
   const pluginOptions = resource.offering_plugin_options as any;
-  const supportsPausing = pluginOptions?.supports_pausing === true;
   const supportsDownscaling = pluginOptions?.supports_downscaling === true;
 
   const today = new Date();
@@ -239,7 +259,7 @@ export const ResourceFlags = ({ resource }: { resource: Resource }) => {
           tipId="flag-restrict-member"
         />
       )}
-      {supportsPausing && resource.paused && (
+      {!hidePaused && isResourcePaused(resource) && (
         <FlagBadge
           resource={resource}
           field="paused"

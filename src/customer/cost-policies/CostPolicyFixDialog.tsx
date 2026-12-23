@@ -34,6 +34,7 @@ import {
   getResetScenarios,
 } from './costPolicyDetails';
 import { PayEarlierInvoicesPreview } from './PayEarlierInvoicesPreview';
+import { COST_POLICY_EFFECT_QUERIES } from './queryKeys';
 import { CostPolicyType } from './types';
 import { useCostPolicyDetails } from './useCostPolicyDetails';
 import { policyPeriodOptions } from './utils';
@@ -155,6 +156,7 @@ export const CostPolicyFixDialog: FC<CostPolicyFixDialogProps> = ({
     invalidateQueries: [
       { queryKey: ['ProjectCreditEarlierInvoices'] },
       { queryKey: ['ProjectCreditData'] },
+      ...COST_POLICY_EFFECT_QUERIES,
     ],
     refetch: refreshAll,
     closeModal: false,
@@ -172,6 +174,7 @@ export const CostPolicyFixDialog: FC<CostPolicyFixDialogProps> = ({
     invalidateQueries: [
       { queryKey: ['ProjectCreditEarlierInvoices'] },
       { queryKey: ['ProjectCreditData'] },
+      ...COST_POLICY_EFFECT_QUERIES,
       { queryKey: ['PayEarlierInvoicesPreview'] },
     ],
     refetch: refreshAll,
@@ -182,6 +185,7 @@ export const CostPolicyFixDialog: FC<CostPolicyFixDialogProps> = ({
       PARTIAL_UPDATE[type]({ path: { uuid: policy.uuid }, body }),
     successMessage: translate('Cost policy has been updated.'),
     errorMessage: translate('Cost policy could not be updated.'),
+    invalidateQueries: COST_POLICY_EFFECT_QUERIES,
     refetch: refreshAll,
     closeModal: false,
   });

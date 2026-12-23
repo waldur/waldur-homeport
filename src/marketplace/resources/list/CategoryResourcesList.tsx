@@ -31,7 +31,10 @@ import { ExpandableResourceSummary } from './ExpandableResourceSummary';
 import { resourceFacets } from './facets';
 import { ResourceActionsButton } from './ResourceActionsButton';
 import { ResourceNameField } from './ResourceNameField';
-import { ResourceStateField } from './ResourceStateField';
+import {
+  getResourceStateExport,
+  ResourceStateField,
+} from './ResourceStateField';
 import { getStates } from './ResourceStateFilter';
 import { resourcesListRequiredFields } from './utils';
 
@@ -134,7 +137,12 @@ export const CategoryResourcesList: FunctionComponent<OwnProps> = ({
   const columns: any[] = [
     {
       title: translate('Name'),
-      render: ResourceNameField,
+      render: ({ row }) => (
+        <ResourceNameField
+          row={row}
+          hasStateColumn={Boolean(props.activeColumns?.state)}
+        />
+      ),
       orderField: 'name',
       id: 'name',
       keys: ['name'],
@@ -235,11 +243,8 @@ export const CategoryResourcesList: FunctionComponent<OwnProps> = ({
       orderField: 'state',
       inlineFilter: (row) => getStates().filter((op) => op.value === row.state),
       id: 'state',
-      keys: ['state', 'backend_metadata'],
-      export: (row) =>
-        row.backend_metadata?.runtime_state ||
-        row.backend_metadata?.state ||
-        row.state,
+      keys: ['state', 'backend_metadata', 'paused', 'offering_plugin_options'],
+      export: getResourceStateExport,
     },
     {
       title: translate('Created at'),

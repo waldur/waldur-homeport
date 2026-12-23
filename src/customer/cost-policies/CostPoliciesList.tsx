@@ -25,17 +25,21 @@ import { CostPolicyActions } from './CostPolicyActions';
 import { CostPolicyCreateButton } from './CostPolicyCreateButton';
 import { CostPolicyExpandableRow } from './CostPolicyExpandableRow';
 import { CostPolicyTriggerCell } from './CostPolicyTriggerCell';
+import { CostPolicyProject } from './types';
 import { getCostPolicyActionOptions, policyPeriodOptions } from './utils';
 
 interface CostPoliciesListTableProps extends Partial<TableProps> {
   table: string;
   hideColumns?: ('project' | 'current_cost')[];
+  /** The project a new policy starts with. */
+  createProject?: CostPolicyProject;
 }
 
 export const CostPoliciesListTable: FC<CostPoliciesListTableProps> = ({
   table,
   filter,
   hideColumns = [],
+  createProject,
   ...props
 }) => {
   const tableProps = useTable({
@@ -74,10 +78,6 @@ export const CostPoliciesListTable: FC<CostPoliciesListTableProps> = ({
           ),
         },
         {
-          title: translate('Resource'),
-          render: ({ row }) => <>{renderFieldOrDash(row.resource_name)}</>,
-        },
-        {
           title: (
             <>
               {translate('Action triggered')}{' '}
@@ -103,29 +103,6 @@ export const CostPoliciesListTable: FC<CostPoliciesListTableProps> = ({
                 </span>
               )}
             </CostPolicyTriggerCell>
-          ),
-        },
-        // No organization credit column: the list is always one
-        // organization's, so it would repeat one figure on every row. The
-        // organization page shows it once, as the subtitle.
-        {
-          title: translate('Project credit'),
-          render: ({ row }) => (
-            <>
-              {renderFieldOrDash(
-                row.project_credit ? defaultCurrency(row.project_credit) : null,
-              )}
-            </>
-          ),
-        },
-        {
-          title: translate('Period'),
-          render: ({ row }) => (
-            <>
-              {Object.values(policyPeriodOptions).find(
-                (option) => option.value === row.period,
-              )?.label || row.period_name}
-            </>
           ),
         },
         {
@@ -154,6 +131,33 @@ export const CostPoliciesListTable: FC<CostPoliciesListTableProps> = ({
             </>
           ),
         },
+        {
+          title: translate('Period'),
+          render: ({ row }) => (
+            <>
+              {Object.values(policyPeriodOptions).find(
+                (option) => option.value === row.period,
+              )?.label || row.period_name}
+            </>
+          ),
+        },
+        {
+          title: translate('Resource'),
+          render: ({ row }) => <>{renderFieldOrDash(row.resource_name)}</>,
+        },
+        // No organization credit column: the list is always one
+        // organization's, so it would repeat one figure on every row. The
+        // organization page shows it once, as the subtitle.
+        {
+          title: translate('Project credit'),
+          render: ({ row }) => (
+            <>
+              {renderFieldOrDash(
+                row.project_credit ? defaultCurrency(row.project_credit) : null,
+              )}
+            </>
+          ),
+        },
       ]}
       verboseName={translate('Cost policies')}
       initialSorting={{ field: 'created', mode: 'desc' }}
@@ -168,7 +172,11 @@ export const CostPoliciesListTable: FC<CostPoliciesListTableProps> = ({
       hasQuery={true}
       showPageSizeSelector={true}
       tableActions={
-        <CostPolicyCreateButton type="project" refetch={tableProps.fetch} />
+        <CostPolicyCreateButton
+          type="project"
+          refetch={tableProps.fetch}
+          project={createProject}
+        />
       }
       {...props}
     />

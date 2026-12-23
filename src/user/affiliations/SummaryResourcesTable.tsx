@@ -9,7 +9,10 @@ import {
 import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { ResourceNameField } from '@/marketplace/resources/list/ResourceNameField';
-import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
+import {
+  RESOURCE_STATE_FIELDS,
+  ResourceStateField,
+} from '@/marketplace/resources/list/ResourceStateField';
 import { getStates } from '@/marketplace/resources/list/ResourceStateFilter';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -26,8 +29,7 @@ const mandatoryFields: MarketplaceResourcesListData['query']['field'] = [
   'customer_name',
   'project_name',
   'created',
-  'state',
-  'backend_metadata',
+  ...RESOURCE_STATE_FIELDS,
   'terminated_at', // Resource details popup
   'resource_type', // MultiTerminateAction
 ];
@@ -65,7 +67,7 @@ export const SummaryResourcesTable: FC<OwnProps> = ({ scope, context }) => {
       columns={[
         {
           title: translate('Name'),
-          render: ResourceNameField,
+          render: ({ row }) => <ResourceNameField row={row} hasStateColumn />,
           orderField: 'name',
         },
         {
