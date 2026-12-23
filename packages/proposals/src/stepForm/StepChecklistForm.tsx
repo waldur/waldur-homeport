@@ -32,10 +32,12 @@ import { proposalWorkflowStatesKey } from '../workflow/queries';
 import { toAnswerFileUploader } from './answerFileUploader';
 import {
   answerErrors,
+  clearedFillIns,
   complianceFieldName,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
   withAutofillValues,
+  withoutUnseenPrefills,
 } from './answers';
 
 /** How long a step's form, once read, is taken as current. */
@@ -267,6 +269,21 @@ export const showsStepChecklist = ({
   error: unknown;
 }) => isLoading || (!error && Boolean(data?.questions?.length));
 
+/**
+ * Whether the form shows whoever fills it in an answer taken from an earlier
+ * step that is not saved yet: completing the step without the form would
+ * leave it out.
+ */
+export const hasUnsavedPrefill = (questions: any[] | undefined): boolean =>
+  getVisibleQuestions(
+    questions ?? [],
+    complianceFieldName,
+    withAutofillValues(
+      questions ?? [],
+      checklistInitialValues(questions ?? []),
+    ),
+  ).some((question) => question.prefill && !question.existing_answer);
+
 export interface StepChecklistFormProps {
   proposalUuid: string;
   step: ChecklistStep;
@@ -390,6 +407,14 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
     [canEdit, questions, initialValues],
   );
 
+  // Every question hidden, by what earlier steps answered: no answer here
+  // could show one, so there is nothing to fill in or save.
+  const nothingAsked = !getVisibleQuestions(
+    questions,
+    complianceFieldName,
+    formInitialValues,
+  ).length;
+
   const answerFileUploader = useMemo(
     () =>
       toAnswerFileUploader((body) =>
@@ -445,15 +470,22 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
     const then = afterSave.current;
     afterSave.current = null;
     if (confirmSave && !(await confirmSave())) return;
-    const answers = extractComplianceAnswers(values, { questions });
+    const shown = new Set(
+      getVisibleQuestions(questions, complianceFieldName, values).map(
+        complianceFieldName,
+      ),
+    );
+    const answers = [
+      ...withoutUnseenPrefills(
+        extractComplianceAnswers(values, { questions }),
+        questions,
+        shown,
+      ),
+      ...clearedFillIns(questions, values),
+    ];
     try {
       await submitAnswers.mutateAsync(answers);
     } catch (saveError) {
-      const shown = new Set(
-        getVisibleQuestions(questions, complianceFieldName, values).map(
-          complianceFieldName,
-        ),
-      );
       return answerSubmitErrors(saveError, answers, (field) =>
         shown.has(field),
       );
@@ -487,7 +519,12 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
   };
 
   const frame = (children: ReactNode) =>
-    renderFrame ? renderFrame({ children, badgeStatus }) : children;
+    renderFrame
+      ? renderFrame({
+          children,
+          badgeStatus: nothingAsked ? null : badgeStatus,
+        })
+      : children;
 
   if (isLoading) {
     return <>{loading ?? <LoadingSpinner />}</>;
@@ -561,12 +598,18 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
           {canEdit && unsavedGuard}
           {frame(
             <>
-              <ChecklistQuestions
-                questions={questions}
-                values={values}
-                canEdit={canEdit}
-                uploadFile={uploadFile}
-              />
+              {nothingAsked ? (
+                <p className="text-sm text-tertiary">
+                  {translate('No question of this form applies here.')}
+                </p>
+              ) : (
+                <ChecklistQuestions
+                  questions={questions}
+                  values={values}
+                  canEdit={canEdit}
+                  uploadFile={uploadFile}
+                />
+              )}
               {/* Until the answers are changed: then it may no longer hold. */}
               {submitError && !dirtySinceLastSubmit && (
                 <AlertItem
@@ -578,7 +621,7 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
               )}
               {(canEdit || renderActions) && (
                 <div className="mt-3 flex flex-wrap items-center justify-end gap-2.5">
-                  {canEdit && (
+                  {canEdit && !nothingAsked && (
                     <SubmitButton
                       submitting={submitAnswers.isPending && !following}
                       disabled={following || uploading}

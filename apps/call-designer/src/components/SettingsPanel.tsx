@@ -14,7 +14,11 @@ import {
   questionInitialValues,
   questionMessages,
 } from 'waldur-projects';
-import { AnsweredLock, QuestionEditor } from 'waldur-projects/question-editor';
+import {
+  AnsweredLock,
+  EarlierForm,
+  QuestionEditor,
+} from 'waldur-projects/question-editor';
 import { BaseButton, useModal } from 'waldur-ui';
 
 import {
@@ -47,6 +51,8 @@ interface SettingsPanelProps {
   onPlace(saved: QuestionAdmin, position: number): Promise<void>;
   /** What a form people have answered keeps of the selected question. */
   answeredLock?: AnsweredLock;
+  /** The forms filled in before this one, whose answers it may read. */
+  earlierForms?: EarlierForm[];
   /** After a save of an existing question, or a delete. */
   onClose(): void;
   /** After a new question is saved: it opens, where the outline shows it. */
@@ -142,6 +148,7 @@ export const SettingsPanel = ({
   onDirtyChange,
   onValuesChange,
   answeredLock,
+  earlierForms,
 }: SettingsPanelProps) => {
   const created = useRef<QuestionAdmin>(null);
   const updated = useRef<QuestionAdmin>(null);
@@ -198,6 +205,7 @@ export const SettingsPanel = ({
         layout="panel"
         title={title}
         answeredLock={answeredLock}
+        earlierForms={earlierForms}
         onDone={async () => {
           // Saved with another place asked for, or added: it goes there, and
           // the rest of the form moves to make room.

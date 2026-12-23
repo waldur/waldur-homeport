@@ -6,6 +6,7 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
+import { UnsavedPrefillWarning } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -185,6 +186,15 @@ export const CompleteWorkflowStepDialog: FC<
               </>
             }
           >
+            {/* A step with contributors has its form on their contributions,
+                not on the step itself. */}
+            {(step.contributor_source ?? 'none') === 'none' &&
+              !step.per_requested_offering && (
+                <UnsavedPrefillWarning
+                  proposalUuid={proposal.uuid}
+                  step={step}
+                />
+              )}
             {step.awaiting_lead && !refusal && (
               <AlertItem
                 variant="warning"

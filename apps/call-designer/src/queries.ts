@@ -231,6 +231,16 @@ export type CallStep = Pick<
   | 'checklist_required'
   | 'checklist_shared'
   | 'checklist_locked'
+  // What tells which earlier forms the step's form may read.
+  | 'kind'
+  | 'phase'
+  | 'round_scoped'
+  | 'parallel_with_previous'
+  | 'input_steps'
+  | 'contributor_source'
+  | 'per_requested_offering'
+  | 'contributors_lead_only'
+  | 'max_contributions'
 >;
 
 /**

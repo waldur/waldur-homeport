@@ -41,6 +41,8 @@ export interface ChecklistQuestion {
   required?: boolean;
   user_guidance?: string | null;
   dependencies_info?: unknown;
+  /** The answer an earlier step gave, which this one starts from. */
+  prefill?: { answer_data: unknown; step_name: string } | null;
   [key: string]: any;
 }
 
@@ -132,6 +134,28 @@ const AnswerError: FC<{
         </>
       );
     }}
+  />
+);
+
+/** Where the answer came from, until it is changed or saved. */
+const PrefilledNote: FC<{
+  name: string;
+  prefill: ChecklistQuestion['prefill'];
+}> = ({ name, prefill }) => (
+  <Field
+    name={name}
+    isEqual={sameAnswer}
+    subscription={{ value: true }}
+    render={({ input }) =>
+      isEqual(input.value, prefill.answer_data) ? (
+        <FormText as="div" variant="muted" data-testid="question-prefilled">
+          {translate(
+            'Filled in from the answer given at “{step}”. You can change it; it is saved with the form.',
+            { step: prefill.step_name },
+          )}
+        </FormText>
+      ) : null
+    }
   />
 );
 
@@ -245,6 +269,9 @@ export const ChecklistQuestionInput: FC<{
             showValidation={!disabled && type !== 'repeating_group'}
             strictPhoneNumber={strictPhoneNumber}
           />
+        )}
+        {question.prefill && !disabled && (
+          <PrefilledNote name={name} prefill={question.prefill} />
         )}
         {rangeHint && !isSumQuestion(question) && (
           <FormText as="div" variant="muted" data-testid="question-range">

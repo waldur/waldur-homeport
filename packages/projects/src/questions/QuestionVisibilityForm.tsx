@@ -1,6 +1,6 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { ComponentType, useCallback } from 'react';
+import { ComponentType, useCallback, useMemo } from 'react';
 import { Field, useFormState } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import { getAllPages } from 'waldur-api-client';
@@ -40,6 +40,7 @@ import {
 import { useAnsweredLock } from './answeredLock';
 import { getConditionCandidates } from './conditionCandidates';
 import { UI_STALE_TIME } from './constants';
+import { questionOfForm, useEarlierQuestions } from './earlierForms';
 import { EditorLoading } from './EditorLoading';
 import {
   answersHiddenFromApplicant,
@@ -52,6 +53,7 @@ interface FieldValue {
   depends_on_question?;
   operator?: ChecklistOperators;
   required_answer_value?;
+  depends_on_question_name?: string;
 }
 
 // The value of a condition on a select question is a list of option UUIDs:
@@ -113,8 +115,12 @@ const unavailableConditionMessage = () =>
 export const FieldsListGroup = ({
   fields,
   questions,
+  formUrls,
 }: FieldArrayRenderProps<FieldValue, HTMLElement> & {
   questions: VisibilityQuestion[];
+  // Every question of the form edited: a condition naming none of them is
+  // on another form. Left out where all the questions are in `questions`.
+  formUrls?: Set<string>;
 }) => {
   // On a form people have answered, the conditions of an answered or
   // required question stay as they are (see AnsweredLock).
@@ -129,7 +135,12 @@ export const FieldsListGroup = ({
             ![false, 0].includes(v.required_answer_value)) ||
             (Array.isArray(v.required_answer_value) &&
               !v.required_answer_value.length))),
-    ) || fields?.length >= questions?.length;
+    ) ||
+    // Each question is named once; a condition on a form not listed here
+    // names none of them.
+    questions?.every((q) =>
+      fields.value?.some((v) => v.depends_on_question === q.url),
+    );
 
   const addRow = () => {
     if (!addDisabled) fields.push({});
@@ -197,8 +208,15 @@ export const FieldsListGroup = ({
         );
         // Kept from before the question moved into or out of a group: the
         // server refuses the move while the condition names it.
-        const unavailable =
+        const unlisted =
           Boolean(fields.value[i]?.depends_on_question) && !selectedQuestion;
+        // On a form this page does not list, such as any earlier step's
+        // where the call is not known: kept as it is, or removed.
+        const elsewhere =
+          unlisted &&
+          Boolean(formUrls) &&
+          !formUrls.has(fields.value[i].depends_on_question);
+        const unavailable = unlisted && !elsewhere;
 
         return (
           <Card bordered key={name} className="bg-secondary mb-2.5">
@@ -216,121 +234,134 @@ export const FieldsListGroup = ({
                 />
               </CardToolbar>
             </CardHeader>
-            <CardContent key={name + i} className="px-3">
-              <FormGroup
-                label={translate('Depends on question')}
-                description={translate(
-                  'Only show this question based on previous answers',
+            {elsewhere ? (
+              <CardContent className="px-3 pb-4 text-sm">
+                {translate(
+                  'Depends on “{question}”, a question of another form. It can be removed here, but not changed.',
+                  {
+                    question: fields.value[i].depends_on_question_name ?? '',
+                  },
                 )}
-                id={`${name}.depends_on_question`}
-              >
-                {unavailable && (
-                  <p className="mb-2 text-sm text-danger" role="alert">
-                    {unavailableConditionMessage()}
-                  </p>
-                )}
-                <Field
-                  name={`${name}.depends_on_question`}
-                  validate={(value) =>
-                    required(value) ||
-                    (questions.some((q) => q.url === value)
-                      ? undefined
-                      : unavailableConditionMessage())
-                  }
-                  render={({ input }) => (
-                    <SelectField
-                      id={`${name}.depends_on_question`}
-                      input={{
-                        ...input,
-                        onChange: (value) => {
-                          if (fields.value[i]?.depends_on_question !== value) {
-                            const question = questions.find(
-                              (q) => q.url === value,
-                            );
-                            fields.update(i, {
-                              depends_on_question: value,
-                              operator:
-                                question.question_type === 'confirmation'
-                                  ? 'equals'
-                                  : undefined,
-                              required_answer_value:
-                                question.question_type === 'confirmation'
-                                  ? true
-                                  : question.question_type === 'boolean'
-                                    ? false
-                                    : isSelectQuestionType(
-                                          question.question_type,
-                                        )
-                                      ? []
-                                      : undefined,
-                            });
-                          } else {
-                            input.onChange(value);
-                          }
-                        },
-                      }}
-                      options={getOptions(i)}
-                      getOptionValue={(option) => option.url}
-                      getOptionLabel={(option) => option.description}
-                      simpleValue
-                      isDisabled={locked}
-                    />
+              </CardContent>
+            ) : (
+              <CardContent key={name + i} className="px-3">
+                <FormGroup
+                  label={translate('Depends on question')}
+                  description={translate(
+                    'Only show this question based on previous answers',
                   )}
-                />
-              </FormGroup>
-              <SelectGroup
-                name={`${name}.operator`}
-                options={getConditionOptions(selectedQuestion?.question_type)}
-                simpleValue
-                validate={required}
-                isDisabled={locked || !fields.value[i]?.depends_on_question}
-                label={translate('Condition')}
-              />
-              {(() => {
-                if (
-                  fields.value[i]?.operator === 'not_empty' ||
-                  selectedQuestion?.question_type === 'confirmation'
-                ) {
-                  return null;
-                }
-                const DynamicGroupComponent =
-                  questionGroupComponent[selectedQuestion?.question_type] ||
-                  CommaSeparatedListGroup;
-
-                return (
-                  <DynamicGroupComponent
-                    label={translate('Value')}
-                    description={
-                      ['text_area', 'text_input'].includes(
-                        selectedQuestion?.question_type,
-                      )
-                        ? translate(
-                            'Comma separated values that trigger this question',
-                          )
-                        : translate('Values that trigger this question')
+                  id={`${name}.depends_on_question`}
+                >
+                  {unavailable && (
+                    <p className="mb-2 text-sm text-danger" role="alert">
+                      {unavailableConditionMessage()}
+                    </p>
+                  )}
+                  <Field
+                    name={`${name}.depends_on_question`}
+                    validate={(value) =>
+                      required(value) ||
+                      (questions.some((q) => q.url === value)
+                        ? undefined
+                        : unavailableConditionMessage())
                     }
-                    spaceless
-                    name={`${name}.required_answer_value`}
-                    validate={isSelectType ? requiredArray : required}
-                    disabled={locked || !fields.value[i]?.operator}
-                    parse={(value) =>
-                      selectedQuestion?.question_type === 'number'
-                        ? Number(value)
-                        : value
-                    }
-                    {...(isSelectType
-                      ? {
-                          isDisabled: locked || !fields.value[i]?.operator,
-                          options: selectedQuestion?.question_options,
-                          getOptionValue: (opt) => opt.uuid,
-                          simpleValue: true,
-                          isMulti: true,
-                        }
-                      : {})}
+                    render={({ input }) => (
+                      <SelectField
+                        id={`${name}.depends_on_question`}
+                        input={{
+                          ...input,
+                          onChange: (value) => {
+                            if (
+                              fields.value[i]?.depends_on_question !== value
+                            ) {
+                              const question = questions.find(
+                                (q) => q.url === value,
+                              );
+                              fields.update(i, {
+                                depends_on_question: value,
+                                operator:
+                                  question.question_type === 'confirmation'
+                                    ? 'equals'
+                                    : undefined,
+                                required_answer_value:
+                                  question.question_type === 'confirmation'
+                                    ? true
+                                    : question.question_type === 'boolean'
+                                      ? false
+                                      : isSelectQuestionType(
+                                            question.question_type,
+                                          )
+                                        ? []
+                                        : undefined,
+                              });
+                            } else {
+                              input.onChange(value);
+                            }
+                          },
+                        }}
+                        options={getOptions(i)}
+                        getOptionValue={(option) => option.url}
+                        getOptionLabel={(option) => option.description}
+                        simpleValue
+                        isDisabled={locked}
+                      />
+                    )}
                   />
-                );
-              })()}
-            </CardContent>
+                </FormGroup>
+                <SelectGroup
+                  name={`${name}.operator`}
+                  options={getConditionOptions(selectedQuestion?.question_type)}
+                  simpleValue
+                  validate={required}
+                  isDisabled={locked || !fields.value[i]?.depends_on_question}
+                  label={translate('Condition')}
+                />
+                {(() => {
+                  if (
+                    fields.value[i]?.operator === 'not_empty' ||
+                    selectedQuestion?.question_type === 'confirmation'
+                  ) {
+                    return null;
+                  }
+                  const DynamicGroupComponent =
+                    questionGroupComponent[selectedQuestion?.question_type] ||
+                    CommaSeparatedListGroup;
+
+                  return (
+                    <DynamicGroupComponent
+                      label={translate('Value')}
+                      description={
+                        ['text_area', 'text_input'].includes(
+                          selectedQuestion?.question_type,
+                        )
+                          ? translate(
+                              'Comma separated values that trigger this question',
+                            )
+                          : translate('Values that trigger this question')
+                      }
+                      spaceless
+                      name={`${name}.required_answer_value`}
+                      validate={isSelectType ? requiredArray : required}
+                      disabled={locked || !fields.value[i]?.operator}
+                      parse={(value) =>
+                        selectedQuestion?.question_type === 'number'
+                          ? Number(value)
+                          : value
+                      }
+                      {...(isSelectType
+                        ? {
+                            isDisabled: locked || !fields.value[i]?.operator,
+                            options: selectedQuestion?.question_options,
+                            getOptionValue: (opt) => opt.uuid,
+                            simpleValue: true,
+                            isMulti: true,
+                          }
+                        : {})}
+                    />
+                  );
+                })()}
+              </CardContent>
+            )}
           </Card>
         );
       })}
@@ -381,6 +412,8 @@ export const QuestionVisibilityForm = ({
     staleTime: UI_STALE_TIME,
     enabled: !questions,
   });
+  const earlier = useEarlierQuestions('conditions', !questions);
+  const formUrls = useMemo(() => new Set(data?.map((q) => q.url)), [data]);
 
   if (questions) {
     return questions.length ? (
@@ -400,13 +433,17 @@ export const QuestionVisibilityForm = ({
     );
   }
 
-  if (isLoading) {
+  if (isLoading || earlier.isLoading) {
     return <EditorLoading />;
-  } else if (error) {
-    return <LoadingErred loadData={refetch} />;
+  } else if (error || earlier.isError) {
+    return (
+      <LoadingErred
+        loadData={() => Promise.all([refetch(), earlier.refetch()])}
+      />
+    );
   }
 
-  if (!data.length) {
+  if (!data.length && !earlier.data.length) {
     return (
       <NoResult
         title={translate('There are no questions in this checklist yet')}
@@ -436,22 +473,34 @@ export const QuestionVisibilityForm = ({
     (values.conditions || []).map((c) => c.depends_on_question),
   );
 
+  // A question the applicant sees cannot depend on one whose answers are kept
+  // from them: whether it shows would give them away. A condition already set
+  // stays listed, for it to be removed.
+  const offered = (q: QuestionAdmin, form: QuestionAdmin[]) =>
+    !dependentShown ||
+    !answersHiddenFromApplicant(q, form) ||
+    chosen.has(q.url);
+
   return (
     <FieldArray
       name="conditions"
       component={FieldsListGroup}
-      questions={getConditionCandidates(data, {
-        uuid: question?.uuid,
-        parent,
-      }).filter(
-        // A question the applicant sees cannot depend on one whose answers
-        // are kept from them: whether it shows would give them away. A
-        // condition already set stays listed, for it to be removed.
-        (q) =>
-          !dependentShown ||
-          !answersHiddenFromApplicant(q, data) ||
-          chosen.has(q.url),
-      )}
+      formUrls={formUrls}
+      questions={[
+        ...getConditionCandidates(data, {
+          uuid: question?.uuid,
+          parent,
+        }).filter((q) => offered(q, data)),
+        ...earlier.data.flatMap(({ form, questions: asked }) =>
+          // A question of a group is answered once per row: none to read.
+          getConditionCandidates(asked, undefined)
+            .filter((q) => offered(q, asked))
+            .map((q) => ({
+              ...q,
+              description: questionOfForm(q.description, form.name),
+            })),
+        ),
+      ]}
     />
   );
 };

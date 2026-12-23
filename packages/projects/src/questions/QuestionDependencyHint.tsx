@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import type { DependencyLogicOperatorEnum } from 'waldur-js-client';
 
-import { DependencyCondition } from './questionDependencies';
+import { DependencyCondition, readsAnotherForm } from './questionDependencies';
 
 interface QuestionDependencyInfo {
   logic: DependencyLogicOperatorEnum;
@@ -17,7 +17,12 @@ interface QuestionDependencyHintProps {
 export const QuestionDependencyHint: FC<QuestionDependencyHintProps> = ({
   dependencyInfo,
 }) => {
-  const { logic, conditions } = dependencyInfo;
+  const { logic } = dependencyInfo;
+  // Whoever fills in this form may not be one to read the other: what was
+  // asked there is not named.
+  const conditions = dependencyInfo.conditions?.filter(
+    (condition) => !readsAnotherForm(condition),
+  );
 
   if (!conditions?.length) return null;
 

@@ -12,6 +12,7 @@ import { useManagedMutation } from 'waldur-shell';
 import { AlertItem, CloseDialogButton, ModalDialog } from 'waldur-ui';
 
 import { outcomeOptions } from '../outcomes';
+import { UnsavedPrefillWarning } from '../stepForm/UnsavedPrefillWarning';
 import { ProposalRef } from '../types';
 import {
   proposalResourceRowsKey,
@@ -164,6 +165,11 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
               </>
             }
           >
+            <UnsavedPrefillWarning
+              proposalUuid={proposal.uuid}
+              step={step}
+              contributionUuid={contribution.uuid}
+            />
             {step.can_suggest_reviewers && (
               <AlertItem
                 variant="info"

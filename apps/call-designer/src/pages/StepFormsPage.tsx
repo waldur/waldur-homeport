@@ -11,7 +11,12 @@ import {
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
-import { fieldPage, otherUses, SharedFormBadge } from 'waldur-proposals';
+import {
+  earlierFormsOf,
+  fieldPage,
+  otherUses,
+  SharedFormBadge,
+} from 'waldur-proposals';
 import {
   AlertItem,
   AppLink,
@@ -436,6 +441,13 @@ const StepForm = ({
     () => (step?.checklist ? otherUses(call, step, steps.data) : []),
     [call, step, steps.data],
   );
+  const earlierForms = useMemo(
+    () =>
+      step?.checklist
+        ? earlierFormsOf(step.checklist, steps.data, call.compliance_checklist)
+        : [],
+    [step, steps.data, call.compliance_checklist],
+  );
   const listCrumb = {
     key: 'steps',
     text: translate('Step forms'),
@@ -496,6 +508,7 @@ const StepForm = ({
               callUuid={call.uuid}
               formUuid={step.checklist}
               questionUuid={questionUuid}
+              earlierForms={earlierForms}
               editable={!isArchived(call)}
               readOnly={
                 isArchived(call) ? (

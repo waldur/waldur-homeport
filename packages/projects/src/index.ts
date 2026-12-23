@@ -109,6 +109,7 @@ export {
 export {
   getDependencyCheck,
   getVisibleQuestions,
+  readsAnotherForm,
 } from './questions/questionDependencies';
 export type {
   DependencyCheck,

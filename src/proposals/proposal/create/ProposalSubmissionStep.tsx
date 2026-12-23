@@ -69,6 +69,7 @@ import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
   answerErrors,
   complianceErrorsByField,
+  clearedFillIns,
   extractComplianceAnswers,
   withAutofillValues,
   getMissingComplianceAnswers,
@@ -227,7 +228,10 @@ const submitComplianceAnswers = async (
 ): Promise<
   Pick<AttachedDocuments, 'complianceError' | 'complianceFieldErrors'>
 > => {
-  const complianceAnswers = extractComplianceAnswers(formData, checklistData);
+  const complianceAnswers = [
+    ...extractComplianceAnswers(formData, checklistData),
+    ...clearedFillIns(checklistData?.questions ?? [], formData),
+  ];
 
   if (complianceAnswers.length > 0) {
     try {
