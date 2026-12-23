@@ -4,6 +4,7 @@ import { translate } from 'waldur-i18n-runtime';
 
 import { Input, InputProps } from './Input';
 import { InputGroup } from './InputGroup';
+import { InputIconButton } from './InputIconButton';
 
 export type SecretInputProps = Omit<InputProps, 'type'>;
 
@@ -19,20 +20,19 @@ export const SecretInput = forwardRef<HTMLInputElement, SecretInputProps>(
       <InputGroup
         invalid={props.invalid}
         end={
-          <button
-            type="button"
+          <InputIconButton
             title={shown ? translate('Hide') : translate('Show')}
             aria-label={translate('Show')}
             aria-pressed={shown}
             onClick={() => setShown((v) => !v)}
-            className="pointer-events-auto flex cursor-pointer items-center border-0 bg-transparent p-0 text-quaternary hover:text-secondary"
+            className="p-0"
           >
             {shown ? (
               <EyeSlashIcon size={18} weight="bold" />
             ) : (
               <EyeIcon size={18} weight="bold" />
             )}
-          </button>
+          </InputIconButton>
         }
       >
         <Input

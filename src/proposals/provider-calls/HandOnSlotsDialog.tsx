@@ -78,9 +78,7 @@ export const HandOnSlotsDialog: FC<HandOnSlotsDialogProps> = ({ resolve }) => {
       render={({ handleSubmit, invalid }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
-            title={translate('Hand on selected slots ({count})', {
-              count: resolve.slots.length,
-            })}
+            title={translate('Hand on selected slots')}
             subtitle={translate(
               'They take the slot over once they accept it; until then the offering’s managers keep it.',
             )}

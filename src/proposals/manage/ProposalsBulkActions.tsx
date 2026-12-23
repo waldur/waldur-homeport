@@ -1,4 +1,5 @@
 import {
+  CalendarPlusIcon,
   ChatTextIcon,
   CheckSquareIcon,
   DownloadSimpleIcon,
@@ -32,6 +33,12 @@ const DecideProposalStepsDialog = lazyComponent(() =>
   })),
 );
 
+const ExtendContributionsDialog = lazyComponent(() =>
+  import('./ExtendContributionsDialog').then((module) => ({
+    default: module.ExtendContributionsDialog,
+  })),
+);
+
 const CreateManualAssignmentDialog = lazyComponent(() =>
   import('../assignments/CreateManualAssignmentDialog').then((module) => ({
     default: module.CreateManualAssignmentDialog,
@@ -41,10 +48,13 @@ const CreateManualAssignmentDialog = lazyComponent(() =>
 interface BulkOptions {
   /** May assign reviewers to the call's proposals. */
   canAssignReviewers: boolean;
+  /** May give an evaluator more time on the call's proposals. */
+  canExtendDeadlines: boolean;
   /** May download the call's exports. */
   canExport: boolean;
   /** The call is archived: its proposals are read-only, so no step is
-   * decided and no reviewer assigned; messages and exports remain. */
+   * decided, no reviewer assigned and no deadline moved; messages and
+   * exports remain. */
   archived?: boolean;
 }
 
@@ -52,7 +62,12 @@ interface BulkOptions {
 export const makeProposalsBulkActions =
   (
     call: Pick<Call, 'uuid' | 'url' | 'slug'>,
-    { canAssignReviewers, canExport, archived }: BulkOptions,
+    {
+      canAssignReviewers,
+      canExtendDeadlines,
+      canExport,
+      archived,
+    }: BulkOptions,
   ): FC<{ rows: Proposal[]; refetch: () => void; size?: ButtonSize }> =>
   ({ rows, refetch, size = 'lg' }) => {
     const { openDialog } = useModal();
@@ -92,7 +107,7 @@ export const makeProposalsBulkActions =
                 })
               }
             >
-              {`${translate('Decide a step')} (${count})`}
+              {translate('Decide a step')}
             </Menu.Item>
           )}
           {canAssignReviewers && !archived && (
@@ -106,7 +121,21 @@ export const makeProposalsBulkActions =
                 })
               }
             >
-              {`${translate('Assign a reviewer')} (${count})`}
+              {translate('Assign a reviewer')}
+            </Menu.Item>
+          )}
+          {canExtendDeadlines && !archived && (
+            <Menu.Item
+              icon={<CalendarPlusIcon weight="bold" />}
+              disabled={count === 0}
+              onSelect={() =>
+                openDialog(ExtendContributionsDialog, {
+                  resolve: { callUuid: call.uuid, proposals: rows, refetch },
+                  size: 'lg',
+                })
+              }
+            >
+              {translate('Extend an evaluator’s deadline')}
             </Menu.Item>
           )}
           <Menu.Item
@@ -118,7 +147,7 @@ export const makeProposalsBulkActions =
               })
             }
           >
-            {`${translate('Message the applicants')} (${count})`}
+            {translate('Message the applicants')}
           </Menu.Item>
           {canExport && (
             <>
@@ -133,7 +162,7 @@ export const makeProposalsBulkActions =
                   )
                 }
               >
-                {`${translate('Export the proposals (CSV)')} (${count})`}
+                {translate('Export the proposals (CSV)')}
               </Menu.Item>
               {/* The workbook adds the answers to the questions asked of
                   each resource request, which the CSV leaves out. */}
@@ -149,7 +178,7 @@ export const makeProposalsBulkActions =
                   )
                 }
               >
-                {`${translate('Export the proposals (Excel)')} (${count})`}
+                {translate('Export the proposals (Excel)')}
               </Menu.Item>
               <Menu.Item
                 icon={<DownloadSimpleIcon weight="bold" />}
@@ -162,7 +191,7 @@ export const makeProposalsBulkActions =
                   )
                 }
               >
-                {`${translate('Export their reviews (CSV)')} (${count})`}
+                {translate('Export their reviews (CSV)')}
               </Menu.Item>
             </>
           )}

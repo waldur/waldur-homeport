@@ -15,8 +15,8 @@ import {
 } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
-import { BaseButton } from '../Button';
 import { cn } from '../cn';
+import { InputIconButton } from '../Input/InputIconButton';
 import {
   Popover,
   PopoverAnchor,
@@ -36,6 +36,10 @@ import {
   formatDigits,
   isRegionalEntry,
 } from './maskedDate';
+
+// A focused icon takes the brand colour as well as its own ring (from
+// InputIconButton): the field's ring alone does not say which part has focus.
+const fieldIconFocus = 'focus-visible:text-brand';
 
 /**
  * Open/closed state for a picker popup that can open by itself on mount
@@ -320,7 +324,7 @@ export interface DatePickerPopoverProps {
 
 /**
  * The closed state of every popup date picker: a text input to type the
- * date into — the primary control — with a calendar button beside it that
+ * date into — the primary control — with a calendar icon beside it that
  * opens the calendar as a secondary aid, an optional remove button, and any
  * message for a refused entry below. The expected format is the empty
  * input's placeholder, and is read out with the input from a hidden hint.
@@ -415,8 +419,8 @@ export const DatePickerPopover: FC<DatePickerPopoverProps> = ({
               'flex w-full items-center gap-[4px] font-normal transition-colors',
               'rounded-lg border border-solid',
               size === 'sm'
-                ? 'min-h-[var(--control-height-sm)] ps-[8px] pe-[2px]'
-                : 'min-h-[var(--control-height-md)] ps-[11px] pe-[4px]',
+                ? 'min-h-[var(--control-height-sm)] px-[8px]'
+                : 'min-h-[var(--control-height-md)] px-[11px]',
               // The default, hover, focus, invalid and disabled states are
               // the Input's (waldur-design-tokens/input.css).
               solid
@@ -434,28 +438,23 @@ export const DatePickerPopover: FC<DatePickerPopoverProps> = ({
           >
             {inputs}
             {showClear && onClear && !disabled ? (
-              <BaseButton
-                variant="text-secondary"
-                size="sm"
-                className={size === 'sm' ? 'size-[24px]' : undefined}
+              <InputIconButton
+                aria-label={translate('Clear')}
                 onClick={handleClear}
-                tooltip={translate('Clear')}
-                iconNode={<XIcon weight="bold" />}
-              />
+                className={cn(fieldIconFocus, 'hover:text-danger')}
+              >
+                <XIcon size={20} weight="bold" />
+              </InputIconButton>
             ) : null}
             <PopoverTrigger asChild>
-              <BaseButton
-                variant="text-secondary"
-                size="sm"
+              <InputIconButton
                 data-slot="date-picker-trigger"
-                className={cn(
-                  'shrink-0',
-                  size === 'sm' ? 'size-[24px]' : 'size-[32px]',
-                )}
+                aria-label={triggerLabel}
                 disabled={disabled}
-                tooltip={triggerLabel}
-                iconNode={<CalendarBlankIcon weight="bold" />}
-              />
+                className={fieldIconFocus}
+              >
+                <CalendarBlankIcon size={20} weight="bold" />
+              </InputIconButton>
             </PopoverTrigger>
           </div>
         </PopoverAnchor>

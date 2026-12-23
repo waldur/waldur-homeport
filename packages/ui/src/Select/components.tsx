@@ -35,7 +35,7 @@ export const SelectInput = (props: any) => (
 export const FilterSelectClearIndicator = (props: ClearIndicatorProps) => {
   return (
     <components.ClearIndicator {...props}>
-      <XIcon size={16} weight="bold" />
+      <XIcon size={20} weight="bold" />
     </components.ClearIndicator>
   );
 };
@@ -66,7 +66,7 @@ export const FilterSelectControl = ({ children, ...props }: ControlProps) => (
         // `valueContainer` classNames carry no padding of their own.
         // Confirmed live: the old deployment's icon-to-text gap measures
         // ~10px, matching `me-2.5`.
-        className="text-quaternary me-2.5"
+        className="text-[var(--input-icon)] me-2.5"
       />
     )}
     {children}

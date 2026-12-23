@@ -170,9 +170,7 @@ export const DecideProposalStepsDialog: FC<DecideProposalStepsDialogProps> = ({
     if (shownRun.decided_count) refetch?.();
   }, [shownRun, queryClient, callUuid, refetch]);
 
-  const title = translate('Decide a step ({count} selected)', {
-    count: proposals.length,
-  });
+  const title = translate('Decide a step');
 
   if (tooMany) {
     return (
@@ -253,7 +251,7 @@ export const DecideProposalStepsDialog: FC<DecideProposalStepsDialogProps> = ({
               <SubmitButton
                 submitting={deciding}
                 onClick={decide}
-                label={translate('Decide ({count})', { count: willDecide })}
+                label={translate('Decide')}
               />
             )}
           </>
@@ -300,9 +298,7 @@ export const DecideProposalStepsDialog: FC<DecideProposalStepsDialogProps> = ({
                   <CloseDialogButton variant="tertiary" />
                   <SubmitButton
                     submitting={submitting}
-                    label={translate('Preview ({count})', {
-                      count: group?.proposal_uuids.length ?? 0,
-                    })}
+                    label={translate('Preview')}
                   />
                 </>
               }

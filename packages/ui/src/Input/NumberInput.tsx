@@ -7,6 +7,7 @@ import { cn } from '../cn';
 
 import { Input, InputProps } from './Input';
 import { InputGroup } from './InputGroup';
+import { InputIconButton } from './InputIconButton';
 
 // The stepper glyphs are the filled chevrons the field has always had: a 2:1
 // box drawn at 20x10, a little wider and heavier than a Phosphor caret.
@@ -131,8 +132,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const isInvalid = Boolean(invalid) || outOfRange(value) !== false;
     const carets = showSteppers && stepperLayout === 'carets';
     const buttons = showSteppers && stepperLayout === 'buttons';
-    const stepperClass =
-      'pointer-events-auto flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-quinary hover:text-quaternary disabled:cursor-not-allowed disabled:text-[var(--input-disabled-text)]';
     const stepButton = (by: number) => (
       <BaseButton
         iconNode={
@@ -158,24 +157,22 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             <>
               {carets && (
                 <span className="mr-[2px] flex flex-col">
-                  <button
-                    type="button"
+                  <InputIconButton
                     aria-label={translate('Increase value')}
-                    className={`${stepperClass} pt-[6px]`}
+                    className="p-0 pt-[6px]"
                     onClick={() => changeBy(stepNum)}
                     disabled={disabled}
                   >
                     <StepperGlyph d={UP_PATH} />
-                  </button>
-                  <button
-                    type="button"
+                  </InputIconButton>
+                  <InputIconButton
                     aria-label={translate('Decrease value')}
-                    className={`${stepperClass} pb-[6px]`}
+                    className="p-0 pb-[6px]"
                     onClick={() => changeBy(-stepNum)}
                     disabled={disabled}
                   >
                     <StepperGlyph d={DOWN_PATH} />
-                  </button>
+                  </InputIconButton>
                 </span>
               )}
               {unit && <span className="text-sm text-quaternary">{unit}</span>}

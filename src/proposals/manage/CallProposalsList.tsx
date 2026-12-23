@@ -99,16 +99,30 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
       callOrganizerId: call.manager_uuid,
     }),
   );
+  const canExtendDeadlines = Boolean(
+    hasPermission(user, {
+      permission: PermissionEnum.APPROVE_AND_REJECT_PROPOSALS,
+      scopeId: call.uuid,
+      callOrganizerId: call.manager_uuid,
+    }),
+  );
   const bulkActions = useMemo(
     () =>
       canActOnSelection
         ? makeProposalsBulkActions(call, {
             canAssignReviewers,
+            canExtendDeadlines,
             canExport,
             archived: isCallArchived(call),
           })
         : undefined,
-    [canActOnSelection, call, canAssignReviewers, canExport],
+    [
+      canActOnSelection,
+      call,
+      canAssignReviewers,
+      canExtendDeadlines,
+      canExport,
+    ],
   );
 
   // Written by the server: it holds a column per requested offering component
