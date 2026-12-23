@@ -100,6 +100,48 @@ describe('EditFieldDialog', () => {
     expect(callback).not.toHaveBeenCalled();
   });
 
+  it('says why a changed value is refused before it is sent', async () => {
+    const callback = vi.fn().mockResolvedValue({});
+    renderDialog({
+      scope: { limit: 3 },
+      name: 'limit',
+      callback,
+      fieldComponent: NumberField as any,
+      fieldProps: {
+        validate: (value) =>
+          Number(value) >= 1 ? undefined : 'Enter at least 1.',
+      },
+      showFieldError: true,
+    });
+
+    expect(screen.queryByText('Enter at least 1.')).toBeNull();
+    const input = screen.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '0');
+
+    expect(screen.getByText('Enter at least 1.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /confirm/i })).toBeDisabled();
+  });
+
+  it('leaves the reason to a control that gives it itself', async () => {
+    renderDialog({
+      scope: { limit: 3 },
+      name: 'limit',
+      callback: vi.fn(),
+      fieldComponent: NumberField as any,
+      fieldProps: {
+        validate: (value) =>
+          Number(value) >= 1 ? undefined : 'Enter at least 1.',
+      },
+    });
+
+    const input = screen.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '0');
+
+    expect(screen.queryByText('Enter at least 1.')).toBeNull();
+  });
+
   it('still submits the typed value for a non-empty edit', async () => {
     const callback = vi.fn().mockResolvedValue({});
     renderDialog({

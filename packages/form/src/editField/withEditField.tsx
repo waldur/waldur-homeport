@@ -69,6 +69,11 @@ interface WithEditFieldOptions {
   displayValue?: (value: any, props: any) => ReactNode;
   /** When true, the label also names the control in the edit dialog (e.g. for switches) */
   passLabelToControl?: boolean;
+  /**
+   * When true, the edit dialog writes out why a value is refused: for a
+   * control that only marks itself invalid.
+   */
+  showFieldError?: boolean;
 }
 
 /**
@@ -182,6 +187,7 @@ export function withEditField<P extends object>(
         disabled={disabled}
         dialogDescription={dialogDescription}
         dialogSize={dialogSize}
+        showFieldError={options?.showFieldError}
       />
     );
 

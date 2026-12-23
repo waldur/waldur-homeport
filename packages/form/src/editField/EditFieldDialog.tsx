@@ -82,6 +82,7 @@ export const EditFieldDialog = (props: { resolve: FieldEditButtonProps }) => {
         handleSubmit,
         submitting,
         hasValidationErrors,
+        errors,
         dirty,
         submitError,
         submitErrors,
@@ -118,6 +119,11 @@ export const EditFieldDialog = (props: { resolve: FieldEditButtonProps }) => {
               required={props.resolve.required}
               {...props.resolve.fieldProps}
             />
+            {/* Why the changed value is refused, where the control does not
+                say it itself. */}
+            {props.resolve.showFieldError && dirty && errors?.value && (
+              <FieldError error={errors.value} />
+            )}
             {submitError && !dirtySinceLastSubmit && (
               <>
                 <FieldError error={submitError} />

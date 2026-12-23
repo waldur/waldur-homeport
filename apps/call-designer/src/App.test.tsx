@@ -26,6 +26,7 @@ import {
   proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
   proposalProtectedCallsPartialUpdate,
+  proposalProtectedCallsProposalRolesList,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsStepChecklistsList,
@@ -42,6 +43,7 @@ import { useModal } from 'waldur-ui';
 import { App } from './App';
 import {
   checksHref,
+  evaluatorRolesHref,
   formHref,
   projectDetailsHref,
   replace,
@@ -3415,7 +3417,7 @@ describe('Call designer', () => {
       await screen.findByRole('button', { name: /^Checks/ });
       // Each group's label, then its entries; Checks reads forms and workflow.
       expect(document.body.textContent).toMatch(
-        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
+        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
       );
     });
 
@@ -3425,6 +3427,188 @@ describe('Call designer', () => {
       await userEvent.click(screen.getByRole('button', { name: /^Steps$/ }));
       expect(window.location.pathname).toBe('/workflow/steps/');
       expect(callInUrl()).toBe('autumn');
+    });
+  });
+
+  describe('Evaluator roles', () => {
+    const ROLES = [
+      {
+        uuid: 'rapporteur',
+        name: 'Rapporteur',
+        eligible_from: 'panel:member',
+        min_holders: 2,
+        max_holders: 2,
+        allows_lead: true,
+        eligible_count: null,
+        holders_warning: null,
+      },
+      {
+        uuid: 'spare',
+        name: 'Spare expert',
+        eligible_from: 'any_user',
+        min_holders: 1,
+        max_holders: null,
+        allows_lead: false,
+        eligible_count: null,
+        holders_warning: null,
+      },
+    ];
+
+    beforeEach(() => {
+      // The table reads its rows as the API sends them, headers included.
+      vi.mocked(proposalProtectedCallsProposalRolesList).mockResolvedValue({
+        data: ROLES,
+        response: {
+          headers: new Headers({
+            'content-type': 'application/json',
+            'x-result-count': `${ROLES.length}`,
+          }),
+        },
+      } as any);
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue(
+        page([
+          step('assign', 'Rapporteur assignment', 1, null, {
+            assigns_roles: ['rapporteur'],
+          }),
+          step('report', 'Individual reports', 2, null, {
+            contributor_proposal_role_uuid: 'rapporteur',
+          }),
+          step('old', 'Old consensus', 3, null, {
+            is_enabled: false,
+            completer_proposal_role: 'rapporteur',
+          }),
+        ]),
+      );
+      vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+        data: { uuid: 'autumn', name: 'Autumn call', state: 'draft' },
+      } as any);
+    });
+
+    it('opens from the Workflow group of the menu', async () => {
+      renderApp();
+      await screen.findByText('Form of Autumn call');
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Evaluator roles$/ }),
+      );
+      expect(window.location.pathname).toBe('/workflow/evaluator-roles/');
+      expect(callInUrl()).toBe('autumn');
+    });
+
+    it('names the steps using each role, disabled ones too', async () => {
+      renderAt(evaluatorRolesHref('autumn'));
+      expect(
+        await screen.findByRole('heading', { name: 'Evaluator roles' }),
+      ).toBeTruthy();
+      await screen.findByRole('button', { name: 'Rapporteur assignment' });
+      const usedBy = document.body.textContent;
+      expect(usedBy).toMatch(/Picked in:\s*Rapporteur assignment/);
+      expect(usedBy).toMatch(/Completes:\s*Old consensus\s*Disabled/);
+      expect(usedBy).toMatch(/Contributes to:\s*Individual reports/);
+      expect(screen.getByText('Not used by any enabled step')).toBeTruthy();
+    });
+
+    it('reads the steps again on Refresh', async () => {
+      renderAt(evaluatorRolesHref('autumn'));
+      expect(
+        await screen.findByText('Not used by any enabled step'),
+      ).toBeTruthy();
+      // Another call manager has the step hand its slots to the spare role.
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue(
+        page([
+          step('report', 'Individual reports', 2, null, {
+            contributor_proposal_role_uuid: 'rapporteur',
+            delegable_proposal_role_uuid: 'spare',
+          }),
+        ]),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+      await waitFor(() =>
+        expect(document.body.textContent).toMatch(
+          /Takes handed-over slots in:\s*Individual reports/,
+        ),
+      );
+      expect(screen.queryByText('Not used by any enabled step')).toBeNull();
+    });
+
+    it("opens a step's settings at the setting naming the role", async () => {
+      renderAt(evaluatorRolesHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Individual reports' }),
+      );
+      await waitFor(() => expect(useModal().openDialog).toHaveBeenCalled());
+      const [, options] = vi.mocked(useModal().openDialog).mock.lastCall;
+      expect(options.resolve.step.uuid).toBe('report');
+      expect(options.resolve.initialPage).toBe('participants');
+      expect(options.resolve.initialField).toBe('contributor_source');
+    });
+
+    it('shows how evaluators are picked', async () => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'autumn',
+          name: 'Autumn call',
+          state: 'draft',
+          evaluators_need_availability: true,
+          evaluator_picks_need_approval: false,
+          evaluator_workload_limit: 4,
+        },
+      } as any);
+      renderAt(evaluatorRolesHref('autumn'));
+      expect(await screen.findByText('How evaluators are picked')).toBeTruthy();
+      expect(document.body.textContent).toMatch(
+        /Only available experts.*Yes.*Picks need a call manager's approval.*No.*Workload warning.*After 4 proposals in a round/s,
+      );
+    });
+
+    it('saves an evaluator pick setting', async () => {
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+        data: {},
+      } as any);
+      renderAt(evaluatorRolesHref('autumn'));
+      await userEvent.click(
+        await screen.findByTestId('edit-evaluator_picks_need_approval'),
+      );
+      const [, dialog] = vi.mocked(useModal().openDialog).mock.lastCall as any;
+      await act(() =>
+        dialog.resolve.callback({ evaluator_picks_need_approval: true }),
+      );
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'autumn' },
+        body: { evaluator_picks_need_approval: true },
+      });
+    });
+
+    it('takes a workload warning the call can keep', async () => {
+      renderAt(evaluatorRolesHref('autumn'));
+      await userEvent.click(
+        await screen.findByTestId('edit-evaluator_workload_limit'),
+      );
+      const [, dialog] = vi.mocked(useModal().openDialog).mock.lastCall as any;
+      const { validate } = dialog.resolve.fieldProps;
+      for (const refused of ['0', '2.5', '-1', '32768']) {
+        expect(validate(refused)).toMatch(/whole number from 1 to 32767/);
+      }
+      for (const taken of ['1', '32767', '', null]) {
+        expect(validate(taken)).toBeUndefined();
+      }
+    });
+
+    it('keeps the roles of an archived call read-only', async () => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+        data: { uuid: 'autumn', name: 'Autumn call', state: 'archived' },
+      } as any);
+      renderAt(evaluatorRolesHref('autumn'));
+      await screen.findByText('Rapporteur assignment');
+      expect(
+        screen.queryByRole('button', { name: 'Rapporteur assignment' }),
+      ).toBeNull();
+      const disabled = (element: HTMLElement) =>
+        element.hasAttribute('disabled') ||
+        element.getAttribute('aria-disabled') === 'true';
+      expect(
+        disabled(screen.getByTestId('edit-evaluator_picks_need_approval')),
+      ).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Add' }))).toBe(true);
     });
   });
 

@@ -273,6 +273,12 @@ describe('contributorRole', () => {
     expect(contributorRole('proposal_role:12', roles, 'aaa')?.uuid).toBe('aaa');
   });
 
+  it('finds the role a source picks over the one the step had', () => {
+    expect(contributorRole('proposal_role:bbb', roles, 'aaa')?.uuid).toBe(
+      'bbb',
+    );
+  });
+
   it('finds none for a source other than an evaluator role', () => {
     expect(contributorRole('call_role:reviewer', roles, 'aaa')).toBeUndefined();
   });

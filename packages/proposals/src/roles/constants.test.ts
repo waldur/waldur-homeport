@@ -8,6 +8,7 @@ import {
   holdersLabel,
   isRoleUsed,
   rolesUsedBySteps,
+  stepsUsingRole,
 } from './constants';
 
 describe('evaluator role labels', () => {
@@ -106,9 +107,61 @@ describe('rolesUsedBySteps', () => {
     expect(isRoleUsed(used, orphan)).toBe(false);
   });
 
+  it('counts a role a step hands slots to', () => {
+    const used = rolesUsedBySteps([
+      {
+        is_enabled: true,
+        contributor_proposal_role_uuid: rapporteur.uuid,
+        delegable_proposal_role_uuid: orphan.uuid,
+      },
+    ]);
+    expect(isRoleUsed(used, orphan)).toBe(true);
+  });
+
   it('finds no role used by a call without steps naming one', () => {
     expect(isRoleUsed(rolesUsedBySteps([{ is_enabled: true }]), orphan)).toBe(
       false,
     );
+  });
+});
+
+describe('stepsUsingRole', () => {
+  const step = (uuid: string, order: number, values: object = {}) =>
+    ({ uuid, order, assigns_roles: [], ...values }) as any;
+
+  it('groups the steps naming the role by use, each in workflow order', () => {
+    const steps = [
+      step('report', 3, {
+        contributor_proposal_role_uuid: 'rap-1',
+        completer_proposal_role: 'chair-1',
+        delegable_proposal_role_uuid: 'rap-1',
+      }),
+      step('assign', 1, { assigns_roles: ['chair-1', 'rap-1'] }),
+      step('review', 2, { contributor_proposal_role_uuid: 'rap-1' }),
+    ];
+    expect(
+      stepsUsingRole(steps, { uuid: 'rap-1' }).map(({ field, steps }) => [
+        field,
+        steps.map((s) => s.uuid),
+      ]),
+    ).toEqual([
+      ['assigns_roles', ['assign']],
+      ['contributor_source', ['review', 'report']],
+      ['delegable_to', ['report']],
+    ]);
+  });
+
+  it('counts disabled steps and ignores dashes in uuids', () => {
+    const steps = [
+      step('old', 1, {
+        is_enabled: false,
+        completer_proposal_role: 'aaaa-bbbb',
+      }),
+    ];
+    expect(stepsUsingRole(steps, { uuid: 'aaaabbbb' })).toHaveLength(1);
+  });
+
+  it('is empty for a role no step names', () => {
+    expect(stepsUsingRole([step('x', 1)], { uuid: 'rap-1' })).toEqual([]);
   });
 });

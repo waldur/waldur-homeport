@@ -2,31 +2,29 @@ import { PlusCircleIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
-  CallProposalRole,
-  proposalProtectedCallsProposalRolesPartialUpdate,
-  proposalProtectedCallsProposalRolesSet,
-} from 'waldur-js-client';
-
-import { required } from '@/core/validators';
-import {
   BooleanGroup,
   NumberGroup,
+  required,
   SelectGroup,
   StringGroup,
   SubmitButton,
   TextGroup,
-} from '@/form';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  CallProposalRole,
+  proposalProtectedCallsProposalRolesPartialUpdate,
+  proposalProtectedCallsProposalRolesSet,
+} from 'waldur-js-client';
+import type { ProtectedCall as Call } from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import { CloseDialogButton, ModalDialog } from 'waldur-ui';
 
 import {
   eligibilityLabel,
   PROPOSAL_ROLE_ELIGIBILITY_OPTIONS,
   ProposalRoleEligibility,
-} from '../../proposal-roles/constants';
-import { Call } from '../../types';
+} from './constants';
 
 interface ProposalRoleFormValues {
   name: string;

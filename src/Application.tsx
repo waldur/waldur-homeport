@@ -4,7 +4,7 @@ import { UIRouter, UIView } from '@uirouter/react';
 import { FunctionComponent, Suspense } from 'react';
 import { Provider } from 'react-redux';
 
-import { setMatrixChatCheck } from 'waldur-proposals';
+import { setEvaluatorRolesHref, setMatrixChatCheck } from 'waldur-proposals';
 import { ReauthenticationRoot } from 'waldur-shell';
 import { LinkProvider } from 'waldur-ui';
 
@@ -39,6 +39,13 @@ import { ThemeProvider } from './theme/ThemeProvider';
 // The workflow step settings (waldur-proposals) offer chat by the portal's
 // own switches.
 setMatrixChatCheck(isMatrixChatEnabled);
+// Their evaluator role fields link to the call's Evaluator roles tab.
+setEvaluatorRolesHref((callUuid) =>
+  router.stateService.href('protected-call.main', {
+    call_uuid: callUuid,
+    tab: 'evaluator-roles',
+  }),
+);
 
 states.forEach((state) => router.stateRegistry.register(state));
 

@@ -1,7 +1,6 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { CallProposalRolesSection } from './CallProposalRolesSection';
 
@@ -38,7 +37,7 @@ vi.mock('waldur-table/src/useTable', () => ({
   useTable: () => ({ fetch: vi.fn() }),
 }));
 
-vi.mock('@/table/Table', () => ({
+vi.mock('waldur-table/src/BaseTable', () => ({
   default: ({ columns, rowActions, title }) => (
     <>
       <h2>{title}</h2>
@@ -109,5 +108,10 @@ describe('CallProposalRolesSection', () => {
     expect(screen.getByTestId('row-external')).not.toHaveTextContent(
       'The call has',
     );
+  });
+
+  it('names the steps using a role only when asked to', () => {
+    renderWithProviders(<CallProposalRolesSection call={call} />);
+    expect(screen.queryByText('Used by')).toBeNull();
   });
 });

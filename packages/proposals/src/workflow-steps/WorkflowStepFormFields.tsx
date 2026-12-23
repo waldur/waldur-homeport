@@ -16,6 +16,10 @@ import { CallWorkflowStep, StepKind } from 'waldur-js-client';
 import { AlertItem } from 'waldur-ui';
 
 import { formUseOptions } from '../callForms/formUse';
+import {
+  EvaluatorRolesLink,
+  hasEvaluatorRolesLink,
+} from '../roles/EvaluatorRolesLink';
 import { useCallProposalRoles } from '../roles/queries';
 import { getAllocationTimeOptions } from '../workflow/constants';
 import {
@@ -276,8 +280,11 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
     callUuid,
     has('assigns_roles') ||
       completedByRole ||
+      show('contributor_source') ||
       contributedByRole ||
       delegationShown,
+    // Roles added in the tab the link opens show up on coming back.
+    hasEvaluatorRolesLink(),
   );
   // Only a role with a lead can leave the step to its lead alone.
   const leadOnlyAvailable = Boolean(
@@ -376,22 +383,44 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
   );
 
   const contributorSourceOptions = useMemo(() => {
-    const options = CONTRIBUTOR_SOURCE_OPTIONS.map((value) => ({
-      value,
-      label: contributorSourceLabel(value),
-    }));
-    // A source set elsewhere (an evaluator role) is kept selectable.
+    const options: Array<{ value: string; label: string }> =
+      CONTRIBUTOR_SOURCE_OPTIONS.map((value) => ({
+        value,
+        label: contributorSourceLabel(value),
+      }));
+    // The holders of each evaluator role; the step's own keeps the value it
+    // is saved with, which may name the role by its id.
+    const current = contributorRole(
+      values.contributor_source,
+      proposalRoles,
+      step?.contributor_proposal_role_uuid,
+    );
+    for (const role of proposalRoles ?? []) {
+      options.push({
+        value:
+          current?.uuid === role.uuid
+            ? values.contributor_source
+            : `proposal_role:${role.uuid}`,
+        label: translate('Holders of {role}', { role: role.name }),
+      });
+    }
+    // A source the list does not name, as before the roles are read, stays
+    // selectable.
     if (
       values.contributor_source &&
       !options.some((option) => option.value === values.contributor_source)
     ) {
       options.push({
-        value: values.contributor_source as any,
+        value: values.contributor_source,
         label: contributorSourceLabel(values.contributor_source),
       });
     }
     return options;
-  }, [values.contributor_source]);
+  }, [
+    values.contributor_source,
+    proposalRoles,
+    step?.contributor_proposal_role_uuid,
+  ]);
 
   const automaticDecisionGuardChoices = useMemo(
     () =>
@@ -581,9 +610,14 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           <SelectGroup
             name="completer_proposal_role"
             label={translate('Evaluator role')}
-            description={translate(
-              'The holders of this role on each proposal complete the step.',
-            )}
+            description={
+              <>
+                {translate(
+                  'The holders of this role on each proposal complete the step.',
+                )}{' '}
+                <EvaluatorRolesLink callUuid={callUuid} />
+              </>
+            }
             required={true}
             options={proposalRoleOptions}
             simpleValue={true}
@@ -600,18 +634,21 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           <SelectGroup
             name="assigns_roles"
             label={translate('Assigns roles')}
-            description={translate(
-              'The evaluator roles whose holders are picked in this step, such as a lead and a second rapporteur. It cannot complete until each role has the holders it requires.',
-            )}
+            description={
+              <>
+                {translate(
+                  'The evaluator roles whose holders are picked in this step, such as a lead and a second rapporteur. It cannot complete until each role has the holders it requires.',
+                )}{' '}
+                <EvaluatorRolesLink callUuid={callUuid} />
+              </>
+            }
             options={proposalRoleOptions}
             simpleValue={true}
             isMulti={true}
             isClearable={true}
             placeholder={translate('Select...')}
             noOptionsMessage={() =>
-              translate(
-                'The call has no evaluator roles yet. Add them under Configuration, Evaluator roles.',
-              )
+              translate('The call has no evaluator roles yet.')
             }
           />
         )}
@@ -620,9 +657,14 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           <SelectGroup
             name="contributor_source"
             label={translate('Contributors')}
-            description={translate(
-              'Who contributes to the step, each with a contribution and a form of their own.',
-            )}
+            description={
+              <>
+                {translate(
+                  'Who contributes to the step, each with a contribution and a form of their own.',
+                )}{' '}
+                <EvaluatorRolesLink callUuid={callUuid} />
+              </>
+            }
             options={contributorSourceOptions}
             simpleValue={true}
             isClearable={false}
