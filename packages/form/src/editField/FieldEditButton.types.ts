@@ -25,4 +25,9 @@ export interface FieldEditButtonProps extends Partial<
   dialogDescription?: React.ReactNode;
   /** The edit dialog's size; the modal's default when left out. */
   dialogSize?: ModalSize;
+  /**
+   * The dialog writes out why the value is refused, for a control that only
+   * marks itself invalid. One that explains its own errors leaves it off.
+   */
+  showFieldError?: boolean;
 }

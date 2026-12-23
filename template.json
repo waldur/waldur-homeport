@@ -1516,6 +1516,11 @@
       "feature_area": "offering-users"
     }
   },
+  "A pick made by anyone but a call manager, such as the panel chair in an assignment step, stays proposed until a call manager approves it, and the person has no access to the proposal until then. A rejected pick goes back to whoever made it, with the reason.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "A potential conflict of interest was detected for this proposal. It may be blocked from assignment.": {
     "context": {
       "feature_area": "review"
@@ -1639,6 +1644,11 @@
   "A reviewer who declined the invitation is not invited again.": {
     "context": {
       "feature_area": "reviewer-suggestions"
+    }
+  },
+  "A role held by members of the proposal's panel, such as a rapporteur, goes only to members available for the proposal's round: as the call managers decided, or else as the expert answered. A member who has not answered is not available.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "A rule that does not create a project must grant an organization role.": {},
@@ -3706,7 +3716,7 @@
   },
   "Add evaluator role": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Add expert contract": {
@@ -5205,6 +5215,16 @@
       "feature_area": "tos"
     }
   },
+  "After {count} proposals in a round": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
   "After: {point}": {
     "context": {
       "variables": {
@@ -6652,7 +6672,7 @@
   },
   "An assignment step for the role completes once this many are assigned.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "An earlier step that can reject the proposal": {
@@ -7211,7 +7231,7 @@
   },
   "Any user": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Any — a resource may move to any release": {
@@ -13848,7 +13868,7 @@
   },
   "Call managers of the call": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Call managers oversee every step of their call.": {},
@@ -17656,6 +17676,11 @@
       "feature_area": "lifecycle"
     }
   },
+  "Completes:": {
+    "context": {
+      "feature_area": "roles"
+    }
+  },
   "Completing evaluator role": {},
   "Completing now leaves a later step short": {
     "context": {
@@ -18516,7 +18541,7 @@
   },
   "Confirmed by declaration": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Confirmed dependency": {
@@ -19304,6 +19329,11 @@
     }
   },
   "Contributes": {},
+  "Contributes to:": {
+    "context": {
+      "feature_area": "roles"
+    }
+  },
   "Contribution": {
     "context": {
       "primary_ui_type": "title",
@@ -24590,7 +24620,7 @@
   "Delete evaluator role": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Delete event subscription": {
@@ -25096,7 +25126,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Delete the template {name}? Infosystems started from it keep their components.": {
@@ -27901,7 +27931,7 @@
   },
   "Edit evaluator role": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Edit event subscription": {
@@ -29944,6 +29974,7 @@
   },
   "Enter a valid phone number: 8 to 15 digits including the country code.": {},
   "Enter a value besides the prefix and suffix.": {},
+  "Enter a whole number from 1 to 32767, or leave it empty.": {},
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
   "Enter a whole number of days.": {},
@@ -36755,7 +36786,7 @@
   },
   "Has a lead": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Has a value": {
@@ -37364,7 +37395,7 @@
   "Holders per proposal": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Holds": {
@@ -37572,6 +37603,11 @@
       "feature_area": "invitations"
     }
   },
+  "How evaluators are picked": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "How far apart its scores lie": {
     "context": {
       "primary_ui_type": "label",
@@ -37699,6 +37735,11 @@
   "How many proposals an applicant may have under evaluation or running as a project, across all calls of this organization, before they may submit another. Leave empty for no limit.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "How many proposals of one round an expert may hold an evaluator role on before the picker warns about their workload. Nothing is refused. Leave empty for no warning.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "How many proposals will I need to review?": {
@@ -45203,6 +45244,7 @@
       "feature_area": "integration"
     }
   },
+  "Manage evaluator roles": {},
   "Manage gateway for openstack router": {
     "context": {
       "primary_ui_type": "label",
@@ -46477,7 +46519,7 @@
   },
   "Maximum holders": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Maximum length of auto-generated resource slugs derived from the resource name, overriding the default of 10 characters (up to 40). Ignored when a resource slug template is set.": {
@@ -46917,7 +46959,7 @@
   },
   "Members of the proposal's panel": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Members only": {
@@ -50931,7 +50973,7 @@
   },
   "No enabled step assigns this role or is worked on by its holders, so proposals do not ask for them. Name it in a step, or delete it.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "No end date": {
@@ -52438,7 +52480,7 @@
   "No reviewer has been invited or assigned yet.": {},
   "No reviewer has submitted a review of this proposal yet.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "No reviewer profile found.": {
@@ -53061,6 +53103,11 @@
   "No volume availability zones found.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "No warning": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "No warnings.": {
@@ -54283,7 +54330,7 @@
   },
   "Not used by any enabled step": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.": {},
@@ -56468,7 +56515,7 @@
   },
   "One holder is marked as the lead, for example the rapporteur who writes the consolidated report.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "One month: {month} only.": {
@@ -56693,6 +56740,11 @@
     }
   },
   "Only affects development and testing.": {},
+  "Only available experts": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Only canceled invitations can be deleted.": {
     "context": {
       "feature_area": "invitations"
@@ -60089,7 +60141,7 @@
   },
   "Panel members of the call": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Panel members read": {
@@ -61053,7 +61105,7 @@
   },
   "People who hold the role evaluate a proposal, for example as its lead or second rapporteur. They are not part of the applicant team.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "People who muted this chat won't be notified.": {},
@@ -61118,7 +61170,7 @@
   },
   "Per proposal. Leave empty for no limit.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Per resource": {
@@ -61876,6 +61928,11 @@
       "feature_area": "expert"
     }
   },
+  "Picked in:": {
+    "context": {
+      "feature_area": "roles"
+    }
+  },
   "Picked up column {title}. Use arrow keys to reorder, space to drop.": {
     "context": {
       "variables": {
@@ -61893,6 +61950,11 @@
           "type": "unknown"
         }
       },
+      "feature_area": "call-designer"
+    }
+  },
+  "Picks need a call manager's approval": {
+    "context": {
       "feature_area": "call-designer"
     }
   },
@@ -71353,7 +71415,7 @@
   },
   "Required holders": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Required nationalities": {
@@ -73827,7 +73889,7 @@
   },
   "Reviewers of the call": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Reviewers score from: {scores}": {
@@ -73844,7 +73906,7 @@
   "Reviewers who score below this for a proposal (0-1; 0.1 is 10%) are neither suggested nor assigned to it": {},
   "Reviewers who submitted a review of the proposal": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Reviewers you suggest for this proposal. The call manager may invite them to the reviewer pool; the applicant does not see them.": {
@@ -82210,7 +82272,7 @@
   "Staffing": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Stage": {
@@ -84829,6 +84891,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Takes handed-over slots in:": {
+    "context": {
+      "feature_area": "roles"
+    }
+  },
   "Taking a snapshot": {},
   "Taking longer than usual. The server may be busy.": {
     "context": {
@@ -86403,7 +86470,7 @@
   },
   "The call has no call managers — add them in the Team tab.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The call has no enabled step.": {
@@ -86412,11 +86479,6 @@
     }
   },
   "The call has no evaluator roles yet.": {
-    "context": {
-      "feature_area": "workflow-steps"
-    }
-  },
-  "The call has no evaluator roles yet. Add them under Configuration, Evaluator roles.": {
     "context": {
       "feature_area": "workflow-steps"
     }
@@ -86430,7 +86492,7 @@
   "The call has no panel members yet.": {},
   "The call has no panel members — add them in the Team tab.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The call has no panels yet.": {
@@ -86440,7 +86502,7 @@
   },
   "The call has no reviewers — add them in the Team tab.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The call has no role for its panels' members to hold.": {
@@ -86662,7 +86724,7 @@
   "The category has no components: use the offering component types, such as cores, ram, storage.": {},
   "The chair of the proposal's panel": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The change affects all offering connected to this cluster:": {
@@ -87593,19 +87655,19 @@
   "The evaluator role has been added.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The evaluator role has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The evaluator role has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The evaluator roles whose holders are picked in this step, such as a lead and a second rapporteur. It cannot complete until each role has the holders it requires.": {
@@ -89799,7 +89861,7 @@
   },
   "The proposal's panel has nobody able to take this role — check the proposal's panel and that panel's members in the Panels tab.": {
     "context": {
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "The proposals have been moved on.": {
@@ -90316,6 +90378,16 @@
   "The role's lead alone gets a contribution, such as a consolidated report; the other holders read the step's inputs but write nothing here. When the role also completes the step, only its lead completes it. Changing the lead moves the contribution, and the step waits while the role has no lead.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The roles people hold on each proposal to {call}, such as a rapporteur or a panel chair. Steps assign them, are completed by their holders or take contributions from them.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "The room is still being processed. Retry becomes available once the operation appears stalled.": {
@@ -96507,7 +96579,7 @@
   "Unable to add the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Unable to add the offering to the group.": {
@@ -98132,7 +98204,7 @@
   "Unable to delete the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Unable to delete the file.": {
@@ -102412,6 +102484,12 @@
       "feature_area": "call-templates"
     }
   },
+  "Unable to update the call.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-designer"
+    }
+  },
   "Unable to update the configurations.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -102433,7 +102511,7 @@
   "Unable to update the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Unable to update the event subscription.": {
@@ -104869,7 +104947,7 @@
   "Used by": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "settings"
+      "feature_area": "roles"
     }
   },
   "Used by one resource": {
@@ -109237,7 +109315,7 @@
   "Who may hold it": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "Who may mark the step done. Without one, the infosystem managers.": {
@@ -110009,6 +110087,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "cluster"
+    }
+  },
+  "Workload warning": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Workloads": {
@@ -118404,7 +118487,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal-roles"
+      "feature_area": "roles"
     }
   },
   "{count} member": {

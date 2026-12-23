@@ -6,10 +6,12 @@ import {
   ListChecksIcon,
   LockIcon,
   TreeStructureIcon,
+  UserListIcon,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, ScopeSwitcher } from 'waldur-layout';
+import { setEvaluatorRolesHref } from 'waldur-proposals';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
   LinkProvider,
@@ -21,6 +23,7 @@ import {
 import { callManageUrl, portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
 import { ChecksPage } from './pages/ChecksPage';
+import { EvaluatorRolesPage } from './pages/EvaluatorRolesPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { StepFormsPage } from './pages/StepFormsPage';
 import { StepsPage } from './pages/StepsPage';
@@ -35,6 +38,7 @@ import {
 } from './queries';
 import {
   checksHref,
+  evaluatorRolesHref,
   formHref,
   leaveTo,
   projectDetailsHref,
@@ -47,6 +51,9 @@ import {
   workflowStepsHref,
 } from './router';
 import { useMatrixChatCheck } from './stepConfig';
+
+// The step settings link to the roles' page here.
+setEvaluatorRolesHref(evaluatorRolesHref);
 
 const NoCalls = () => (
   <NoResult
@@ -261,6 +268,17 @@ export const App = () => {
                   )
                 }
               />
+              <SidebarNavItem
+                icon={<UserListIcon size={20} weight="bold" />}
+                label={translate('Evaluator roles')}
+                active={route.page === 'evaluator-roles'}
+                onClick={() =>
+                  openPage(
+                    evaluatorRolesHref(callUuid),
+                    route.page === 'evaluator-roles',
+                  )
+                }
+              />
             </SidebarSection>
             {call && (
               // The checks read the forms and the workflow alike.
@@ -334,6 +352,8 @@ export const App = () => {
                 <ProjectDetailsPage key={call.uuid} call={call} />
               ) : route.page === 'workflow-steps' ? (
                 <StepsPage key={call.uuid} call={call} />
+              ) : route.page === 'evaluator-roles' ? (
+                <EvaluatorRolesPage key={call.uuid} call={call} />
               ) : route.page === 'checks' ? (
                 <ChecksPage key={call.uuid} call={call} />
               ) : (

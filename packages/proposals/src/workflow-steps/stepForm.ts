@@ -295,8 +295,13 @@ export const contributorRole = <T extends { uuid: string }>(
 ): T | undefined => {
   if (!(source ?? '').startsWith('proposal_role:')) return undefined;
   const ref = (source ?? '').slice('proposal_role:'.length).replace(/-/g, '');
-  return (roles ?? []).find(
-    (role) => role.uuid === ref || (!!roleUuid && role.uuid === roleUuid),
+  const byUuid = (roles ?? []).find((role) => role.uuid === ref);
+  // An id is the step's own role: the list has uuids only.
+  return (
+    byUuid ??
+    (/^\d+$/.test(ref) && roleUuid
+      ? (roles ?? []).find((role) => role.uuid === roleUuid)
+      : undefined)
   );
 };
 

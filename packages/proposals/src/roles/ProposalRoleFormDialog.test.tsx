@@ -1,3 +1,5 @@
+import { renderWithProviders } from '@/test/harness';
+import { openAndSelectOption } from '@/test/select';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,9 +7,6 @@ import {
   proposalProtectedCallsProposalRolesPartialUpdate,
   proposalProtectedCallsProposalRolesSet,
 } from 'waldur-js-client';
-
-import { renderWithProviders } from '@/test/harness';
-import { openAndSelectOption } from '@/test/select';
 
 import { ProposalRoleFormDialog } from './ProposalRoleFormDialog';
 

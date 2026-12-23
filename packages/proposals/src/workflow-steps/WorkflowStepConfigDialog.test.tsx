@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  proposalProtectedCallsProposalRolesList,
   proposalProtectedCallsStepChecklistsList,
   proposalProtectedCallsWorkflowStepKindsList,
   proposalProtectedCallsWorkflowStepsList,
@@ -572,6 +573,72 @@ describe('WorkflowStepConfigDialog', () => {
       expect(
         proposalProtectedCallsWorkflowStepsPartialUpdate,
       ).toHaveBeenCalled(),
+    );
+  });
+
+  it('puts the cursor in a multiple select it is asked to show', async () => {
+    vi.mocked(proposalProtectedCallsProposalRolesList).mockResolvedValue({
+      data: [{ uuid: 'rapporteur', name: 'Rapporteur' }],
+    } as any);
+    renderWithProviders(
+      <WorkflowStepConfigDialog
+        resolve={{
+          call,
+          step: {
+            ...assessment,
+            uuid: 'assign-uuid',
+            kind: 'assignment',
+            name: 'Rapporteur assignment',
+            outcome_set: 'done',
+            completer: 'call_manager',
+            assigns_roles: ['rapporteur'],
+          },
+          initialPage: 'participants',
+          initialField: 'assigns_roles',
+        }}
+      />,
+    );
+    const field = await screen.findByRole('combobox', {
+      name: /Assigns roles/,
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+  });
+
+  it('names the role whose holders contribute, and offers the others', async () => {
+    vi.mocked(proposalProtectedCallsProposalRolesList).mockResolvedValue({
+      data: [
+        { uuid: 'rapporteur', name: 'Rapporteur' },
+        { uuid: 'chair', name: 'Panel chair' },
+      ],
+    } as any);
+    const user = userEvent.setup();
+    renderWithProviders(
+      <WorkflowStepConfigDialog
+        resolve={{
+          call,
+          step: {
+            ...assessment,
+            contributor_source: 'proposal_role:12',
+            contributor_proposal_role_uuid: 'rapporteur',
+            min_contributions: 1,
+          },
+          initialPage: 'participants',
+        }}
+      />,
+    );
+    expect(await screen.findByText('Holders of Rapporteur')).toBeVisible();
+    await openAndSelectOption(user, /^Contributors/, 'Holders of Panel chair');
+    await save(user);
+    await waitFor(() =>
+      expect(
+        proposalProtectedCallsWorkflowStepsPartialUpdate,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            contributor_source: 'proposal_role:chair',
+          }),
+        }),
+      ),
     );
   });
 

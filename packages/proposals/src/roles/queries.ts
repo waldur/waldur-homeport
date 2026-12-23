@@ -12,8 +12,16 @@ import {
 const callProposalRolesKey = (callUuid: string) =>
   ['callProposalRoles', callUuid] as const;
 
-/** The evaluator roles a call gives on its proposals. */
-export const useCallProposalRoles = (callUuid: string, enabled = true) =>
+/**
+ * The evaluator roles a call gives on its proposals. `refetchOnWindowFocus`
+ * reads them again on coming back to the page, as after adding one in
+ * another tab.
+ */
+export const useCallProposalRoles = (
+  callUuid: string,
+  enabled = true,
+  refetchOnWindowFocus = false,
+) =>
   useQuery<CallProposalRole[]>({
     queryKey: callProposalRolesKey(callUuid),
     queryFn: () =>
@@ -21,7 +29,7 @@ export const useCallProposalRoles = (callUuid: string, enabled = true) =>
         path: { uuid: callUuid },
       }).then((response) => response.data ?? []),
     enabled: Boolean(callUuid) && enabled,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus,
     retry: false,
     // Readable by those who manage the call only. Anyone else asking is
     // answered 404, which must not take them off the page they are on.

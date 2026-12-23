@@ -93,13 +93,17 @@ const useFocusField = (field: string | undefined) => {
         `.step-form-dialog-body [name="${name}"]`,
       );
       if (!target) return;
-      const control = target.matches(
-        'input:not([type="hidden"]), select, textarea',
-      )
+      const input = 'input:not([type="hidden"]), select, textarea';
+      const parent = target.parentElement;
+      // A select keeps its value in a hidden input beside its control, a
+      // multiple select one wrapper further in; a switch is a button.
+      const control = target.matches(input)
         ? target
-        : target.parentElement?.querySelector<HTMLElement>(
-            'input:not([type="hidden"]), select, textarea, button',
-          );
+        : (parent?.querySelector<HTMLElement>(input) ??
+          parent?.parentElement?.querySelector<HTMLElement>(
+            'input[role="combobox"]',
+          ) ??
+          parent?.querySelector<HTMLElement>('button'));
       (control ?? target).scrollIntoView?.({ block: 'center' });
       (control ?? target).focus?.();
     }, 0);
