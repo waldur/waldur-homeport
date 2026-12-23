@@ -36,6 +36,7 @@ export {
 } from './validators';
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
+export { ConfirmationField } from './questions/ConfirmationField';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
 export { AnswerComponentsContext } from './questions/answerComponents';
 export type { AnswerComponents } from './questions/answerComponents';

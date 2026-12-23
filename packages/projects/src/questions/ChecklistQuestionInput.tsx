@@ -184,7 +184,11 @@ export const ChecklistQuestionInput: FC<{
 
   return (
     <AnswerComponentsContext.Provider value={answerComponents}>
-      <FormGroup label={question.description} required={question.required}>
+      <FormGroup
+        // A confirmation's statement stands beside its box, as its label.
+        label={type === 'confirmation' ? undefined : question.description}
+        required={question.required}
+      >
         {Boolean(question.dependencies_info) && (
           <QuestionDependencyHint
             dependencyInfo={question.dependencies_info as any}
@@ -227,6 +231,9 @@ export const ChecklistQuestionInput: FC<{
               disabled={disabled}
               {...(type === 'boolean' ? BOOLEAN_PROPS : {})}
               {...(type === 'country' ? { isDisabled: disabled } : {})}
+              {...(type === 'confirmation'
+                ? { label: question.description }
+                : {})}
             />
           </AnswerErrorIdContext.Provider>
         )}

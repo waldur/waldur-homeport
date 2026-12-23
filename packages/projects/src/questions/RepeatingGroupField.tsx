@@ -488,6 +488,7 @@ const getColumns = (
  */
 const SELF_LABELLED_TYPES = new Set([
   'boolean',
+  'confirmation',
   'likert',
   'file',
   'multiple_files',

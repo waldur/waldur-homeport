@@ -40926,6 +40926,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Is ticked": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Israel": {},
   "Issue": {
     "context": {

@@ -34,7 +34,18 @@ const mockQuestions = [
   },
 ] as unknown as QuestionAdmin[];
 
-const renderComponent = (initialValues = {}, onSubmit = vi.fn()) => {
+const confirmation = {
+  url: '/api/marketplace-checklists-questions/4/',
+  uuid: 'uuid4',
+  description: 'I have read the terms',
+  question_type: 'confirmation',
+} as unknown as QuestionAdmin;
+
+const renderComponent = (
+  initialValues = {},
+  onSubmit = vi.fn(),
+  questions = mockQuestions,
+) => {
   return render(
     <Form
       onSubmit={onSubmit}
@@ -45,7 +56,7 @@ const renderComponent = (initialValues = {}, onSubmit = vi.fn()) => {
           <FieldArray
             name="conditions"
             component={FieldsListGroup}
-            questions={mockQuestions}
+            questions={questions}
           />
           <button type="submit">Save</button>
         </form>
@@ -142,6 +153,24 @@ describe('FieldsListGroup', () => {
     expect(
       screen.getByRole('button', { name: /Add condition/i }),
     ).toBeEnabled();
+  });
+
+  it('only asks of a confirmation whether it is ticked', async () => {
+    const onSubmit = vi.fn();
+    renderComponent({ conditions: [{}] }, onSubmit, [confirmation]);
+
+    await userEvent.click(screen.getByLabelText(/Depends on question/i));
+    await userEvent.click(await screen.findByText('I have read the terms'));
+
+    expect(screen.getByText('Is ticked')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Value/i)).not.toBeInTheDocument();
+    expect(await submittedConditions(onSubmit)).toEqual([
+      {
+        depends_on_question: '/api/marketplace-checklists-questions/4/',
+        operator: 'equals',
+        required_answer_value: true,
+      },
+    ]);
   });
 
   it('filters out already selected questions from options in subsequent rows', async () => {

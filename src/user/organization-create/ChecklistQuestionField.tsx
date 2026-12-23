@@ -7,6 +7,7 @@ import {
 } from 'waldur-form';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
+  ConfirmationField,
   getVisibleQuestions,
   useQuestionNumberValidator,
 } from 'waldur-projects';
@@ -182,6 +183,32 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
             ) : undefined
           }
         />
+      );
+
+    case 'confirmation':
+      return (
+        <Field
+          key={question.uuid}
+          name={commonProps.name}
+          validate={isRequired ? (value) => required(value || null) : undefined}
+        >
+          {({ input, meta }) => (
+            <FormGroup
+              meta={meta}
+              description={
+                question.user_guidance ? (
+                  <GuidanceText text={question.user_guidance} />
+                ) : undefined
+              }
+            >
+              <ConfirmationField
+                input={input}
+                label={question.description}
+                required={isRequired}
+              />
+            </FormGroup>
+          )}
+        </Field>
       );
 
     case 'email':

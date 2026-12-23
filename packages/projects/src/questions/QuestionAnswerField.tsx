@@ -24,6 +24,7 @@ import { composeValidators } from '../validators';
 
 import { AnswerComponentsContext } from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
+import { ConfirmationField } from './ConfirmationField';
 import { LikertField } from './LikertField';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
@@ -57,6 +58,7 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   text_input: StringField,
   text_area: TextField,
   boolean: SwitchField,
+  confirmation: ConfirmationField as ComponentType,
   number: NumberField,
   date: DateField,
   datetime: DateTimeField,
@@ -131,7 +133,12 @@ export const QuestionAnswerField = ({
   const formComponents = useContext(AnswerComponentsContext);
 
   const validators = [];
-  if (question.required && validateRequired) validators.push(required);
+  if (question.required && validateRequired) {
+    // An unticked confirmation is no answer, while a boolean's "No" is one.
+    validators.push(
+      type === 'confirmation' ? (value) => required(value || null) : required,
+    );
+  }
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
   if (type === 'phone_number') validators.push(internationalPhoneNumber);
   const maxSelections = getMaxSelections(question);
@@ -239,6 +246,9 @@ export const QuestionAnswerField = ({
             min: ratingScale(question).min ?? undefined,
             max: ratingScale(question).max ?? undefined,
           }
+        : {})}
+      {...(type === 'confirmation'
+        ? { required: question.required, 'aria-label': question.description }
         : {})}
       {...(type === 'year'
         ? {

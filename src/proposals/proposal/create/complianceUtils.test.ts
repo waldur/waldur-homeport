@@ -51,6 +51,13 @@ describe('isComplianceQuestionAnswered', () => {
     expect(isComplianceQuestionAnswered(question, ['a', 'b'])).toBe(true);
   });
 
+  it('counts a confirmation as answered only when ticked', () => {
+    const question = { question_type: 'confirmation' };
+    expect(isComplianceQuestionAnswered(question, true)).toBe(true);
+    expect(isComplianceQuestionAnswered(question, false)).toBe(false);
+    expect(isComplianceQuestionAnswered(question, undefined)).toBe(false);
+  });
+
   it('counts multiple files below their minimum as unanswered', () => {
     const question = { question_type: 'multiple_files', min_files_count: 2 };
     expect(
