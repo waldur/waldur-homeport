@@ -9,6 +9,7 @@ import { translate } from '@/i18n';
 // step forms share; the portal's imports of them stay as they were.
 export {
   answerErrors,
+  clearedFillIns,
   complianceFieldName,
   complianceQuestionAnchorId,
   extractComplianceAnswers,

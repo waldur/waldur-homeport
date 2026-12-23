@@ -23,6 +23,7 @@ import {
   useChecklistQuestions,
 } from './QuestionGroupFields';
 import { QuestionLikertFields } from './QuestionLikertFields';
+import { QuestionPrefillField } from './QuestionPrefillField';
 import { QuestionRichTextFields } from './QuestionRichTextFields';
 import {
   QuestionSelectionFields,
@@ -36,6 +37,7 @@ import {
   isCallFormChecklistType,
   isDisplayOnlyQuestionType,
   isQuestionFileType,
+  PREFILL_QUESTION_TYPES,
   getQuestionTypeOptions,
   RANGE_QUESTION_TYPES,
   REPEATING_GROUP_CHILD_TYPES,
@@ -395,19 +397,42 @@ export const QuestionGeneralForm = ({
           space={4}
         />
       )}
-      {ownAnswer && AUTOFILL_QUESTION_TYPES.includes(values.question_type) && (
-        <SelectGroup
-          name="autofill_source"
-          options={getAutofillSourceOptions()}
-          simpleValue
-          placeholder={translate('None')}
-          label={translate('Fill in from profile')}
-          description={translate(
-            'An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.',
-          )}
-          space={4}
-        />
-      )}
+      {/* Filled in from the profile or from a step, not both. One left from
+          before a change of type, which the new type cannot have, is not
+          saved and does not count. */}
+      {ownAnswer &&
+        !(
+          values.prefill_from &&
+          PREFILL_QUESTION_TYPES.includes(values.question_type)
+        ) &&
+        AUTOFILL_QUESTION_TYPES.includes(values.question_type) && (
+          <SelectGroup
+            name="autofill_source"
+            options={getAutofillSourceOptions()}
+            simpleValue
+            placeholder={translate('None')}
+            label={translate('Fill in from profile')}
+            description={translate(
+              'An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.',
+            )}
+            space={4}
+          />
+        )}
+      {ownAnswer &&
+        !isSum &&
+        !(
+          values.autofill_source &&
+          AUTOFILL_QUESTION_TYPES.includes(values.question_type)
+        ) &&
+        PREFILL_QUESTION_TYPES.includes(values.question_type) && (
+          <QuestionPrefillField
+            values={values}
+            hidden={
+              Boolean(hidingOffered && values.hidden_from_applicant) ||
+              hiddenWithSection
+            }
+          />
+        )}
       {isOnboardingCustomer && (
         <StringGroup
           name="maps_to_customer_field"

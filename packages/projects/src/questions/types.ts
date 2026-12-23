@@ -54,6 +54,9 @@ export interface ChecklistQuestionForm {
     depends_on_question: string;
     operator: ChecklistOperators;
     required_answer_value: unknown;
+    // The stored condition's question, by name: it may be of a form the
+    // editor does not list.
+    depends_on_question_name?: string;
   }>;
   dependency_logic_operator: DependencyLogicOperatorEnum;
   review_answer_value?: string;
@@ -86,6 +89,8 @@ export interface ChecklistQuestionForm {
   export_alias?: string;
   // The profile field the answer form fills the answer in from
   autofill_source?: AutofillSourceEnum | null;
+  // The question of an earlier step's form whose answer it starts from
+  prefill_from?: string | null;
   // Its answers, or those of the section's questions, stay with the call team
   hidden_from_applicant?: boolean;
   min_items?: string;

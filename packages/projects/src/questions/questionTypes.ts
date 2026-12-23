@@ -35,6 +35,32 @@ export const AUTOFILL_QUESTION_TYPES: QuestionTypeEnum[] = [
   'phone_number',
 ];
 
+// The types that may start from an earlier step's answer, as the server
+// allows: a file belongs to the form it was uploaded to, and a repeating
+// group's rows name the questions of their own form.
+export const PREFILL_QUESTION_TYPES: QuestionTypeEnum[] = [
+  'boolean',
+  'single_select',
+  'multi_select',
+  'text_input',
+  'text_area',
+  'rich_text',
+  'number',
+  'rating',
+  'likert',
+  'year',
+  'date',
+  'url',
+  'email',
+];
+
+/** Whether an answer to a question of type `source` can start one of `type`:
+ * numbers and ratings hold the same values. */
+export const canPrefill = (type: string, source: string) =>
+  PREFILL_QUESTION_TYPES.some((item) => item === type) &&
+  (type === source ||
+    [type, source].every((item) => ['number', 'rating'].includes(item)));
+
 /** The profile fields a question's answer may be filled in from. */
 export const getAutofillSourceOptions = (): Array<{
   value: AutofillSourceEnum;

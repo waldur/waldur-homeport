@@ -13,6 +13,7 @@ import {
 import { AlertItem, BaseButton, cn, NoResult } from 'waldur-ui';
 
 import {
+  dependsOnEarlierAnswer,
   PreviewQuestion,
   previewFieldName,
   previewRoot,
@@ -56,6 +57,16 @@ const PreviewBody = ({
           title={translate('Hidden for these answers')}
           body={translate(
             'Applicants see it once the answers below meet its conditions.',
+          )}
+        />
+      )}
+      {root && dependsOnEarlierAnswer(root) && (
+        <AlertItem
+          variant="info"
+          className="mb-4"
+          title={translate('Depends on an earlier step')}
+          body={translate(
+            'An answer given in another form decides whether this shows. The preview takes that condition as met.',
           )}
         />
       )}

@@ -1,7 +1,10 @@
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { proposalProposalsCompleteWorkflowStep } from 'waldur-js-client';
+import {
+  proposalProposalsCompleteWorkflowStep,
+  proposalProposalsStepChecklistRetrieve,
+} from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
@@ -50,6 +53,80 @@ describe('CompleteWorkflowStepDialog', () => {
     expect(
       screen.getByText('The step cannot be completed yet'),
     ).toBeInTheDocument();
+  });
+
+  describe('with answers filled in from an earlier step', () => {
+    const prefilled = (extra: object = {}) => ({
+      uuid: 'score',
+      question_type: 'number',
+      prefill: { answer_data: 5, step_name: 'Report' },
+      existing_answer: null,
+      ...extra,
+    });
+    const renderStep = (question: object, step: object = {}) => {
+      vi.mocked(proposalProposalsStepChecklistRetrieve).mockResolvedValue({
+        data: { questions: [question] },
+      } as any);
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1' } as any,
+            step: {
+              uuid: 'step-1',
+              call_step_uuid: 'call-step-1',
+              kind: 'assessment',
+              allowed_outcomes: ['done'],
+              step_name: 'Decision',
+              checklist_status: { has_checklist: true },
+              ...step,
+            } as any,
+          }}
+        />,
+      );
+    };
+    const renderWith = async (question: object) => {
+      renderStep(question);
+      await waitFor(() =>
+        expect(proposalProposalsStepChecklistRetrieve).toHaveBeenCalled(),
+      );
+    };
+
+    it('warns that they are not saved', async () => {
+      await renderWith(prefilled());
+      expect(await screen.findByTestId('unsaved-prefill')).toHaveTextContent(
+        'The form is not saved',
+      );
+    });
+
+    it.each([
+      ['has contributors', { contributor_source: 'role' }],
+      ['is filled in per offering', { per_requested_offering: true }],
+    ])('says nothing on a step that %s', async (_, step) => {
+      renderStep(prefilled(), step);
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      expect(screen.queryByTestId('unsaved-prefill')).toBeNull();
+    });
+
+    it.each([
+      [
+        'saved',
+        prefilled({ prefill: null, existing_answer: { answer_data: 5 } }),
+      ],
+      [
+        'hidden',
+        prefilled({
+          dependencies_info: {
+            logic: 'and',
+            conditions: [{ question_uuid: 'other', is_met: false }],
+          },
+        }),
+      ],
+    ])('says nothing of an answer that is %s', async (_, question) => {
+      await renderWith(question);
+      // Let the form's answers arrive before looking.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      expect(screen.queryByTestId('unsaved-prefill')).toBeNull();
+    });
   });
 
   it('says the step waits for the lead of its role', () => {

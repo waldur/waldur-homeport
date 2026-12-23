@@ -396,3 +396,46 @@ describe('getVisibleQuestions with sections', () => {
     );
   });
 });
+
+describe('conditions on an earlier form', () => {
+  const met = (is_met: boolean) => ({
+    question_uuid: 'elsewhere',
+    question_description: '',
+    operator: '',
+    required_value: null,
+    is_met,
+  });
+  const own = {
+    question_uuid: 'kind',
+    question_description: 'Kind',
+    operator: 'equals',
+    required_value: 'a',
+    is_met: null,
+  };
+  const shown = (logic: string, conditions: object[], kind: string) =>
+    getVisibleQuestions(
+      [
+        { uuid: 'kind', description: 'Kind' },
+        {
+          uuid: 'details',
+          description: 'Details',
+          dependencies_info: { logic, conditions },
+        },
+      ] as any,
+      (question) => question.uuid,
+      { kind },
+    ).some((question) => question.uuid === 'details');
+
+  it('go by what the server says', () => {
+    expect(shown('and', [met(true)], '')).toBe(true);
+    expect(shown('and', [met(false)], '')).toBe(false);
+  });
+
+  it('combine with conditions on this form', () => {
+    expect(shown('and', [met(true), own], 'a')).toBe(true);
+    expect(shown('and', [met(true), own], 'b')).toBe(false);
+    expect(shown('and', [met(false), own], 'a')).toBe(false);
+    expect(shown('or', [met(false), own], 'a')).toBe(true);
+    expect(shown('or', [met(true), own], 'b')).toBe(true);
+  });
+});

@@ -1582,6 +1582,12 @@
       "feature_area": "wizard"
     }
   },
+  "A question of another form": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "questions"
+    }
+  },
   "A question whose text is already in this survey is not copied, as each question needs its own text. Copied questions that depend on it are shown depending on the one already here.": {
     "context": {
       "feature_area": "wizard"
@@ -6665,6 +6671,11 @@
       "feature_area": "dr"
     }
   },
+  "An answer given in another form decides whether this shows. The preview takes that condition as met.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "An assignment step for the role completes once this many are assigned.": {
     "context": {
       "feature_area": "roles"
@@ -6858,6 +6869,11 @@
     }
   },
   "An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "An unanswered question starts from the answer given at that step. Whoever fills in the form can change it before they save. A choice is matched by the text of its option.": {
     "context": {
       "feature_area": "questions"
     }
@@ -25472,8 +25488,23 @@
       "feature_area": "infosystem"
     }
   },
+  "Depends on an earlier step": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Depends on question": {
     "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Depends on “{question}”, a question of another form. It can be removed here, but not changed.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "questions"
     }
   },
@@ -33762,6 +33793,11 @@
       "feature_area": "contributions"
     }
   },
+  "Fill in from an earlier step": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Fill in from profile": {
     "context": {
       "feature_area": "questions"
@@ -33817,6 +33853,16 @@
   "Fill the template with your project details, then upload it in the next step.": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "Filled in from the answer given at “{step}”. You can change it; it is saved with the form.": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
     }
   },
   "Filter": {
@@ -41314,6 +41360,11 @@
         }
       },
       "feature_area": "diagram"
+    }
+  },
+  "It shows answers filled in from an earlier step. To keep them, close this dialog and save the form first.": {
+    "context": {
+      "feature_area": "stepForm"
     }
   },
   "It stays paused until the all-time limit is raised or cleared.": {
@@ -52214,6 +52265,11 @@
   "No publications found": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "No question of this form applies here.": {
+    "context": {
+      "feature_area": "stepForm"
     }
   },
   "No questions": {
@@ -86068,6 +86124,11 @@
       "feature_area": "questions"
     }
   },
+  "The answer to this question does not fit here. Choose another question or clear the field.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The answers are being submitted.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -87998,6 +88059,11 @@
   "The form has no questions yet.": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "The form is not saved": {
+    "context": {
+      "feature_area": "stepForm"
     }
   },
   "The form is the call’s own: changing it changes no other call, and the source stays as it is.": {
@@ -124326,6 +124392,18 @@
         }
       },
       "feature_area": "questions"
+    }
+  },
+  "{question} ({form})": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "form": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{question} is at position {position} of {count} in section {section}.": {

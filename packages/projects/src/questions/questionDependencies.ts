@@ -11,7 +11,17 @@ export interface DependencyCondition {
   question_description: string;
   operator: string;
   required_value: unknown;
+  /**
+   * Whether a condition on a question of another form, an earlier step's, is
+   * met: the server decides, as this form does not hold that answer, and
+   * sends no more about it. Null for a question of this form.
+   */
+  is_met?: boolean | null;
 }
+
+/** Whether a condition names a question of another form (see is_met). */
+export const readsAnotherForm = (condition: DependencyCondition) =>
+  typeof condition.is_met === 'boolean';
 
 export interface DependencyInfo {
   logic: DependencyLogicOperatorEnum;
@@ -126,10 +136,11 @@ export const evaluateQuestionVisibility = (
     return true;
   }
 
-  const results = depInfo.conditions.map(
-    (condition) =>
-      evaluateCondition(condition, answerOf(condition)) &&
-      isParentVisible(condition),
+  const results = depInfo.conditions.map((condition) =>
+    readsAnotherForm(condition)
+      ? condition.is_met
+      : evaluateCondition(condition, answerOf(condition)) &&
+        isParentVisible(condition),
   );
 
   // Apply logic operator

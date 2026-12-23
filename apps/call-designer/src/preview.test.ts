@@ -3,6 +3,7 @@ import type { ChecklistQuestionForm } from 'waldur-projects';
 
 import {
   buildPreviewQuestions,
+  dependsOnEarlierAnswer,
   DRAFT_UUID,
   previewRoot,
   previewScope,
@@ -80,6 +81,18 @@ describe('buildPreviewQuestions', () => {
       ],
     });
     expect(find('why').dependencies_info).toBeNull();
+  });
+
+  it('takes a condition on an earlier form as met', () => {
+    const [kind, other] = buildPreviewQuestions(
+      [QUESTIONS[0], QUESTIONS[7]],
+      [condition('other', 'asked-before', 'equals', true)],
+    );
+    expect(other.dependencies_info.conditions[0]).toMatchObject({
+      is_met: true,
+    });
+    expect(dependsOnEarlierAnswer(other)).toBe(true);
+    expect(dependsOnEarlierAnswer(kind)).toBe(false);
   });
 
   it('puts the columns of a repeating group under it', () => {

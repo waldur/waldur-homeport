@@ -32,6 +32,11 @@ import {
 import { getGroupChildren, toColumnRulesBody } from './columnRules';
 import { CHECKLIST_TABLE_ID, STALE_TIME } from './constants';
 import { toCountLimit } from './countLimits';
+import {
+  EarlierForm,
+  EarlierFormsContext,
+  NO_EARLIER_FORMS,
+} from './earlierForms';
 import { EditorLoading } from './EditorLoading';
 import { shouldRemoveOnboardingMetadata } from './onboardingMetadata';
 import { isPdfOnly } from './pdfOnly';
@@ -43,6 +48,7 @@ import {
   canHideFromApplicant,
   isCallFormChecklistType,
   isDisplayOnlyQuestionType,
+  PREFILL_QUESTION_TYPES,
   RANGE_QUESTION_TYPES,
 } from './questionTypes';
 import { AtLeast, ChecklistQuestionForm } from './types';
@@ -74,7 +80,19 @@ interface QuestionEditorProps {
   onSaved?(question: QuestionAdmin): void;
   // What a form people have answered keeps; nothing by default.
   answeredLock?: AnsweredLock;
+  // The forms filled in before this one, whose answers its questions may
+  // read; none by default, as outside a call no step is known.
+  earlierForms?: EarlierForm[];
 }
+
+type Condition = ChecklistQuestionForm['conditions'][number];
+
+/** A condition as the server takes it. */
+const toConditionBody = ({
+  depends_on_question,
+  operator,
+  required_answer_value,
+}: Condition) => ({ depends_on_question, operator, required_answer_value });
 
 const toBound = (value) =>
   value === null || value === undefined || value === '' ? null : value;
@@ -111,6 +129,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
   panelActions,
   onSaved,
   answeredLock = NO_ANSWERED_LOCK,
+  earlierForms = NO_EARLIER_FORMS,
 }) => {
   const { showSuccess, showErrorResponse } = useNotify();
   const queryClient = useQueryClient();
@@ -180,6 +199,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
           depends_on_question: dep.depends_on_question,
           operator: dep.operator,
           required_answer_value: dep.required_answer_value,
+          depends_on_question_name: dep.depends_on_question_name,
         })),
       };
     }
@@ -348,6 +368,14 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       ownAnswer && AUTOFILL_QUESTION_TYPES.includes(formData.question_type)
         ? formData.autofill_source || ''
         : '';
+    // One source at a time, and none for an answer that is worked out.
+    body.prefill_from =
+      ownAnswer &&
+      !body.autofill_source &&
+      !body.sum_of.length &&
+      PREFILL_QUESTION_TYPES.includes(formData.question_type)
+        ? formData.prefill_from || null
+        : null;
     // The server refuses the setting where the applicant reads the answers
     // anyway, or where they are kept in a repeating group's.
     // Not knowing the form's type, the editor leaves the setting as stored.
@@ -524,7 +552,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
         for (const cond of newConditions) {
           dependenciesPromises.push(
             checklistsAdminQuestionDependenciesCreate({
-              body: { question: saved.url, ...cond },
+              body: { question: saved.url, ...toConditionBody(cond) },
             }),
           );
         }
@@ -533,7 +561,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
           dependenciesPromises.push(
             checklistsAdminQuestionDependenciesPartialUpdate({
               path: { uuid: cond.uuid },
-              body: cond,
+              body: toConditionBody(cond),
             }),
           );
         }
@@ -653,20 +681,22 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
   const heading = isEdit ? messages.edit : messages.add;
   return (
     <AnsweredLockContext.Provider value={answeredLock}>
-      <QuestionForm
-        title={title ?? heading}
-        initialValues={initialValuesWithDeps}
-        isEdit={isEdit}
-        onSubmit={onSubmit}
-        onDone={onDone}
-        checklist={checklist}
-        question={question || savedQuestion}
-        layout={layout}
-        onCancel={onCancel}
-        onDirtyChange={onDirtyChange}
-        onValuesChange={onValuesChange}
-        panelActions={panelActions}
-      />
+      <EarlierFormsContext.Provider value={earlierForms}>
+        <QuestionForm
+          title={title ?? heading}
+          initialValues={initialValuesWithDeps}
+          isEdit={isEdit}
+          onSubmit={onSubmit}
+          onDone={onDone}
+          checklist={checklist}
+          question={question || savedQuestion}
+          layout={layout}
+          onCancel={onCancel}
+          onDirtyChange={onDirtyChange}
+          onValuesChange={onValuesChange}
+          panelActions={panelActions}
+        />
+      </EarlierFormsContext.Provider>
     </AnsweredLockContext.Provider>
   );
 };

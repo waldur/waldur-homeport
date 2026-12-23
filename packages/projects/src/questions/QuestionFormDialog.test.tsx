@@ -13,7 +13,7 @@ import {
   checklistsAdminQuestionsPartialUpdate,
 } from 'waldur-js-client';
 
-import { QuestionFormDialog } from './QuestionFormDialog';
+import { QuestionEditor, QuestionFormDialog } from './QuestionFormDialog';
 
 const findSelectByLabel = (label: string) =>
   waitFor(() => getSelectByLabel(label));
@@ -893,6 +893,180 @@ describe('QuestionFormDialog', () => {
       ).toHaveAttribute('role', 'alert');
       await user.click(screen.getByRole('button', { name: 'Save changes' }));
       expect(checklistsAdminQuestionsPartialUpdate).not.toHaveBeenCalled();
+      expect(checklistsAdminQuestionDependenciesDestroy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('with earlier forms', () => {
+    const asked = (uuid: string, extra: object = {}) => ({
+      uuid,
+      url: `/questions/${uuid}/`,
+      description: `Question ${uuid}`,
+      question_type: 'boolean',
+      ...extra,
+    });
+    const FORMS: Record<string, object[]> = {
+      'checklist-uuid': [asked('own')],
+      application: [asked('gpu')],
+      report: [
+        asked('score'),
+        asked('secret', { hidden_from_applicant: true }),
+        asked('text', { question_type: 'text_input' }),
+        asked('cell', { parent: 'table' }),
+      ],
+    };
+    const earlierForms = [
+      {
+        uuid: 'application',
+        name: 'Application form',
+        conditions: true,
+        prefills: false,
+      },
+      { uuid: 'report', name: 'Report', conditions: true, prefills: true },
+    ];
+    const page = (data: object[]) =>
+      ({ data, response: { headers: new Headers() } }) as any;
+
+    beforeEach(() => {
+      vi.mocked(checklistsAdminQuestionsList).mockImplementation(((options) =>
+        Promise.resolve(
+          page(FORMS[options.query.checklist_uuid] ?? []),
+        )) as any);
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue(
+        page([]),
+      );
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: { ...body, uuid: 'q1', url: '/q1/' },
+          }) as any,
+      );
+    });
+
+    const renderEditor = (values: object = {}, forms = earlierForms) =>
+      renderWithProviders(
+        <QuestionEditor
+          checklist={{ ...checklist, checklist_type: 'workflow_step' } as any}
+          question={{ uuid: 'q1' } as any}
+          initialValues={
+            {
+              description: 'Final score',
+              question_type: 'boolean',
+              dependency_logic_operator: 'and',
+              ...values,
+            } as any
+          }
+          onDone={vi.fn()}
+          onCancel={vi.fn()}
+          earlierForms={forms}
+        />,
+      );
+    const save = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(screen.getByRole('button', { name: /Save|Confirm/ }));
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
+      );
+      return vi.mocked(checklistsAdminQuestionsPartialUpdate).mock.calls[0][0]
+        .body as any;
+    };
+
+    it('offers their questions to a condition, named with the form', async () => {
+      const user = userEvent.setup();
+      renderEditor();
+      await user.click(await screen.findByRole('tab', { name: 'Visibility' }));
+      await user.click(
+        await screen.findByRole('button', { name: /Add condition/i }),
+      );
+      await user.click(screen.getByLabelText(/Depends on question/i));
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent),
+      ).toEqual([
+        'Question own',
+        'Question gpu (Application form)',
+        'Question score (Report)',
+        'Question text (Report)',
+      ]);
+    });
+
+    it('starts the question from an answer of a fitting type', async () => {
+      const user = userEvent.setup();
+      renderEditor();
+      const field = within(
+        await findSelectByLabel('Fill in from an earlier step'),
+      );
+      await user.click(field.getByRole('combobox'));
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent),
+      ).toEqual(['Question score (Report)']);
+      await user.click(screen.getByRole('option'));
+      expect((await save(user)).prefill_from).toBe('score');
+    });
+
+    it('clears the source once the profile fills in the question', async () => {
+      const user = userEvent.setup();
+      renderEditor({
+        question_type: 'text_input',
+        prefill_from: 'text',
+        autofill_source: 'full_name',
+      });
+      await user.type(
+        await screen.findByPlaceholderText('Type your question here...'),
+        '!',
+      );
+      expect((await save(user)).prefill_from).toBeNull();
+    });
+
+    it('offers the profile once a change of type rules out the step', async () => {
+      renderEditor({ question_type: 'phone_number', prefill_from: 'text' });
+      expect(
+        await screen.findByText('Fill in from profile'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Fill in from an earlier step')).toBeNull();
+    });
+
+    it('offers the step once a change of type rules out the profile', async () => {
+      renderEditor({ autofill_source: 'full_name' });
+      expect(
+        await screen.findByText('Fill in from an earlier step'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Fill in from profile')).toBeNull();
+    });
+
+    it('is not offered without such forms', async () => {
+      renderEditor({}, []);
+      await screen.findByPlaceholderText('Type your question here...');
+      expect(screen.queryByText('Fill in from an earlier step')).toBeNull();
+    });
+
+    it('keeps a condition on a form not listed, which can only be removed', async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue(
+        page([
+          {
+            uuid: 'dep-1',
+            depends_on_question: '/questions/unlisted/',
+            depends_on_question_name: 'Should they benchmark?',
+            operator: 'equals',
+            required_answer_value: true,
+          },
+        ]),
+      );
+      const user = userEvent.setup();
+      renderEditor({}, []);
+      await user.click(await screen.findByRole('tab', { name: 'Visibility' }));
+      expect(
+        await screen.findByText(/Should they benchmark\?.*another form/),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText(/Depends on question/i)).toBeNull();
+      // It takes the place of none of this form's own questions.
+      expect(
+        screen.getByRole('button', { name: /Add condition/i }),
+      ).toBeEnabled();
+      await user.click(screen.getByRole('tab', { name: 'General' }));
+      await user.type(
+        screen.getByPlaceholderText('Type your question here...'),
+        '!',
+      );
+      await save(user);
       expect(checklistsAdminQuestionDependenciesDestroy).not.toHaveBeenCalled();
     });
   });

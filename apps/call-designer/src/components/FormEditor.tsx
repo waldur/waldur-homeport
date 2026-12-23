@@ -11,7 +11,7 @@ import {
 import { QueryState } from 'waldur-layout';
 import { useNotify } from 'waldur-notifications';
 import { ChecklistQuestionForm } from 'waldur-projects';
-import { AnsweredLock } from 'waldur-projects/question-editor';
+import { AnsweredLock, EarlierForm } from 'waldur-projects/question-editor';
 import { AlertItem, Menu, NoResult, SegmentedControl, cn } from 'waldur-ui';
 
 import {
@@ -113,6 +113,7 @@ interface EditableFormProps {
   notice?: ReactNode;
   actions?: ReactNode;
   questionUuid?: string;
+  earlierForms?: EarlierForm[];
 }
 
 const EditableForm = ({
@@ -122,6 +123,7 @@ const EditableForm = ({
   notice,
   actions,
   questionUuid,
+  earlierForms,
 }: EditableFormProps) => {
   const questions = useFormQuestions(form.uuid, true);
   const urls = useMemo(
@@ -500,6 +502,7 @@ const EditableForm = ({
                         : selection.order
                     }
                     onPlace={place}
+                    earlierForms={earlierForms}
                     answeredLock={
                       limited
                         ? answeredLockOf(selection, questions.data)
@@ -587,6 +590,9 @@ interface FormEditorProps {
   actions?: ReactNode;
   /** The question to open the form on; its first part otherwise. */
   questionUuid?: string;
+  /** The call's forms filled in before this one, which its questions may
+   * read. */
+  earlierForms?: EarlierForm[];
 }
 
 /**
@@ -602,6 +608,7 @@ export const FormEditor = ({
   notice,
   actions,
   questionUuid,
+  earlierForms,
 }: FormEditorProps) => {
   const access = useFormAccess(formUuid);
   return (
@@ -618,6 +625,7 @@ export const FormEditor = ({
             notice={notice}
             actions={actions}
             questionUuid={questionUuid}
+            earlierForms={earlierForms}
           />
         ) : (
           readOnly

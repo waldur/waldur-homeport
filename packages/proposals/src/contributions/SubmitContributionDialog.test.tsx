@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   proposalProposalsResourcesList,
+  proposalProposalsStepChecklistRetrieve,
   proposalProposalsSubmitContribution,
 } from 'waldur-js-client';
 
@@ -32,6 +33,7 @@ const request = (offering: string, limits: Record<string, number>) => ({
 const renderDialog = (
   recommended_limits: Record<string, number> | null,
   recommendable_components: string[] | null = recommended_limits && ['cpu'],
+  step: object = {},
 ) =>
   render(
     <QueryClientProvider
@@ -42,7 +44,7 @@ const renderDialog = (
       <SubmitContributionDialog
         resolve={{
           proposal: { uuid: 'proposal-1' } as any,
-          step: { contribution_outcomes: [] } as any,
+          step: { contribution_outcomes: [], ...step } as any,
           contribution: {
             uuid: 'contribution-1',
             requested_offering_uuid: 'offering-1',
@@ -143,5 +145,32 @@ describe('SubmitContributionDialog recommended amounts', () => {
     );
     expect(submittedBody()).not.toHaveProperty('recommended_limits');
     expect(proposalProposalsResourcesList).not.toHaveBeenCalled();
+  });
+});
+
+describe('SubmitContributionDialog with a form filled in from an earlier step', () => {
+  it("warns that the contribution's form is not saved", async () => {
+    vi.mocked(proposalProposalsStepChecklistRetrieve).mockResolvedValue({
+      data: {
+        questions: [
+          {
+            uuid: 'score',
+            question_type: 'number',
+            prefill: { answer_data: 5, step_name: 'Report' },
+            existing_answer: null,
+          },
+        ],
+      },
+    } as any);
+    renderDialog(null, null, {
+      call_step_uuid: 'step-1',
+      checklist_status: { has_checklist: true },
+    });
+    expect(await screen.findByTestId('unsaved-prefill')).toBeInTheDocument();
+    expect(proposalProposalsStepChecklistRetrieve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({ contribution_uuid: 'contribution-1' }),
+      }),
+    );
   });
 });

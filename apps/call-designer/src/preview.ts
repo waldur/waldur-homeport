@@ -4,6 +4,7 @@ import {
   ChecklistQuestionForm,
   DependencyInfo,
   questionInitialValues,
+  readsAnotherForm,
 } from 'waldur-projects';
 
 import { applyPlacing, placeAt } from './outline';
@@ -22,6 +23,12 @@ export interface PreviewQuestion extends ChecklistQuestion {
   question_options: Array<{ uuid: string; label: string }>;
   children?: PreviewQuestion[];
 }
+
+/** Whether an answer given in another form, an earlier step's, shows the
+ * question or one of its group's columns. */
+export const dependsOnEarlierAnswer = (question: PreviewQuestion): boolean =>
+  Boolean(question.dependencies_info?.conditions.some(readsAnotherForm)) ||
+  Boolean(question.children?.some(dependsOnEarlierAnswer));
 
 /** The settings panel's question as it stands, saved or not. */
 export interface Draft {
@@ -112,6 +119,9 @@ export const buildPreviewQuestions = (
         question_description: describe(condition.depends_on_question) ?? '',
         operator: condition.operator,
         required_value: condition.required_answer_value,
+        // Another form's answer cannot be tried here: taken as met, so that
+        // the question can be seen at all.
+        ...(uuidOf(condition.depends_on_question) ? {} : { is_met: true }),
       })),
     };
   };

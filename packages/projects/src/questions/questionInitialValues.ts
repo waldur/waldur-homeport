@@ -37,6 +37,7 @@ export const questionInitialValues = (
     section: r.section ?? null,
     export_alias: r.export_alias || '',
     autofill_source: r.autofill_source || undefined,
+    prefill_from: r.prefill_from ?? null,
     hidden_from_applicant: r.hidden_from_applicant ?? false,
     min_items: r.min_items ?? undefined,
     max_items: r.max_items ?? undefined,

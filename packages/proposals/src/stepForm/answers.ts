@@ -286,26 +286,75 @@ const withNamingKeysOnly = (value: unknown): unknown => {
 };
 
 /**
- * ``values`` with each question left unanswered there filled in with the
- * user's own profile value its autofill source names. The user may change
+ * ``values`` with each question left unanswered there filled in with what the
+ * server offers whoever fills in the form: the answer an earlier step gave, or
+ * the user's own profile value its autofill source names. The user may change
  * it; like any answer, it is saved only with the form.
  */
 export const withAutofillValues = (
-  questions: ReadonlyArray<{ uuid: string; autofill_value?: string | null }>,
+  questions: ReadonlyArray<{
+    uuid: string;
+    autofill_value?: string | null;
+    prefill?: { answer_data: unknown } | null;
+  }>,
   values: Record<string, unknown>,
 ) => {
   const filled = { ...values };
   for (const question of questions) {
     const field = `compliance_${question.uuid}`;
+    const offered = question.prefill?.answer_data ?? question.autofill_value;
     if (
-      question.autofill_value &&
+      isComplianceAnswerFilled(offered) &&
       (filled[field] === undefined || filled[field] === null)
     ) {
-      filled[field] = question.autofill_value;
+      filled[field] = offered;
     }
   }
   return filled;
 };
+
+/**
+ * ``answers`` without those an earlier step filled in to a question the form
+ * does not show (`shown`: the fields it does): nobody saw them. Such a
+ * question is offered its answer again once it is shown.
+ */
+export const withoutUnseenPrefills = <T extends { question_uuid: string }>(
+  answers: Array<T & { answer_data: unknown }>,
+  questions: ReadonlyArray<
+    AnsweredQuestion & { prefill?: { answer_data: unknown } | null }
+  >,
+  shown: ReadonlySet<string>,
+) =>
+  answers.filter(({ question_uuid, answer_data }) => {
+    const question = questions.find(({ uuid }) => uuid === question_uuid);
+    return !(
+      question?.prefill &&
+      !shown.has(complianceFieldName(question)) &&
+      isStoredAnswer(question, answer_data, question.prefill.answer_data)
+    );
+  });
+
+/**
+ * A blank answer for each question the server filled in (see
+ * `withAutofillValues`) and the user cleared: it has no stored answer to
+ * delete, but the server fills it in again unless told that it was left
+ * blank.
+ */
+export const clearedFillIns = (
+  questions: ReadonlyArray<{
+    uuid: string;
+    autofill_value?: string | null;
+    prefill?: { answer_data: unknown } | null;
+  }>,
+  values: Record<string, unknown>,
+) =>
+  questions
+    .filter(
+      (question) =>
+        (question.prefill || question.autofill_value) &&
+        !isComplianceAnswerFilled(values[complianceFieldName(question)]),
+    )
+    .map(({ uuid }) => ({ question_uuid: uuid, answer_data: null }));
 
 /**
  * The compliance answers of the form's values that changed since they were

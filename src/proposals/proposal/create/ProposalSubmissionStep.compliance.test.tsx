@@ -750,3 +750,38 @@ describe('a save that never reaches the server', () => {
     expect(showErrorResponse).not.toHaveBeenCalled();
   });
 });
+
+describe('an answer filled in from the profile', () => {
+  it('is saved as left blank once cleared', async () => {
+    vi.clearAllMocks();
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+    vi.mocked(proposalProposalsSubmitAnswers).mockResolvedValue({} as any);
+    const user = userEvent.setup();
+    renderWith([
+      { ...question('job', false), autofill_value: 'Researcher' },
+      { ...question('mail', false), autofill_value: 'ada@example.com' },
+    ]);
+    await screen.findByText('Optional · 2/2 answered');
+    if (!screen.queryByDisplayValue('Researcher')) {
+      await user.click(
+        screen.getByRole('button', { name: /Application form/ }),
+      );
+    }
+
+    await user.clear(await screen.findByDisplayValue('Researcher'));
+    await user.click(draftButton());
+
+    await waitFor(() =>
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalledTimes(1),
+    );
+    expect(
+      vi.mocked(proposalProposalsSubmitAnswers).mock.lastCall[0].body,
+    ).toEqual([
+      { question_uuid: 'mail', answer_data: 'ada@example.com' },
+      { question_uuid: 'job', answer_data: null },
+    ]);
+  });
+});
