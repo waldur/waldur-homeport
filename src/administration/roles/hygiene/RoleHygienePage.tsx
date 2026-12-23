@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useState } from 'react';
-import { RoleHygieneFindingSeverityEnum } from 'waldur-js-client';
+import { FindingSeverityEnum } from 'waldur-js-client';
 
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -14,9 +14,7 @@ import { RoleHygieneSummary } from './RoleHygieneSummary';
 import { RoleHygieneTable } from './RoleHygieneTable';
 
 export const RoleHygienePage: FC<Partial<TableWithPortal>> = ({ portal }) => {
-  const [severity, setSeverity] = useState<
-    RoleHygieneFindingSeverityEnum | undefined
-  >();
+  const [severity, setSeverity] = useState<FindingSeverityEnum | undefined>();
 
   const { isLoading, error, data, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['RoleHygieneReport'],

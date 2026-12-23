@@ -1,7 +1,4 @@
-import {
-  RoleHygieneFinding,
-  RoleHygieneFindingSeverityEnum,
-} from 'waldur-js-client';
+import { RoleHygieneFinding, FindingSeverityEnum } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
@@ -36,10 +33,7 @@ const matchesQuery = (finding: RoleHygieneFinding, query: string) =>
 
 export const filterFindings = (
   findings: RoleHygieneFinding[],
-  {
-    severity,
-    query,
-  }: { severity?: RoleHygieneFindingSeverityEnum; query?: string } = {},
+  { severity, query }: { severity?: FindingSeverityEnum; query?: string } = {},
 ) => {
   const needle = (query || '').trim().toLowerCase();
   return findings.filter(

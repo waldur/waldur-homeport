@@ -1,10 +1,7 @@
 // This file is auto-generated. Do not edit manually.
 
 import { FunctionComponent } from 'react';
-import {
-  SupportUsersListData,
-  WaldursupportactivebackendtypeEnum,
-} from 'waldur-js-client';
+import { SupportUsersListData, SupportBackendTypeEnum } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { SelectFilter } from '@/table';
@@ -45,7 +42,7 @@ export const WaldursupportactivebackendtypeOptions: Waldursupportactivebackendty
   ];
 export interface WaldursupportactivebackendtypeOption {
   label: string;
-  value: WaldursupportactivebackendtypeEnum;
+  value: SupportBackendTypeEnum;
 }
 
 export const AdminSupportUsersFilter: FunctionComponent<{}> = () => (

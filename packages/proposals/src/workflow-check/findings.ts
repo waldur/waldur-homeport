@@ -1,14 +1,14 @@
 import { translate } from 'waldur-i18n-runtime';
 import {
   WorkflowCheckFinding,
-  WorkflowCheckSeverity,
+  FindingSeverityEnum,
   WorkflowCheckSummary,
 } from 'waldur-js-client';
 
 import { stepFieldLabel } from '../workflow-description/explain';
 import { fieldPage, StepFormPage } from '../workflow-steps/stepForm';
 
-export const severityLabel = (severity: WorkflowCheckSeverity): string =>
+export const severityLabel = (severity: FindingSeverityEnum): string =>
   ({
     error: translate('Error'),
     warning: translate('Warning'),
@@ -16,7 +16,7 @@ export const severityLabel = (severity: WorkflowCheckSeverity): string =>
   })[severity];
 
 export const severityVariant = (
-  severity: WorkflowCheckSeverity,
+  severity: FindingSeverityEnum,
 ): 'danger' | 'warning' | 'info' =>
   (({ error: 'danger', warning: 'warning', info: 'info' }) as const)[severity];
 
@@ -180,7 +180,7 @@ export const findingWhere = (
           : null,
       };
 
-const SEVERITY_ORDER: Record<WorkflowCheckSeverity, number> = {
+const SEVERITY_ORDER: Record<FindingSeverityEnum, number> = {
   error: 0,
   warning: 1,
   info: 2,

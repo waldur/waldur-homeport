@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import {
-  RoleHygieneFinding,
-  RoleHygieneFindingSeverityEnum,
-} from 'waldur-js-client';
+import { RoleHygieneFinding, FindingSeverityEnum } from 'waldur-js-client';
 
 import { createStatusBadge } from 'waldur-ui';
 
@@ -24,8 +21,8 @@ const SeverityBadge = createStatusBadge(() => ({
 
 interface RoleHygieneTableProps {
   findings: RoleHygieneFinding[];
-  severity?: RoleHygieneFindingSeverityEnum;
-  onSelectSeverity(severity?: RoleHygieneFindingSeverityEnum): void;
+  severity?: FindingSeverityEnum;
+  onSelectSeverity(severity?: FindingSeverityEnum): void;
   /** Changes whenever a fresh report arrives, so the rows are re-read. */
   version?: number;
   /** Set when the table sits in the roles page's tabs. */
@@ -60,7 +57,7 @@ export const RoleHygieneTable = ({
   const { resetPagination } = tableProps;
 
   const tabs = useMemo(() => {
-    const count = (value?: RoleHygieneFindingSeverityEnum) =>
+    const count = (value?: FindingSeverityEnum) =>
       filterFindings(findings, { severity: value }).length;
     return [
       { key: 'all', label: translate('All'), value: undefined },
