@@ -4,7 +4,7 @@ import {
   CheckCircleIcon,
 } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
-import { WorkflowCheckFinding, WorkflowCheckSeverity } from 'waldur-js-client';
+import { WorkflowCheckFinding, FindingSeverityEnum } from 'waldur-js-client';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
 import { findingTarget, findingWhere } from 'waldur-proposals';
 import { AppLink, NoResult } from 'waldur-ui';
@@ -21,12 +21,11 @@ import {
 import { formHref, stepFormHref, workflowStepsHref } from '../router';
 import { useConfigureStep } from '../stepConfig';
 
-const GROUPS: Array<{ severity: WorkflowCheckSeverity; title: () => string }> =
-  [
-    { severity: 'error', title: () => translate('Errors') },
-    { severity: 'warning', title: () => translate('Warnings') },
-    { severity: 'info', title: () => translate('Notes') },
-  ];
+const GROUPS: Array<{ severity: FindingSeverityEnum; title: () => string }> = [
+  { severity: 'error', title: () => translate('Errors') },
+  { severity: 'warning', title: () => translate('Warnings') },
+  { severity: 'info', title: () => translate('Notes') },
+];
 
 const LINK_CLASSES =
   'inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand';
