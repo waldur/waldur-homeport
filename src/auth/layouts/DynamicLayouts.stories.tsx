@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { AuthStoryHarness } from '../storyFixtures';
 
-import { SeasonalLayout, TimeBasedLayout, WeatherLayout } from './index';
+import {
+  ChristmasLayout,
+  SeasonalLayout,
+  TimeBasedLayout,
+  WeatherLayout,
+} from './index';
 
 const meta: Meta = {
   title: 'Auth/Layouts/Dynamic',
@@ -11,7 +16,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Time, seasonal, and weather-aware dynamic login layouts: Time Based (adapts gradient and greeting from Morning to Night), Seasonal (adapts palette and animated particle shapes per season — petals, sun rays, leaves, snowflakes), and Weather (adaptive ambiance with atmospheric precipitation animations).',
+          'Time, seasonal, and weather-aware dynamic login layouts: Time Based (adapts gradient and greeting from Morning to Night), Seasonal (adapts palette and animated particle shapes per season — petals, sun rays, leaves, snowflakes), Weather (adaptive ambiance with atmospheric precipitation animations), and Christmas (starry night where Santa parks his sleigh behind the card and pops up).',
       },
     },
   },
@@ -36,4 +41,8 @@ export const Seasonal: StoryObj = {
 
 export const Weather: StoryObj = {
   render: () => <WeatherLayout />,
+};
+
+export const Christmas: StoryObj = {
+  render: () => <ChristmasLayout />,
 };

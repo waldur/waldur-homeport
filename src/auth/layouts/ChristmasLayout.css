@@ -1,0 +1,929 @@
+/* Night in both themes: a moonlit blue in light mode, near-black in dark mode */
+.layout-christmas {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #14265c 0%, #2f4f96 60%, #6f8fcb 100%);
+}
+
+[data-theme='dark'] .layout-christmas {
+  background: linear-gradient(180deg, #03060f 0%, #0a1330 60%, #1a2850 100%);
+}
+
+.layout-christmas-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.christmas-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+}
+
+.christmas-twinkle {
+  animation: christmasTwinkle 5s ease-in-out infinite;
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -12px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.75;
+  animation: christmasSnow linear infinite;
+}
+
+/* Fixed, so that the forest stays in view when the card outgrows the screen */
+.christmas-forest {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30vh;
+  /* On wide, low screens the tallest trees stick out at the top */
+  overflow: visible;
+}
+
+.christmas-lights {
+  animation: christmasLights 4s ease-in-out infinite;
+}
+
+.christmas-tree-back {
+  fill: #2f6b57;
+}
+
+.christmas-tree-front {
+  fill: #17573f;
+}
+
+.christmas-snow-back {
+  fill: #cfe0f0;
+}
+
+.christmas-snow-front {
+  fill: #f4faff;
+}
+
+[data-theme='dark'] .christmas-tree-back {
+  fill: #1b4038;
+}
+
+[data-theme='dark'] .christmas-tree-front {
+  fill: #0f3a2b;
+}
+
+[data-theme='dark'] .christmas-snow-back {
+  fill: #53678f;
+}
+
+[data-theme='dark'] .christmas-snow-front {
+  fill: #8ea2c6;
+}
+
+.christmas-tree-star {
+  fill: #ffd34d;
+}
+
+/* Placed from the card like the flight, which goes around it at the end */
+.christmas-moon {
+  position: absolute;
+  z-index: -1;
+  top: 26px;
+  left: calc(50% + 425px);
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 38%, #e3d9b8 0 9%, transparent 10%),
+    radial-gradient(circle at 62% 64%, #e6dcbc 0 13%, transparent 14%),
+    radial-gradient(circle at 68% 28%, #e8dfc2 0 6%, transparent 7%), #fbf3d9;
+  box-shadow:
+    0 0 50px 12px rgba(255, 240, 200, 0.4),
+    0 0 140px 50px rgba(255, 240, 200, 0.16);
+  pointer-events: none;
+}
+
+/* The same moon within the flight, to cover the team when it is behind it */
+.christmas-moon-cover {
+  z-index: 1;
+  top: -150px;
+  left: 425px;
+  box-shadow: none;
+}
+
+.christmas-team,
+.christmas-reins,
+.christmas-stardust {
+  z-index: 2;
+}
+
+.christmas-team[data-behind-moon],
+.christmas-reins[data-behind-moon] {
+  z-index: 0;
+}
+
+/* The trail is one layer, so its stars cannot go behind the moon one by one */
+.christmas-stardust [data-behind-moon] {
+  visibility: hidden;
+}
+
+.christmas-card-snow {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: calc(100% + 10px);
+  height: 34px;
+  filter: drop-shadow(0 2px 2px rgba(20, 40, 90, 0.25));
+  pointer-events: none;
+}
+
+.christmas-card-snow-top {
+  stop-color: #fff;
+}
+
+.christmas-card-snow-bottom {
+  stop-color: #c3d6ef;
+}
+
+[data-theme='dark'] .christmas-card-snow-top {
+  stop-color: #c9d6ee;
+}
+
+[data-theme='dark'] .christmas-card-snow-bottom {
+  stop-color: #8ea2c6;
+}
+
+/*
+ * The flight itself is in christmasFlight.ts. The sleigh is parked behind the
+ * card from 36% to 62%, and the peeking Santa is up only then, so everything
+ * that depends on it shares one duration. On phones it does not park: he comes
+ * up once it has left.
+ */
+.christmas-flight {
+  position: absolute;
+  z-index: -1;
+  top: 176px;
+  left: 50%;
+  pointer-events: none;
+  animation: christmasFade 20s linear infinite;
+}
+
+.christmas-team {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+/* The points that are on the flight path: where the reins are held or tied */
+.christmas-team-sleigh {
+  transform-origin: 121px 73px;
+}
+
+.christmas-team-reindeer {
+  transform-origin: 48px 58px;
+}
+
+.christmas-reins {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #ffd34d;
+}
+
+.christmas-peeking-santa {
+  position: absolute;
+  bottom: calc(100% - 7px);
+  left: 50%;
+  width: 104px;
+  overflow: visible;
+  /* The arm may swing out sideways, but he hides below the bottom edge */
+  clip-path: inset(-20px -60px 0);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.christmas-peek {
+  animation: christmasPeek 20s ease-in-out infinite;
+}
+
+/*
+ * Every moving part of a reindeer has a running cycle, and a parked one on top
+ * of it. The parked one has no first and last keyframe, so there the running
+ * one shows through, and its easing hands over just before the sleigh stops.
+ */
+.christmas-reindeer,
+.christmas-head,
+.christmas-hip,
+.christmas-knee {
+  transform-box: view-box;
+  animation-duration: 0.62s, 20s;
+  animation-timing-function: ease-in-out, linear(0, 0 90%, 1);
+  animation-iteration-count: infinite;
+}
+
+/* The collar, so that it stays on the reins */
+.christmas-reindeer {
+  transform-origin: 89px 112px;
+  animation-name: christmasRock, christmasStand;
+}
+
+.christmas-head {
+  transform-origin: 82px 112px;
+  animation-name: christmasNod, christmasLookAround;
+}
+
+.christmas-hip {
+  animation-name: christmasHip, christmasStand;
+}
+
+.christmas-knee {
+  animation-name: christmasKnee, christmasStand;
+}
+
+.christmas-hip-paws {
+  animation-name: christmasHip, christmasPawHip;
+}
+
+.christmas-knee-paws {
+  animation-name: christmasKnee, christmasPawKnee;
+}
+
+.christmas-tail {
+  transform-box: view-box;
+  transform-origin: 16px 116px;
+  animation: christmasSwing 0.34s ease-in-out infinite alternate;
+}
+
+.christmas-ear {
+  transform-box: view-box;
+  transform-origin: 94px 80px;
+  animation: christmasEar 3.4s infinite;
+}
+
+.christmas-bell {
+  transform-box: view-box;
+  transform-origin: 90px 111px;
+  animation: christmasSwing 0.31s ease-in-out infinite alternate;
+}
+
+.christmas-blink {
+  transform-box: view-box;
+  animation: christmasBlink 4.2s infinite;
+}
+
+.christmas-nose-glow {
+  animation: christmasGlow 1.6s ease-in-out infinite;
+}
+
+.christmas-breath {
+  opacity: 0;
+  animation: christmasBreath 20s linear infinite;
+}
+
+.christmas-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmasPuff 2.4s ease-out infinite;
+}
+
+.christmas-waving-arm {
+  transform-box: view-box;
+  transform-origin: 72px 92px;
+  animation: christmasSwing 0.55s ease-in-out infinite alternate;
+}
+
+.christmas-hat-tip {
+  transform-box: view-box;
+  transform-origin: 104px 36px;
+  animation: christmasSwing 1.1s ease-in-out infinite alternate;
+}
+
+.christmas-hat-tip-peeking {
+  transform-origin: 106px 34px;
+}
+
+.christmas-beard {
+  transform-box: view-box;
+  transform-origin: 88px 66px;
+  animation: christmasBeard 1.3s ease-in-out infinite alternate;
+}
+
+.christmas-gift {
+  transform-box: view-box;
+  animation: christmasGift 0.31s ease-in-out infinite alternate;
+}
+
+/* There is only a trail while the sleigh moves */
+.christmas-stardust {
+  animation: christmasTrail 20s linear infinite;
+}
+
+.christmas-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmasSparkle 0.9s ease-in-out infinite;
+}
+
+.christmas-gaze {
+  animation: christmasGaze 20s ease-in-out infinite;
+}
+
+/* Waves from the elbow, which stays behind the card */
+.christmas-wave {
+  transform-box: view-box;
+  transform-origin: 125px 165px;
+  animation: christmasWave 20s ease-in-out infinite;
+}
+
+.christmas-head-tilt {
+  transform-box: view-box;
+  transform-origin: 75px 111px;
+  animation: christmasHeadTilt 20s ease-in-out infinite;
+}
+
+.christmas-wink {
+  transform-box: view-box;
+  transform-origin: 85px 68px;
+  animation: christmasWink 20s infinite;
+}
+
+@keyframes christmasTwinkle {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+@keyframes christmasSnow {
+  to {
+    transform: translateY(calc(100vh + 24px));
+  }
+}
+
+@keyframes christmasFade {
+  0%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+
+  2%,
+  92% {
+    opacity: 1;
+  }
+}
+
+@keyframes christmasFadePhone {
+  0%,
+  41%,
+  100% {
+    opacity: 0;
+  }
+
+  2%,
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes christmasLights {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes christmasPeek {
+  0%,
+  38% {
+    transform: translateY(118px);
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  41%,
+  57% {
+    transform: translateY(0);
+  }
+
+  60%,
+  100% {
+    transform: translateY(118px);
+  }
+}
+
+@keyframes christmasPeekPhone {
+  0%,
+  38% {
+    transform: translateY(118px);
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  41%,
+  67% {
+    transform: translateY(0);
+  }
+
+  70%,
+  100% {
+    transform: translateY(118px);
+  }
+}
+
+@keyframes christmasRock {
+  0%,
+  100% {
+    transform: rotate(2.5deg);
+  }
+
+  50% {
+    transform: rotate(-2.5deg);
+  }
+}
+
+@keyframes christmasNod {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes christmasHip {
+  0%,
+  100% {
+    transform: rotate(38deg);
+  }
+
+  50% {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes christmasKnee {
+  0%,
+  100% {
+    transform: rotate(12deg);
+  }
+
+  30% {
+    transform: rotate(8deg);
+  }
+
+  75% {
+    transform: rotate(62deg);
+  }
+}
+
+@keyframes christmasStand {
+  36%,
+  62% {
+    transform: rotate(0deg);
+    animation-timing-function: linear(0, 1 5%, 1);
+  }
+}
+
+@keyframes christmasPawHip {
+  36%,
+  42% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  44% {
+    transform: rotate(-34deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  45.5% {
+    transform: rotate(8deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  47% {
+    transform: rotate(-34deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  48.5% {
+    transform: rotate(8deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  50% {
+    transform: rotate(-34deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  52%,
+  62% {
+    transform: rotate(0deg);
+    animation-timing-function: linear(0, 1 5%, 1);
+  }
+}
+
+@keyframes christmasPawKnee {
+  36%,
+  42% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  44% {
+    transform: rotate(58deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  45.5% {
+    transform: rotate(14deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  47% {
+    transform: rotate(58deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  48.5% {
+    transform: rotate(14deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  50% {
+    transform: rotate(58deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  52%,
+  62% {
+    transform: rotate(0deg);
+    animation-timing-function: linear(0, 1 5%, 1);
+  }
+}
+
+@keyframes christmasLookAround {
+  36%,
+  40% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  43%,
+  49% {
+    transform: rotate(16deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  53%,
+  57% {
+    transform: rotate(-6deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  60%,
+  62% {
+    transform: rotate(0deg);
+    animation-timing-function: linear(0, 1 5%, 1);
+  }
+}
+
+@keyframes christmasSwing {
+  from {
+    transform: rotate(-15deg);
+  }
+
+  to {
+    transform: rotate(17deg);
+  }
+}
+
+@keyframes christmasEar {
+  0%,
+  86%,
+  94%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  90%,
+  97% {
+    transform: rotate(-28deg);
+  }
+}
+
+@keyframes christmasBlink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes christmasGlow {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes christmasBreath {
+  0%,
+  37%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+
+  39%,
+  58% {
+    opacity: 1;
+  }
+}
+
+@keyframes christmasPuff {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  20% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(26px, -12px) scale(1.7);
+  }
+}
+
+@keyframes christmasBeard {
+  from {
+    transform: skewX(-5deg);
+  }
+
+  to {
+    transform: skewX(6deg);
+  }
+}
+
+@keyframes christmasGift {
+  to {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+@keyframes christmasTrail {
+  0%,
+  32%,
+  65%,
+  100% {
+    opacity: 1;
+  }
+
+  35%,
+  62% {
+    opacity: 0;
+  }
+}
+
+@keyframes christmasSparkle {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes christmasGaze {
+  0%,
+  41%,
+  47%,
+  100% {
+    transform: translateX(0);
+  }
+
+  42%,
+  43.5% {
+    transform: translateX(-4px);
+  }
+
+  44.5%,
+  46% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes christmasWave {
+  0%,
+  45%,
+  55.6%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  46.5%,
+  49.7% {
+    transform: translateY(-46px) rotate(38deg);
+  }
+
+  48.1%,
+  51.3% {
+    transform: translateY(-46px) rotate(17deg);
+  }
+
+  52.8% {
+    transform: translateY(-46px) rotate(32deg);
+  }
+
+  54.2% {
+    transform: translateY(-42px) rotate(20deg);
+  }
+}
+
+@keyframes christmasHeadTilt {
+  0%,
+  45%,
+  55.6%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  46.5%,
+  49.7%,
+  52.8% {
+    transform: rotate(4deg);
+  }
+
+  48.1%,
+  51.3%,
+  54.2% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes christmasWink {
+  0%,
+  54.5%,
+  57%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  55.2%,
+  56.3% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* Above the content, so that the sleigh cannot cover the controls */
+.layout-christmas-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+}
+
+.layout-christmas-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+}
+
+.layout-christmas-card {
+  position: relative;
+  background: var(--bg-primary);
+  border-radius: var(--radius-2xl);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+[data-theme='dark'] .layout-christmas-card {
+  outline: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.layout-christmas-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 32px;
+  background: rgba(8, 14, 36, 0.7);
+  flex-wrap: wrap;
+}
+
+.layout-christmas-footer .footer-links > li > :is(a, button) {
+  color: #fff;
+}
+
+@media (max-width: 1279.98px) {
+  .christmas-moon {
+    top: -38px;
+    left: calc(50% + 266px);
+    width: 84px;
+    height: 84px;
+  }
+
+  /* Undoes the scale of the flight */
+  .christmas-moon-cover {
+    top: -230px;
+    left: 443px;
+    width: 140px;
+    height: 140px;
+  }
+
+  .christmas-flight {
+    top: 100px;
+    transform: scale(0.6);
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* No room next to the card */
+  .christmas-moon {
+    display: none;
+  }
+
+  .layout-christmas-content {
+    padding: 16px;
+  }
+
+  .layout-christmas-card {
+    padding: 32px 24px;
+  }
+
+  .layout-christmas-footer {
+    padding: 8px 16px;
+  }
+}
+
+/* Phones, also when they are held sideways */
+@media (max-width: 575.98px), (max-width: 1279.98px) and (max-height: 500px) {
+  /* The sleigh only flies past here */
+  .christmas-moon-cover {
+    display: none;
+  }
+
+  .christmas-flight {
+    animation-name: christmasFadePhone;
+    transform: scale(0.5);
+  }
+
+  /* Nothing is parked behind the card here, so he can stay up for longer */
+  .christmas-peek {
+    animation-name: christmasPeekPhone;
+  }
+
+  /* ... and the reindeer never stop running */
+  .christmas-reindeer {
+    animation-name: christmasRock;
+  }
+
+  .christmas-head {
+    animation-name: christmasNod;
+  }
+
+  .christmas-hip {
+    animation-name: christmasHip;
+  }
+
+  .christmas-knee {
+    animation-name: christmasKnee;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-flight,
+  .christmas-snowflake {
+    display: none;
+  }
+
+  .christmas-twinkle,
+  .christmas-lights,
+  .christmas-peeking-santa * {
+    animation: none;
+  }
+}
