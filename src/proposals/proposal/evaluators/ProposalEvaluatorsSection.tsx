@@ -163,7 +163,6 @@ interface ProposalEvaluatorsSectionProps {
    * takes neither the lead nor anyone else's role.
    */
   changesAnyHolder: boolean;
-  /** The proposal's steps, to tell which contributions a role gave. */
   workflowStates?: ProposalWorkflowStepInstance[];
 }
 
@@ -172,7 +171,6 @@ interface RoleSection {
   name: string;
   role?: CallProposalRole;
   rows: ProposalRoleAssignment[];
-  /** The role's assignments that have ended. */
   ended: ProposalRoleAssignment[];
 }
 
@@ -299,7 +297,6 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
 }) => {
   const user = useUser();
   const { openDialog } = useModal();
-  // The 44px touch height on a phone, as a table's toolbar buttons have.
   const isPhone = usePageBreakpointDown('sm');
   const counted = sections.filter((section) => section.role);
   const resolveFor = (section: RoleSection) => ({
@@ -377,14 +374,10 @@ const isSubmitted = (contribution: StepContribution) =>
   contribution.status === 'submitted' && Boolean(contribution.submitted_at);
 
 /**
- * The assignment, among one person's assignments in a role (current and
- * ended, oldest first), that a contribution of theirs belongs to. The backend
- * keeps one slot per step and person, and reopens it when the role is given
- * again, so the slot's own times decide: a submitted contribution belongs to
- * the assignment held when it was submitted, else the latest one given before
- * it; one not submitted -- pending, declined, expired -- to the latest
- * assignment only. No decline time is exposed, so a decline made before the
- * role was given again shows on the latest row, not the one it was made under.
+ * Which of a person's assignments in a role a contribution belongs to: a
+ * submitted one to the assignment held when it was submitted, any other to
+ * the latest. The API has no decline time, so an earlier decline shows on
+ * the latest row.
  */
 const ownerOf = (
   contribution: StepContribution,
@@ -402,10 +395,8 @@ const ownerOf = (
 };
 
 /**
- * What a holder contributed to the steps their role works on: as the step's
- * contributor, or by filling in the completer's form of a step the role
- * completes and nobody contributes to. Each contribution is credited to one
- * of the person's assignments in the role only (see `ownerOf`).
+ * What a holder contributed to their role's steps, as contributor or as the
+ * completer of a step nobody contributes to.
  */
 export const contributionsOf = (
   row: ProposalRoleAssignment,
@@ -439,10 +430,7 @@ export const contributionsOf = (
   });
 };
 
-/**
- * When, by whom and why an assignment ended, in one cell so a phone shows it
- * beside the evaluator. The backend gives no reason for one ended by hand.
- */
+/** When, by whom and why an assignment ended; none is given for one ended by hand. */
 const endedCell = (row: ProposalRoleAssignment) => {
   const reason = row.approval_reason || row.revoked_reason;
   return (
@@ -516,13 +504,11 @@ const coiCell = (
 interface EndedHoldersTableProps {
   section: RoleSection;
   contributions: StepContribution[];
-  /** Whether the contributions could not be read, and how to try again. */
   contributionsErred: boolean;
   reloadContributions(): void;
   workflowStates: ProposalWorkflowStepInstance[];
 }
 
-/** Who held one role before: when, by whom and why it ended, and their work. */
 const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
   section,
   contributions,
@@ -788,9 +774,7 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   const [endedToggled, setEndedToggled] = useState(false);
   const showEnded = changesAnyHolder && endedToggled;
   const history = useEndedProposalRoleAssignments(proposal.uuid, showEnded);
-  // A query of its own, not the page's shared list: that one reads a failure
-  // as no contributions, and an ended row must not say "none" when unknown.
-  // Under the list's key, so invalidating the list refreshes it too.
+  // Its own query: the page's shared one reads a failure as no contributions.
   const endedContributions = useQuery({
     queryKey: [...proposalContributionsKey(proposal.uuid), 'ended'],
     queryFn: () =>
