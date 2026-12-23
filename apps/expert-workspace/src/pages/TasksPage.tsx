@@ -1,5 +1,6 @@
 import {
   CheckIcon,
+  FileTextIcon,
   ShieldCheckIcon,
   TrayIcon,
   WarningOctagonIcon,
@@ -43,6 +44,8 @@ import {
   Badge,
   BaseButton,
   buttonVariants,
+  Card,
+  CardContent,
   NoResult,
   TextLink,
   useModal,
@@ -821,21 +824,26 @@ const OtherWork = ({ count }: { count: number }) => (
 );
 
 const NothingToDo = () => (
-  <NoResult
-    icon={<TrayIcon weight="bold" size={24} />}
-    title={translate('Nothing is waiting for you')}
-    message={
-      <>
-        {translate(
+  <Card>
+    <CardContent>
+      <NoResult
+        icon={<TrayIcon weight="bold" size={24} />}
+        title={translate('Nothing is waiting for you')}
+        message={translate(
           'Conflict confirmations, invitations and reports appear here as calls give them to you.',
-        )}{' '}
-        <TextLink to={pageHref('proposals')}>
-          {translate('See the proposals open to you')}
-        </TextLink>
-      </>
-    }
-    noAction
-  />
+        )}
+        actions={
+          <AppLink
+            to={pageHref('proposals')}
+            className={buttonVariants({ variant: 'secondary' })}
+          >
+            <FileTextIcon weight="bold" size={16} />
+            {translate('My proposals')}
+          </AppLink>
+        }
+      />
+    </CardContent>
+  </Card>
 );
 
 /**

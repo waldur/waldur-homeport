@@ -348,7 +348,6 @@ export const DisclosuresSection = ({
       )}
       actions={
         <BaseButton
-          size="sm"
           variant="secondary"
           label={translate('File a disclosure')}
           iconNode={<ShieldWarningIcon weight="bold" />}
@@ -371,11 +370,8 @@ export const DisclosuresSection = ({
         isEmpty={!rows.length}
         empty={
           <NoResult
-            icon={<ShieldWarningIcon weight="bold" size={24} />}
-            title={translate('No disclosure filed')}
-            message={translate(
-              'A call that requires a disclosure before review asks for one filed for that call, even when you have no conflict.',
-            )}
+            title={translate('No disclosures found')}
+            message={translate('There are no disclosures yet.')}
             noAction
           />
         }

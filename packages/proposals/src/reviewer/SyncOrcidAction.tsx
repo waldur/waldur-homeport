@@ -1,3 +1,4 @@
+import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { ReviewerProfile, reviewerProfilesSyncOrcid } from 'waldur-js-client';
@@ -33,8 +34,8 @@ export const SyncOrcidAction: FC<SyncOrcidActionProps> = ({
 
   return (
     <BaseButton
-      size="sm"
-      variant="secondary"
+      variant="tertiary"
+      iconNode={<ArrowsClockwiseIcon weight="bold" />}
       onClick={() => mutate()}
       pending={isPending}
       label={translate('Sync ORCID')}

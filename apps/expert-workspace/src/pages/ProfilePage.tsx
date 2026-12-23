@@ -1,7 +1,8 @@
+import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
 import { CreateProfilePrompt, useReviewerProfile } from 'waldur-proposals';
-import { ExternalLink } from 'waldur-ui';
+import { buttonVariants } from 'waldur-ui';
 
 import { portalReviewerProfileUrl } from '../links';
 import { AvailabilitySection } from '../profile/AvailabilitySection';
@@ -27,16 +28,19 @@ export const ProfilePage = () => {
     <Page>
       <PageHeader
         title={translate('Profile & availability')}
-        description={
-          <>
-            {translate(
-              "What the call's managers and panel chairs pick experts by.",
-            )}{' '}
-            <ExternalLink
-              url={portalReviewerProfileUrl()}
-              label={translate('Full reviewer profile in the portal')}
-            />
-          </>
+        description={translate(
+          "What the call's managers and panel chairs pick experts by.",
+        )}
+        actions={
+          <a
+            href={portalReviewerProfileUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: 'text-primary' })}
+          >
+            <ArrowSquareOutIcon weight="bold" aria-hidden />
+            {translate('Full reviewer profile in the portal')}
+          </a>
         }
       />
       <div className="flex flex-col gap-5">

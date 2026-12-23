@@ -148,10 +148,13 @@ describe('Expert workspace: Profile & availability', () => {
       '0000-0002-1825-0097',
     );
     expect(screen.getByRole('button', { name: 'Sync ORCID' })).toBeTruthy();
+    // The second table on the page, after the expertise one.
+    const publications = screen.getAllByRole('table')[1];
     expect(
-      screen
-        .getAllByTestId('publication-row')
-        .map((row) => row.firstElementChild?.textContent),
+      within(publications)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0].textContent),
     ).toEqual(['Newer paper', 'Older paper']);
   });
 
@@ -172,9 +175,8 @@ describe('Expert workspace: Profile & availability', () => {
     );
     renderApp();
     await screen.findByText('Turbulence modelling');
-    await user.click(
-      screen.getByRole('button', { name: 'Remove Turbulence modelling' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByText('Remove'));
     // The confirmation is the modal mock's, which says yes.
     await waitFor(() =>
       expect(nestedReviewerProfileExpertiseDestroy).toHaveBeenCalledWith({
