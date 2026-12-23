@@ -1,13 +1,15 @@
 import { useCurrentStateAndParams } from '@uirouter/react';
-import { useState, FunctionComponent, useEffect } from 'react';
+import { useState, FunctionComponent, useEffect, useRef } from 'react';
 
 import { lazyComponent } from '@/core/lazyComponent';
-import { initMatomoTracker, MatomoInstance } from '@/core/matomo';
+import { matomoConfigured } from '@/core/matomo';
 import { isFeatureVisible } from '@/features/connect';
 import { DeploymentFeatures } from '@/FeaturesEnums';
 import { useModal } from '@/modal/actions';
+import { useSetUser, useUser } from '@/workspace/hooks';
 
-import { getConsent, setConsent } from './CookiesStorage';
+import { rememberAnalyticsChoice } from './cookieConsent';
+import { hasStoredDecision, setConsent } from './CookiesStorage';
 
 const CookiesConsentDialog = lazyComponent(() =>
   import('./CookiesConsentDialog').then((module) => ({
@@ -18,21 +20,36 @@ const CookiesConsentDialog = lazyComponent(() =>
 export const CookiesConsent: FunctionComponent = () => {
   const { state } = useCurrentStateAndParams();
   const { openDialog, closeDialog } = useModal();
-  const [accepted, setAccepted] = useState(
-    ['true', 'essential'].includes(getConsent()),
-  );
+  const user = useUser();
+  const setUser = useSetUser();
+  const userRef = useRef(user);
+  const setUserRef = useRef(setUser);
+  userRef.current = user;
+  setUserRef.current = setUser;
+  const [accepted, setAccepted] = useState(hasStoredDecision);
 
-  const hideConsent = (onlyEssential) => {
-    setAccepted(true);
-    setConsent(onlyEssential ? 'essential' : 'true');
-    closeDialog();
-    if (!onlyEssential && !MatomoInstance) {
-      initMatomoTracker();
+  const hideConsent = (onlyEssential: boolean) => {
+    const current = userRef.current;
+    // No analytics software: the only button dismisses the essential-cookies
+    // notice. That is not a yes to analytics, so it is not uploaded.
+    if (!onlyEssential && !matomoConfigured()) {
+      setConsent('true');
+      setAccepted(true);
+      closeDialog();
+      return;
     }
+    rememberAnalyticsChoice(!onlyEssential, current, (saved) => {
+      const latest = userRef.current;
+      if (!latest || !current?.uuid || latest.uuid !== current.uuid) return;
+      setUserRef.current({ ...latest, cookie_consent: saved });
+    });
+    setAccepted(true);
+    closeDialog();
   };
 
   // Re-run only when consent or the route changes: a new hideConsent every
-  // render would otherwise reopen the dialog on each re-render.
+  // render would otherwise reopen the dialog on each re-render. The latest
+  // user is read from a ref so accepting still uploads to the signed-in account.
   useEffect(() => {
     if (state.name === 'about.privacy') return;
     if (

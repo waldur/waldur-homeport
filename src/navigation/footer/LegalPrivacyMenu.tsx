@@ -1,5 +1,7 @@
 import { useAvailableUserAgreements } from '@/about/useAvailableUserAgreements';
 import { lazyComponent } from '@/core/lazyComponent';
+import { isFeatureVisible } from '@/features/connect';
+import { DeploymentFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 
@@ -17,15 +19,25 @@ export const LegalPrivacyMenu = () => {
   // A link to an agreement nobody has written leads to an empty page.
   const { hasPrivacyPolicy, hasTermsOfService } = useAvailableUserAgreements();
 
+  const showCookieSettings = isFeatureVisible(
+    DeploymentFeatures.enable_cookie_notice,
+  );
+
   const openCookieSettings = () => {
     openDialog(CookieSettingsDialog);
   };
 
+  if (!showCookieSettings && !hasPrivacyPolicy && !hasTermsOfService) {
+    return null;
+  }
+
   return (
     <FooterDropdown title={translate('Legal & Privacy')}>
-      <FooterDropdownItem onSelect={openCookieSettings}>
-        {translate('Cookie settings')}
-      </FooterDropdownItem>
+      {showCookieSettings && (
+        <FooterDropdownItem onSelect={openCookieSettings}>
+          {translate('Cookie settings')}
+        </FooterDropdownItem>
+      )}
       {hasPrivacyPolicy && (
         <FooterDropdownLink
           label={translate('Privacy policy')}

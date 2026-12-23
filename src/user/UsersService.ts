@@ -7,6 +7,7 @@ import {
   AuthTokenExpiryStorage,
   ImpersonationStorage,
 } from '@/core/StorageManager';
+import { reconcileCookieConsent } from '@/navigation/cookies/cookieConsent';
 import store from '@/store/store';
 import { termsAcceptedOrImpersonating } from '@/user/termsGate';
 import { getProfileCompleteness } from '@/user/useProfileCompleteness';
@@ -120,6 +121,12 @@ export const clearImpersonationData = () => {
   store.dispatch(setImpersonatorUser(null));
 };
 
+const publishCurrentUser = (user: User) => {
+  store.dispatch(setCurrentUser(user));
+  // Before the route's page view: this visit's choice, or else the account's.
+  reconcileCookieConsent(user);
+};
+
 class UsersServiceClass {
   async getCurrentUser() {
     return this.getCachedUser() || (await this.refreshCurrentUser());
@@ -141,7 +148,7 @@ class UsersServiceClass {
     if (options) {
       // Custom headers (impersonation) must not share the plain request.
       const user = await getCurrentUser(options);
-      store.dispatch(setCurrentUser(user));
+      publishCurrentUser(user);
       return user;
     }
     if (!userInFlight) {
@@ -151,7 +158,7 @@ class UsersServiceClass {
           // belongs to a session that no longer exists; don't let its late
           // answer overwrite the user fetched after it.
           if (userInFlight === request) {
-            store.dispatch(setCurrentUser(user));
+            publishCurrentUser(user);
           }
           return user;
         })

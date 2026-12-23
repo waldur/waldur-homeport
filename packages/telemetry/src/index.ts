@@ -17,5 +17,10 @@ export type { SentryInitOptions } from './sentry';
 export { ErrorBoundary, lastEventId } from '@sentry/react';
 export type { FallbackRender } from '@sentry/react';
 
-export { initMatomoTracker, MatomoInstance } from './matomo';
+export {
+  deleteMatomoCookies,
+  initMatomoTracker,
+  MatomoInstance,
+  stopMatomoTracker,
+} from './matomo';
 export type { MatomoInitOptions } from './matomo';

@@ -34,6 +34,10 @@ vi.mock('@/core/StorageManager', () => ({
   AuthTokenExpiryStorage: { set: vi.fn(), get: vi.fn(), remove: vi.fn() },
 }));
 
+vi.mock('@/navigation/cookies/cookieConsent', () => ({
+  reconcileCookieConsent: vi.fn(),
+}));
+
 vi.mock('@/user/useProfileCompleteness', () => ({
   getProfileCompleteness: (user) => ({
     is_complete: Boolean(user.profile_complete),
@@ -45,6 +49,7 @@ import {
   AuthTokenExpiryStorage,
   ImpersonationStorage,
 } from '@/core/StorageManager';
+import { reconcileCookieConsent } from '@/navigation/cookies/cookieConsent';
 
 import {
   isUserValid,
@@ -85,6 +90,7 @@ describe('UsersService.refreshCurrentUser', () => {
     expect(dispatchMock).toHaveBeenCalledWith(
       expect.objectContaining({ payload: { user: alice } }),
     );
+    expect(reconcileCookieConsent).toHaveBeenCalledWith(alice);
   });
 
   it('shares one request between concurrent callers', async () => {
@@ -153,8 +159,10 @@ describe('UsersService.refreshCurrentUser', () => {
     usersMeRetrieveMock.mockRejectedValueOnce(new Error('boom'));
 
     await expect(UsersService.refreshCurrentUser()).rejects.toThrow('boom');
+    expect(reconcileCookieConsent).not.toHaveBeenCalled();
     await expect(UsersService.refreshCurrentUser()).resolves.toEqual(alice);
     expect(usersMeRetrieveMock).toHaveBeenCalledTimes(2);
+    expect(reconcileCookieConsent).toHaveBeenCalledTimes(1);
   });
 
   it('does not share requests that carry custom headers', async () => {
