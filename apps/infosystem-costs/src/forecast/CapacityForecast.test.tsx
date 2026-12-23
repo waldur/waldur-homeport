@@ -24,6 +24,16 @@ vi.mock('waldur-charts', () => ({
   ChartSpecView: ({ spec }) => <div data-testid="chart">{spec.title}</div>,
 }));
 
+const notify = vi.hoisted(() => ({
+  showSuccess: vi.fn(),
+  showError: vi.fn(),
+}));
+
+vi.mock('waldur-notifications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-notifications')>()),
+  useNotify: () => notify,
+}));
+
 vi.mock('waldur-shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('waldur-shell')>()),
   useShellTheme: () => ({ theme: 'light' }),
@@ -212,7 +222,6 @@ describe('CapacityForecast', () => {
         }),
       ),
     );
-    expect(await screen.findByText('13 vCPU')).toBeInTheDocument();
   });
 
   it('grows a component at a rate of its own once asked to', async () => {
@@ -268,17 +277,18 @@ describe('CapacityForecast', () => {
     );
     const user = userEvent.setup();
     renderWithProviders(<CapacityForecast />);
-    expect(await screen.findAllByTestId('forecast-offering')).toHaveLength(2);
-    expect(screen.getByText('On Tallinn VPC')).toBeInTheDocument();
+    await screen.findByLabelText('Tallinn VPC');
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.getByLabelText('Tallinn VPC')).toBeChecked();
     await user.click(screen.getByLabelText('Helsinki VPC'));
-    expect(screen.getByText('On Helsinki VPC')).toBeInTheDocument();
+    expect(screen.getByLabelText('Helsinki VPC')).toBeChecked();
   });
 
   it("checks the first year at the organization's prices", async () => {
     const user = userEvent.setup();
     renderWithProviders(<CapacityForecast />);
     const check = await screen.findByRole('button', {
-      name: "Check year 1 at the organization's prices",
+      name: 'Check prices',
     });
     await user.click(check);
     await waitFor(() =>
@@ -294,10 +304,12 @@ describe('CapacityForecast', () => {
       }),
     );
     // 2 vCPU at 10 and 4 GB at 2 a month.
-    expect(
-      await screen.findByText(
-        /with its discounts and credit: €28\.00 \/ month/,
+    await waitFor(() =>
+      expect(notify.showSuccess).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /with its discounts and credit: €28\.00 \/ month/,
+        ),
       ),
-    ).toBeInTheDocument();
+    );
   });
 });

@@ -14483,8 +14483,7 @@
   },
   "Capacity forecast": {
     "context": {
-      "feature_area": "infosystem-costs",
-      "has_api_calls": true
+      "feature_area": "infosystem-costs"
     }
   },
   "Capture": {
@@ -15469,6 +15468,11 @@
       "feature_area": "footer"
     }
   },
+  "Check prices": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Check that the peer is still there, and act when it stops answering.": {
     "context": {
       "feature_area": "common"
@@ -15498,11 +15502,6 @@
   "Check user access": {
     "context": {
       "feature_area": "openportal"
-    }
-  },
-  "Check year 1 at the organization's prices": {
-    "context": {
-      "feature_area": "forecast"
     }
   },
   "Check your connection and try again.": {
@@ -19963,7 +19962,16 @@
   },
   "Cost per year": {
     "context": {
-      "primary_ui_type": "title",
+      "primary_ui_type": "title"
+    }
+  },
+  "Cost per year on {offering}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "forecast"
     }
   },
@@ -50444,6 +50452,12 @@
       "feature_area": "remote-offering-sync"
     }
   },
+  "No categories to size": {
+    "context": {
+      "feature_area": "forecast",
+      "has_api_calls": true
+    }
+  },
   "No change": {
     "context": {
       "feature_area": "policies"
@@ -53756,16 +53770,6 @@
       "feature_area": "manage"
     }
   },
-  "Not covered: {reason}": {
-    "context": {
-      "variables": {
-        "reason": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "forecast"
-    }
-  },
   "Not critical: the service works without it": {
     "context": {
       "feature_area": "analysis"
@@ -56348,16 +56352,6 @@
   "On track": {
     "context": {
       "feature_area": "issues"
-    }
-  },
-  "On {offering}": {
-    "context": {
-      "variables": {
-        "offering": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "forecast"
     }
   },
   "On, applicants see this step by name on their progress tracker. Off, they see only that their proposal is in review while it runs.": {
@@ -64072,11 +64066,6 @@
   "Prices": {
     "context": {
       "feature_area": "calculator"
-    }
-  },
-  "Prices follow your changes as you make them.": {
-    "context": {
-      "feature_area": "forecast"
     }
   },
   "Prices have been updated successfully.": {
@@ -81464,6 +81453,11 @@
       "feature_area": "calculator"
     }
   },
+  "Size the environments and see what running them costs over the years.": {
+    "context": {
+      "feature_area": "infosystem-costs"
+    }
+  },
   "Sized in: {types}": {
     "context": {
       "variables": {
@@ -89101,6 +89095,7 @@
   },
   "The organization cannot order a plan of this offering for every environment.": {
     "context": {
+      "primary_ui_type": "error_message",
       "feature_area": "forecast"
     }
   },
@@ -89392,8 +89387,7 @@
         "date": {
           "type": "date"
         }
-      },
-      "feature_area": "forecast"
+      }
     }
   },
   "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.": {
@@ -95552,7 +95546,7 @@
   },
   "Total over {count} years": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "variables": {
         "count": {
           "type": "number"
@@ -99825,6 +99819,7 @@
   },
   "Unable to price at the organization's prices.": {
     "context": {
+      "primary_ui_type": "error_message",
       "feature_area": "forecast"
     }
   },
@@ -110224,8 +110219,14 @@
       "feature_area": "credits"
     }
   },
+  "Year 1 at the organization's prices, with its discounts and credit.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Year 1 at the organization's prices, with its discounts and credit: {price} / month.": {
     "context": {
+      "primary_ui_type": "success_message",
       "variables": {
         "price": {
           "type": "unknown"
@@ -110236,6 +110237,7 @@
   },
   "Year 1 per month": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "forecast"
     }
   },

@@ -83,6 +83,12 @@ const Content = () => {
   if (route.page === 'forecast') {
     return (
       <Page>
+        <PageHeader
+          title={translate('Capacity forecast')}
+          description={translate(
+            'Size the environments and see what running them costs over the years.',
+          )}
+        />
         <CapacityForecast />
       </Page>
     );
