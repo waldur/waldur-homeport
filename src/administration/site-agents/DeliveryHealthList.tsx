@@ -18,6 +18,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { getAgentProblemDetail, getAgentProblemLabel } from './deliveryHealth';
 import { DeliveryOfferingActions } from './DeliveryHealthActions';
 import { DeliveryHealthExpandableRow } from './DeliveryHealthExpandableRow';
+import { SyncProgressCell } from './SyncProgress';
 
 // A count reads as a warning only when something is wrong.
 const ProblemCount: FC<{ count: number }> = ({ count }) => (
@@ -44,6 +45,17 @@ const columns: Column<OfferingDeliveryHealth>[] = [
     title: translate('Organization'),
     render: ({ row }) => <>{row.customer_name}</>,
     id: 'customer_name',
+  },
+  {
+    title: titleWithHelp(
+      translate('Sync progress'),
+      translate(
+        'Resources synced or created within the last two hours. The portal asks for a sync about once an hour.',
+      ),
+    ),
+    exportTitle: translate('Sync progress'),
+    render: ({ row }) => <SyncProgressCell sync={row.sync} />,
+    id: 'sync',
   },
   {
     title: titleWithHelp(

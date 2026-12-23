@@ -9957,6 +9957,11 @@
       "feature_area": "contributions"
     }
   },
+  "Asked, not confirmed": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Aspect": {
     "context": {
       "primary_ui_type": "title",
@@ -12081,6 +12086,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "policies"
+    }
+  },
+  "Behind": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "site-agents"
     }
   },
   "Behind pace": {
@@ -31381,6 +31392,11 @@
       }
     }
   },
+  "Every resource was synced or created within the last two hours.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Every review of the call, with reviewer, score and public comment.": {
     "context": {
       "feature_area": "manage"
@@ -42621,6 +42637,11 @@
       "feature_area": "usage-monitoring"
     }
   },
+  "Last request": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Last resource ends": {
     "context": {
       "primary_ui_type": "title",
@@ -42678,7 +42699,8 @@
   },
   "Last sync": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "site-agents"
     }
   },
   "Last synced": {
@@ -53624,7 +53646,7 @@
   },
   "None yet": {
     "context": {
-      "feature_area": "call-management"
+      "feature_area": "site-agents"
     }
   },
   "None yet.": {
@@ -54281,6 +54303,12 @@
   "Not sent: this notification is switched off on this site.": {
     "context": {
       "feature_area": "sent-emails"
+    }
+  },
+  "Not served": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "site-agents"
     }
   },
   "Not set": {
@@ -72685,6 +72713,11 @@
       "feature_area": "service-providers"
     }
   },
+  "Resources in sync": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Resources it would bind now": {
     "context": {
       "feature_area": "infosystem"
@@ -72772,6 +72805,7 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Resources synced or created within the last two hours. The portal asks for a sync about once an hour.": {},
   "Resources tab:": {
     "context": {
       "feature_area": "settings"
@@ -81957,6 +81991,11 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Some resources had no sync for over two hours.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Some role names were not updated.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -82456,6 +82495,12 @@
   "Stale users": {
     "context": {
       "feature_area": "providers"
+    }
+  },
+  "Stalled": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "site-agents"
     }
   },
   "Standard": {
@@ -84586,6 +84631,7 @@
       "feature_area": "freeipa"
     }
   },
+  "Sync progress": {},
   "Sync remote offerings with your local provider efficiently": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -84622,6 +84668,11 @@
   "Synced": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Synced in the last hour": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Synced passkey": {},
@@ -91067,6 +91118,11 @@
       "feature_area": "site-agents"
     }
   },
+  "The site agent has synced none of the resources it was asked about for over two hours. Check its log, its connection, and that their accounts exist on the backend.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "The site agent of this offering has not contacted Waldur for over an hour, so the warnings may be out of date. Check that it is running.": {},
   "The site agent of this offering has stopped reporting to Waldur.": {},
   "The site agent reads its configuration when it starts. A change made in Waldur reaches it after its services are restarted.": {},
@@ -94842,6 +94898,11 @@
   "To add a passkey, confirm it's you.": {
     "context": {
       "feature_area": "reauthentication"
+    }
+  },
+  "To be asked next": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "To change the API token lifetime, confirm it's you.": {
@@ -103652,6 +103713,12 @@
       "feature_area": "options"
     }
   },
+  "Up to date": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "site-agents"
+    }
+  },
   "Up to {amount}": {
     "context": {
       "variables": {
@@ -108053,6 +108120,11 @@
         }
       },
       "feature_area": "integration"
+    }
+  },
+  "Waldur reaches no site agent of this offering that syncs resources on request.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Waldur should have created this account. The last failure, when there is one, says why it did not.": {},
@@ -126186,6 +126258,20 @@
         }
       },
       "feature_area": "service-desk"
+    }
+  },
+  "{synced} of {total}": {
+    "context": {
+      "variables": {
+        "synced": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "site-agents",
+      "action_type": "refresh"
     }
   },
   "{task} due {date}": {

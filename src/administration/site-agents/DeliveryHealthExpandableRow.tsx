@@ -19,6 +19,7 @@ import { useTable } from '@/table/useTable';
 
 import { getDeliveryProblemLabel } from './deliveryHealth';
 import { DeliveryResourceActions } from './DeliveryHealthActions';
+import { SyncProgressDetails } from './SyncProgress';
 
 const columns: Column<DeliveryAffectedResource>[] = [
   {
@@ -79,6 +80,7 @@ export const DeliveryHealthExpandableRow: FC<{
   });
   return (
     <ExpandableContainer>
+      <SyncProgressDetails row={row} />
       <Table<DeliveryAffectedResource>
         {...tableProps}
         columns={columns}
