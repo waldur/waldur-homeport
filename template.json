@@ -14857,6 +14857,11 @@
       "feature_area": "comments"
     }
   },
+  "Change email again": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Change end date": {
     "context": {
       "feature_area": "project"
@@ -15356,6 +15361,11 @@
   "Chat email level updated.": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "Chat email settings": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Chat history can be exported as JSON files with optional media attachments. Rooms are encrypted, so the Matrix bot reads and decrypts every export; exports wait while it is not running. Exports can be triggered manually (up to 10 per room a day), run on a daily schedule, or happen automatically when a room is disabled or a project is deleted. The daily, disable and project deletion exports run only while MATRIX_HISTORY_EXPORT_ENABLED is on; MATRIX_EXPORT_MEDIA adds media.": {
@@ -57398,6 +57408,11 @@
       "feature_area": "notifications"
     }
   },
+  "Open review invitations": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Open round ends": {
     "context": {
       "feature_area": "details"
@@ -84296,6 +84311,11 @@
       "feature_area": "mail"
     }
   },
+  "Switched off on this site.": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Switched off, the call's wording (or else the portal's) is sent and this one kept.": {
     "context": {
       "feature_area": "mail"
@@ -107188,6 +107208,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "View your invitations": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Viewing image": {

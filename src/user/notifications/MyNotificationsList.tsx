@@ -16,10 +16,7 @@ import { BadgeVariant, BaseButton } from 'waldur-ui';
 import { formatDateTime } from '@/core/dateUtils';
 import { StateIndicator } from '@/core/StateIndicator';
 import { translate } from '@/i18n';
-import { ActionItem } from '@/resource/actions/ActionItem';
-import { router } from '@/router';
 import { useNotify } from '@/store/notify';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import {
@@ -35,7 +32,7 @@ import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 
 import { MailBody } from './MailBody';
-import { getScopeLink } from './scopeLinks';
+import { NotificationRowActions } from './NotificationRowActions';
 
 const STATUS_VARIANT: Record<NotificationDeliveryStatusEnum, BadgeVariant> = {
   sent: 'success',
@@ -167,6 +164,11 @@ export const MyNotificationsList = () => {
         <StateIndicator
           variant={STATUS_VARIANT[row.status] ?? 'neutral'}
           label={getStatusLabel(row.status)}
+          tooltip={
+            row.status === 'disabled'
+              ? translate('Switched off on this site.')
+              : undefined
+          }
           tone="outline"
           shape="pill"
         />
@@ -188,18 +190,9 @@ export const MyNotificationsList = () => {
         filters={<MyNotificationsFilter />}
         formId={MyNotificationsFilterFormId}
         expandableRow={NotificationBody}
-        rowActions={({ row }) => {
-          const link = getScopeLink(row);
-          return link ? (
-            <ActionsDropdown row={row} refetch={tableProps.fetch}>
-              <ActionItem
-                title={link.label}
-                iconNode={link.icon}
-                action={() => router.stateService.go(link.state, link.params)}
-              />
-            </ActionsDropdown>
-          ) : null;
-        }}
+        rowActions={({ row }) => (
+          <NotificationRowActions row={row} refetch={tableProps.fetch} />
+        )}
         emptyMessage={translate(
           'Emails sent to you, such as order results, invoices and review assignments, show up here.',
         )}
