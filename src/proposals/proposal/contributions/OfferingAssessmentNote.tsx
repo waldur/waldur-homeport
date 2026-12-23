@@ -18,11 +18,24 @@ export const OfferingAssessmentNote: FC<{ assessment: OfferingAssessment }> = ({
     className="flex flex-col gap-1 items-start"
     data-testid="offering-assessment"
   >
-    <span className="text-quaternary text-xs">{assessment.step_name}</span>
+    <span className="text-quaternary text-xs">
+      {assessment.is_additional
+        ? translate('{step} (additional assessment)', {
+            step: assessment.step_name,
+          })
+        : assessment.step_name}
+    </span>
     <ContributionOutcomeBadge
       outcome={assessment.outcome}
       fallback={contributionStatusLabel(assessment.status)}
     />
+    {assessment.status === 'submitted' && assessment.contributor_full_name && (
+      <span className="text-quaternary text-xs">
+        {translate('Submitted by {name}', {
+          name: assessment.contributor_full_name,
+        })}
+      </span>
+    )}
     {assessment.conditions && (
       <span className="text-quaternary text-xs wrap-anywhere">
         {translate('Conditions: {conditions}', {

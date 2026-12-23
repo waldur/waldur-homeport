@@ -1,5 +1,7 @@
 import { OfferingAssessment } from 'waldur-js-client';
 
+import { assessedOfferingName } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import {
   contributionOutcomeLabel,
@@ -8,7 +10,7 @@ import {
 
 type Assessment = Pick<
   OfferingAssessment,
-  'call_step_uuid' | 'offering_name' | 'status' | 'outcome'
+  'call_step_uuid' | 'offering_name' | 'status' | 'outcome' | 'is_additional'
 >;
 
 /** One requested offering's result at a per-offering step. */
@@ -52,7 +54,8 @@ const SUMMARY_ORDER = [
  * What each per-offering step concluded about each requested offering, by
  * call step: the aggregate word ("Infeasible") says one offering was
  * rejected, not that the proposal stopped -- the others go on. Built only
- * from the assessments the viewer already reads.
+ * from the assessments the viewer already reads. An offering's additional
+ * assessments are listed, but the summary counts each offering once.
  */
 export const getStepOfferingResults = (
   assessments: Assessment[] | undefined,
@@ -65,6 +68,7 @@ export const getStepOfferingResults = (
   for (const [stepUuid, rows] of Object.entries(byStep)) {
     const counts: Record<string, number> = {};
     for (const row of rows) {
+      if (row.is_additional) continue;
       const key =
         row.status === 'submitted' && row.outcome ? row.outcome : 'pending';
       counts[key] = (counts[key] ?? 0) + 1;
@@ -74,7 +78,7 @@ export const getStepOfferingResults = (
         .map((key) => countLabel(key, counts[key]))
         .join(', '),
       results: rows.map((row) => ({
-        offering: row.offering_name,
+        offering: assessedOfferingName(row),
         result: resultOf(row),
       })),
     };

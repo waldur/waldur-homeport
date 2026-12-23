@@ -14,6 +14,7 @@ import {
   StepContribution,
 } from 'waldur-js-client';
 import {
+  actingForTexts,
   actsAsOutsider,
   ContributionOutcomeBadge,
   contributionStatusHint,
@@ -140,7 +141,6 @@ const ContributionDetails = ({
   const lines = requestedLines(requested);
   const recommended = recommendedLines(requested, row.recommended_limits);
   const outcomes = step.contribution_outcomes ?? [];
-  const team = contributionTitle(row);
   return (
     <div className="flex flex-col gap-3">
       <PropertyList variant="summary">
@@ -232,9 +232,7 @@ const ContributionDetails = ({
         <AlertItem
           variant="info"
           type="floating"
-          title={translate('Read-only: {team}’s team’s contribution', {
-            team,
-          })}
+          title={actingForTexts(row).readOnly}
           body={translate(
             'You may act on it for them from its menu, but it is their work: you are asked first.',
           )}
@@ -270,14 +268,10 @@ const ContributionActions = ({
   const asTeam = async (action: () => void) => {
     if (outsider) {
       try {
-        await confirm(
-          translate('Act for {team}’s team?', { team: title }),
-          translate(
-            'This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first.',
-            { team: title },
-          ),
-          { positiveButton: translate('Act for them') },
-        );
+        const texts = actingForTexts(row);
+        await confirm(texts.question, texts.whose, {
+          positiveButton: translate('Act for them'),
+        });
       } catch {
         return;
       }
@@ -374,7 +368,15 @@ export const ContributionsTable = ({
       id: 'title',
       // One row per requested offering, or per contributor (an expert).
       title: perOffering ? translate('Offering') : translate('Contributor'),
-      render: ({ row }) => contributionTitle(row),
+      // Several additional assessments of one offering differ by author.
+      render: ({ row }) => (
+        <>
+          {contributionTitle(row)}
+          {row.is_additional && row.contributor_full_name ? (
+            <div className="text-quaternary">{row.contributor_full_name}</div>
+          ) : null}
+        </>
+      ),
     },
     {
       id: 'status',

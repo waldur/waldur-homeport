@@ -32,6 +32,7 @@ import {
 } from 'waldur-js-client';
 
 import {
+  contributionTitle,
   getRecommendableComponents,
   getRequestedLines,
 } from 'waldur-proposals';
@@ -211,12 +212,6 @@ const useDelegationActions = (
   return { accept, decline, takeBack };
 };
 
-/** The card's title: the offering a per-offering slot assesses, else its person. */
-const contributionTitle = (contribution: StepContribution): string =>
-  (contribution.is_per_offering
-    ? contribution.offering_name
-    : contribution.contributor_full_name) || translate('Contribution');
-
 interface ContributionUi {
   editing?: boolean;
   unlocked?: boolean;
@@ -321,9 +316,11 @@ const useCanReopen = (
   if (contribution.status !== 'submitted' || contribution.review_uuid) {
     return false;
   }
+  // An additional assessment decides nothing, so it never reopens its step.
   const stepOpen =
     step.status === 'active' ||
     (step.status === 'completed' &&
+      !contribution.is_additional &&
       stageStillOpen(
         step,
         workflowStates ?? [step],
@@ -338,6 +335,7 @@ const useCanReopen = (
  *  told no more than when. */
 const submissionLine = (contribution: StepContribution): string | null =>
   contribution.is_per_offering &&
+  contribution.status === 'submitted' &&
   contribution.contributor_uuid &&
   contribution.contributor_full_name
     ? translate('Submitted by {name}', {
@@ -458,9 +456,13 @@ const useContributionActions = ({
     refetch,
     confirmation: {
       title: translate('Request changes'),
-      body: translate(
-        'Reopen this contribution for its contributor to revise and submit again? Its answers are kept; its outcome counts again once resubmitted. The applicant is not told.',
-      ),
+      body: contribution.is_additional
+        ? translate(
+            'Reopen this additional assessment for its author to revise and submit again? Its answers are kept, and the step does not wait for it. The applicant is not told.',
+          )
+        : translate(
+            'Reopen this contribution for its contributor to revise and submit again? Its answers are kept; its outcome counts again once resubmitted. The applicant is not told.',
+          ),
       options: {
         showInput: true,
         inputLabel: translate('Message to the contributor'),
@@ -801,6 +803,27 @@ const ContributionRowActions: FC<
   );
 };
 
+/** The row's name; an additional assessment is told apart on a line of its
+ *  own, as the column is too narrow for one. */
+const OfferingOrContributor: FC<{ contribution: StepContribution }> = ({
+  contribution,
+}) =>
+  contribution.is_additional ? (
+    <div className="flex flex-col">
+      <span className="text-primary">{contribution.offering_name}</span>
+      <span className="text-quaternary text-xs">
+        {translate('Additional assessment')}
+        {/* Submitted, its author is named in the submission's column. */}
+        {contribution.status !== 'submitted' &&
+          contribution.contributor_uuid &&
+          contribution.contributor_full_name &&
+          ` · ${contribution.contributor_full_name}`}
+      </span>
+    </div>
+  ) : (
+    <span className="text-primary">{contributionTitle(contribution)}</span>
+  );
+
 /**
  * The step's contributions as the proposal page lists its other records: a
  * flush table, one row per contribution, its details and actions in the
@@ -853,9 +876,7 @@ const ContributionsTable: FC<{
       title: contributions.some((contribution) => contribution.is_per_offering)
         ? translate('Offering')
         : translate('Contributor'),
-      render: ({ row }) => (
-        <span className="text-primary">{contributionTitle(row)}</span>
-      ),
+      render: ({ row }) => <OfferingOrContributor contribution={row} />,
     },
     {
       title: translate('Outcome'),
@@ -974,9 +995,13 @@ const StepContributions: FC<{
       title={translate('{step}: contributions', { step: step.step_name })}
       subtitle={
         step.per_requested_offering
-          ? translate(
-              'One contribution per requested offering, filled by its team.',
-            )
+          ? contributions.some((contribution) => contribution.is_additional)
+            ? translate(
+                'One contribution per requested offering, filled by its team, decides. Additional assessments are shown for reference.',
+              )
+            : translate(
+                'One contribution per requested offering, filled by its team.',
+              )
           : step.contributors_lead_only
             ? translate('One contribution, written by the lead of the role.')
             : translate('One contribution per contributor.')

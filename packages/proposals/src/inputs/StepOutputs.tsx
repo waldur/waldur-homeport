@@ -9,6 +9,7 @@ import {
 } from 'waldur-js-client';
 import { AlertItem, Badge, EmptyState } from 'waldur-ui';
 
+import { contributionTitle } from '../contributions/contributionText';
 import { outcomeLabel } from '../outcomes';
 import { formatScore, reviewScaleOf } from '../review/reviewScale';
 
@@ -94,11 +95,7 @@ export const ContributionOutput: FC<{
   return (
     <div className="border border-secondary rounded-lg p-3 flex flex-col gap-2.5">
       <div className="flex justify-between items-center gap-2.5">
-        <h6 className="mb-0">
-          {(contribution.is_per_offering
-            ? contribution.offering_name
-            : contribution.contributor_full_name) || translate('Contribution')}
-        </h6>
+        <h6 className="mb-0">{contributionTitle(contribution)}</h6>
         {contribution.submitted_at && (
           <span className="text-quaternary text-xs">
             {translate('Submitted {date}', {
@@ -107,6 +104,16 @@ export const ContributionOutput: FC<{
           </span>
         )}
       </div>
+      {/* Only by name: without its uuid the name is an anonymous label. */}
+      {contribution.is_per_offering &&
+        contribution.contributor_uuid &&
+        contribution.contributor_full_name && (
+          <span className="text-quaternary text-xs">
+            {translate('Submitted by {name}', {
+              name: contribution.contributor_full_name,
+            })}
+          </span>
+        )}
       {contribution.comment && <Paragraph>{contribution.comment}</Paragraph>}
       {answers.length > 0 && (
         <dl className="mb-0">
