@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   OfferingAssessment,
-  ProposalChangeRequest,
-  proposalProposalsChangeRequestsList,
   proposalProposalsContributionsList,
   proposalProposalsOfferingAssessmentsList,
   proposalProposalsStepChecklistResponsesList,
@@ -91,24 +89,4 @@ export const useOfferingAssessments = (proposalUuid: string, enabled = true) =>
         .catch(() => []),
     refetchOnWindowFocus: false,
     enabled,
-  });
-
-/**
- * The open reopenings of contributions the viewer may read, keyed by
- * contribution: what the call team asked its contributor to revise.
- */
-export const useContributionReopenings = (proposalUuid: string) =>
-  useQuery({
-    queryKey: [...proposalContributionsKey(proposalUuid), 'reopenings'],
-    queryFn: () =>
-      proposalProposalsChangeRequestsList({ path: { uuid: proposalUuid } })
-        .then((response) =>
-          Object.fromEntries(
-            (response.data ?? [])
-              .filter((row) => row.contribution_uuid && row.is_open)
-              .map((row) => [row.contribution_uuid, row]),
-          ),
-        )
-        .catch(() => ({}) as Record<string, ProposalChangeRequest>),
-    refetchOnWindowFocus: false,
   });

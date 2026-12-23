@@ -1,4 +1,5 @@
 import { StateIndicator } from '@/core/StateIndicator';
+import { translate } from '@/i18n';
 
 import { formatOwnReviewState, getReviewStateBadgeVariant } from '../utils';
 
@@ -9,7 +10,11 @@ import { formatOwnReviewState, getReviewStateBadgeVariant } from '../utils';
 export const OwnReviewStateRenderer = (props) => (
   <StateIndicator
     variant={getReviewStateBadgeVariant(props.row.state)}
-    label={formatOwnReviewState(props.row.state)}
+    label={
+      props.row.reopening?.is_being_revised
+        ? translate('Changes requested')
+        : formatOwnReviewState(props.row.state)
+    }
     tone="outline"
     shape="pill"
   />

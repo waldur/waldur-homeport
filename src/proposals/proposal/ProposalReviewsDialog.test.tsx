@@ -3,18 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assignmentBatchesList,
   assignmentItemsList,
+  proposalProposalsContributionsList,
   proposalProtectedCallsWorkflowStepsList,
   proposalReviewsList,
 } from 'waldur-js-client';
 
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import { ProposalReviewsDialog } from './ProposalReviewsDialog';
 import { reviewStage } from './reviewStage';
 
 vi.mock('@/table/Table', () => ({
-  default: ({ verboseName, rows, columns }) => (
+  default: ({ verboseName, rows, columns, rowActions }) => (
     <div data-testid="table" aria-label={verboseName}>
       {(rows ?? []).map((row, index) => (
         <div key={index}>
@@ -23,6 +25,7 @@ vi.mock('@/table/Table', () => ({
               {column.render({ row })}
             </span>
           ))}
+          {rowActions?.({ row })}
         </div>
       ))}
     </div>
@@ -40,6 +43,10 @@ vi.mock('waldur-table/src/useTable', async () => {
     },
   };
 });
+
+vi.mock('@/table/ActionsDropdown', () => ({
+  ActionsDropdown: ({ children }) => <div>{children}</div>,
+}));
 
 const proposal = {
   uuid: 'proposal-1',
@@ -299,6 +306,59 @@ describe('ProposalReviewsDialog for the applicant', () => {
       await screen.findByText('No review has been shared with you yet.'),
     ).toBeInTheDocument();
     expect(assignmentItemsList).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProposalReviewsDialog and reopening', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(proposalReviewsList).mockResolvedValue(
+      page([
+        { uuid: 'r-1', state: 'submitted', reviewer_full_name: 'Ada' },
+        {
+          uuid: 'r-2',
+          state: 'in_review',
+          reviewer_full_name: 'Grace',
+          reopening: { is_being_revised: true },
+        },
+      ]),
+    );
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue(
+      page(
+        ['r-1', 'r-2'].map((uuid) => ({
+          uuid: `c-${uuid}`,
+          review_uuid: uuid,
+          call_step_uuid: 'cs-scientific_review',
+          status: uuid === 'r-1' ? 'submitted' : 'accepted',
+        })),
+      ),
+    );
+  });
+
+  const renderReviews = () =>
+    renderWithProviders(
+      <ProposalReviewsDialog
+        proposal={{ ...proposal, state: 'in_review' }}
+        workflowStates={[submission, review('completed')] as any}
+      />,
+    );
+
+  it('lets the call team ask for changes to a submitted review only', async () => {
+    vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
+    renderReviews();
+    expect(await screen.findByText('Being revised')).toBeInTheDocument();
+    expect(
+      await screen.findAllByRole('button', { name: 'Request changes' }),
+    ).toHaveLength(1);
+  });
+
+  it('offers it to nobody else', async () => {
+    vi.mocked(useUser).mockReturnValue({ permissions: [] } as any);
+    renderReviews();
+    expect(await screen.findByText('Being revised')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Request changes' }),
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -5,6 +5,8 @@ export {
   describeScale,
   formatScore,
   formatScoreNumber,
+  isSummedReview,
+  overallScaleOf,
   picksFromSegments,
   picksWithStars,
   reviewScaleOf,

@@ -19,12 +19,10 @@ import {
 } from 'react';
 import {
   AwardedResource,
-  ProposalChangeRequest,
   ProposalRun,
   proposalProposalsAcceptContribution,
   proposalProposalsDeclineContribution,
   proposalProposalsDelegateContribution,
-  proposalProposalsReopenContribution,
   ProposalWorkflowStepInstance,
   RequestedResource,
   StepContribution,
@@ -35,10 +33,12 @@ import {
   contributionTitle,
   getRecommendableComponents,
   getRequestedLines,
+  isContributionOpen,
+  isContributionWorkOpen,
+  ReopenedNotice,
 } from 'waldur-proposals';
 import {
   AccordionCard,
-  AlertItem,
   Badge,
   BaseButton,
   cn,
@@ -52,14 +52,11 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
 import { AmountsComparison } from '@/proposals/AmountsComparison';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
-import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import {
@@ -67,7 +64,6 @@ import {
   contributionStatusLabel,
 } from '@/proposals/workflow/constants';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
-import { stageStillOpen } from '@/proposals/workflow/stages';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
@@ -87,11 +83,12 @@ import { hasDeadlineToExtend } from './contributionDeadlines';
 import { ContributionOutcomeBadge } from './ContributionOutcomeBadge';
 import {
   proposalContributionsKey,
-  useContributionReopenings,
   useProposalContributions,
   useStepContributionAnswers,
 } from './queries';
+import { reopeningMode } from './reopening';
 import { RunAskedOfOffering } from './RunAskedOfOffering';
+import { useOverseesContributions } from './useOverseesContributions';
 
 const SubmitContributionDialog = lazyComponent(() =>
   import('./SubmitContributionDialog').then((module) => ({
@@ -105,13 +102,17 @@ const DelegateContributionDialog = lazyComponent(() =>
   })),
 );
 
+const ReopenContributionDialog = lazyComponent(() =>
+  import('./ReopenContributionDialog').then((module) => ({
+    default: module.ReopenContributionDialog,
+  })),
+);
+
 const ExtendContributionDialog = lazyComponent(() =>
   import('./ExtendContributionDialog').then((module) => ({
     default: module.ExtendContributionDialog,
   })),
 );
-
-const OPEN_STATUSES = ['pending', 'accepted'];
 
 /**
  * Who the slot is handed to, as the viewer may know it: awaiting their
@@ -228,8 +229,6 @@ interface ContributionCardProps {
   step: ProposalWorkflowStepInstance;
   contribution: StepContribution;
   answers?: StepContributionWithAnswers;
-  /** The open request to revise it, when it was reopened. */
-  reopening?: ProposalChangeRequest;
   /** The proposal's steps, to tell whether it still stands in this one's stage. */
   workflowStates?: ProposalWorkflowStepInstance[];
   /** What the proposal asks of the contribution's offering, when it is one
@@ -286,54 +285,34 @@ const ContributionGuidance: FC<{
   );
 };
 
-/** Whether the viewer oversees the proposal's contributions: staff, and the
- *  call's managers and organisers, never from the applicant team. */
-const useOverseesContributions = (proposal: Proposal): boolean => {
-  const user = useUser();
-  if (user?.is_staff) return true;
-  if (isOnProposalTeam(user, proposal)) return false;
-  return Boolean(
-    hasPermission(user, {
-      permission: PermissionEnum.APPROVE_AND_REJECT_PROPOSALS,
-      scopeId: proposal.call_uuid,
-      callOrganizerId: proposal.call_managing_organisation_uuid,
-    }),
-  );
-};
-
 /**
- * Whether the viewer may reopen a submitted contribution: whoever oversees
- * it, while its step runs or the proposal has not left its stage. The backend
- * decides again.
+ * How the viewer may reopen a submitted contribution, if they may: whoever
+ * oversees it. The backend decides again.
  */
-const useCanReopen = (
+const useReopeningMode = (
   proposal: Proposal,
   step: ProposalWorkflowStepInstance,
   contribution: StepContribution,
   workflowStates: ProposalWorkflowStepInstance[] | undefined,
 ) => {
   const oversees = useOverseesContributions(proposal);
-  if (contribution.status !== 'submitted' || contribution.review_uuid) {
-    return false;
-  }
-  // An additional assessment decides nothing, so it never reopens its step.
-  const stepOpen =
-    step.status === 'active' ||
-    (step.status === 'completed' &&
-      !contribution.is_additional &&
-      stageStillOpen(
+  return oversees &&
+    contribution.status === 'submitted' &&
+    !contribution.review_uuid
+    ? reopeningMode(
+        proposal,
         step,
         workflowStates ?? [step],
-        !!proposal.awaiting_manual_advance,
-        proposal.workflow_step,
-      ));
-  return stepOpen && proposal.state === 'in_review' && oversees;
+        contribution.is_additional,
+      )
+    : null;
 };
 
 /** Who submitted it, or when it was submitted or is due, as the viewer may
  *  know it: who is named only to those who may know it; the applicant is
  *  told no more than when. */
 const submissionLine = (contribution: StepContribution): string | null =>
+  !contribution.reopening?.is_being_revised &&
   contribution.is_per_offering &&
   contribution.status === 'submitted' &&
   contribution.contributor_uuid &&
@@ -357,19 +336,28 @@ const submissionLine = (contribution: StepContribution): string | null =>
 export const ContributionStatusBadge: FC<{
   contribution: StepContribution;
   stepActive: boolean;
-}> = ({ contribution, stepActive }) => (
-  <Badge
-    variant={STATUS_VARIANTS[contribution.status] ?? 'neutral'}
-    size="sm"
-    shape="pill"
-    tone="outline"
-    tooltip={
-      contributionStatusHint(contribution.status, stepActive) || undefined
-    }
-  >
-    {contributionStatusLabel(contribution.status, stepActive)}
-  </Badge>
-);
+}> = ({ contribution, stepActive }) => {
+  if (contribution.reopening?.is_being_revised) {
+    return (
+      <Badge variant="warning" size="sm" shape="pill" tone="outline">
+        {translate('Being revised')}
+      </Badge>
+    );
+  }
+  return (
+    <Badge
+      variant={STATUS_VARIANTS[contribution.status] ?? 'neutral'}
+      size="sm"
+      shape="pill"
+      tone="outline"
+      tooltip={
+        contributionStatusHint(contribution.status, stepActive) || undefined
+      }
+    >
+      {contributionStatusLabel(contribution.status, stepActive)}
+    </Badge>
+  );
+};
 
 /** What the proposal asks of the offering, as the resource requests' own
  *  expanded row lists it: a heading, then one label and amount per line. */
@@ -442,41 +430,13 @@ const useContributionActions = ({
 >) => {
   const archived = useArchivedCallReason(step);
   const { openDialog } = useModal();
-  const canReopen = useCanReopen(proposal, step, contribution, workflowStates);
+  const reopening = useReopeningMode(
+    proposal,
+    step,
+    contribution,
+    workflowStates,
+  );
   const oversees = useOverseesContributions(proposal);
-  const reopen = useManagedMutation<any, any, { input: string }>({
-    mutationFn: (variables) =>
-      proposalProposalsReopenContribution({
-        path: { uuid: proposal.uuid },
-        body: {
-          contribution_uuid: contribution.uuid,
-          message: variables.input,
-        },
-      }),
-    refetch,
-    confirmation: {
-      title: translate('Request changes'),
-      body: contribution.is_additional
-        ? translate(
-            'Reopen this additional assessment for its author to revise and submit again? Its answers are kept, and the step does not wait for it. The applicant is not told.',
-          )
-        : translate(
-            'Reopen this contribution for its contributor to revise and submit again? Its answers are kept; its outcome counts again once resubmitted. The applicant is not told.',
-          ),
-      options: {
-        showInput: true,
-        inputLabel: translate('Message to the contributor'),
-        inputPlaceholder: translate('What should be revised'),
-        inputRequired: true,
-      },
-    },
-    successMessage: translate('The contribution has been reopened.'),
-    errorMessage: translate('Unable to reopen the contribution.'),
-    invalidateQueries: [
-      { queryKey: proposalContributionsKey(proposal.uuid) },
-      { queryKey: proposalWorkflowStatesKey(proposal.uuid) },
-    ],
-  });
   const editing = Boolean(ui.editing);
   // Off the slot's team -- a call manager, staff -- its own actions stay
   // locked until unlocked on purpose, as the applicant's form does.
@@ -492,7 +452,7 @@ const useContributionActions = ({
   );
   const delegation = delegationLine(contribution);
   const title = contributionTitle(contribution);
-  const isOpen = OPEN_STATUSES.includes(contribution.status);
+  const isOpen = isContributionOpen(step, contribution);
   const stepActive = step.status === 'active';
   // An applicant's step is given more time as a whole, not per contribution.
   const canExtend =
@@ -500,16 +460,15 @@ const useContributionActions = ({
     stepActive &&
     step.kind !== 'applicant_action' &&
     hasDeadlineToExtend(contribution);
-  const fillable = contribution.can_fill && isOpen && stepActive && !locked;
+  const fillable = contribution.can_fill && isOpen && !locked;
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   // Submitting closes the form: what was answered is shown read-only.
   const showForm = editing && hasForm && fillable;
   return {
     archived,
     openDialog,
-    canReopen,
+    reopening,
     canExtend,
-    reopen,
     editing,
     outsider,
     unlocked,
@@ -520,7 +479,6 @@ const useContributionActions = ({
     delegation,
     title,
     isOpen,
-    stepActive,
     fillable,
     hasForm,
     showForm,
@@ -532,7 +490,6 @@ const ContributionDetails: FC<ContributionCardProps> = ({
   step,
   contribution,
   answers,
-  reopening,
   workflowStates,
   requested,
   run,
@@ -545,7 +502,6 @@ const ContributionDetails: FC<ContributionCardProps> = ({
     delegation,
     title,
     isOpen,
-    stepActive,
     showForm,
     outsider,
     unlocked,
@@ -594,16 +550,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
         />
       )}
 
-      {reopening && (
-        <AlertItem
-          variant="warning"
-          title={translate('Reopened for changes')}
-          body={
-            <span className="whitespace-pre-line">{reopening.message}</span>
-          }
-          data-testid="contribution-reopened"
-        />
-      )}
+      <ReopenedNotice reopening={contribution.reopening} />
 
       {/* What the team said, as label and value: the summary leaves out
           what they did not write. */}
@@ -646,8 +593,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
       )}
 
       {outsider &&
-        ((contribution.can_fill && isOpen && stepActive) ||
-          contribution.can_delegate) && (
+        ((contribution.can_fill && isOpen) || contribution.can_delegate) && (
           <ContributionActLock
             contribution={contribution}
             unlocked={unlocked}
@@ -702,13 +648,12 @@ const ContributionRowActions: FC<
     | 'setUi'
   >
 > = (props) => {
-  const { proposal, contribution, refetch } = props;
+  const { proposal, step, contribution, refetch } = props;
   const {
     archived,
     openDialog,
-    canReopen,
+    reopening,
     canExtend,
-    reopen,
     canDelegate,
     accept,
     decline,
@@ -782,16 +727,27 @@ const ContributionRowActions: FC<
       />,
     );
   }
-  if (canReopen) {
+  if (reopening) {
     items.push(
       <ActionItem
         key="reopen"
         title={translate('Request changes')}
         iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
-        action={() => reopen.mutate()}
+        action={() =>
+          openDialog(ReopenContributionDialog, {
+            resolve: {
+              proposal,
+              step,
+              contributionUuid: contribution.uuid,
+              title,
+              revision: reopening === 'revision',
+              additional: contribution.is_additional,
+              refetch,
+            },
+          })
+        }
         disabled={disabled}
         tooltip={tooltip}
-        data-testid="reopen-contribution"
       />,
     );
   }
@@ -837,7 +793,6 @@ const ContributionsTable: FC<{
   /** Framed when it shares the section with the step's description. */
   bordered: boolean;
 }> = ({ contributions, step, renderDetails, renderActions, bordered }) => {
-  const stepActive = step.status === 'active';
   const rowsRef = useRef(contributions);
   rowsRef.current = contributions;
   const filter = useMemo(() => ({ rows: contributions }), [contributions]);
@@ -859,18 +814,16 @@ const ContributionsTable: FC<{
   useEffect(() => {
     for (const contribution of contributions) {
       const own =
-        (contribution.can_fill &&
-          OPEN_STATUSES.includes(contribution.status) &&
-          stepActive) ||
+        (contribution.can_fill && isContributionOpen(step, contribution)) ||
         contribution.can_accept;
       if (own && !opened.current.has(contribution.uuid)) {
         opened.current.add(contribution.uuid);
         if (!tableProps.toggled?.[contribution.uuid]) {
-          tableProps.toggleRow(contribution);
+          tableProps.toggleRow(contribution.uuid);
         }
       }
     }
-  }, [contributions, stepActive, tableProps]);
+  }, [contributions, step, tableProps]);
   const columns: Column<StepContribution>[] = [
     {
       title: contributions.some((contribution) => contribution.is_per_offering)
@@ -890,7 +843,10 @@ const ContributionsTable: FC<{
     {
       title: translate('Status'),
       render: ({ row }) => (
-        <ContributionStatusBadge contribution={row} stepActive={stepActive} />
+        <ContributionStatusBadge
+          contribution={row}
+          stepActive={isContributionWorkOpen(step, row)}
+        />
       ),
     },
     {
@@ -950,7 +906,6 @@ const StepContributions: FC<{
     step.call_step_uuid,
     hasForm,
   );
-  const { data: reopenings } = useContributionReopenings(proposal.uuid);
   // A per-offering step shows each card what its offering was asked for:
   // in the evaluation, the proposal's request; in an extension or final
   // report, what the run asks set against what was awarded.
@@ -965,9 +920,7 @@ const StepContributions: FC<{
     : undefined;
   const anyFillable = contributions.some(
     (contribution) =>
-      contribution.can_fill &&
-      OPEN_STATUSES.includes(contribution.status) &&
-      step.status === 'active',
+      contribution.can_fill && isContributionOpen(step, contribution),
   );
   const requestedByOffering = useMemo(() => {
     const byOffering = new Map<string, RequestedResource[]>();
@@ -1031,7 +984,6 @@ const StepContributions: FC<{
             step={step}
             contribution={contribution}
             answers={answers?.[contribution.uuid]}
-            reopening={reopenings?.[contribution.uuid]}
             workflowStates={workflowStates}
             requested={
               contribution.requested_offering_uuid

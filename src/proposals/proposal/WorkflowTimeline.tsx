@@ -37,6 +37,7 @@ import {
   groupByStage,
   isConditionSkipped,
 } from '../workflow/stages';
+import { StepScoreValue } from '../workflow/StepScore';
 
 import { getApplicantTimeline } from './applicantTimeline';
 import { useOfferingAssessments } from './contributions/queries';
@@ -397,6 +398,12 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
         });
       } else if (outcome) {
         rows.push({ label: translate('Outcome'), value: outcome });
+      }
+      if (s.step_score) {
+        rows.push({
+          label: translate('Score'),
+          value: <StepScoreValue score={s.step_score} />,
+        });
       }
       const reason = s.outcome_reason || s.rejection_reason;
       if (reason) {

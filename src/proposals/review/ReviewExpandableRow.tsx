@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import { proposalReviewsRetrieve, type ProposalReview } from 'waldur-js-client';
 
+import { ReopenedNotice } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -9,7 +10,7 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 import { criterionLabel } from '@/proposals/review/criteriaScore';
-import { reviewScaleOf } from '@/proposals/review/reviewScale';
+import { overallScaleOf, reviewScaleOf } from '@/proposals/review/reviewScale';
 import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
@@ -60,7 +61,10 @@ export const ReviewExpandableRow: FC<{
           loadData={refetch}
         />
       ) : (
-        <ReviewDetails review={data} />
+        <div className="flex flex-col gap-3">
+          <ReopenedNotice reopening={data.reopening} />
+          <ReviewDetails review={data} />
+        </div>
       )}
     </ExpandableContainer>
   );
@@ -85,7 +89,7 @@ export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
           review.summary_score !== undefined ? (
             <ReviewScore
               value={review.summary_score}
-              scale={scale}
+              scale={overallScaleOf(review)}
               size={18}
               withNumber
             />

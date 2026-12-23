@@ -142,7 +142,7 @@ export const MyReviewsPage: FC = () => {
             filter: 'state',
             inlineFilter: (row) =>
               getOwnReviewStateOptions().filter((s) => s.value === row.state),
-            keys: ['state'],
+            keys: ['state', 'reopening'],
             id: 'state',
           },
         ]}

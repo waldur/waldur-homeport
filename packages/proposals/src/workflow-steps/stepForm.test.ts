@@ -101,6 +101,28 @@ describe('buildStepBody', () => {
     });
   });
 
+  it('sends the passing line of an assessment only, and clears an empty one', () => {
+    const values = {
+      ...EMPTY_STEP_VALUES,
+      name: 'Scientific review',
+      passing_score_total: '10',
+      passing_score_per_criterion: '',
+    };
+    expect(buildStepBody(values, kind('assessment'))).toMatchObject({
+      passing_score_total: '10',
+      passing_score_per_criterion: null,
+    });
+    expect(buildStepBody(values, kind('decision'))).not.toHaveProperty(
+      'passing_score_total',
+    );
+    expect(
+      stepFormValues({ passing_score_total: '10.00' } as any),
+    ).toMatchObject({
+      passing_score_total: '10.00',
+      passing_score_per_criterion: null,
+    });
+  });
+
   it('sends the maximum of a step of named contributors', () => {
     const body = buildStepBody(
       {

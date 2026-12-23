@@ -28,7 +28,6 @@ import {
   formatNumber,
   formatOptionalDate,
   formatMeanScore,
-  formatScore,
   formatScorePercent,
   formatShare,
   hasMixedScales,
@@ -342,7 +341,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             value: renderFieldOrDash(
               hasMixedScales(totals)
                 ? formatScorePercent(totals.mean_score_percent)
-                : formatScore(totals.mean_score),
+                : formatMeanScore(totals),
             ),
             footer: (
               <span>

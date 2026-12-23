@@ -18,7 +18,7 @@ import { propVal } from '@/property/propertyFields';
 import { splitEmailList } from '@/proposals/emailList';
 import { useProposalStepOwner } from '@/proposals/manage/ProposalStepCell';
 import { ComplianceAnswers } from '@/proposals/proposal/create/ComplianceAnswers';
-import { reviewScaleOf } from '@/proposals/review/reviewScale';
+import { overallScaleOf } from '@/proposals/review/reviewScale';
 import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ReviewStateRenderer } from '@/proposals/review/ReviewStateRenderer';
 import { createFetcher } from '@/table/api';
@@ -51,7 +51,7 @@ const renderReviewScoreField = ({ row }) => {
   if (row.state !== 'submitted') {
     return null;
   }
-  return <ReviewScore value={row.summary_score} scale={reviewScaleOf(row)} />;
+  return <ReviewScore value={row.summary_score} scale={overallScaleOf(row)} />;
 };
 
 export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({

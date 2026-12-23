@@ -57,6 +57,8 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   on_negative: translate('On a negative outcome'),
   min_reviewers: translate('Min reviews'),
   min_score_threshold: translate('Min score'),
+  passing_score_total: translate('Passing line: score'),
+  passing_score_per_criterion: translate('Passing line: each criterion'),
   criteria: translate('Criteria'),
   blind_review: translate('Blind review'),
   has_discussion: translate('Discussion'),

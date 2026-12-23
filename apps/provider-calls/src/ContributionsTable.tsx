@@ -24,7 +24,10 @@ import {
   ContributionViewer,
   DelegateContributionDialog,
   getRequestedLines,
+  isContributionOpen,
+  isContributionWorkOpen,
   ProposalRef,
+  ReopenedNotice,
   SubmitContributionDialog,
   useContributionActions,
 } from 'waldur-proposals';
@@ -48,8 +51,6 @@ import {
 } from 'waldur-ui';
 
 import { DASH } from './format';
-
-const OPEN_STATUSES = ['pending', 'accepted'];
 
 const STATUS_VARIANTS: Record<string, 'neutral' | 'info' | 'success'> = {
   pending: 'neutral',
@@ -102,10 +103,7 @@ export const recommendedLines = (
 const isFillable = (
   row: StepContribution,
   step: ProposalWorkflowStepInstance,
-) =>
-  row.can_fill &&
-  OPEN_STATUSES.includes(row.status) &&
-  step.status === 'active';
+) => row.can_fill && isContributionOpen(step, row);
 
 interface RowContext {
   proposal: ProposalRef;
@@ -143,6 +141,7 @@ const ContributionDetails = ({
   const outcomes = step.contribution_outcomes ?? [];
   return (
     <div className="flex flex-col gap-3">
+      <ReopenedNotice own reopening={row.reopening} />
       <PropertyList variant="summary">
         <PropertyList.Item
           label={translate('Requested')}
@@ -360,7 +359,6 @@ export const ContributionsTable = ({
   rows: StepContribution[];
   requestsByOffering: Map<string, ProviderRequestedResource[]>;
 }) => {
-  const stepActive = context.step.status === 'active';
   // Per person, the row is its holder and requests nothing of an offering.
   const perOffering = Boolean(context.step.per_requested_offering);
   const columns: Column<StepContribution>[] = [
@@ -387,13 +385,21 @@ export const ContributionsTable = ({
         row.outcome ? (
           <ContributionOutcomeBadge outcome={row.outcome} />
         ) : (
-          <Hint hint={contributionStatusHint(row.status, stepActive)}>
+          <Hint
+            hint={contributionStatusHint(
+              row.status,
+              isContributionWorkOpen(context.step, row),
+            )}
+          >
             <Badge
               variant={STATUS_VARIANTS[row.status] ?? 'neutral'}
               shape="pill"
               tone="outline"
             >
-              {contributionStatusLabel(row.status, stepActive)}
+              {contributionStatusLabel(
+                row.status,
+                isContributionWorkOpen(context.step, row),
+              )}
             </Badge>
           </Hint>
         ),

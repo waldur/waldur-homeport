@@ -34,6 +34,7 @@ import { ReopenDecisionDialog } from '../workflow/ReopenDecisionDialog';
 import { RequestChangesDialog } from '../workflow/RequestChangesDialog';
 import { ScoreGateAlert } from '../workflow/ScoreGate';
 import { activeStepsOf } from '../workflow/stages';
+import { PassingLineAlert } from '../workflow/StepScore';
 
 import { changeRequestPartLabel, getStepChangeRequest } from './changeRequests';
 import { proposalRunsKey } from './postAwardQueries';
@@ -87,7 +88,14 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
   // Parked for a manual advance, or a held decision, there is no active
   // step; the proposal's own actions still need a card.
   if (!activeSteps.length) {
-    return <StepActionsCard proposal={proposal} refetch={refetch} first />;
+    return (
+      <StepActionsCard
+        proposal={proposal}
+        refetch={refetch}
+        steps={data}
+        first
+      />
+    );
   }
   return (
     <>
@@ -97,6 +105,7 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
           proposal={proposal}
           refetch={refetch}
           activeStep={step}
+          steps={data}
           completesActiveStep={completes(step)}
           first={index === 0}
         />
@@ -109,6 +118,8 @@ interface StepActionsCardProps {
   proposal: Proposal;
   refetch: () => void;
   activeStep?: ProposalWorkflowStepInstance;
+  /** All the proposal's steps, for the passing lines it is below. */
+  steps?: ProposalWorkflowStepInstance[];
   completesActiveStep?: boolean;
   /** The first card carries the proposal's own actions and the section id. */
   first: boolean;
@@ -118,6 +129,7 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
   proposal,
   refetch,
   activeStep,
+  steps,
   completesActiveStep,
   first,
 }) => {
@@ -302,6 +314,12 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
       )}
       {(canManage || evaluatorCompletes) && (
         <ScoreGateAlert gate={activeStep?.score_gate} className="mb-1.5" />
+      )}
+      {first && (canManage || evaluatorCompletes) && (
+        <PassingLineAlert
+          scores={(steps ?? []).map((step) => step.step_score)}
+          className="mb-1.5"
+        />
       )}
       {readyToComplete && (
         <AlertItem

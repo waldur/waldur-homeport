@@ -16,6 +16,7 @@ import {
   proposalReviewsRetrieve,
 } from 'waldur-js-client';
 
+import { ReopenedNotice } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -166,6 +167,11 @@ export const ProposalReviewCreatePage = () => {
               <SidebarLayout.Body>
                 {/* Before the proposal body, not after it. */}
                 <ConflictOfInterestNotice review={reviewObject} />
+                <ReopenedNotice
+                  own
+                  reopening={reviewObject?.reopening}
+                  className="mb-4"
+                />
                 {formSteps.map((step, i) => (
                   <div ref={stepRefs.current[i]} key={step.id}>
                     <step.component

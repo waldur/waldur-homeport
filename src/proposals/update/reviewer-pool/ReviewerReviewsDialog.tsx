@@ -5,7 +5,7 @@ import { formatDate } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
-import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
+import { formatScore, overallScaleOf } from '@/proposals/review/reviewScale';
 import { ReviewStateRenderer } from '@/proposals/review/ReviewStateRenderer';
 import { Call, ProposalReview } from '@/proposals/types';
 import { createFetcher } from '@/table/api';
@@ -69,18 +69,23 @@ const ReviewsTable: FC<{ call: Call; userUuid: string }> = ({
         {
           title: translate('State'),
           render: ReviewStateRenderer,
-          keys: ['state'],
+          keys: ['state', 'reopening'],
         },
         {
           title: translate('Score'),
           render: ({ row }) => (
             <>
               {row.state === 'submitted' && row.summary_score != null
-                ? formatScore(row.summary_score, reviewScaleOf(row))
+                ? formatScore(row.summary_score, overallScaleOf(row))
                 : DASH_ESCAPE_CODE}
             </>
           ),
-          keys: ['summary_score', 'score_scale'],
+          keys: [
+            'summary_score',
+            'summary_score_max',
+            'score_scale',
+            'score_aggregation',
+          ],
         },
         {
           title: translate('Review due'),

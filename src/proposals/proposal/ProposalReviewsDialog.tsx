@@ -1,3 +1,4 @@
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, ReactNode, useCallback, useMemo, useRef } from 'react';
 import {
@@ -14,17 +15,22 @@ import { AlertItem, Badge } from 'waldur-ui';
 
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDate } from '@/core/dateUtils';
+import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { ModalDialog } from '@/modal/ModalDialog';
-import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
+import { useArchivedCallReason } from '@/proposals/archivedCall';
+import { formatScore, overallScaleOf } from '@/proposals/review/reviewScale';
 import { Proposal } from '@/proposals/types';
 import { statusLabel } from '@/proposals/workflow/constants';
 import {
   fetchCallWorkflowSteps,
   callWorkflowStepsKey,
 } from '@/proposals/workflow/queries';
+import { ActionItem } from '@/resource/actions/ActionItem';
+import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
@@ -33,7 +39,16 @@ import { renderFieldOrDash } from '@/table/utils';
 import { ReviewExpandableRow } from '../review/ReviewExpandableRow';
 import { ReviewStateRenderer } from '../review/ReviewStateRenderer';
 
+import { useProposalContributions } from './contributions/queries';
+import { contributionOfReview, reopeningMode } from './contributions/reopening';
+import { useOverseesContributions } from './contributions/useOverseesContributions';
 import { ReviewStage, reviewStage } from './reviewStage';
+
+const ReopenContributionDialog = lazyComponent(() =>
+  import('./contributions/ReopenContributionDialog').then((module) => ({
+    default: module.ReopenContributionDialog,
+  })),
+);
 
 interface ProposalReviewsDialogProps {
   proposal: Proposal;
@@ -44,6 +59,8 @@ interface ProposalReviewsDialogProps {
    * nothing of how the review step is run.
    */
   forApplicant?: boolean;
+  /** Reads the page behind again, once a review is reopened. */
+  refetchPage?(): void;
 }
 
 /** An in-memory table: its rows are already loaded. */
@@ -266,12 +283,82 @@ const ReviewStatusLine: FC<{
   );
 };
 
+/** Asking the reviewer to change a submitted review, while it may be. */
+const ReviewRowActions: FC<{
+  proposal: Proposal;
+  review: ProposalReview;
+  step: ProposalWorkflowStepInstance;
+  revision: boolean;
+  refetch?(): void;
+}> = ({ proposal, review, step, revision, refetch }) => {
+  const { openDialog } = useModal();
+  const archived = useArchivedCallReason(step);
+  return (
+    <ActionsDropdown row={review} refetch={refetch}>
+      <ActionItem
+        title={translate('Request changes')}
+        iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
+        action={() =>
+          openDialog(ReopenContributionDialog, {
+            resolve: {
+              proposal,
+              step,
+              reviewUuid: review.uuid,
+              title:
+                review.reviewer_full_name ||
+                review.anonymous_reviewer_name ||
+                translate('Reviewer'),
+              revision,
+              refetch,
+            },
+          })
+        }
+        disabled={!!archived}
+        tooltip={archived || undefined}
+      />
+    </ActionsDropdown>
+  );
+};
+
 const ReviewsTable: FC<{
+  proposal: Proposal;
+  workflowStates?: ProposalWorkflowStepInstance[];
+  refetch?(): void;
   reviews: ProposalReview[];
   version: number;
   forApplicant?: boolean;
-}> = ({ reviews, version, forApplicant }) => {
+}> = ({
+  proposal,
+  workflowStates,
+  refetch,
+  reviews,
+  version,
+  forApplicant,
+}) => {
   const tableProps = useRowsTable('ProposalReviewsDialog', reviews, version);
+  const oversees = useOverseesContributions(proposal) && !forApplicant;
+  // A review tells its step, and so whether it may be reopened, only through
+  // its slot among the step's contributions.
+  const { data: contributions } = useProposalContributions(proposal.uuid, {
+    enabled: oversees,
+  });
+  const renderActions = ({ row }: { row: ProposalReview }) => {
+    if (row.state !== 'submitted') return null;
+    const slot = contributionOfReview(contributions, row.uuid);
+    const step = workflowStates?.find(
+      (state) => state.call_step_uuid === slot?.call_step_uuid,
+    );
+    const mode = step && reopeningMode(proposal, step, workflowStates);
+    return mode ? (
+      <ReviewRowActions
+        proposal={proposal}
+        review={row}
+        step={step}
+        revision={mode === 'revision'}
+        refetch={refetch}
+      />
+    ) : null;
+  };
   return (
     <Table<ProposalReview>
       {...tableProps}
@@ -328,7 +415,7 @@ const ReviewsTable: FC<{
             <>
               {renderFieldOrDash(
                 row.state === 'submitted' && row.summary_score != null
-                  ? formatScore(row.summary_score, reviewScaleOf(row))
+                  ? formatScore(row.summary_score, overallScaleOf(row))
                   : null,
               )}
             </>
@@ -348,6 +435,7 @@ const ReviewsTable: FC<{
         },
       ]}
       expandableRow={ReviewExpandableRow}
+      rowActions={oversees ? renderActions : undefined}
     />
   );
 };
@@ -361,6 +449,7 @@ export const ProposalReviewsDialog: FC<ProposalReviewsDialogProps> = ({
   proposal,
   workflowStates,
   forApplicant,
+  refetchPage,
 }) => {
   const stage = useMemo(() => reviewStage(workflowStates), [workflowStates]);
   const {
@@ -415,6 +504,9 @@ export const ProposalReviewsDialog: FC<ProposalReviewsDialogProps> = ({
           />
         )}
         <ReviewsTable
+          proposal={proposal}
+          workflowStates={workflowStates}
+          refetch={refetchPage}
           reviews={reviews}
           version={dataUpdatedAt}
           forApplicant={forApplicant}

@@ -4,7 +4,9 @@ import {
   criterionLabel,
   criterionShare,
   hasUnequalWeights,
+  summedMax,
   weightedOverall,
+  weightedSum,
 } from './criteriaScore';
 
 const merit = { name: 'Merit', weight: 3 };
@@ -67,5 +69,36 @@ describe('criteriaScore', () => {
         halves,
       ),
     ).toBe(4);
+  });
+
+  it('sums criteria that weigh the same as they are', () => {
+    const criteria = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+    expect(weightedSum(criteria, (c) => ({ A: 4, B: 3, C: 5 })[c.name])).toBe(
+      12,
+    );
+    expect(summedMax(criteria, { min: 1, max: 5, step: 1 })).toBe(15);
+  });
+
+  it('sums by weight to two decimals, without rounding to the scale', () => {
+    // 2 * (3 * 4 + 5) / 4 = 8.5
+    expect(
+      weightedSum([merit, impact], (c) => ({ Merit: 4, Impact: 5 })[c.name]),
+    ).toBe(8.5);
+    // 2 * (1 * 1 + 2 * 2) / 3 = 3.333...
+    expect(
+      weightedSum(
+        [
+          { name: 'A', weight: 1 },
+          { name: 'B', weight: 2 },
+        ],
+        (c) => ({ A: 1, B: 2 })[c.name],
+      ),
+    ).toBe(3.33);
+  });
+
+  it('sums what is scored so far, and nothing before', () => {
+    const criteria = [{ name: 'A' }, { name: 'B' }];
+    expect(weightedSum(criteria, (c) => ({ A: 4 })[c.name])).toBe(4);
+    expect(weightedSum(criteria, () => null)).toBeNull();
   });
 });

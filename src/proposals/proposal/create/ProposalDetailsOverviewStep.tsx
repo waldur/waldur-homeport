@@ -59,7 +59,7 @@ const DetailsOverviewButton = ({ proposal, reviews, workflowStates }) => {
   );
 };
 
-const ReviewsButton = ({ proposal, workflowStates, forApplicant }) => {
+const ReviewsButton = ({ proposal, workflowStates, forApplicant, refetch }) => {
   const { openDialog } = useModal();
   return (
     <BaseButton
@@ -70,6 +70,7 @@ const ReviewsButton = ({ proposal, workflowStates, forApplicant }) => {
           proposal,
           workflowStates,
           forApplicant,
+          refetchPage: refetch,
           size: 'xl',
           centered: false,
         })
@@ -112,6 +113,7 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
               proposal={proposal}
               workflowStates={workflowStates}
               forApplicant={applicantReadsReviews && !canViewReviews}
+              refetch={props.params.refetch}
             />
           )}
           {/* Without call context the dialog holds only review tabs; with no

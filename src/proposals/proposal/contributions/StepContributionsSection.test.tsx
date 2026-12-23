@@ -14,13 +14,15 @@ import { useUser } from '@/workspace/hooks';
 
 import { StepContributionsSection } from './StepContributionsSection';
 
+const toggleRow = vi.hoisted(() => vi.fn());
+
 vi.mock('waldur-table/src/useTable', () => ({
   useTable: (options) => ({
     fetch: vi.fn(),
     fetchData: options.fetchData,
     filter: options.filter,
     toggled: {},
-    toggleRow: vi.fn(),
+    toggleRow,
   }),
 }));
 
@@ -851,5 +853,52 @@ describe('StepContributionsSection on steps shown elsewhere', () => {
     expect(
       within(cards[1]).queryByRole('button', { name: /Accept/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it('opens a contribution being revised on a completed step for its team', async () => {
+    toggleRow.mockClear();
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page([
+        slot({
+          uuid: 'c-hpc',
+          offering_name: 'HPC',
+          can_fill: true,
+          contributor_uuid: 'user-1',
+          contributor_full_name: 'Ada Provider',
+          due_at: '2027-01-13T10:00:00Z',
+          reopening: {
+            message: 'Confirm the memory per node.',
+            reopened_at: '2026-12-23T10:00:00Z',
+            is_being_revised: true,
+          },
+        }),
+        slot({
+          uuid: 'c-gpu',
+          offering_name: 'GPU',
+          can_fill: true,
+          status: 'submitted',
+        }),
+      ]),
+    );
+
+    renderWithProviders(
+      <StepContributionsSection
+        proposal={proposal}
+        workflowStates={[{ ...step, status: 'completed' }]}
+      />,
+    );
+
+    const [revised, other] = await screen.findAllByTestId('step-contribution');
+    expect(revised).toHaveTextContent('Confirm the memory per node.');
+    expect(revised).not.toHaveTextContent('Submitted by Ada Provider');
+    expect(within(revised).getAllByText('Being revised')).toHaveLength(2);
+    expect(
+      within(revised).getByRole('button', { name: /Submit contribution/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(other).queryByRole('button', { name: /Submit contribution/ }),
+    ).not.toBeInTheDocument();
+    // The table opens rows by their id, not by the row itself.
+    expect(toggleRow.mock.calls).toEqual([['c-hpc']]);
   });
 });

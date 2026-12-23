@@ -55,6 +55,12 @@ const expandReviewScale = (body: Record<string, any>) => {
   }
 };
 
+/** How a review's score comes from its criteria's. */
+const getScoreAggregationOptions = () => [
+  { value: 'mean', label: translate('Weighted average of the criteria') },
+  { value: 'sum', label: translate('Sum of the criteria') },
+];
+
 const reviewScaleRefusal = (error: any) => {
   const body = getErrorBody(error);
   const messages = Object.values(REVIEW_SCALE_FIELDS).flatMap(
@@ -229,6 +235,7 @@ export const GeneralConfigurationSection: FC<
     [props.call.allowed_duration_months],
   );
   const evaluationStartOptions = useMemo(getEvaluationStartOptions, []);
+  const scoreAggregationOptions = useMemo(getScoreAggregationOptions, []);
   const panelReadsOptions = useMemo(getPanelReadsOptions, []);
   const publishResultsOptions = useMemo(getPublishResultsOptions, []);
   const undecidedAtCompletionOptions = useMemo(
@@ -339,6 +346,28 @@ export const GeneralConfigurationSection: FC<
               }
               validate={validateReviewScale}
               renderValue={describeScale}
+            />
+            <SelectEditField
+              name="review_score_aggregation"
+              label={translate('Overall score')}
+              description={translate(
+                "How the scores of the criteria make a review's overall score, and the rating questions of a step's form its score. A sum goes up to the highest score times the number of criteria, such as 15 for three criteria scored up to 5. Cannot be changed once the call has a score on it.",
+              )}
+              options={scoreAggregationOptions}
+              simpleValue
+              isClearable={false}
+              disabled={props.isReadOnly || props.call.has_scored_reviews}
+              tooltip={
+                !props.isReadOnly && props.call.has_scored_reviews
+                  ? translate(
+                      'This cannot be changed once the call has a score on it.',
+                    )
+                  : undefined
+              }
+              renderValue={(value) =>
+                scoreAggregationOptions.find((o) => o.value === value)?.label ||
+                scoreAggregationOptions[0].label
+              }
             />
           </TabbedSection.Tab>
           <TabbedSection.Tab id="panel" title={translate('Panel and experts')}>

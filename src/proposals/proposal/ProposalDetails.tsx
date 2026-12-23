@@ -512,6 +512,7 @@ export const ProposalDetails = ({
               workflowStates,
               reviews,
               managedCall: isCallManagerView ? call : undefined,
+              refetch,
             }}
           />
           <ProjectDetailsSummary

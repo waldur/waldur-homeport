@@ -338,4 +338,24 @@ describe('SubmitReviewDialog', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(submitButton()).toBeEnabled();
   });
+
+  it('sums the criteria where the call does, out of the most they reach', async () => {
+    render(
+      makeReview({
+        criteria: [
+          criterion(EXCELLENCE, 'Excellence', 1),
+          criterion(IMPACT, 'Impact', 2),
+        ],
+        score_aggregation: 'sum',
+        summary_score_max: 10,
+      }),
+    );
+    const user = userEvent.setup();
+    expect(
+      screen.getByText('The overall score is the sum of the criteria.'),
+    ).toBeInTheDocument();
+    await rate(user, 'Excellence', '4 stars');
+    await rate(user, 'Impact', '3 stars');
+    expect(screen.getByText('Overall score: 7 of 10')).toBeInTheDocument();
+  });
 });

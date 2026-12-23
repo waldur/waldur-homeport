@@ -1,5 +1,34 @@
 import { translate } from 'waldur-i18n-runtime';
-import { StepContribution } from 'waldur-js-client';
+import {
+  ProposalWorkflowStepInstance,
+  StepContribution,
+} from 'waldur-js-client';
+
+/** The states a contribution is filled in and submitted from. */
+export const OPEN_CONTRIBUTION_STATUSES: ReadonlyArray<
+  StepContribution['status']
+> = ['pending', 'accepted'];
+
+/**
+ * Whether work on the step's contribution still goes on: while the step
+ * runs, or, once it is completed, while the contribution is reopened for
+ * changes.
+ */
+export const isContributionWorkOpen = (
+  step: Pick<ProposalWorkflowStepInstance, 'status'>,
+  contribution: Pick<StepContribution, 'reopening'>,
+) =>
+  step.status === 'active' ||
+  (step.status === 'completed' &&
+    Boolean(contribution.reopening?.is_being_revised));
+
+/** Whether the contribution can still be filled in, by whoever may. */
+export const isContributionOpen = (
+  step: Pick<ProposalWorkflowStepInstance, 'status'>,
+  contribution: Pick<StepContribution, 'status' | 'reopening'>,
+) =>
+  OPEN_CONTRIBUTION_STATUSES.includes(contribution.status) &&
+  isContributionWorkOpen(step, contribution);
 
 /**
  * An assessed offering's name, telling a further assessment of it from the

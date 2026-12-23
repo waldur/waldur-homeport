@@ -352,6 +352,12 @@ export const useProposalSections = (
     onApplicantTeam,
     releasable: input.releasable,
   });
+  // Work reopened for changes on a step that is done is under way again.
+  for (const contribution of contributions ?? []) {
+    if (contribution.reopening?.is_being_revised) {
+      openByDefault.add(`step-contributions-${contribution.call_step_uuid}`);
+    }
+  }
   // Stable while the same cards are open, for the page's context value.
   const openKey = Array.from(openByDefault).sort().join('|');
   const openRef = useRef(openByDefault);

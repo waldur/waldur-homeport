@@ -6,6 +6,7 @@ import { AppLink, formatListValue, PropertyItem } from 'waldur-ui';
 
 import { SharedFormBadge } from '../callForms/SharedFormBadge';
 import { criterionLabel } from '../review/criteriaScore';
+import { formatScoreNumber } from '../review/reviewScale';
 import { StaffingWarning } from '../roles/StaffingWarning';
 import { getAllocationTimeOptions } from '../workflow/constants';
 import {
@@ -169,6 +170,20 @@ export const WorkflowStepExpandableRow: FC<OwnProps> = ({ row, fetch }) => {
         <PropertyItem
           label={translate('Min score')}
           value={row.min_score_threshold}
+        />
+        <PropertyItem
+          label={translate('Passing line: score')}
+          value={
+            row.passing_score_total &&
+            formatScoreNumber(row.passing_score_total)
+          }
+        />
+        <PropertyItem
+          label={translate('Passing line: each criterion')}
+          value={
+            row.passing_score_per_criterion &&
+            formatScoreNumber(row.passing_score_per_criterion)
+          }
         />
         {row.is_allocation_decision && (
           <PropertyItem
