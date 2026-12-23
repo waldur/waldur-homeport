@@ -116,14 +116,57 @@ export const OUTCOME_STATUS_VARIANTS: Record<
   unknown: 'neutral',
 };
 
+/** Ordered and on its way: not allocated yet, but nothing went wrong. */
+const WAITING_STATUSES = [
+  'awaiting-approval',
+  'awaiting-provider',
+  'awaiting-start',
+  'provisioning',
+] as const;
+
+type WaitingStatus = (typeof WAITING_STATUSES)[number];
+
+const isWaiting = (status: OutcomeStatus): status is WaitingStatus =>
+  (WAITING_STATUSES as readonly OutcomeStatus[]).includes(status);
+
+const waitingCountLabel = (status: WaitingStatus, count: number) =>
+  ({
+    'awaiting-approval': translate('{count} awaiting approval', { count }),
+    'awaiting-provider': translate('{count} awaiting the provider', { count }),
+    'awaiting-start': translate('{count} waiting for the project to start', {
+      count,
+    }),
+    provisioning: translate('{count} being provisioned', { count }),
+  })[status];
+
+/** "1 allocated, 2 awaiting the provider" */
+const progressBreakdown = (allocated: number, waiting: WaitingStatus[]) =>
+  [
+    allocated ? translate('{count} allocated', { count: allocated }) : null,
+    ...WAITING_STATUSES.map((status) => {
+      const count = waiting.filter((s) => s === status).length;
+      return count ? waitingCountLabel(status, count) : null;
+    }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
 /**
- * "1 of 2 requests were allocated." — or nothing when every request was.
+ * Nothing when every request was allocated. An order still waiting for the
+ * provider, an approval or the project's start is not a failure, so those are
+ * listed as ordered: "3 requests ordered: 3 awaiting the provider." Only what
+ * could not be allocated is counted against the total: "1 of 3 requests could
+ * not be allocated."
+ *
  * Items the call manager added count too: they are part of what the proposal
- * was granted. Items the applicant declined do not: nothing was to be
- * allocated for them.
+ * was granted. Items the applicant declined, and requests the award dropped,
+ * do not: nothing was to be allocated for them, and not awarding one is a
+ * decision, not a failure to allocate it.
  */
 export const allocationSummary = (statuses: OutcomeStatus[]) => {
-  const counted = statuses.filter((s) => s !== 'declined');
+  const counted = statuses.filter(
+    (s) => s !== 'declined' && s !== 'not-awarded',
+  );
   if (!counted.length) {
     return null;
   }
@@ -131,8 +174,25 @@ export const allocationSummary = (statuses: OutcomeStatus[]) => {
   if (allocated === counted.length) {
     return null;
   }
-  return translate('{allocated} of {total} requests were allocated.', {
-    allocated,
-    total: counted.length,
-  });
+  const waiting = counted.filter(isWaiting);
+  const failed = counted.length - allocated - waiting.length;
+  const breakdown = progressBreakdown(allocated, waiting);
+  if (!failed) {
+    return counted.length === 1
+      ? translate('1 request ordered: {breakdown}.', { breakdown })
+      : translate('{total} requests ordered: {breakdown}.', {
+          total: counted.length,
+          breakdown,
+        });
+  }
+  const notAllocated =
+    counted.length === 1
+      ? translate('The request could not be allocated.')
+      : translate('{failed} of {total} requests could not be allocated.', {
+          failed,
+          total: counted.length,
+        });
+  return waiting.length
+    ? `${notAllocated} ${translate('The rest: {breakdown}.', { breakdown })}`
+    : notAllocated;
 };

@@ -834,6 +834,16 @@
       "feature_area": "changelog"
     }
   },
+  "1 request ordered: {breakdown}.": {
+    "context": {
+      "variables": {
+        "breakdown": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
   "1 resource": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -90169,6 +90179,11 @@
     }
   },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
+  "The request could not be allocated.": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "The request failed": {
     "context": {
       "feature_area": "billing"
@@ -90310,6 +90325,16 @@
   "The rest of your changes were saved.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "The rest: {breakdown}.": {
+    "context": {
+      "variables": {
+        "breakdown": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "The restore target has been added.": {
@@ -116755,18 +116780,6 @@
       "feature_area": "details"
     }
   },
-  "{allocated} of {total} requests were allocated.": {
-    "context": {
-      "variables": {
-        "allocated": {
-          "type": "unknown"
-        },
-        "total": {
-          "type": "number"
-        }
-      }
-    }
-  },
   "{allocation} {unit} allocation: {percent}% volume discount, {amount} off": {
     "context": {
       "variables": {
@@ -117801,6 +117814,16 @@
       "feature_area": "details"
     }
   },
+  "{count} allocated": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
   "{count} announcements": {
     "context": {
       "variables": {
@@ -117854,6 +117877,24 @@
       "feature_area": "metadata"
     }
   },
+  "{count} awaiting approval": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "{count} awaiting the provider": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} behavioral changes, {cosmetic} cosmetic.": {
     "context": {
       "variables": {
@@ -117862,6 +117903,15 @@
         },
         "cosmetic": {
           "type": "unknown"
+        }
+      }
+    }
+  },
+  "{count} being provisioned": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
         }
       }
     }
@@ -120291,6 +120341,15 @@
       "feature_area": "diagram"
     }
   },
+  "{count} waiting for the project to start": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} waiting for you": {
     "context": {
       "variables": {
@@ -120750,6 +120809,19 @@
         }
       },
       "feature_area": "dry-run"
+    }
+  },
+  "{failed} of {total} requests could not be allocated.": {
+    "context": {
+      "variables": {
+        "failed": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "{field} of egress rule {position}": {
@@ -126020,6 +126092,19 @@
         }
       },
       "feature_area": "database-stats"
+    }
+  },
+  "{total} requests ordered: {breakdown}.": {
+    "context": {
+      "variables": {
+        "total": {
+          "type": "number"
+        },
+        "breakdown": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "{total}, {pending} awaiting provider approval": {

@@ -273,19 +273,40 @@ describe('AllocationOutcomeSection', () => {
     };
 
     it.each([
-      ['pending-provider', 'Awaiting the provider'],
-      ['executing', 'Being provisioned'],
-      ['erred', 'Provisioning failed'],
-      ['rejected', 'Refused by the provider'],
-      ['pending-start-date', 'Waiting for the project to start'],
-    ])('explains an order that is %s', async (orderState, label) => {
-      renderRequests([requestRow({ order_state: orderState })]);
+      [
+        'pending-provider',
+        'Awaiting the provider',
+        '1 request ordered: 1 awaiting the provider.',
+      ],
+      [
+        'executing',
+        'Being provisioned',
+        '1 request ordered: 1 being provisioned.',
+      ],
+      ['erred', 'Provisioning failed', 'The request could not be allocated.'],
+      [
+        'rejected',
+        'Refused by the provider',
+        'The request could not be allocated.',
+      ],
+      [
+        'pending-start-date',
+        'Waiting for the project to start',
+        '1 request ordered: 1 waiting for the project to start.',
+      ],
+    ])('explains an order that is %s', async (orderState, label, summary) => {
+      renderRequests([
+        requestRow({
+          order_state: orderState,
+          resource_name: 'hpc-premium-alice',
+        }),
+      ]);
 
       expect(await screen.findByText(label)).toBeInTheDocument();
-      expect(screen.getByText('Open resource')).toBeInTheDocument();
       expect(
-        screen.getByText('0 of 1 requests were allocated.'),
+        screen.getByRole('link', { name: 'hpc-premium-alice' }),
       ).toBeInTheDocument();
+      expect(screen.getByText(summary)).toBeInTheDocument();
     });
 
     it('shows the reason a refused order gives the viewer', async () => {
@@ -302,10 +323,22 @@ describe('AllocationOutcomeSection', () => {
     });
 
     it('links an allocated resource and adds no summary', async () => {
+      renderRequests([
+        requestRow({ order_state: 'done', resource_name: 'hpc-premium-alice' }),
+      ]);
+
+      expect(
+        await screen.findByRole('link', { name: 'hpc-premium-alice' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/requests? (ordered|could not)/)).toBeNull();
+    });
+
+    it('names the resource after its offering when it has no name', async () => {
       renderRequests([requestRow({ order_state: 'done' })]);
 
-      expect(await screen.findByText('Open')).toBeInTheDocument();
-      expect(screen.queryByText(/requests were allocated/)).toBeNull();
+      expect(
+        await screen.findByRole('link', { name: 'HPC Premium Allocation' }),
+      ).toBeInTheDocument();
     });
 
     it('explains an offering the provider has not accepted', async () => {
@@ -397,9 +430,10 @@ describe('AllocationOutcomeSection', () => {
       );
 
       expect(
-        await screen.findByText('1 of 2 requests were allocated.'),
-      ).toBeInTheDocument();
-      expect(screen.getAllByText('Not awarded').length).toBeGreaterThan(0);
+        (await screen.findAllByText('Not awarded')).length,
+      ).toBeGreaterThan(0);
+      // Dropping a request is a decision, not a failure to allocate it.
+      expect(screen.queryByText(/could not be allocated/)).toBeNull();
       expect(screen.getByText('60000 h')).toBeInTheDocument();
       expect(screen.getByText('requested 80000 h')).toBeInTheDocument();
     });
@@ -454,6 +488,56 @@ describe('AllocationOutcomeSection', () => {
       );
       expect(await screen.findByText('Asked on premium')).toBeInTheDocument();
       expect(screen.queryByText('Added')).not.toBeInTheDocument();
+    });
+
+    it('names each resource and reads orders awaiting the provider as ordered', async () => {
+      vi.mocked(projectsRetrieve).mockImplementation(
+        () =>
+          Promise.resolve({ data: { name: 'P', customer_name: 'Org' } }) as any,
+      );
+      vi.mocked(projectsListUsersList).mockImplementation(() => page([]));
+      vi.mocked(marketplaceResourcesList).mockImplementation(() => page([]));
+      const offering = {
+        uuid: 'ro-1',
+        state: 'accepted',
+        offering_name: 'EuroHPC Extreme',
+      };
+      const item = (uuid: string, resourceName: string) => ({
+        uuid,
+        change: 'unchanged',
+        requested: { uuid: `req-${uuid}`, requested_offering: offering },
+        awarded: {
+          uuid,
+          requested_offering: offering,
+          resource: `${uuid}0000000000000000000000000000`,
+          resource_name: resourceName,
+          order_state: 'pending-provider',
+        },
+      });
+
+      renderSection(
+        <AllocationOutcomeSection
+          proposal={proposal}
+          awardRows={
+            [
+              item('a1', 'clinical-school-cpu'),
+              item('a2', 'clinical-school-gpu'),
+              item('a3', 'clinical-school-storage'),
+            ] as any
+          }
+        />,
+      );
+
+      expect(
+        await screen.findByText('3 requests ordered: 3 awaiting the provider.'),
+      ).toBeInTheDocument();
+      for (const name of [
+        'clinical-school-cpu',
+        'clinical-school-gpu',
+        'clinical-school-storage',
+      ]) {
+        expect(screen.getByRole('link', { name })).toBeInTheDocument();
+      }
     });
   });
 

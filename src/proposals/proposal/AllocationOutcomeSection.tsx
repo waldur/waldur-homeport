@@ -66,6 +66,8 @@ interface OutcomeRow {
   /** The award line it came from, for the amounts when they differ. */
   award?: AwardComparisonRow;
   resource: string | null;
+  /** The resource's own name, or the offering's while the resource has none. */
+  resourceName?: string;
   status: OutcomeStatus;
   rejectionComment?: string | null;
   allocated?: Resource | null;
@@ -81,6 +83,7 @@ const fromRequest = (row: RequestedResource): OutcomeRow => {
     uuid: row.uuid,
     requestedName: row.requested_offering.offering_name,
     resource: row.resource,
+    resourceName: row.resource_name || row.requested_offering.offering_name,
     status: outcomeStatus({
       resource: row.resource,
       offeringState: row.requested_offering.state,
@@ -96,6 +99,8 @@ const fromAward = (row: AwardComparisonRow): OutcomeRow => {
   const awarded = row.awarded as
     (AwardedResource & AllocationOrderInfo) | undefined;
   const resource = awarded?.resource ?? null;
+  const offeringName = (awarded ?? row.requested)?.requested_offering
+    .offering_name;
   return {
     uuid: row.uuid,
     requestedName: row.requested?.requested_offering.offering_name,
@@ -103,6 +108,7 @@ const fromAward = (row: AwardComparisonRow): OutcomeRow => {
     change: row.change,
     award: row,
     resource,
+    resourceName: awarded?.resource_name || offeringName,
     status: outcomeStatus({
       resource,
       change: row.change,
@@ -117,9 +123,14 @@ const fromAward = (row: AwardComparisonRow): OutcomeRow => {
 };
 
 /**
- * What came of one line: the resource and its live state once it is
- * allocated, otherwise why there is none (yet). A dash is kept for the one
- * case nothing explains, with a tooltip saying so.
+ * What came of one line, laid out like the Awarded column beside it: the
+ * resource's name first, then how it stands — its live state once allocated,
+ * otherwise why there is no working resource (yet). Every row has the same
+ * order. The name is linked so that two items on one offering, or names the
+ * call sets, are told apart. Generated names share the project's name and
+ * differ only at the end, so a long one gets two lines before it is cut short,
+ * with the whole name on hover. A dash is kept for the one case nothing explains,
+ * with a tooltip saying so.
  */
 const AllocatedCell: FC<{
   row: OutcomeRow;
@@ -136,24 +147,6 @@ const AllocatedCell: FC<{
       />
     );
   }
-  if (row.status === 'allocated' && row.resource) {
-    return (
-      <ResourceLink
-        uuid={getUUID(row.resource)}
-        label={
-          row.allocated ? (
-            <ResourceStateField
-              resource={row.allocated}
-              shape="pill"
-              tone="outline"
-            />
-          ) : (
-            translate('Open')
-          )
-        }
-      />
-    );
-  }
   if (row.status === 'unknown') {
     return (
       <Tooltip
@@ -167,23 +160,36 @@ const AllocatedCell: FC<{
   }
   return (
     <div className="flex flex-col gap-1 items-start">
-      <Badge
-        variant={OUTCOME_STATUS_VARIANTS[row.status]}
-        shape="pill"
-        tone="outline"
-      >
-        {outcomeStatusLabel(row.status)}
-      </Badge>
+      {row.resource && (
+        <span
+          className="line-clamp-2 whitespace-normal wrap-anywhere"
+          title={row.resourceName}
+        >
+          <ResourceLink
+            uuid={getUUID(row.resource)}
+            label={row.resourceName || translate('Open resource')}
+          />
+        </span>
+      )}
+      {row.status === 'allocated' && row.allocated ? (
+        <ResourceStateField
+          resource={row.allocated}
+          shape="pill"
+          tone="outline"
+        />
+      ) : (
+        <Badge
+          variant={OUTCOME_STATUS_VARIANTS[row.status]}
+          shape="pill"
+          tone="outline"
+        >
+          {outcomeStatusLabel(row.status)}
+        </Badge>
+      )}
       {row.status === 'refused' && row.rejectionComment && (
         <span className="text-quaternary whitespace-normal">
           {row.rejectionComment}
         </span>
-      )}
-      {row.resource && (
-        <ResourceLink
-          uuid={getUUID(row.resource)}
-          label={translate('Open resource')}
-        />
       )}
     </div>
   );
@@ -499,6 +505,10 @@ const AllocationOutcome: FC<{
       <Table<OutcomeRow>
         {...resources}
         {...tableChrome}
+        // The first column is not a row's name here, only what was asked
+        // for, so it gets no extra width: the outcome needs room for the
+        // resource's name.
+        equalColWidth
         verboseName={translate('requested resources')}
         columns={[
           {
@@ -527,11 +537,10 @@ const AllocationOutcome: FC<{
               ]
             : []),
           {
-            // The created resource is named after the project, so its name is
-            // identical on every row and says nothing; the state, linked
-            // through, is all this column adds. Where there is no working
-            // resource, the column says why.
             title: translate('Allocated'),
+            // The cell clamps the name to two lines itself; the table's
+            // single-line cut at 300px would hide where two names differ.
+            ellipsis: false,
             render: ({ row }) => (
               <AllocatedCell
                 row={row}
