@@ -30,6 +30,7 @@ export { DuotoneLayout } from './DuotoneLayout';
 export { LogoWatermarkLayout } from './LogoWatermarkLayout';
 
 // Dynamic layouts
+export { ChristmasLayout } from './ChristmasLayout';
 export { SeasonalLayout } from './SeasonalLayout';
 export { TimeBasedLayout } from './TimeBasedLayout';
 export { WeatherLayout } from './WeatherLayout';

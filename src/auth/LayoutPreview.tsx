@@ -304,6 +304,22 @@ export const LayoutPreview: React.FC<LayoutPreviewProps> = ({
           <rect x="30" y="15" width="40" height="30" rx="2" fill={card} />
         </svg>
       );
+    case 'christmas':
+      return (
+        <svg viewBox="0 0 100 60" fill="none">
+          <rect width="100" height="60" fill="#14265C" />
+          <path
+            d="M12 10h1v1h-1z M22 22h1v1h-1z M78 8h1v1h-1z M90 20h1v1h-1z M50 6h1v1h-1z"
+            fill="white"
+          />
+          <path
+            d="M14 36 L22 52 L6 52 Z M86 36 L94 52 L78 52 Z"
+            fill="#2F6B57"
+          />
+          <rect y="51" width="100" height="9" fill="white" />
+          <rect x="30" y="15" width="40" height="30" rx="2" fill={card} />
+        </svg>
+      );
 
     default:
       return <rect width="100" height="60" fill={bg} />;

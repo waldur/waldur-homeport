@@ -16306,6 +16306,11 @@
       "feature_area": "panels"
     }
   },
+  "Christmas": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Circuit breaker": {
     "context": {
       "feature_area": "pubsub"

@@ -33,6 +33,7 @@ import {
   DuotoneLayout,
   LogoWatermarkLayout,
   // Dynamic layouts
+  ChristmasLayout,
   SeasonalLayout,
   TimeBasedLayout,
   WeatherLayout,
@@ -77,6 +78,7 @@ const LayoutComponents: Record<LandingPageLayout, React.ComponentType> = {
   'time-based': TimeBasedLayout,
   seasonal: SeasonalLayout,
   weather: WeatherLayout,
+  christmas: ChristmasLayout,
 };
 
 export const LandingPage = () => {

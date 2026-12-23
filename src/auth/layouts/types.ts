@@ -30,7 +30,8 @@ export type LandingPageLayout =
   // Dynamic layouts
   | 'time-based'
   | 'seasonal'
-  | 'weather';
+  | 'weather'
+  | 'christmas';
 
 export const LAYOUT_OPTIONS: Array<{
   value: LandingPageLayout;
@@ -112,6 +113,7 @@ export const LAYOUT_OPTIONS: Array<{
   { value: 'time-based', label: translate('Time Based'), category: 'Dynamic' },
   { value: 'seasonal', label: translate('Seasonal'), category: 'Dynamic' },
   { value: 'weather', label: translate('Weather'), category: 'Dynamic' },
+  { value: 'christmas', label: translate('Christmas'), category: 'Dynamic' },
 ];
 
 export const DEFAULT_LAYOUT: LandingPageLayout = 'split-screen';
