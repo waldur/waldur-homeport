@@ -332,7 +332,17 @@ export const buildChartSpecOptions = (spec: ChartSpec): EChartsOption => {
     // A heatmap's colours come from its visual map, not from series colours.
     legend:
       spec.series.length > 1 && spec.chart_type !== 'heatmap'
-        ? { top: 0, type: 'scroll', itemWidth: 14, itemHeight: 8 }
+        ? // The portal's dashboard charts' legend: dots, top right.
+          {
+            top: 0,
+            right: 0,
+            type: 'scroll',
+            icon: 'circle',
+            itemWidth: 8,
+            itemHeight: 8,
+            itemGap: 8,
+            textStyle: { fontSize: 12 },
+          }
         : undefined,
     tooltip: {
       trigger: axisTrigger ? 'axis' : 'item',

@@ -1,8 +1,9 @@
-import { ChartLineUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import { CalculatorIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import {
   FC,
   MutableRefObject,
+  ReactNode,
   useEffect,
   useMemo,
   useRef,
@@ -23,18 +24,24 @@ import {
   infosystemsRetrieve,
   infosystemTemplatesCapacityQuote,
 } from 'waldur-js-client';
-import { QueryState } from 'waldur-layout';
+import { QueryState, SectionCard } from 'waldur-layout';
+import { useNotify } from 'waldur-notifications';
 import { useShellTheme } from 'waldur-shell';
-import { Column, Table as RowsTable, useRowsTable } from 'waldur-table';
 import {
+  CellHint,
+  Column,
+  Table as RowsTable,
+  SimpleTable,
+  useRowsTable,
+} from 'waldur-table';
+import {
+  AlertItem,
+  Badge,
   BaseButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   cn,
   Input,
   LoadingSpinner,
+  NoResult,
   NumberInput,
   Radio,
   StatCardGrid,
@@ -52,6 +59,7 @@ import {
   infosystemAutocomplete,
   organizationAutocomplete,
 } from '../calculator/autocompletes';
+import { useButtonSize } from '../calculator/useButtonSize';
 import { SizedCategory, useSizedCategories } from '../categories';
 import { useRoute } from '../router';
 import { defaultCurrency } from '../runtime';
@@ -110,6 +118,7 @@ const EnvironmentsEditor: FC<{
   components: CategoryComponent[];
   onChange(environments: ForecastEnvironment[]): void;
 }> = ({ environments, components, onChange }) => {
+  const buttonSize = useButtonSize();
   const [perComponent, setPerComponent] = useState(() =>
     environments.some((environment) => Object.keys(environment.growth).length),
   );
@@ -130,11 +139,27 @@ const EnvironmentsEditor: FC<{
     }
   };
   return (
-    <div className="flex flex-col gap-3">
-      <Table density="compact">
+    <SectionCard
+      title={translate('Environments')}
+      actions={
+        <Switch
+          size="sm"
+          checked={perComponent}
+          onCheckedChange={togglePerComponent}
+          label={translate('Growth per component')}
+          tooltip={translate(
+            "Let a component grow at a rate of its own instead of the environment's.",
+          )}
+        />
+      }
+      contentClassName="flex flex-col gap-3"
+    >
+      {/* The card sets a table right under its divider, for a header band;
+          this one has none, so it keeps the card's usual 16px. */}
+      <Table density="compact" containerClassName="pt-4">
         <TableHeader>
-          <TableRow>
-            <TableHead>{translate('Environment')}</TableHead>
+          <TableRow divided={false}>
+            <TableHead className="ps-0">{translate('Environment')}</TableHead>
             {components.map((component) => (
               <TableHead key={component.type}>
                 {translate('{component} in year 1', {
@@ -143,7 +168,7 @@ const EnvironmentsEditor: FC<{
               </TableHead>
             ))}
             <TableHead>{translate('Growth a year')}</TableHead>
-            <TableHead>
+            <TableHead className="w-11.5">
               <span className="sr-only">{translate('Actions')}</span>
             </TableHead>
           </TableRow>
@@ -153,9 +178,10 @@ const EnvironmentsEditor: FC<{
             <TableRow
               key={environment.id}
               hoverable={false}
+              divided={false}
               data-testid="forecast-environment"
             >
-              <TableCell className="align-top">
+              <TableCell className="align-top ps-0">
                 <Input
                   aria-label={translate('Environment name')}
                   value={environment.name}
@@ -227,8 +253,8 @@ const EnvironmentsEditor: FC<{
               </TableCell>
               <TableCell className="align-top">
                 <BaseButton
-                  variant="tertiary"
-                  size="sm"
+                  variant="text-danger"
+                  size={buttonSize}
                   iconNode={<TrashIcon weight="bold" />}
                   aria-label={translate('Remove {environment}', {
                     environment: environment.name,
@@ -250,9 +276,11 @@ const EnvironmentsEditor: FC<{
           ))}
         </TableBody>
       </Table>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
         <BaseButton
-          variant="tertiary"
+          variant="text-primary"
+          size={buttonSize}
+          className="px-0"
           label={translate('Add environment')}
           iconNode={<PlusIcon weight="bold" />}
           onClick={() =>
@@ -266,17 +294,8 @@ const EnvironmentsEditor: FC<{
             ])
           }
         />
-        <Switch
-          size="sm"
-          checked={perComponent}
-          onCheckedChange={togglePerComponent}
-          label={translate('Growth per component')}
-          description={translate(
-            "Let a component grow at a rate of its own instead of the environment's.",
-          )}
-        />
       </div>
-    </div>
+    </SectionCard>
   );
 };
 
@@ -348,10 +367,12 @@ const forecastRows = (
   ];
 };
 
-const ForecastTable: FC<{ rows: ForecastRow[]; horizon: number }> = ({
-  rows,
-  horizon,
-}) => {
+const ForecastTable: FC<{
+  title: string;
+  rows: ForecastRow[];
+  horizon: number;
+  actions: ReactNode;
+}> = ({ title, rows, horizon, actions }) => {
   const exportRef = useRef(rows);
   exportRef.current = rows;
   const tableProps = useRowsTable<ForecastRow>(
@@ -379,37 +400,26 @@ const ForecastTable: FC<{ rows: ForecastRow[]; horizon: number }> = ({
     () => [
       {
         title: translate('Environment'),
-        render: ({ row }) => (
-          <span className={cn(row.kind !== 'environment' && 'font-semibold')}>
-            {row.name}
-          </span>
-        ),
+        render: ({ row }) => <>{row.name}</>,
       },
       ...yearsOf(horizon).map((year, index): Column<ForecastRow> => ({
         title: getYearLabel(year),
-        render: ({ row }) => (
-          <div>
-            <div className={cn(row.kind !== 'environment' && 'font-semibold')}>
-              {row.values[index] === null ? (
-                <span className="text-danger">{translate('Not covered')}</span>
-              ) : (
-                money(row.values[index])
-              )}
-            </div>
-            {row.values[index] === null && row.problems[index] ? (
-              <div className="text-xs text-danger">{row.problems[index]}</div>
-            ) : null}
-            {row.sizings[index] && (
-              <div className="text-xs text-tertiary">{row.sizings[index]}</div>
-            )}
-          </div>
-        ),
+        render: ({ row }) =>
+          row.values[index] === null ? (
+            <CellHint hint={row.problems[index]}>
+              <Badge variant="danger" shape="pill">
+                {translate('Not covered')}
+              </Badge>
+            </CellHint>
+          ) : (
+            <CellHint hint={row.sizings[index]}>
+              {money(row.values[index])}
+            </CellHint>
+          ),
       })),
       {
         title: translate('Total'),
-        render: ({ row }) => (
-          <span className="font-semibold">{money(row.total)}</span>
-        ),
+        render: ({ row }) => <>{money(row.total)}</>,
       },
     ],
     [horizon],
@@ -419,11 +429,14 @@ const ForecastTable: FC<{ rows: ForecastRow[]; horizon: number }> = ({
       {...tableProps}
       columns={columns}
       rowKey="id"
-      title={translate('Cost per year')}
+      title={title}
       verboseName={translate('environments')}
       hasQuery={false}
       hasPagination={false}
       placeholderHasRetry={false}
+      hideRefresh
+      minHeight="auto"
+      tableActions={actions}
       enableExport
     />
   );
@@ -466,53 +479,51 @@ const OfferingsComparison: FC<{
   chosen: string;
   horizon: number;
   onChoose(offering: string): void;
-}> = ({ offerings, chosen, horizon, onChoose }) => (
-  <Table density="compact">
-    <TableHeader>
-      <TableRow>
-        <TableHead>{translate('Offering')}</TableHead>
-        <TableHead>{translate('Year 1 per month')}</TableHead>
-        <TableHead>
-          {translate('Total over {count} years', { count: horizon })}
-        </TableHead>
-      </TableRow>
-    </TableHeader>
-    <TableBody>
-      {offerings.map(({ offering, costs }) => (
-        <TableRow
-          key={offering.offering_uuid}
-          hoverable={false}
-          data-testid="forecast-offering"
-          className={cn(offering.offering_uuid === chosen && 'bg-secondary')}
-        >
-          <TableCell>
-            <Radio
-              name="forecast-offering"
-              checked={offering.offering_uuid === chosen}
-              onChange={() => onChoose(offering.offering_uuid)}
-              label={offering.offering_name}
-              description={offering.provider_name}
-            />
-          </TableCell>
-          <TableCell>{money(costs.yearly[0] / 12)}</TableCell>
-          <TableCell>
-            {offering.complete ? (
-              money(costs.total)
-            ) : (
-              <span className="text-sm text-danger">
-                {translate('Not covered: {reason}', {
-                  reason:
-                    offeringProblem(offering) ||
-                    translate('No plan covers the sizing.'),
-                })}
-              </span>
-            )}
-          </TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
-);
+}> = ({ offerings, chosen, horizon, onChoose }) => {
+  const columns = useMemo<Column<OfferingCosts>[]>(
+    () => [
+      {
+        title: translate('Offering'),
+        render: ({ row }) => (
+          <Radio
+            name="forecast-offering"
+            checked={row.offering.offering_uuid === chosen}
+            onChange={() => onChoose(row.offering.offering_uuid)}
+            label={row.offering.offering_name}
+          />
+        ),
+      },
+      {
+        title: translate('Provider'),
+        render: ({ row }) => <>{row.offering.provider_name}</>,
+      },
+      {
+        title: translate('Year 1 per month'),
+        render: ({ row }) => <>{money(row.costs.yearly[0] / 12)}</>,
+      },
+      {
+        title: translate('Total over {count} years', { count: horizon }),
+        render: ({ row }) =>
+          row.offering.complete ? (
+            <>{money(row.costs.total)}</>
+          ) : (
+            <CellHint
+              hint={
+                offeringProblem(row.offering) ||
+                translate('No plan covers the sizing.')
+              }
+            >
+              <Badge variant="danger" shape="pill">
+                {translate('Not covered')}
+              </Badge>
+            </CellHint>
+          ),
+      },
+    ],
+    [chosen, horizon, onChoose],
+  );
+  return <SimpleTable<OfferingCosts> columns={columns} rows={offerings} />;
+};
 
 /**
  * The first year on the chosen offering at the organization's own prices:
@@ -525,6 +536,7 @@ const ExactFirstYear: FC<{
   environments: ForecastEnvironment[];
   components: CategoryComponent[];
 }> = ({ request, offering, environments, components }) => {
+  const { showSuccess, showError } = useNotify();
   const sizings = useMemo(
     () =>
       forecastSizings(
@@ -536,13 +548,11 @@ const ExactFirstYear: FC<{
       ),
     [environments, components],
   );
-  const signature = JSON.stringify([request, offering, sizings]);
   const exact = useMutation({
     mutationFn: () =>
       infosystemTemplatesCapacityQuote({
         body: { ...request, offering, exact: true, sizings },
       }).then((response) => ({
-        signature,
         monthly: (response.data.offerings[0]?.rows || []).reduce(
           (sum, row) => (row.fits ? sum + Number(row.monthly || 0) : sum),
           0,
@@ -550,47 +560,46 @@ const ExactFirstYear: FC<{
         complete: Boolean(response.data.offerings[0]?.complete),
       })),
   });
-  // A price for other inputs is no answer any more.
-  const result = exact.data?.signature === signature ? exact.data : undefined;
   const tooMany = sizings.length > MAX_EXACT_ENVIRONMENTS;
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <BaseButton
-        variant="tertiary"
-        size="sm"
-        label={translate("Check year 1 at the organization's prices")}
-        pending={exact.isPending}
-        disabled={tooMany || !sizings.length}
-        tooltip={
-          tooMany
-            ? translate(
-                'At most {count} environments can be checked at once.',
-                {
-                  count: MAX_EXACT_ENVIRONMENTS,
-                },
-              )
-            : undefined
-        }
-        onClick={() => exact.mutate()}
-      />
-      {exact.isError ? (
-        <span className="text-sm text-danger">
-          {translate("Unable to price at the organization's prices.")}
-        </span>
-      ) : null}
-      {result ? (
-        <span className="text-sm" role="status">
-          {result.complete
-            ? translate(
-                "Year 1 at the organization's prices, with its discounts and credit: {price} / month.",
-                { price: money(result.monthly) },
-              )
-            : translate(
-                'The organization cannot order a plan of this offering for every environment.',
-              )}
-        </span>
-      ) : null}
-    </div>
+    <BaseButton
+      variant="tertiary"
+      size="lg"
+      label={translate('Check prices')}
+      iconNode={<CalculatorIcon weight="bold" />}
+      pending={exact.isPending}
+      disabled={tooMany || !sizings.length}
+      tooltip={
+        tooMany
+          ? translate('At most {count} environments can be checked at once.', {
+              count: MAX_EXACT_ENVIRONMENTS,
+            })
+          : translate(
+              "Year 1 at the organization's prices, with its discounts and credit.",
+            )
+      }
+      onClick={() =>
+        exact.mutate(undefined, {
+          onSuccess: (result) =>
+            result.complete
+              ? showSuccess(
+                  translate(
+                    "Year 1 at the organization's prices, with its discounts and credit: {price} / month.",
+                    { price: money(result.monthly) },
+                  ),
+                )
+              : showError(
+                  translate(
+                    'The organization cannot order a plan of this offering for every environment.',
+                  ),
+                ),
+          onError: () =>
+            showError(
+              translate("Unable to price at the organization's prices."),
+            ),
+        })
+      }
+    />
   );
 };
 
@@ -640,73 +649,81 @@ const ForecastResults: FC<{
       </p>
     );
   }
+  const offeringName = current.offering.offering_name;
+  const priceNote = translate(
+    "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit, for every year.",
+    { date: formatDate(new Date()) },
+  );
   return (
     <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-2">
-        <h5 className="mb-0">{translate('Offerings')}</h5>
+      <SectionCard
+        title={translate('Offerings')}
+        description={priceNote}
+        contentClassName="flex flex-col gap-6"
+      >
         <OfferingsComparison
           offerings={offerings}
           chosen={current.offering.offering_uuid}
           horizon={horizon}
           onChoose={setChosen}
         />
-      </section>
-      <section className="flex flex-col gap-2">
-        <h5 className="mb-0">
-          {translate('On {offering}', {
-            offering: current.offering.offering_name,
-          })}
-        </h5>
-        <StatCardGrid
-          stats={[
-            {
-              label: getYearLabel(1),
-              value: money(costs.yearly[0]),
-              footer: translate('{price} / month', {
-                price: money(costs.yearly[0] / 12),
-              }),
-            },
-            {
-              label: getYearLabel(horizon),
-              value: money(costs.yearly[horizon - 1]),
-              footer: translate('{price} / month', {
-                price: money(costs.yearly[horizon - 1] / 12),
-              }),
-            },
-            {
-              label: translate('Total over {count} years', { count: horizon }),
-              value: money(costs.total),
-            },
-          ]}
-        />
-        <p className="mb-0 text-sm text-tertiary">
-          {translate(
-            "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit, for every year.",
-            { date: formatDate(new Date()) },
+        {/* What the offering chosen above comes to. */}
+        <section className="flex flex-col gap-3 border-t border-secondary pt-6">
+          <StatCardGrid
+            size="sm"
+            spaceless
+            stats={[
+              {
+                label: getYearLabel(1),
+                value: money(costs.yearly[0]),
+                footer: translate('{price} / month', {
+                  price: money(costs.yearly[0] / 12),
+                }),
+              },
+              {
+                label: getYearLabel(horizon),
+                value: money(costs.yearly[horizon - 1]),
+                footer: translate('{price} / month', {
+                  price: money(costs.yearly[horizon - 1] / 12),
+                }),
+              },
+              {
+                label: translate('Total over {count} years', {
+                  count: horizon,
+                }),
+                value: money(costs.total),
+              },
+            ]}
+          />
+          {!costs.complete && (
+            <AlertItem
+              variant="warning"
+              type="floating"
+              title={translate(
+                'No plan of this offering covers some environments: the totals leave them out.',
+              )}
+            />
           )}
-        </p>
-        <ExactFirstYear
-          request={request}
-          offering={current.offering.offering_uuid}
-          environments={environments}
-          components={components}
-        />
-        {!costs.complete && (
-          <p className="mb-0 text-warning">
-            {translate(
-              'No plan of this offering covers some environments: the totals leave them out.',
-            )}
-          </p>
-        )}
-      </section>
-      {chart && (
-        <Card>
-          <CardContent>
-            <ChartSpecView spec={chart} theme={theme} height={280} />
-          </CardContent>
-        </Card>
-      )}
-      <ForecastTable rows={rows} horizon={horizon} />
+          {chart && (
+            <ChartSpecView spec={chart} theme={theme} height={280} hideTitle />
+          )}
+        </section>
+      </SectionCard>
+      <ForecastTable
+        title={translate('Cost per year on {offering}', {
+          offering: offeringName,
+        })}
+        rows={rows}
+        horizon={horizon}
+        actions={
+          <ExactFirstYear
+            request={request}
+            offering={current.offering.offering_uuid}
+            environments={environments}
+            components={components}
+          />
+        }
+      />
     </div>
   );
 };
@@ -734,21 +751,24 @@ const InputFields: FC<{ categories: ForecastCategory[] }> = ({
         <AsyncSelectGroup
           name="customer"
           label={translate('Organization')}
-          description={translate('Priced at the plans it may order.')}
+          tooltip={translate('Priced at the plans it may order.')}
+          tooltipEnd
           loadOptions={loadOrganizations}
           defaultOptions
           getOptionValue={(option) => option.uuid}
           getOptionLabel={(option) => option.name || option.uuid}
           isClearable={false}
+          spaceless
         />
       </div>
       <div className="md:col-span-2">
         <AsyncSelectGroup
           name="infosystem"
           label={translate('Start from an infosystem')}
-          description={translate(
+          tooltip={translate(
             'Optional: its environments start from what they run on today.',
           )}
+          tooltipEnd
           placeholder={translate('Start empty')}
           loadOptions={loadInfosystems}
           cacheUniqs={[customer]}
@@ -758,6 +778,7 @@ const InputFields: FC<{ categories: ForecastCategory[] }> = ({
           noOptionsMessage={() => translate('No infosystems found')}
           isClearable
           isDisabled={!customer}
+          spaceless
         />
       </div>
       <SelectGroup
@@ -769,6 +790,7 @@ const InputFields: FC<{ categories: ForecastCategory[] }> = ({
         }))}
         simpleValue
         isClearable={false}
+        spaceless
       />
       <SelectGroup
         name="horizon"
@@ -779,6 +801,7 @@ const InputFields: FC<{ categories: ForecastCategory[] }> = ({
         }))}
         simpleValue
         isClearable={false}
+        spaceless
       />
     </div>
   );
@@ -832,14 +855,11 @@ const ForecastQuote: FC<{
   const updating = debounced !== request || quote.isPlaceholderData;
   return (
     <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-2">
-        <h5 className="mb-0">{translate('Environments')}</h5>
-        <EnvironmentsEditor
-          environments={environments}
-          components={components}
-          onChange={change}
-        />
-      </section>
+      <EnvironmentsEditor
+        environments={environments}
+        components={components}
+        onChange={change}
+      />
       {!hasCapacity(environments) ? (
         <p className="text-tertiary">
           {translate('Enter the capacity an environment needs to price it.')}
@@ -849,15 +869,7 @@ const ForecastQuote: FC<{
       ) : !quote.data ? (
         <LoadingSpinner />
       ) : (
-        <div
-          aria-busy={updating}
-          className={cn('flex flex-col gap-2', updating && 'opacity-60')}
-        >
-          <p className="mb-0 text-sm text-tertiary" role="status">
-            {updating
-              ? translate('Updating prices…')
-              : translate('Prices follow your changes as you make them.')}
-          </p>
+        <div aria-busy={updating} className={cn(updating && 'opacity-60')}>
           <ForecastResults
             quote={quote.data}
             request={{ customer, category: category.uuid }}
@@ -897,11 +909,13 @@ const ForecastStart: FC<{
   });
   if (!customer) {
     return (
-      <p className="text-tertiary">
-        {translate(
+      <NoResult
+        title={translate('Choose an organization')}
+        message={translate(
           'Choose the organization to price for. An infosystem is optional: its environments start the forecast from what they run on today.',
         )}
-      </p>
+        noAction
+      />
     );
   }
   if (!category) {
@@ -976,36 +990,29 @@ export const CapacityForecast: FC = () => {
   if (categories.error) {
     return <LoadingErred loadData={categories.refetch} />;
   }
+  if (!categories.data?.length) {
+    return (
+      <NoResult
+        title={translate('No categories to size')}
+        message={translate('No marketplace category has components to size.')}
+        noAction
+      />
+    );
+  }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ChartLineUpIcon weight="bold" />
-          {translate('Capacity forecast')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {categories.data?.length ? (
-          <Form<Inputs>
-            onSubmit={() => undefined}
-            initialValues={initialValues}
-            render={({ values }) => (
-              <div className="flex flex-col gap-5">
-                <InputFields categories={categories.data} />
-                <ForecastStart
-                  values={values}
-                  categories={categories.data}
-                  drafts={drafts}
-                />
-              </div>
-            )}
+    <Form<Inputs>
+      onSubmit={() => undefined}
+      initialValues={initialValues}
+      render={({ values }) => (
+        <div className="flex flex-col gap-5">
+          <InputFields categories={categories.data} />
+          <ForecastStart
+            values={values}
+            categories={categories.data}
+            drafts={drafts}
           />
-        ) : (
-          <p className="text-tertiary">
-            {translate('No marketplace category has components to size.')}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+    />
   );
 };
