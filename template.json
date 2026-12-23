@@ -9503,22 +9503,6 @@
       "feature_area": "managed-projects"
     }
   },
-  "Are you sure you would like to terminate resource {resourceName} from project {projectName} ({customerName})?": {
-    "context": {
-      "variables": {
-        "resourceName": {
-          "type": "string"
-        },
-        "projectName": {
-          "type": "string"
-        },
-        "customerName": {
-          "type": "string"
-        }
-      },
-      "feature_area": "terminate"
-    }
-  },
   "Area": {
     "context": {
       "primary_ui_type": "title",
@@ -71813,6 +71797,11 @@
       "feature_area": "billing"
     }
   },
+  "Resource / Project": {
+    "context": {
+      "feature_area": "actions"
+    }
+  },
   "Resource API key rotation": {},
   "Resource Type": {
     "context": {
@@ -85513,25 +85502,8 @@
   },
   "Terminate resource": {
     "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
-    }
-  },
-  "Terminate resource {resourceName} from {projectName} ({customerName})": {
-    "context": {
       "primary_ui_type": "title",
-      "variables": {
-        "resourceName": {
-          "type": "string"
-        },
-        "projectName": {
-          "type": "string"
-        },
-        "customerName": {
-          "type": "string"
-        }
-      },
-      "feature_area": "terminate"
+      "feature_area": "roles"
     }
   },
   "Terminate resources": {
@@ -89125,6 +89097,11 @@
       "feature_area": "mass-actions"
     }
   },
+  "The order won't be provisioned. To get this resource, the customer will need to submit a new order.": {
+    "context": {
+      "feature_area": "actions"
+    }
+  },
   "The order's project": {
     "context": {
       "primary_ui_type": "label",
@@ -90291,6 +90268,11 @@
   },
   "The resource will be restored automatically when costs drop below the threshold.": {},
   "The resource will be unpaused automatically when costs drop below the threshold.": {},
+  "The resource will stop working and can't be restored.": {
+    "context": {
+      "feature_area": "terminate"
+    }
+  },
   "The resource's API keys will not be able to call any model.": {
     "context": {
       "feature_area": "common"
