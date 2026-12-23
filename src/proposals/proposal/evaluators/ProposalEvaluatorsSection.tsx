@@ -434,9 +434,9 @@ export const contributionsOf = (
 const endedCell = (row: ProposalRoleAssignment) => {
   const reason = row.approval_reason || row.revoked_reason;
   return (
-    <div className="flex flex-col">
-      <span>
-        <span className="page-sm:whitespace-nowrap">
+    <div className="flex max-w-80 flex-col">
+      <span className="truncate">
+        <span className="whitespace-nowrap">
           {formatDateTime(row.revoked_at)}
         </span>
         {row.revoked_by_full_name && (
@@ -447,10 +447,7 @@ const endedCell = (row: ProposalRoleAssignment) => {
         )}
       </span>
       {reason ? (
-        <span
-          className="line-clamp-2 break-words text-quaternary"
-          title={reason}
-        >
+        <span className="truncate text-quaternary" title={reason}>
           {reason}
         </span>
       ) : (
@@ -551,12 +548,10 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
       className: 'ps-4',
       headerClassName: 'ps-4',
       render: ({ row }) => (
-        <div className="flex flex-col">
-          <span>{row.user_full_name}</span>
+        <div className="flex max-w-56 flex-col">
+          <span className="truncate">{row.user_full_name}</span>
           {row.user_email && (
-            // An address has no spaces to break at: on a phone it would push
-            // the other columns out of view.
-            <span className="text-quaternary page-max-sm:[overflow-wrap:anywhere]">
+            <span className="truncate text-quaternary" title={row.user_email}>
               {row.user_email}
             </span>
           )}
