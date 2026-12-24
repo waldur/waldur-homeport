@@ -54,12 +54,6 @@ export const SettingsDescription = [
     description: translate('Marketplace Branding'),
     items: [
       {
-        key: 'SITE_ADDRESS',
-        description: translate('It is used in marketplace order header.'),
-        default: '',
-        type: 'string',
-      },
-      {
         key: 'SITE_EMAIL',
         description: translate('It is used in marketplace order header and UI footer.'),
         default: '',
@@ -112,12 +106,6 @@ export const SettingsDescription = [
       {
         key: 'ANONYMOUS_USER_CAN_VIEW_OFFERINGS',
         description: translate('Allow anonymous users to see shared offerings in active, paused and archived states'),
-        default: true,
-        type: 'boolean',
-      },
-      {
-        key: 'ANONYMOUS_USER_CAN_VIEW_PLANS',
-        description: translate('Allow anonymous users to see plans'),
         default: true,
         type: 'boolean',
       },
@@ -355,12 +343,6 @@ export const SettingsDescription = [
         type: 'dict_field',
       },
       {
-        key: 'DOCKER_SCRIPT_DIR',
-        description: translate('Not used: scripts are copied into their container. Kept so that existing configuration stays valid.'),
-        default: '',
-        type: 'string',
-      },
-      {
         key: 'DOCKER_REMOVE_CONTAINER',
         description: translate('Remove Docker container after script execution'),
         default: true,
@@ -371,12 +353,6 @@ export const SettingsDescription = [
         description: translate('Key is command to execute script, value is a dictionary of image name and command.'),
         default: {'python': {'image': 'python:3.12-alpine', 'command': 'python'}, 'shell': {'image': 'alpine:3', 'command': 'sh'}, 'ansible': {'image': 'alpine/ansible:2.18.6', 'command': 'ansible-playbook'}},
         type: 'dict_field',
-      },
-      {
-        key: 'DOCKER_VOLUME_NAME',
-        description: translate('Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.'),
-        default: 'waldur-docker-compose_waldur_script_launchzone',
-        type: 'string',
       },
       {
         key: 'K8S_NAMESPACE',
@@ -436,13 +412,6 @@ export const SettingsDescription = [
         description: translate('Minutes the announcement banner stays visible after maintenance completes'),
         default: 60,
         type: 'integer',
-      },
-      {
-        key: 'MAINTENANCE_ANNOUNCEMENT_NOTIFY_SYSTEM',
-        description: translate('How maintenance notifications are delivered.'),
-        default: ['AdminAnnouncement'],
-        type: 'multiple_choice_field',
-        options: [{ value: 'AdminAnnouncement', label: 'AdminAnnouncement' }, { value: 'BroadcastMessage', label: 'BroadcastMessage' }],
       },
       {
         key: 'NOTIFICATIONS_MATCH_BY_ADDRESS',
@@ -1131,24 +1100,6 @@ export const SettingsDescription = [
         default: true,
         type: 'boolean',
       },
-      {
-        key: 'COI_COAUTHORSHIP_LOOKBACK_YEARS',
-        description: translate('Default number of years to look back for co-authorship COI detection.'),
-        default: 5,
-        type: 'integer',
-      },
-      {
-        key: 'COI_COAUTHORSHIP_THRESHOLD_PAPERS',
-        description: translate('Default number of co-authored papers to trigger a COI.'),
-        default: 2,
-        type: 'integer',
-      },
-      {
-        key: 'COI_INSTITUTIONAL_LOOKBACK_YEARS',
-        description: translate('Default number of years after leaving institution before COI expires.'),
-        default: 3,
-        type: 'integer',
-      },
     ],
   },
   {
@@ -1618,12 +1569,6 @@ export const SettingsDescription = [
   {
     description: translate('API token authentication'),
     items: [
-      {
-        key: 'OIDC_AUTH_URL',
-        description: translate('OIDC authorization endpoint URL. Reserved for future OAuth 2.0 authorization code flow integration.'),
-        default: '',
-        type: 'string',
-      },
       {
         key: 'OIDC_INTROSPECTION_URL',
         description: translate('RFC 7662 Token Introspection endpoint URL. Used to validate API bearer tokens. When a client sends Authorization: Bearer <token>, Waldur calls this endpoint to verify the token is active.'),
@@ -2219,28 +2164,10 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'ARROW_SYNC_INTERVAL_HOURS',
-        description: translate('Billing sync interval in hours'),
-        default: 6,
-        type: 'integer',
-      },
-      {
         key: 'ARROW_CONSUMPTION_SYNC_ENABLED',
         description: translate('Enable real-time consumption sync from Arrow API'),
         default: false,
         type: 'boolean',
-      },
-      {
-        key: 'ARROW_CONSUMPTION_SYNC_INTERVAL_HOURS',
-        description: translate('Consumption sync interval in hours (default: hourly)'),
-        default: 1,
-        type: 'integer',
-      },
-      {
-        key: 'ARROW_BILLING_CHECK_INTERVAL_HOURS',
-        description: translate('Billing export check interval in hours for reconciliation'),
-        default: 6,
-        type: 'integer',
       },
     ],
   },
