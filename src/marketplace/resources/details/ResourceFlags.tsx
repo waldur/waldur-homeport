@@ -99,6 +99,7 @@ export const getNonPolicyReason = (
 export const POLICY_LABELS: Record<string, string> = {
   ProjectEstimatedCostPolicy: 'Project cost policy',
   CustomerEstimatedCostPolicy: 'Organization cost policy',
+  CustomerComponentUsagePolicy: 'Organization usage policy',
   OfferingEstimatedCostPolicy: 'Offering cost policy',
   OfferingUsagePolicy: 'Offering usage policy',
   SlurmPeriodicUsagePolicy: 'SLURM usage policy',
