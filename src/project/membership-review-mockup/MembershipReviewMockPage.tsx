@@ -4,6 +4,7 @@ import {
   AlertItem,
   Badge,
   BaseButton,
+  NativeSelect,
   NoResult,
   PropertyCard,
   SegmentedControl,
@@ -191,13 +192,19 @@ export const MembershipReviewMockPage: FC = () => {
           {translate('Sample data')}
         </Badge>
         <span className="text-sm text-tertiary">{translate('State')}</span>
-        <SegmentedControl
+        <NativeSelect
           size="sm"
+          fit
           aria-label={translate('State')}
-          options={STATE_OPTIONS()}
           value={state}
-          onValueChange={(value) => setState(value as ReviewState)}
-        />
+          onChange={(event) => setState(event.target.value as ReviewState)}
+        >
+          {STATE_OPTIONS().map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
       <Tabs
         defaultValue="review"

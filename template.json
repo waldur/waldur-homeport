@@ -42172,11 +42172,6 @@
       "feature_area": "actions"
     }
   },
-  "Kept: you cannot remove yourself here": {
-    "context": {
-      "feature_area": "membership-review-mockup"
-    }
-  },
   "Key": {
     "context": {
       "primary_ui_type": "title",
@@ -70007,6 +70002,11 @@
         }
       },
       "feature_area": "profile"
+    }
+  },
+  "Remove 1 person and complete the review?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Remove Docker container after script execution": {},
@@ -111821,6 +111821,11 @@
       "feature_area": "call-designer"
     }
   },
+  "You cannot remove yourself in your own review.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "You cannot see who evaluates this proposal.": {
     "context": {
       "feature_area": "evaluators"
@@ -122493,11 +122498,14 @@
       "action_type": "import"
     }
   },
-  "{kept} people stay on the project. This review is recorded with your name and today’s date.": {
+  "{kept} of {total} members stay on the project. The review is recorded with your name and today’s date.": {
     "context": {
       "variables": {
         "kept": {
           "type": "unknown"
+        },
+        "total": {
+          "type": "number"
         }
       },
       "feature_area": "membership-review-mockup"

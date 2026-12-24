@@ -19,15 +19,17 @@ export const RemoveMembersDialog: FC<RemoveMembersDialogProps> = ({
 }) => (
   <ModalDialog
     title={
-      members.length
-        ? translate('Remove {count} people and complete the review?', {
-            count: members.length,
-          })
-        : translate('Complete the review?')
+      members.length === 1
+        ? translate('Remove 1 person and complete the review?')
+        : members.length
+          ? translate('Remove {count} people and complete the review?', {
+              count: members.length,
+            })
+          : translate('Complete the review?')
     }
     subtitle={translate(
-      '{kept} people stay on the project. This review is recorded with your name and today’s date.',
-      { kept },
+      '{kept} of {total} members stay on the project. The review is recorded with your name and today’s date.',
+      { kept, total: kept + members.length },
     )}
     iconNode={<UserMinusIcon weight="bold" />}
     iconColor={members.length ? 'danger' : 'primary'}

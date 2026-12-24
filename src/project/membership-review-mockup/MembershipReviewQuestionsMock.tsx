@@ -6,7 +6,7 @@ import { translate } from '@/i18n';
 
 /** The issue's open questions, each with the answer the mocks assume. */
 export const MembershipReviewQuestionsMock: FC = () => (
-  <PropertyList variant="summary">
+  <PropertyList>
     <PropertyItem
       label={translate(
         'Can a project turn it off when the organization has it on?',

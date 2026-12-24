@@ -69,18 +69,16 @@ const ExpiresCell: FC<{ row: MockMember }> = ({ row }) =>
 
 const DecisionCell: FC<{ row: MockMember }> = ({ row }) => {
   const { decisions, decide } = useContext(DecisionsContext);
-  if (row.is_self) {
-    return (
-      <span className="text-tertiary">
-        {translate('Kept: you cannot remove yourself here')}
-      </span>
-    );
-  }
-  if (row.locked_reason) {
+  if (row.is_self || row.locked_reason) {
     return (
       <span className="flex items-center gap-1 text-tertiary">
         {translate('Kept')}
-        <HelpIcon label={row.locked_reason} />
+        <HelpIcon
+          label={
+            row.locked_reason ??
+            translate('You cannot remove yourself in your own review.')
+          }
+        />
       </span>
     );
   }
@@ -100,6 +98,7 @@ const DecisionCell: FC<{ row: MockMember }> = ({ row }) => {
 
 const getColumns = (): Column<MockMember>[] => [
   { title: translate('Member'), render: MemberCell, id: 'member' },
+  { title: translate('Decision'), render: DecisionCell, id: 'decision' },
   {
     title: translate('Role'),
     render: ({ row }) => <>{row.role}</>,
@@ -125,7 +124,6 @@ const getColumns = (): Column<MockMember>[] => [
     id: 'last_sign_in',
   },
   { title: translate('Role ends'), render: ExpiresCell, id: 'expires' },
-  { title: translate('Decision'), render: DecisionCell, id: 'decision' },
 ];
 
 type ShowFilter = 'all' | 'undecided' | 'hints';
@@ -189,7 +187,7 @@ export const MembershipReviewPanel: FC<MembershipReviewPanelProps> = ({
 
   const complete = () =>
     openDialog(RemoveMembersDialog, {
-      resolve: { members: toRemove, kept: decidable.length - toRemove.length },
+      resolve: { members: toRemove, kept: members.length - toRemove.length },
       size: 'md',
     });
 
