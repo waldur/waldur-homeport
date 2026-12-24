@@ -63,6 +63,12 @@ const CustomerOrderAutoApproval = lazyComponent(() =>
     default: module.CustomerOrderAutoApproval,
   })),
 );
+// #892 mockup: sample data only.
+const OrganizationMembershipReviewSettingsMock = lazyComponent(() =>
+  import('@/project/membership-review-mockup/MembershipReviewSettingsMock').then(
+    (module) => ({ default: module.OrganizationMembershipReviewSettingsMock }),
+  ),
+);
 const ProjectDigestConfigPage = lazyComponent(() =>
   import('../project-digest/ProjectDigestConfigPage').then((module) => ({
     default: module.ProjectDigestConfigPage,
@@ -179,6 +185,11 @@ export const CustomerManageContainer = () => {
               title: translate('Project digest'),
             }
           : null,
+        {
+          key: 'membership-review',
+          component: OrganizationMembershipReviewSettingsMock,
+          title: translate('Membership review'),
+        },
         isUserStaff
           ? {
               key: 'remove',

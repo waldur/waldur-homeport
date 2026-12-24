@@ -114,6 +114,21 @@ export const states: StateDeclaration[] = [
     },
   },
 
+  // #892 mockup: sample data only.
+  {
+    name: 'project.membership-review-mockup',
+    url: 'membership-review-mockup/',
+    component: lazyComponent(() =>
+      import('./membership-review-mockup/MembershipReviewMockPage').then(
+        (module) => ({ default: module.MembershipReviewMockPage }),
+      ),
+    ),
+    data: {
+      breadcrumb: () => translate('Membership review'),
+      priority: 125,
+    },
+  },
+
   {
     name: 'project.resources',
     url: 'resources/',

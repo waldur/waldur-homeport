@@ -150,6 +150,19 @@ export const states: StateDeclaration[] = [
       skipBreadcrumb: true,
     },
   },
+  // #892 mockup: sample data only.
+  {
+    name: 'profile.membership-reviews-mockup',
+    url: 'membership-reviews/',
+    component: lazyComponent(() =>
+      import('@/project/membership-review-mockup/MyMembershipReviewsMock').then(
+        (module) => ({ default: module.MyMembershipReviewsMock }),
+      ),
+    ),
+    data: {
+      breadcrumb: () => translate('Membership reviews'),
+    },
+  },
   {
     name: 'profile.events',
     url: 'events/',

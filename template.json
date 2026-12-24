@@ -5518,6 +5518,17 @@
       "has_api_calls": true
     }
   },
+  "All ({count})": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "All Arrow customers have already been mapped to Waldur organizations.": {
     "context": {
       "feature_area": "mappings"
@@ -7603,6 +7614,11 @@
   "Applies to application functions. Databases, storage and services keep their own offerings.": {
     "context": {
       "feature_area": "calculator"
+    }
+  },
+  "Applies to every project of this organization. A project can also have reviews switched on by itself.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Applies to every project without its own goal.": {
@@ -9832,6 +9848,18 @@
       "feature_area": "calculator"
     }
   },
+  "As owner": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "As someone who may not change it": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "As the template names": {
     "context": {
       "feature_area": "calculator"
@@ -11664,6 +11692,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "Back to the review": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Back to the usual updates.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -12117,6 +12150,12 @@
   "Behind pace": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "Being asked": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Being changed": {
@@ -13234,6 +13273,11 @@
       "feature_area": "affiliated-organizations"
     }
   },
+  "By email, only where the organization switched it on": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "By hand": {
     "context": {
       "feature_area": "infosystem"
@@ -14202,6 +14246,11 @@
   "Can I change my mind after accepting?": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Can a project turn it off when the organization has it on?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Can be activated": {
@@ -17667,6 +17716,11 @@
       "feature_area": "workflow"
     }
   },
+  "Complete the review?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Complete the step anyway": {
     "context": {
       "feature_area": "workflow"
@@ -17715,6 +17769,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "proposal"
+    }
+  },
+  "Completed by a co-manager": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Completed by {name}": {
@@ -18550,6 +18609,16 @@
     }
   },
   "Confirm the statement to file it.": {},
+  "Confirm who still belongs to this project by {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
@@ -18604,7 +18673,7 @@
   },
   "Confirmed": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "infosystem"
     }
   },
@@ -23817,6 +23886,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Decide on every member first.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Decide them before completing the round, or change the round's rule to reject them automatically.": {
     "context": {
       "feature_area": "lifecycle"
@@ -23914,6 +23988,16 @@
         }
       },
       "feature_area": "proposal"
+    }
+  },
+  "Decision for {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "membership-review-mockup"
     }
   },
   "Decision held": {
@@ -26816,6 +26900,16 @@
       "feature_area": "feature-rules"
     }
   },
+  "Does the owner still review people the project already reviewed?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Does the pop-up stay?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Domain": {
     "context": {
       "primary_ui_type": "title",
@@ -27204,7 +27298,7 @@
   "Due": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discussions"
+      "feature_area": "membership-review-mockup"
     }
   },
   "Due after the round's decision date.": {
@@ -27255,6 +27349,16 @@
         }
       },
       "feature_area": "UserPendingActionsList"
+    }
+  },
+  "Due since {date}. The organization’s owners can now see that it is overdue.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "membership-review-mockup"
     }
   },
   "Due soon": {
@@ -28948,6 +29052,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Email people about their reviews": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Email verification has been sent. Please check your inbox.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -28978,6 +29087,11 @@
   "Emails contains": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Emails follow the organization’s setting: off.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Emails sent to you, such as order results, invoices and review assignments, show up here.": {
@@ -29765,6 +29879,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "feedback"
+    }
+  },
+  "Ends in {days} days": {
+    "context": {
+      "variables": {
+        "days": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "membership-review-mockup"
     }
   },
   "Ends in {n}d": {
@@ -31307,6 +31431,16 @@
       "feature_area": "configuration"
     }
   },
+  "Every member has a decision.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Every member needs a decision, but \"Keep all undecided\" sets the rest at once, as a deliberate click.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Every model the service lists": {
     "context": {
       "primary_ui_type": "label",
@@ -31402,6 +31536,16 @@
   "Every proposal the report covers is ranked.": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "Every quarter, the people who may remove members of a project confirm who still belongs to it. If nobody on the team may, the organization’s owners review it.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Every quarter, the people who may remove members of this project confirm who still belongs to it.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Every remaining resource is terminated. A project left with no active resources is deleted.": {
@@ -34728,6 +34872,12 @@
   "Follow the job": {
     "context": {
       "feature_area": "blocks"
+    }
+  },
+  "Follow the organization (off)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Follows the micro-apps feature": {},
@@ -39318,6 +39468,11 @@
       "feature_area": "announcements"
     }
   },
+  "Inactive 6+ months": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Inbound SCIM is disabled": {
     "context": {
       "feature_area": "sram"
@@ -41018,6 +41173,11 @@
       "feature_area": "generated"
     }
   },
+  "Is one review by the PI or any deputy enough?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Is removed": {
     "context": {
       "primary_ui_type": "title",
@@ -41043,6 +41203,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "affiliations"
+    }
+  },
+  "Is the interval always a quarter?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Is this software available on the cluster:": {
@@ -41880,7 +42045,13 @@
   },
   "Keep": {
     "context": {
-      "feature_area": "plan"
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Keep all undecided": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Keep as a component": {
@@ -41999,6 +42170,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "actions"
+    }
+  },
+  "Kept: you cannot remove yourself here": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Key": {
@@ -42551,6 +42727,19 @@
       "feature_area": "promises"
     }
   },
+  "Last completed on {last}. The next review opens on {next}.": {
+    "context": {
+      "variables": {
+        "last": {
+          "type": "unknown"
+        },
+        "next": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Last confirmed": {
     "context": {
       "feature_area": "remote-projects"
@@ -42730,6 +42919,12 @@
   "Last sent": {
     "context": {
       "feature_area": "project-digest"
+    }
+  },
+  "Last sign-in": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Last state change": {
@@ -46859,6 +47054,17 @@
       }
     }
   },
+  "May have left ({count})": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "May request changes": {},
   "May tell the applicant too much": {
     "context": {
@@ -47126,6 +47332,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Members to review": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Membership control": {
     "context": {
       "feature_area": "managed-projects"
@@ -47160,10 +47371,36 @@
       "feature_area": "details"
     }
   },
+  "Membership review": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "details"
+    }
+  },
+  "Membership review due": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Membership review has been completed.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "core"
+    }
+  },
+  "Membership review history": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Membership review overdue": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "Membership reviews": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Membership sync": {
@@ -48877,6 +49114,11 @@
       }
     }
   },
+  "Must every member be confirmed one by one?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Must not be lower than the expected minimum.": {
     "context": {
       "feature_area": "infosystem"
@@ -49373,6 +49615,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Needs new data: the team list does not include the last sign-in yet.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Needs review": {
     "context": {
       "primary_ui_type": "title",
@@ -49575,6 +49822,11 @@
     }
   },
   "Never resets": {},
+  "Never signed in": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "New": {
     "context": {
       "primary_ui_type": "title",
@@ -51684,6 +51936,11 @@
       "feature_area": "restrictions"
     }
   },
+  "No membership review due": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "No messages in this thread.": {
     "context": {
       "feature_area": "support"
@@ -53325,6 +53582,21 @@
       "action_type": "read"
     }
   },
+  "No. The bar on the project and the Pending tasks entry replace it.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "No. The organization review leaves out project-only members of projects reviewed in the same quarter.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
+  "No. The organization’s decision holds; a project can only add reviews where the organization has none.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "No: the proposal ended before the results": {
     "context": {
       "feature_area": "proposal"
@@ -53967,6 +54239,11 @@
     }
   },
   "Not deployed yet: priced on its plan.": {},
+  "Not due": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Not editable on the offering": {
     "context": {
       "feature_area": "order-flow"
@@ -56399,7 +56676,8 @@
   },
   "On": {
     "context": {
-      "feature_area": "s3-browser"
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
     }
   },
   "On Synapse, add the YAML file to app_service_config_files and restart the homeserver": {
@@ -56438,6 +56716,11 @@
   "On deletion": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "On for every project of Example University, so this project is reviewed every quarter. Its owners decide this.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "On for everyone": {
@@ -56514,6 +56797,11 @@
   },
   "On the invoice open when it is paid. Earlier invoices stay as they were issued.": {},
   "On the paid month’s own invoice. This changes the total of an invoice already issued, and possibly paid.": {},
+  "On the project": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "On this page": {
     "context": {
       "feature_area": "proposal"
@@ -56692,6 +56980,11 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "One email when a review is due and one when it is overdue. Without it, reviews appear only in Pending tasks and on the project. People who turned off email notifications get none.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "One evaluator gets more time on the selected proposals. Their other proposals and the other evaluators keep their deadlines.": {
@@ -57049,6 +57342,7 @@
       "feature_area": "details"
     }
   },
+  "Only organization owners and staff can change this. Ask an owner of Example University.": {},
   "Only part of the allocation can be drawn": {
     "context": {
       "primary_ui_type": "title",
@@ -57579,6 +57873,12 @@
   "Open public page": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Open questions": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Open report": {
@@ -59143,6 +59443,11 @@
       "feature_area": "onboarding-setup"
     }
   },
+  "Organization owners and staff for the organization; also the PI for their own project.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Organization owners and support can change this policy or the project credit.": {},
   "Organization owners and support can change this policy.": {},
   "Organization performance comparison": {
@@ -59206,6 +59511,11 @@
   "Organization running the call": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Organization setting": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Organization slug": {},
@@ -61938,6 +62248,11 @@
   "Personnummer required for Swedish business registration": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Petra Principal completed this review just now": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Phase 1 (IKE)": {
@@ -65382,6 +65697,12 @@
   "Project search": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Project setting": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Project slug": {
@@ -69725,6 +70046,11 @@
       "feature_area": "team"
     }
   },
+  "Remove and complete": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Remove attribute": {
     "context": {
       "primary_ui_type": "title",
@@ -70096,6 +70422,16 @@
       "feature_area": "options"
     }
   },
+  "Remove {count} people and complete the review?": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Remove {environment}": {
     "context": {
       "variables": {
@@ -70199,7 +70535,7 @@
   },
   "Removed": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "roles"
     }
   },
@@ -73735,6 +74071,11 @@
       "feature_area": "roles"
     }
   },
+  "Review next": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Review notes": {
     "context": {
       "feature_area": "coi-review"
@@ -73748,6 +74089,11 @@
   "Review order": {
     "context": {
       "feature_area": "UserPendingActionsList"
+    }
+  },
+  "Review project members every quarter": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Review removed successfully.": {
@@ -73837,6 +74183,12 @@
   "Review the settings below before saving. These will configure the identity provider.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Review this project every quarter": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "membership-review-mockup"
     }
   },
   "Review this proposal yourself": {
@@ -74409,6 +74761,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Right away, the people below lose:": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Risk": {
     "context": {
       "primary_ui_type": "title",
@@ -74530,6 +74887,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
+    }
+  },
+  "Role ends": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Role expiration": {
@@ -76110,6 +76472,11 @@
   "Same institution": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Sample data": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Sample now": {
@@ -82852,6 +83219,11 @@
       "feature_area": "dry-run"
     }
   },
+  "Start review": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Start script": {},
   "Start time": {
     "context": {
@@ -83670,6 +84042,11 @@
     }
   },
   "Subject must be a single line.": {},
+  "Subject: Membership review due for Glacier melt models. Body: the due date, the number of members, and a link to the review. A second email goes out when it is overdue.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Submission": {
     "context": {
       "primary_ui_type": "title",
@@ -85506,6 +85883,11 @@
   "Team settings": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Team size": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Team slots": {
@@ -90722,6 +91104,11 @@
       "feature_area": "coi-review"
     }
   },
+  "The reviewer finds every due review here, without opening any project. An overdue one also appears here for the organization’s owners after a month.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "The reviewer has been suggested.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -94242,6 +94629,11 @@
   "This resource's service hasn't adopted any metrics.": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "This review has already been completed.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "This review was rejected on {date}.": {
@@ -103286,6 +103678,17 @@
       "feature_area": "booking"
     }
   },
+  "Undecided ({count})": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Undecided proposals at completion": {
     "context": {
       "feature_area": "lifecycle"
@@ -107676,6 +108079,11 @@
       "feature_area": "notifications"
     }
   },
+  "Viewed as": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Viewing image": {
     "context": {
       "feature_area": "images"
@@ -109694,6 +110102,11 @@
       "feature_area": "consumption"
     }
   },
+  "While a review is due, a bar sits at the top of every page of the project, as it does now on this page when the state above is Due or Overdue. It replaces the pop-up: it does not block the page, and it stays until the review is done.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "While changes are requested": {
     "context": {
       "feature_area": "workflow-steps"
@@ -109824,6 +110237,11 @@
   "Who may mark the step done. Without one, the infosystem managers.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Who may switch it on?": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Who picks the OpenStack tenant offering each site is deployed to. When not set, the customer picks.": {
@@ -110819,6 +111237,11 @@
       "feature_area": "affiliates"
     }
   },
+  "Yes, for now. One less setting; revisit if asked.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Yes, from {from} to {until}, written on: {where}": {
     "context": {
       "variables": {
@@ -110833,6 +111256,11 @@
         }
       },
       "feature_area": "credits"
+    }
+  },
+  "Yes. The first to complete it closes it for all; the others see that it was done.": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "Yes/No": {
@@ -112117,6 +112545,16 @@
     }
   },
   "Your chat session has ended. Close this dialog and open the chat again.": {},
+  "Your choices were not saved. Nothing more is needed from you until the next review on {next}.": {
+    "context": {
+      "variables": {
+        "next": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "Your comment": {
     "context": {
       "feature_area": "mine"
@@ -112723,6 +113161,11 @@
   "absolute usage in measured_unit per bucket; tooltip shows period-total Δ%.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "access to the project and its resources": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "account": {
@@ -116510,6 +116953,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "the project’s notifications and chat rooms": {
+    "context": {
+      "feature_area": "membership-review-mockup"
+    }
+  },
   "the provider’s subnets": {
     "context": {
       "feature_area": "common"
@@ -116598,6 +117046,11 @@
   "the whole call": {
     "context": {
       "feature_area": "expert-contracts"
+    }
+  },
+  "their accounts on the project’s resources, which providers close after their own retention period": {
+    "context": {
+      "feature_area": "membership-review-mockup"
     }
   },
   "there": {
@@ -121101,6 +121554,23 @@
       "feature_area": "schedule"
     }
   },
+  "{decided} of {total} decided, {removed} to remove": {
+    "context": {
+      "variables": {
+        "decided": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        },
+        "removed": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "membership-review-mockup",
+      "action_type": "delete"
+    }
+  },
   "{description} The template uses {backend}.": {
     "context": {
       "variables": {
@@ -122021,6 +122491,16 @@
       },
       "feature_area": "debug",
       "action_type": "import"
+    }
+  },
+  "{kept} people stay on the project. This review is recorded with your name and today’s date.": {
+    "context": {
+      "variables": {
+        "kept": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "membership-review-mockup"
     }
   },
   "{kind}: {subject}": {
