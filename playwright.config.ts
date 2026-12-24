@@ -13,9 +13,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'yarn start',
-    url: 'http://localhost:8001',
-    reuseExistingServer: !process.env.CI,
-  },
+  // CI tests a built app: the dev server compiles each module on first request,
+  // and with several browsers loading it cold, pages miss their timeouts.
+  webServer: process.env.CI
+    ? {
+        command:
+          'yarn build --sourcemap false && yarn preview --port 8001 --strictPort',
+        url: 'http://localhost:8001',
+        env: { VITE_API_URL: 'http://localhost:8000/' },
+        // Covers the build.
+        timeout: 5 * 60 * 1000,
+      }
+    : {
+        command: 'yarn start',
+        url: 'http://localhost:8001',
+        reuseExistingServer: true,
+      },
 });

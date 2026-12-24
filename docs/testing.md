@@ -409,6 +409,9 @@ it('allows selecting a country', async () => {
 
 E2E tests are implemented using [Playwright](https://playwright.dev/).
 
+Locally they run against the dev server, which is started if it is not running yet. In CI they run
+against a built app; `CI=1 yarn test:e2e` does the same on your machine.
+
 - **Location**: `e2e/` (Workflows).
 - **Focus**: Critical user journeys.
 - **Visual regression**: [visual-testing.md](visual-testing.md) covers which tool answers which
