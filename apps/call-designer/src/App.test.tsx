@@ -3434,7 +3434,7 @@ describe('Call designer', () => {
       await screen.findByRole('button', { name: /^Checks/ });
       // Each group's label, then its entries; Checks reads forms and workflow.
       expect(document.body.textContent).toMatch(
-        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
+        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
       );
     });
 

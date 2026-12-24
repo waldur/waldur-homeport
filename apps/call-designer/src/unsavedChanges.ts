@@ -4,9 +4,12 @@ import { ModalService } from 'waldur-ui';
 // The editor's open question, kept here so that leaving the page, not only
 // switching questions, asks before its changes are lost.
 let unsaved = false;
+// What has the changes, when it is not a form's question.
+let unsavedMessage: string | undefined;
 
-export const setUnsavedChanges = (value: boolean) => {
+export const setUnsavedChanges = (value: boolean, message?: string) => {
   unsaved = value;
+  unsavedMessage = value ? message : undefined;
 };
 
 export const hasUnsavedChanges = () => unsaved;
@@ -22,7 +25,8 @@ export const confirmDiscard = async (): Promise<boolean> => {
   try {
     await ModalService.confirm(
       translate('Discard your changes?'),
-      translate('The question has changes that are not saved.'),
+      unsavedMessage ??
+        translate('The question has changes that are not saved.'),
       {
         positiveButton: translate('Discard changes'),
         negativeButton: translate('Keep editing'),
@@ -32,5 +36,6 @@ export const confirmDiscard = async (): Promise<boolean> => {
     return false;
   }
   unsaved = false;
+  unsavedMessage = undefined;
   return true;
 };

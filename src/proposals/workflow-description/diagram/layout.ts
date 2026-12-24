@@ -1,5 +1,9 @@
 import { WorkflowDescription, WorkflowDescriptionStep } from 'waldur-js-client';
 
+import { isRoundScoped } from './schedule';
+
+export { isRoundScoped };
+
 /**
  * Where everything of the swimlane diagram goes: one lane per actor that
  * completes a step, one column per stage, a box per step, the terminal
@@ -119,11 +123,6 @@ const negativeTerminal = (
   if (step.on_negative === 'cancel') return 'canceled';
   return null;
 };
-
-/** A per-round step: drawn with a badge. Only present once the call can
- * have such steps; absent, nothing is drawn. */
-export const isRoundScoped = (step: WorkflowDescriptionStep): boolean =>
-  Boolean((step.extra as Record<string, unknown> | undefined)?.round_scoped);
 
 export const layoutDiagram = (
   description: WorkflowDescription,

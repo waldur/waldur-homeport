@@ -264,13 +264,14 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'protected-call.main',
-    url: 'edit/?tab&coi_tab&matching_tab&validation_tab&config_tab',
+    url: 'edit/?tab&coi_tab&matching_tab&validation_tab&config_tab&round&round_tab',
     component: lazyComponent(() =>
       import('./update/CallUpdateContainer').then((module) => ({
         default: module.CallUpdateContainer,
       })),
     ),
     params: {
+      round_tab: { dynamic: true },
       tab: {
         dynamic: true,
       },

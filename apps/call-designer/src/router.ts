@@ -11,6 +11,7 @@ type Page =
   | { page: 'step'; stepUuid: string }
   | { page: 'workflow-steps' }
   | { page: 'evaluator-roles' }
+  | { page: 'schedule' }
   | { page: 'checks' }
   | { page: 'templates' }
   | { page: 'template'; templateUuid: string };
@@ -39,6 +40,9 @@ const parsePage = (path: string): Page => {
   }
   if (first === 'workflow' && second === 'evaluator-roles') {
     return { page: 'evaluator-roles' };
+  }
+  if (first === 'workflow' && second === 'schedule') {
+    return { page: 'schedule' };
   }
   if (first === 'templates') {
     const templateUuid = normalizeUuid(second);
@@ -127,6 +131,10 @@ export const workflowStepsHref = (callUuid?: string) =>
 /** The evaluator roles the call gives on its proposals. */
 export const evaluatorRolesHref = (callUuid?: string) =>
   router.href('workflow/evaluator-roles/', { call: callUuid });
+
+/** How long the call's steps take, and each round's plan. */
+export const scheduleHref = (callUuid?: string) =>
+  router.href('workflow/schedule/', { call: callUuid });
 
 /** What the workflow check found in the call's forms, steps and settings. */
 export const checksHref = (callUuid?: string) =>

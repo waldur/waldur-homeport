@@ -101,3 +101,8 @@ export * from './workflow-steps/WorkflowSequencePreview';
 export * from './workflow-steps/WorkflowStepConfigDialog';
 export * from './workflow-steps/WorkflowStepExpandableRow';
 export * from './workflow-steps/WorkflowStepsSection';
+export * from './calendar/workingCalendarParts';
+export * from './schedule/plan';
+export * from './schedule/roundSchedule';
+export * from './schedule/RoundTimeline';
+export * from './schedule/WorkflowGantt';
