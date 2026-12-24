@@ -79,7 +79,9 @@ export const audienceLabel = (audience: string): string => {
   const label =
     recipient === 'contributor'
       ? translate('Contributor')
-      : recipientLabel(recipient);
+      : recipient === 'approver'
+        ? translate('Approver')
+        : recipientLabel(recipient);
   return role
     ? translate('{audience} ({role})', {
         audience: label,
@@ -95,6 +97,10 @@ const otherMailLabel = (trigger: string): string | undefined =>
     contribution_delegated: translate('Contribution handed to someone'),
     contribution_accepted: translate('Handed contribution accepted'),
     contribution_revoked: translate('Handed contribution withdrawn'),
+    approval_requested: translate('Approval requested'),
+    approval_due: translate('Approval due soon'),
+    contribution_approved: translate('Contribution approved'),
+    review_closed: translate('Step completed without the review'),
     role_assigned: translate('Evaluator role assigned'),
     role_revoked: translate('Evaluator role removed'),
   })[trigger];
@@ -106,6 +112,10 @@ export const MAIL_TRIGGERS = [
   'contribution_delegated',
   'contribution_accepted',
   'contribution_revoked',
+  'approval_requested',
+  'approval_due',
+  'contribution_approved',
+  'review_closed',
   'role_assigned',
   'role_revoked',
 ] as const;

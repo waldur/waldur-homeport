@@ -409,6 +409,17 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
       if (reason) {
         rows.push({ label: translate('Reason'), value: reason });
       }
+      // The call team's to read: the backend leaves it out for anyone else.
+      if (s.gate_override_reason) {
+        rows.push({
+          label: translate('Completed with'),
+          value: s.gate_override_detail,
+        });
+        rows.push({
+          label: translate('Why it was completed'),
+          value: s.gate_override_reason,
+        });
+      }
       return rows;
     };
 

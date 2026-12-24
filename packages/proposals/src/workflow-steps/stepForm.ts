@@ -97,6 +97,8 @@ export interface StepFormValues {
   checklist_required: boolean;
   applicant_visible: boolean;
   input_steps: string[];
+  /** The input step whose other contributors approve this one's report. */
+  approved_by_step: string | null;
   release_to_applicant: boolean;
   /** When the applicant learns how the step ended. */
   applicant_visibility_timing: ApplicantVisibilityTimingEnum;
@@ -171,6 +173,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   checklist_required: true,
   applicant_visible: false,
   input_steps: [],
+  approved_by_step: null,
   release_to_applicant: false,
   applicant_visibility_timing: 'on_completion',
   collects_reviewer_suggestions: false,
@@ -275,6 +278,7 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   checklist_required: step.checklist_required ?? true,
   applicant_visible: step.applicant_visible ?? false,
   input_steps: step.input_steps ?? [],
+  approved_by_step: step.approved_by_step ?? null,
   release_to_applicant: step.release_to_applicant ?? false,
   applicant_visibility_timing:
     step.applicant_visibility_timing ?? 'on_completion',
@@ -473,6 +477,14 @@ export const buildStepBody = (
     body.applicant_visible = !!values.applicant_visible;
   }
   if (has('input_steps')) body.input_steps = values.input_steps ?? [];
+  if (has('approved_by_step')) {
+    // Only for one report, by one of the steps it reads.
+    body.approved_by_step =
+      canBeApproved(values) &&
+      values.input_steps?.includes(values.approved_by_step)
+        ? values.approved_by_step
+        : null;
+  }
   if (has('release_to_applicant')) {
     body.release_to_applicant = !!values.release_to_applicant;
   }
@@ -782,6 +794,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   checklist_use: 'evaluation',
   checklist_required: 'evaluation',
   input_steps: 'inputs',
+  approved_by_step: 'inputs',
   applicant_visible: 'inputs',
   release_to_applicant: 'inputs',
   applicant_visibility_timing: 'inputs',
@@ -826,6 +839,16 @@ const CONFIG_FIELDS: Partial<Record<keyof StepFormValues, string>> = {
 
 const byRole = (values: StepFormValues) =>
   (values.contributor_source ?? '').startsWith('proposal_role:');
+
+/**
+ * Whether others may approve what the step's contributors write: one report,
+ * by a person, for the proposal alone.
+ */
+const canBeApproved = (values: StepFormValues) =>
+  Number(values.max_contributions) === 1 &&
+  !values.per_requested_offering &&
+  !values.round_scoped &&
+  (values.contributor_source || 'none') !== 'none';
 
 /**
  * Whether the dialogs show `field` for a step of `kind` with `values`: the
@@ -932,6 +955,8 @@ export const stepFieldShown = (
       return !values.per_requested_offering;
     case 'allows_additional_assessments':
       return Boolean(values.per_requested_offering);
+    case 'approved_by_step':
+      return canBeApproved(values) && Boolean(values.input_steps?.length);
     default:
       return true;
   }

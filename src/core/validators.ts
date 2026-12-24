@@ -1,10 +1,10 @@
-import { required, requiredArray } from 'waldur-form';
+import { required, requiredArray, requiredText } from 'waldur-form';
 
 import { ENV } from '@/core/config';
 import { LATIN_NAME_PATTERN } from '@/core/utils';
 import { translate } from '@/i18n';
 
-export { required, requiredArray };
+export { required, requiredArray, requiredText };
 
 // Validators receive (value, allValues, meta) from react-final-form; forward all
 // three so composed validators can cross-check other fields in the form.

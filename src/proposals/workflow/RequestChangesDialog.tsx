@@ -7,6 +7,7 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
+import { requiredText } from '@/core/validators';
 import { DateTimeGroup, SelectGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -30,9 +31,6 @@ interface RequestChangesDialogProps {
     refetch?(): void;
   };
 }
-
-const validateMessage = (value?: string) =>
-  value?.trim() ? undefined : translate('This field is required.');
 
 const validateParts = (value?: string[]) =>
   value?.length ? undefined : translate('Choose at least one part.');
@@ -114,7 +112,7 @@ export const RequestChangesDialog: FC<RequestChangesDialogProps> = ({
               name="message"
               label={translate('Message to the applicant')}
               required
-              validate={validateMessage}
+              validate={requiredText}
               maxLength={2000}
               placeholder={translate(
                 'For example, attach the signed letter of support',

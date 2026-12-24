@@ -2,7 +2,13 @@ import { WarningOctagonIcon } from '@phosphor-icons/react';
 import { InvalidateQueryFilters } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
-import { required, SelectGroup, SubmitButton, TextGroup } from 'waldur-form';
+import {
+  required,
+  requiredText,
+  SelectGroup,
+  SubmitButton,
+  TextGroup,
+} from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import {
   CoiSeverityLevel,
@@ -37,9 +43,6 @@ export const reportConflictBody = (values: ReportConflictFormValues) => ({
   description: values.description.trim(),
   ...(values.severity ? { severity: values.severity } : {}),
 });
-
-/** A description of only spaces is none: the backend refuses it. */
-const requiredText = (value?: string) => required(value?.trim());
 
 interface ReportConflictDialogProps {
   resolve: {

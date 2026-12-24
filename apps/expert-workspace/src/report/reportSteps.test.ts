@@ -223,4 +223,62 @@ describe('myReportSteps', () => {
     });
     expect(entries).toEqual([]);
   });
+
+  it('asks a former lead to approve the report of whoever leads now', () => {
+    const entries = myReportSteps({
+      steps: [step('con')],
+      contributions: [
+        contribution('con', { uuid: 'mine', status: 'submitted' }),
+        contribution('con', {
+          uuid: 'theirs',
+          contributor_uuid: null,
+          status: 'submitted',
+          approvals: [{ is_own: true, is_current: true, status: 'pending' }],
+        }),
+      ],
+      roles: [],
+      userUuid: ME,
+    });
+    expect(
+      entries.map((entry) => [
+        entry.kind,
+        'contribution' in entry && entry.contribution.uuid,
+      ]),
+    ).toEqual([
+      ['approval', 'theirs'],
+      ['contribution', 'mine'],
+    ]);
+  });
+
+  it('lists a report the user is asked to approve, and none of the rest', () => {
+    const report = (extra = {}) =>
+      contribution('con', {
+        contributor_uuid: null,
+        status: 'submitted',
+        approvals: [{ is_own: true, is_current: true, status: 'pending' }],
+        ...extra,
+      });
+    const kinds = (item: any) =>
+      myReportSteps({
+        steps: [step('con', { contributor_proposal_role_uuid: 'role-lead' })],
+        contributions: [item],
+        roles: [],
+        userUuid: ME,
+      }).map((entry) => entry.kind);
+    expect(kinds(report())).toEqual(['approval']);
+    expect(
+      kinds(
+        report({
+          approvals: [{ is_own: false, is_current: true, status: 'pending' }],
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      kinds(
+        report({
+          approvals: [{ is_own: true, is_current: false, status: 'returned' }],
+        }),
+      ),
+    ).toEqual([]);
+  });
 });

@@ -32,14 +32,20 @@ import {
 } from 'waldur-js-client';
 
 import {
+  answeredQuestions,
+  ApproveContributionActions,
+  awaitsApproval,
+  ContributionApprovals,
   contributionTitle,
   getRecommendableComponents,
   getRequestedLines,
   isContributionOpen,
   isContributionWorkOpen,
   offeringsToPickFor,
+  questionNotes,
   ReopenedNotice,
   StandingBadge,
+  StepAnswerList,
   useAssessmentActions,
   verdictOf,
 } from 'waldur-proposals';
@@ -80,7 +86,6 @@ import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
 
 import { isResponseStep } from '../inputs/queries';
-import { StepAnswerValue } from '../inputs/StepAnswerValue';
 import { useProposalRuns } from '../postAwardQueries';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { StepChecklistSection } from '../StepChecklistSection';
@@ -112,6 +117,12 @@ const DelegateContributionDialog = lazyComponent(() =>
 const ReopenContributionDialog = lazyComponent(() =>
   import('./ReopenContributionDialog').then((module) => ({
     default: module.ReopenContributionDialog,
+  })),
+);
+
+const ExtendApprovalDialog = lazyComponent(() =>
+  import('./ExtendApprovalDialog').then((module) => ({
+    default: module.ExtendApprovalDialog,
   })),
 );
 
@@ -343,7 +354,16 @@ const submissionLine = (contribution: StepContribution): string | null =>
 export const ContributionStatusBadge: FC<{
   contribution: StepContribution;
   stepActive: boolean;
-}> = ({ contribution, stepActive }) => {
+  /** Whether others still have to approve it. */
+  awaitingApproval?: boolean;
+}> = ({ contribution, stepActive, awaitingApproval }) => {
+  if (awaitingApproval) {
+    return (
+      <Badge variant="warning" size="sm" shape="pill" tone="outline">
+        {translate('Awaiting approval')}
+      </Badge>
+    );
+  }
   if (contribution.reopening?.is_being_revised) {
     return (
       <Badge variant="warning" size="sm" shape="pill" tone="outline">
@@ -484,6 +504,7 @@ const useContributionActions = ({
     openDialog,
     reopening,
     canExtend,
+    canExtendApprovals: oversees && stepActive,
     editing,
     outsider,
     unlocked,
@@ -524,6 +545,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
     hasForm,
     archived,
     openDialog,
+    canExtendApprovals,
   } = useContributionActions({
     proposal,
     step,
@@ -532,9 +554,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
     refetch,
     ui,
   });
-  const shownAnswers = (answers?.answers ?? []).filter(
-    (answer) => answer.answer_display,
-  );
+  const questions = answeredQuestions(answers?.answers);
 
   return (
     // The row's details: its header facts are the row's cells.
@@ -592,18 +612,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
         </PropertyList>
       )}
 
-      {!showForm && shownAnswers.length > 0 && (
-        <dl className="mb-0">
-          {shownAnswers.map((answer) => (
-            <div key={answer.question_uuid} className="mb-1.5">
-              <dt className="font-semibold">{answer.question_description}</dt>
-              <dd className="mb-0 whitespace-pre-line">
-                <StepAnswerValue answer={answer} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {!showForm && <StepAnswerList answers={answers?.answers} />}
 
       {showForm && (
         <StepChecklistSection
@@ -611,9 +620,39 @@ const ContributionDetails: FC<ContributionCardProps> = ({
           step={step}
           canEdit={fillable}
           contributionUuid={contribution.uuid}
+          notes={questionNotes(contribution)}
           embedded
         />
       )}
+
+      <ContributionApprovals
+        contribution={contribution}
+        questions={questions}
+        renderAction={(approval) =>
+          canExtendApprovals && approval.status === 'pending' ? (
+            <BaseButton
+              variant="tertiary"
+              size="sm"
+              label={translate('Extend deadline')}
+              disabled={!!archived}
+              disabledReason={archived}
+              onClick={() =>
+                openDialog(ExtendApprovalDialog, {
+                  resolve: { proposal, approval, refetch },
+                })
+              }
+            />
+          ) : null
+        }
+      />
+      <ApproveContributionActions
+        proposal={proposal}
+        contribution={contribution}
+        title={step.step_name}
+        questions={questions}
+        disabledReason={archived || undefined}
+        refetch={refetch}
+      />
 
       {outsider &&
         ((contribution.can_fill && isOpen) || contribution.can_delegate) && (
@@ -870,13 +909,14 @@ const ContributionsTable: FC<{
     fetchData,
     filter,
   });
-  // A row the viewer has to fill or accept opens by itself, once.
+  // A row the viewer has to fill, accept or approve opens by itself, once.
   const opened = useRef(new Set<string>());
   useEffect(() => {
     for (const contribution of contributions) {
       const own =
         (contribution.can_fill && isContributionOpen(step, contribution)) ||
-        contribution.can_accept;
+        contribution.can_accept ||
+        contribution.can_approve;
       if (own && !opened.current.has(contribution.uuid)) {
         opened.current.add(contribution.uuid);
         if (!tableProps.toggled?.[contribution.uuid]) {
@@ -910,6 +950,7 @@ const ContributionsTable: FC<{
         <ContributionStatusBadge
           contribution={row}
           stepActive={isContributionWorkOpen(step, row)}
+          awaitingApproval={awaitsApproval(row, step)}
         />
       ),
     },

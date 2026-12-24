@@ -29,10 +29,18 @@ import { SectionCard } from 'waldur-layout';
 import { useNotify } from 'waldur-notifications';
 import { uploadingFilesReason } from 'waldur-projects';
 import {
+  answeredQuestions,
+  ApprovalStatusBadge,
+  ApproveContributionActions,
+  awaitsApproval,
+  ContributionApprovals,
   isContributionOpen,
+  ownApproval,
   proposalContributionsKey,
   proposalWorkflowStatesKey,
+  questionNotes,
   ReopenedNotice,
+  StepAnswerList,
   StepChecklistActions,
   StepChecklistForm,
   stepChecklistQuery,
@@ -41,6 +49,7 @@ import {
   SubmitContributionDialog,
   useContributionActions,
   useProposalContributions,
+  useStepContributionAnswers,
   useStepInputs,
 } from 'waldur-proposals';
 import { useCurrentUser, useManagedMutation } from 'waldur-shell';
@@ -196,6 +205,17 @@ const ReportBadge = ({
       </Badge>
     );
   }
+  if (entry.kind === 'approval') {
+    return entry.contribution.can_approve ? (
+      <Badge variant="warning" shape="pill">
+        {translate('Your approval is needed')}
+      </Badge>
+    ) : (
+      <ApprovalStatusBadge
+        status={ownApproval(entry.contribution)?.status ?? 'pending'}
+      />
+    );
+  }
   if (entry.kind !== 'contribution') {
     return (
       <Badge variant="neutral" shape="pill">
@@ -208,6 +228,13 @@ const ReportBadge = ({
     return (
       <Badge variant="warning" shape="pill">
         {translate('Handed to you')}
+      </Badge>
+    );
+  }
+  if (awaitsApproval(contribution, entry.step)) {
+    return (
+      <Badge variant="warning" shape="pill">
+        {translate('Awaiting approval')}
       </Badge>
     );
   }
@@ -847,6 +874,100 @@ const StepDiscussion = ({
   );
 };
 
+/**
+ * Another expert's report the user is asked to approve: its answers, and
+ * the two ways to answer. Its author is not named
+ * where the experts do not know one another.
+ */
+const ReportToApprove = ({
+  proposal,
+  step,
+  contribution,
+}: {
+  proposal: Proposal;
+  step: ProposalWorkflowStepInstance;
+  contribution: StepContribution;
+}) => {
+  const invalidateTasks = useInvalidateTasks();
+  // A step without a form has a comment to read, and no answers to ask for.
+  const hasForm = Boolean(step.checklist_status?.has_checklist);
+  const { data, isLoading, isFetching, refetch } = useStepContributionAnswers(
+    proposal.uuid,
+    step.call_step_uuid,
+    hasForm,
+  );
+  if (isLoading) return <LoadingSpinner />;
+  const failed = hasForm && !data;
+  const answers = data?.[contribution.uuid]?.answers;
+  return (
+    <div className="flex flex-col gap-4" data-testid="report-to-approve">
+      <ReopenedNotice reopening={contribution.reopening} />
+      {failed ? (
+        <AlertItem
+          variant="error"
+          type="floating"
+          title={translate('Unable to load the report.')}
+          actions={
+            <BaseButton
+              label={translate('Try again')}
+              variant="tertiary"
+              size="sm"
+              pending={isFetching}
+              onClick={() => refetch()}
+            />
+          }
+        />
+      ) : (
+        <StepAnswerList answers={answers} />
+      )}
+      {contribution.comment ? (
+        <p className="mb-0 whitespace-pre-line">{contribution.comment}</p>
+      ) : null}
+      <ContributionApprovals
+        contribution={contribution}
+        questions={answeredQuestions(answers)}
+      />
+      <ApproveContributionActions
+        proposal={proposal}
+        contribution={contribution}
+        title={step.step_name}
+        questions={answeredQuestions(answers)}
+        disabledReason={
+          archivedReason(proposal, step) ??
+          (failed ? translate('The report did not load.') : undefined)
+        }
+        refetch={invalidateTasks}
+      />
+      <StepDiscussion proposalUuid={proposal.uuid} step={step} />
+    </div>
+  );
+};
+
+/** The approvals of the user's own report, naming the questions the
+ * approvers commented on. */
+const OwnReportApprovals = ({
+  proposalUuid,
+  step,
+  contribution,
+}: {
+  proposalUuid: string;
+  step: ProposalWorkflowStepInstance;
+  contribution: StepContribution;
+}) => {
+  const { data } = useStepContributionAnswers(
+    proposalUuid,
+    step.call_step_uuid,
+    Boolean(contribution.approvals?.length) &&
+      Boolean(step.checklist_status?.has_checklist),
+  );
+  return (
+    <ContributionApprovals
+      contribution={contribution}
+      questions={answeredQuestions(data?.[contribution.uuid]?.answers)}
+    />
+  );
+};
+
 const ReportBody = ({
   proposal,
   entry,
@@ -882,6 +1003,7 @@ const ReportBody = ({
     !withdrawn &&
     !released &&
     entry.kind !== 'waiting' &&
+    entry.kind !== 'approval' &&
     !contribution?.can_accept &&
     isWritableReport(proposal, step, contribution);
   // A report no longer the user's to change keeps no draft of it.
@@ -896,6 +1018,7 @@ const ReportBody = ({
   const showsForm =
     !withdrawn &&
     entry.kind !== 'waiting' &&
+    entry.kind !== 'approval' &&
     contribution?.status !== 'declined' &&
     !contribution?.can_accept;
   useEffect(() => {
@@ -924,6 +1047,15 @@ const ReportBody = ({
   if (entry.kind === 'waiting') {
     return <WaitingFor step={step} steps={steps} tasks={tasks} />;
   }
+  if (entry.kind === 'approval') {
+    return (
+      <ReportToApprove
+        proposal={proposal}
+        step={step}
+        contribution={entry.contribution}
+      />
+    );
+  }
   if (contribution?.status === 'declined') {
     return (
       <p className="mb-0 whitespace-pre-line text-secondary">
@@ -950,6 +1082,13 @@ const ReportBody = ({
   return (
     <div className="flex flex-col gap-4">
       <ReopenedNotice own reopening={contribution?.reopening} />
+      {contribution ? (
+        <OwnReportApprovals
+          proposalUuid={proposal.uuid}
+          step={step}
+          contribution={contribution}
+        />
+      ) : null}
       <EarlierReports proposalUuid={proposal.uuid} step={step} />
       {archived ? (
         <p className="mb-0 text-sm text-tertiary" data-testid="report-archived">
@@ -986,6 +1125,7 @@ const ReportBody = ({
         step={step}
         canEdit={writable}
         contributionUuid={contribution?.uuid}
+        notes={questionNotes(contribution)}
         saveLabel={translate('Save draft')}
         savePrimary={false}
         savedMessage={translate('Draft saved.')}

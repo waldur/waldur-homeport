@@ -16,7 +16,7 @@ import { ReopenedNotice } from '../review/ReopenedNotice';
 import { formatScore, overallScaleOf } from '../review/reviewScale';
 
 import { AwaitsResultsBadge } from './AwaitsResultsBadge';
-import { StepAnswerValue } from './StepAnswerValue';
+import { StepAnswerList } from './StepAnswerList';
 
 /**
  * What earlier steps produced for a proposal, read-only: the reviews and
@@ -95,9 +95,6 @@ const ReviewOutput: FC<{ review: ProposalReview }> = ({ review }) => {
 export const ContributionOutput: FC<{
   contribution: StepContributionWithAnswers;
 }> = ({ contribution }) => {
-  const answers = (contribution.answers ?? []).filter(
-    (answer) => answer.answer_display,
-  );
   return (
     <div className="border border-secondary rounded-lg p-3 flex flex-col gap-2.5">
       <div className="flex justify-between items-center gap-2.5">
@@ -126,18 +123,7 @@ export const ContributionOutput: FC<{
         )}
       <ReopenedNotice reopening={contribution.reopening} />
       {contribution.comment && <Paragraph>{contribution.comment}</Paragraph>}
-      {answers.length > 0 && (
-        <dl className="mb-0">
-          {answers.map((answer) => (
-            <div key={answer.question_uuid} className="mb-1.5">
-              <dt className="font-semibold">{answer.question_description}</dt>
-              <dd className="mb-0 whitespace-pre-line">
-                <StepAnswerValue answer={answer} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <StepAnswerList answers={contribution.answers} />
     </div>
   );
 };

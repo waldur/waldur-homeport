@@ -978,6 +978,21 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
             noOptionsMessage={() => translate('No step comes before this one.')}
           />
         )}
+        {show('approved_by_step') && (
+          <SelectGroup
+            name="approved_by_step"
+            label={translate('Approved by the contributors of')}
+            description={translate(
+              'They approve the contribution, or return it with comments, before the step completes. Its author is never asked.',
+            )}
+            options={inputOptions.filter((option) =>
+              values.input_steps?.includes(option.value),
+            )}
+            simpleValue={true}
+            isClearable={true}
+            placeholder={translate('Nobody')}
+          />
+        )}
         {showsHiddenReviews && (
           <AlertItem
             variant="warning"

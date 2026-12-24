@@ -35,6 +35,7 @@ interface CompleteStepFormValues {
   confirm_waiting?: boolean;
   override_budget?: boolean;
   budget_override_reason?: string;
+  gate_override_reason?: string;
 }
 
 /** The backend's reason for refusing a completion, when it gave one. */
@@ -56,6 +57,14 @@ const requireOverrideReason = (
 ) =>
   values?.override_budget && !value?.trim()
     ? translate('Give a reason for overriding the budget.')
+    : undefined;
+
+const requireGateReason = (
+  value: string | undefined,
+  values: CompleteStepFormValues,
+) =>
+  values?.outcome !== OUTCOME_ALLOWED_BELOW_THRESHOLD && !value?.trim()
+    ? translate('Say why the step is completed without it.')
     : undefined;
 
 const requireReasonForApplicant = (value: string | undefined) =>
@@ -136,6 +145,9 @@ export const CompleteWorkflowStepDialog: FC<
                 budget_override_reason: values.budget_override_reason,
               }
             : {}),
+          ...(step.override_needed && values.gate_override_reason?.trim()
+            ? { gate_override_reason: values.gate_override_reason.trim() }
+            : {}),
         },
       }),
     // A decision held for the round's publication says so: the applicant
@@ -170,7 +182,7 @@ export const CompleteWorkflowStepDialog: FC<
     <Form<CompleteStepFormValues>
       onSubmit={(values) => completeStep.mutate(values)}
     >
-      {({ handleSubmit }) => (
+      {({ handleSubmit, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Complete step: {name}', {
@@ -204,15 +216,28 @@ export const CompleteWorkflowStepDialog: FC<
                 body={step.awaiting_lead}
               />
             )}
-            {step.waiting_for && !step.awaiting_lead && !refusal && (
+            {step.override_needed && !refusal && (
               <AlertItem
                 variant="warning"
                 type="floating"
                 className="mb-4"
-                title={translate('The step cannot move on yet')}
-                body={step.waiting_for}
+                title={translate('The step does not have all it asks for')}
+                body={step.override_needed}
+                data-testid="gate-override"
               />
             )}
+            {step.waiting_for &&
+              !step.override_needed &&
+              !step.awaiting_lead &&
+              !refusal && (
+                <AlertItem
+                  variant="warning"
+                  type="floating"
+                  className="mb-4"
+                  title={translate('The step cannot move on yet')}
+                  body={step.waiting_for}
+                />
+              )}
             {step.completion_warning && !refusal && (
               <AlertItem
                 variant="warning"
@@ -254,20 +279,36 @@ export const CompleteWorkflowStepDialog: FC<
               validate={required}
               placeholder={translate('Select an outcome...')}
             />
-            {step.waiting_for && !step.per_requested_offering && !refusal && (
-              // The step's own work is not in -- nobody holds the role that
-              // writes it, say: completing decides it without them, which
-              // the call team may do, but on purpose. Not on a step the
-              // requested offerings assess: nothing stands in for those.
-              <BooleanGroup
-                name="confirm_waiting"
-                label={translate('Complete it without that work')}
-                description={translate(
-                  'The outcome you record stands in for the work the step is still waiting for.',
-                )}
-                validate={confirmWithoutWork}
-              />
-            )}
+            {step.override_needed &&
+              values.outcome !== OUTCOME_ALLOWED_BELOW_THRESHOLD && (
+                <TextGroup
+                  name="gate_override_reason"
+                  maxLength={1000}
+                  label={translate('Why you complete it anyway')}
+                  description={translate(
+                    'Recorded on the proposal, for the call team only. Reviews still being written are closed, and their reviewers are told.',
+                  )}
+                  required
+                  validate={requireGateReason}
+                />
+              )}
+            {step.waiting_for &&
+              !step.override_needed &&
+              !step.per_requested_offering &&
+              !refusal && (
+                // The step's own work is not in -- nobody holds the role that
+                // writes it, say: completing decides it without them, which
+                // the call team may do, but on purpose. Not on a step the
+                // requested offerings assess: nothing stands in for those.
+                <BooleanGroup
+                  name="confirm_waiting"
+                  label={translate('Complete it without that work')}
+                  description={translate(
+                    'The outcome you record stands in for the work the step is still waiting for.',
+                  )}
+                  validate={confirmWithoutWork}
+                />
+              )}
             {step.completion_warning && (
               <BooleanGroup
                 name="confirm_shortfall"

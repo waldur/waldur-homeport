@@ -42,12 +42,12 @@ export const reportTaskUrl = (task: MyTask): string | null => {
 
 /**
  * Whether a report task is written in this app: a contribution to one of
- * the proposal's steps as a whole, or one handed to the user to take over,
- * which the proposal's report panel holds. A review, a round report, a
+ * the proposal's steps as a whole, or one handed to the user to take over
+ * or to approve, which the proposal's report panel holds. A review, a round report, a
  * step to complete and an offering's assessment are still the portal's.
  */
 export const isWrittenHere = (task: MyTask) =>
-  ['contribute', 'accept_delegation'].includes(task.needed) &&
+  ['contribute', 'accept_delegation', 'approve'].includes(task.needed) &&
   task.target === 'proposal' &&
   Boolean(task.proposal_uuid) &&
   !task.offering_uuid;
