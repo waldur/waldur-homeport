@@ -139,7 +139,7 @@ const ProtectionTab: FC<{
   );
   return (
     <>
-      <Card className="mb-6">
+      <Card className="mb-4">
         <CardHeader className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle
             as="div"

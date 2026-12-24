@@ -252,7 +252,7 @@ export const KeysPage = ({ project }: { project: Project }) => {
       />
       <ServicesState data={data} addHref={sectionHref(project.uuid, 'add')}>
         {() => (
-          <section className="flex flex-col gap-6">
+          <section className="flex flex-col gap-4">
             {/* A paused key is the one thing here that needs doing something
               about: say which, until when, and who can raise its limit. */}
             {pausedMine.length ? (

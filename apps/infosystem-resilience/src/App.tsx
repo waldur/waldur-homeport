@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useEffect, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { LoadingErred } from 'waldur-infosystem';
+import { InfosystemEnvironment } from 'waldur-js-client';
 import { Page, PageHeader, QueryState, ScopeSwitcher } from 'waldur-layout';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
@@ -20,6 +21,7 @@ import {
   WaldurLogo,
 } from 'waldur-ui';
 
+import { AnalysisHowItWorks } from './analysis/AnalysisTab';
 import { ResiliencePage } from './analysis/ResiliencePage';
 import { DrPage } from './dr/DrPage';
 import { DrSettingsPage } from './dr/settings/DrSettingsPage';
@@ -55,9 +57,11 @@ const NotAvailable = ({ what }: { what: string }) => (
 /** An environment's page: its name, a way back to the portal, the page. */
 const EnvironmentPage = ({
   title,
+  actions,
   children,
 }: {
   title: string;
+  actions?: (infosystem: InfosystemEnvironment) => ReactNode;
   children: ReactNode;
 }) => {
   const environment = useCurrentInfosystem();
@@ -83,6 +87,7 @@ const EnvironmentPage = ({
           { key: 'page', text: title, active: true },
         ]}
         title={title}
+        actions={actions?.(infosystem)}
       />
       {children}
     </Page>
@@ -146,7 +151,12 @@ const Content = () => {
   switch (route.page) {
     case 'resilience':
       return isResilienceVisible() ? (
-        <EnvironmentPage title={translate('Resilience')}>
+        <EnvironmentPage
+          title={translate('Resilience')}
+          actions={(infosystem) => (
+            <AnalysisHowItWorks infosystem={infosystem} />
+          )}
+        >
           <ResiliencePage />
         </EnvironmentPage>
       ) : (

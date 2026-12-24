@@ -16,7 +16,7 @@ export const Page = forwardRef<HTMLDivElement, PageProps>(function Page(
     <div
       ref={ref}
       data-slot="page"
-      className={cn('flex w-full flex-1 flex-col gap-6 p-4 lg:p-8', className)}
+      className={cn('flex w-full flex-1 flex-col gap-4 p-4 lg:p-8', className)}
       {...props}
     />
   );

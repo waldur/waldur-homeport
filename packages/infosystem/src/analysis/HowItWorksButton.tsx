@@ -39,6 +39,7 @@ export const HowItWorksButton: FC<{ analysis: AnalysisData }> = ({
       label={translate('How it works')}
       iconNode={<QuestionIcon weight="bold" />}
       variant="tertiary"
+      size="lg"
     />
   );
 };

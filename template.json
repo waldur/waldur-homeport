@@ -51516,11 +51516,6 @@
       "feature_area": "profile"
     }
   },
-  "No known site": {
-    "context": {
-      "feature_area": "analysis"
-    }
-  },
   "No lag": {
     "context": {
       "feature_area": "database-stats"

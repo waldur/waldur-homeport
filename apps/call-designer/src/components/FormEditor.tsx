@@ -441,7 +441,7 @@ const EditableForm = ({
         errorTitle={translate('Could not load the form')}
       >
         {() => (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(312px,416px)]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(312px,416px)]">
             <FormOutline
               callUuid={callUuid}
               builtIns={builtIns}

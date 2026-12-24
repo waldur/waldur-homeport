@@ -207,8 +207,8 @@ const ProposalWithReports = ({
   <div
     className={
       reports
-        ? 'grid grid-cols-1 items-start gap-5 xl:grid-cols-2'
-        : 'grid grid-cols-1 items-start gap-5'
+        ? 'grid grid-cols-1 items-start gap-4 xl:grid-cols-2'
+        : 'grid grid-cols-1 items-start gap-4'
     }
   >
     {tabs}
