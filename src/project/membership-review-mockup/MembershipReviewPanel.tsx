@@ -5,6 +5,7 @@ import {
   BaseButton,
   HelpIcon,
   SegmentedControl,
+  usePageBreakpointDown,
   WarningTip,
 } from 'waldur-ui';
 
@@ -142,6 +143,9 @@ export const MembershipReviewPanel: FC<MembershipReviewPanelProps> = ({
   completedByOther,
 }) => {
   const { openDialog } = useModal();
+  // On a phone the table scrolls sideways; pinning the decision keeps the
+  // Keep/Remove choice in view while the other columns slide under it.
+  const isPhone = usePageBreakpointDown('sm');
   const [decisions, setDecisions] = useState<Decisions>({});
   const [show, setShow] = useState<ShowFilter>('all');
 
@@ -200,6 +204,7 @@ export const MembershipReviewPanel: FC<MembershipReviewPanelProps> = ({
     <DecisionsContext.Provider value={context}>
       <Table<MockMember>
         {...tableProps}
+        pinnedColumnKeys={isPhone ? ['decision'] : tableProps.pinnedColumnKeys}
         columns={getColumns()}
         title={translate('Members to review')}
         verboseName={translate('members')}
