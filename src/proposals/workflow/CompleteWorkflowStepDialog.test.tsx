@@ -212,6 +212,30 @@ describe('CompleteWorkflowStepDialog', () => {
     );
   });
 
+  it('offers no completing without the work of the requested offerings', () => {
+    renderWithProviders(
+      <CompleteWorkflowStepDialog
+        resolve={{
+          proposal: { uuid: 'proposal-1' } as any,
+          step: {
+            uuid: 'step-6',
+            kind: 'assessment',
+            outcome_set: 'feasibility',
+            allowed_outcomes: ['feasible', 'infeasible'],
+            step_name: 'Technical assessment',
+            per_requested_offering: true,
+            waiting_for:
+              'Several assessments of HPC are submitted: pick the one that stands.',
+          } as any,
+        }}
+      />,
+    );
+    expect(screen.getByText(/pick the one that stands/)).toBeInTheDocument();
+    expect(
+      screen.queryByText('Complete it without that work'),
+    ).not.toBeInTheDocument();
+  });
+
   it('asks to confirm completing an assignment that leaves the reviews short', async () => {
     vi.mocked(proposalProposalsCompleteWorkflowStep).mockReset();
     vi.mocked(proposalProposalsCompleteWorkflowStep).mockResolvedValue({

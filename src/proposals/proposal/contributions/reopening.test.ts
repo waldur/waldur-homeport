@@ -49,19 +49,19 @@ describe('reopeningMode', () => {
     ).toBeNull();
   });
 
-  it('never restarts a completed step for an additional assessment', () => {
+  it('never restarts a completed step for an assessment that does not stand', () => {
     const parked = {
       ...proposal,
       awaiting_manual_advance: true,
       workflow_step: review.uuid,
     };
     expect(reopeningMode(parked, review, [review, decision])).toBe('running');
-    expect(reopeningMode(parked, review, [review, decision], true)).toBeNull();
+    expect(reopeningMode(parked, review, [review, decision], false)).toBeNull();
     // Where the step stays completed, or runs, it is reopened as any other.
     expect(
-      reopeningMode(proposal, review, [review, next, decision], true),
+      reopeningMode(proposal, review, [review, next, decision], false),
     ).toBe('revision');
     const running = { ...review, status: 'active' };
-    expect(reopeningMode(proposal, running, [running], true)).toBe('running');
+    expect(reopeningMode(proposal, running, [running], false)).toBe('running');
   });
 });

@@ -222,6 +222,13 @@ export const ProposalPage = ({
   const byStep = useMemo(() => {
     const map = new Map<string, StepContribution[]>();
     for (const contribution of contributions.data ?? []) {
+      if (
+        contribution.is_additional &&
+        !['pending', 'accepted', 'submitted'].includes(contribution.status)
+      ) {
+        // An additional assessment taken back is out of the work.
+        continue;
+      }
       const list = map.get(contribution.proposal_step_uuid) ?? [];
       list.push(contribution);
       map.set(contribution.proposal_step_uuid, list);

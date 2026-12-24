@@ -2,6 +2,8 @@ import {
   ArrowUUpLeftIcon,
   CheckIcon,
   PaperPlaneTiltIcon,
+  PlusIcon,
+  SealCheckIcon,
   ShareFatIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -26,10 +28,14 @@ import {
   getRequestedLines,
   isContributionOpen,
   isContributionWorkOpen,
+  offeringsToPickFor,
   ProposalRef,
   ReopenedNotice,
+  StandingBadge,
   SubmitContributionDialog,
+  useAssessmentActions,
   useContributionActions,
+  verdictOf,
 } from 'waldur-proposals';
 import {
   ActionsDropdown,
@@ -261,6 +267,11 @@ const ContributionActions = ({
     row,
     refetch,
   );
+  const { add, pick, takeBackOwn } = useAssessmentActions(
+    proposal,
+    row,
+    refetch,
+  );
   const title = contributionTitle(row);
   const outsider = actsAsOutsider(viewer, row);
   const fillable = isFillable(row, step);
@@ -277,11 +288,40 @@ const ContributionActions = ({
     }
     action();
   };
-  if (!fillable && !row.can_delegate && !row.can_accept) {
+  const canTakeBackOwn =
+    fillable && row.is_additional && viewer?.uuid === row.contributor_uuid;
+  if (
+    !fillable &&
+    !row.can_delegate &&
+    !row.can_accept &&
+    !row.can_pick &&
+    !row.can_add_assessment
+  ) {
     return null;
   }
   return (
     <ActionsDropdown row={row}>
+      {row.can_pick ? (
+        <MenuActionItem
+          label={translate('Pick this assessment')}
+          iconNode={<SealCheckIcon weight="bold" />}
+          action={() => pick.mutate()}
+        />
+      ) : null}
+      {row.can_add_assessment ? (
+        <MenuActionItem
+          label={translate('Add your own assessment')}
+          iconNode={<PlusIcon weight="bold" />}
+          action={() => add.mutate()}
+        />
+      ) : null}
+      {canTakeBackOwn ? (
+        <MenuActionItem
+          label={translate('Take back your assessment')}
+          iconNode={<XIcon weight="bold" />}
+          action={() => takeBackOwn.mutate()}
+        />
+      ) : null}
       {fillable ? (
         <MenuActionItem
           label={translate('Submit contribution')}
@@ -382,8 +422,11 @@ export const ContributionsTable = ({
       // Its status until submitted, then the outcome it was submitted with;
       // what the status means behind its info icon.
       render: ({ row }) =>
-        row.outcome ? (
-          <ContributionOutcomeBadge outcome={row.outcome} />
+        verdictOf(row) ? (
+          <span className="flex flex-wrap gap-1">
+            <ContributionOutcomeBadge outcome={row.outcome} />
+            <StandingBadge assessment={row} />
+          </span>
         ) : (
           <Hint
             hint={contributionStatusHint(
@@ -450,7 +493,8 @@ export const ContributionsTable = ({
 
     [context.proposal, context.step, context.viewer],
   );
-  return (
+  const toPickFor = offeringsToPickFor(rows);
+  const table = (
     <QueryTable
       table={`provider-calls-contributions-${context.step.uuid}`}
       query={withRows(query, rows)}
@@ -470,5 +514,22 @@ export const ContributionsTable = ({
       bodyClassName="pb-0"
       emptyMessage={translate('No contribution is asked of your team here.')}
     />
+  );
+  return toPickFor.length ? (
+    <>
+      <AlertItem
+        variant="warning"
+        type="floating"
+        className="mb-3"
+        title={translate('Pick the assessment that stands')}
+        body={translate(
+          'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
+          { offerings: toPickFor.join(', ') },
+        )}
+      />
+      {table}
+    </>
+  ) : (
+    table
   );
 };

@@ -46,6 +46,9 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   assigns_roles: translate('Assigns'),
   contributor_source: translate('Contributors'),
   per_requested_offering: translate('One contribution per requested offering'),
+  allows_additional_assessments: translate(
+    'Additional assessments by the offering’s team',
+  ),
   contributors_lead_only: translate('Only the lead contributes'),
   delegable_to: translate('Can be handed to'),
   min_contributions: translate('Min contributions'),

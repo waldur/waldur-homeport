@@ -66,6 +66,7 @@ export interface StepFormValues {
   max_contributions: number | null;
   contributor_source: string;
   per_requested_offering: boolean;
+  allows_additional_assessments: boolean;
   /** Per-offering outcomes: whether a partition may accept under conditions. */
   allows_conditional_acceptance: boolean;
   contributors_lead_only: boolean;
@@ -150,6 +151,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   max_contributions: null,
   contributor_source: 'none',
   per_requested_offering: false,
+  allows_additional_assessments: false,
   allows_conditional_acceptance: true,
   contributors_lead_only: false,
   delegable_to: '',
@@ -246,6 +248,7 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   max_contributions: step.max_contributions ?? null,
   contributor_source: step.contributor_source || 'none',
   per_requested_offering: step.per_requested_offering ?? false,
+  allows_additional_assessments: step.allows_additional_assessments ?? false,
   allows_conditional_acceptance: step.allows_conditional_acceptance ?? true,
   contributors_lead_only: step.contributors_lead_only ?? false,
   delegable_to: delegableToValue(step),
@@ -408,6 +411,11 @@ export const buildStepBody = (
   }
   if (has('per_requested_offering')) {
     body.per_requested_offering = !!values.per_requested_offering;
+  }
+  if (has('allows_additional_assessments')) {
+    // An additional assessment is of an offering; refused on other steps.
+    body.allows_additional_assessments =
+      !!values.per_requested_offering && !!values.allows_additional_assessments;
   }
   if (has('allows_conditional_acceptance')) {
     // Only per-offering outcomes include a conditional acceptance.
@@ -749,6 +757,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   assigns_roles: 'participants',
   contributor_source: 'participants',
   per_requested_offering: 'participants',
+  allows_additional_assessments: 'participants',
   contributors_lead_only: 'participants',
   delegable_to: 'participants',
   min_contributions: 'participants',
@@ -921,6 +930,8 @@ export const stepFieldShown = (
       return !values.is_allocation_decision;
     case 'max_contributions':
       return !values.per_requested_offering;
+    case 'allows_additional_assessments':
+      return Boolean(values.per_requested_offering);
     default:
       return true;
   }

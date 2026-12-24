@@ -155,6 +155,12 @@ export const WorkflowStepExpandableRow: FC<OwnProps> = ({ row, fetch }) => {
             }
           />
         )}
+        {row.allows_additional_assessments && (
+          <PropertyItem
+            label={translate('Additional assessments by the offering’s team')}
+            value={translate('Yes')}
+          />
+        )}
         <PropertyItem
           label={
             row.contributor_source && row.contributor_source !== 'none'

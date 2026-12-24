@@ -3515,6 +3515,11 @@
       "feature_area": "topology"
     }
   },
+  "Add assessment": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Add at least one environment.": {},
   "Add at least one option.": {},
   "Add at least one question.": {},
@@ -4423,6 +4428,12 @@
       "feature_area": "create-review"
     }
   },
+  "Add your own assessment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "contributions"
+    }
+  },
   "Add your own functions": {
     "context": {
       "feature_area": "calculator"
@@ -4617,6 +4628,11 @@
   "Additional assessment": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "Additional assessments by the offering’s team": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Additional configuration": {
@@ -7019,6 +7035,11 @@
     }
   },
   "Anonymous users can list invitation links. Only available for staff users.": {},
+  "Another assessment of the offering was picked and stands instead.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Another change can be requested once that order is done.": {
     "context": {
       "feature_area": "change-release"
@@ -7221,6 +7242,11 @@
   "Any kind": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Any member of an offering’s team may add an assessment of their own beside the team’s. Once an offering has several, whoever completes the step picks the one that stands, and the step waits for that.": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Any member of the project can reveal a project key. Pick a person for a personal key that only they can reveal; a person can hold one key per resource.": {
@@ -41294,6 +41320,11 @@
       "feature_area": "common"
     }
   },
+  "It is no longer picked: once it is submitted again, the assessment that stands is picked anew.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "It is not suggested as a component; the next step offers to keep it as one.": {
     "context": {
       "feature_area": "create"
@@ -41588,6 +41619,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "workflow-steps"
+    }
+  },
+  "Its outcome, conditions and recommended amounts are the offering’s; the others stay on record. If the step waits for nothing else, it may complete at once.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Its outputs are read by: {step}.": {
@@ -54187,6 +54223,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Not picked": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Not protected": {
     "context": {
       "feature_area": "system"
@@ -55577,6 +55618,11 @@
       "feature_area": "reports"
     }
   },
+  "Of the offering’s several assessments, this one stands.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Of {count} assigned": {
     "context": {
       "variables": {
@@ -56669,7 +56715,7 @@
       "feature_area": "workflow-steps"
     }
   },
-  "One contribution per requested offering, filled by its team, decides. Additional assessments are shown for reference.": {
+  "One contribution per requested offering, filled by its team, decides, unless one of its additional assessments is picked instead.": {
     "context": {
       "feature_area": "contributions"
     }
@@ -62082,6 +62128,11 @@
       "feature_area": "common"
     }
   },
+  "Pick assessment": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Pick at least one model.": {
     "context": {
       "feature_area": "ai-inference"
@@ -62103,6 +62154,11 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Pick the assessment that stands": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Pick the site of the single-site layout.": {
     "context": {
       "feature_area": "common"
@@ -62116,6 +62172,12 @@
   "Pick the virtual machines, volumes and other resources the infosystem is made of: they are grouped into components, and the connections between them are detected from their security groups.": {
     "context": {
       "feature_area": "workspace"
+    }
+  },
+  "Pick this assessment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "contributions"
     }
   },
   "Pick two different periods to see the comparison.": {
@@ -62147,6 +62209,19 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "expert"
+    }
+  },
+  "Picked by {name} {time}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "contributions"
     }
   },
   "Picked in:": {
@@ -80198,6 +80273,16 @@
       "feature_area": "matrix"
     }
   },
+  "Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.": {
+    "context": {
+      "variables": {
+        "offerings": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "Several lines": {
     "context": {
       "feature_area": "options"
@@ -85202,6 +85287,12 @@
       "feature_area": "contributions"
     }
   },
+  "Take back your assessment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "contributions"
+    }
+  },
   "Take over or hand back": {},
   "Take the agent's settings from its configuration file.": {
     "context": {
@@ -86530,6 +86621,28 @@
       }
     }
   },
+  "The assessment by {author} ({outcome}) stands for {offering}.": {
+    "context": {
+      "variables": {
+        "author": {
+          "type": "unknown"
+        },
+        "outcome": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
+  "The assessment is picked.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
   "The assistant is at capacity today. Please try again tomorrow.": {
     "context": {
       "feature_area": "anonymous"
@@ -86568,7 +86681,7 @@
       "feature_area": "structure"
     }
   },
-  "The author revises the additional assessment and submits it again. Its answers are kept, and the step does not wait for it.": {
+  "The author revises the assessment and submits it again. Its answers are kept.": {
     "context": {
       "feature_area": "contributions"
     }
@@ -91476,6 +91589,11 @@
       "feature_area": "contributions"
     }
   },
+  "The step waits for it, and submitting it again undoes a pick made for the offering.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "The step was added without its form.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -92863,6 +92981,19 @@
   "This application form is shared with other calls or the whole portal. To change its questions, make a copy of the call’s own in Call designer.": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "This assessment ({outcome}) stands for {offering}.": {
+    "context": {
+      "variables": {
+        "outcome": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
     }
   },
   "This assignment item is blocked due to a conflict of interest. Forcing an unblock will allow the reviewer to proceed with reviewing the proposal \"{proposal}\". A reason is required for audit purposes.": {
@@ -96899,6 +97030,12 @@
       "feature_area": "reviewer"
     }
   },
+  "Unable to add an assessment.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
+    }
+  },
   "Unable to add checklist.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100216,6 +100353,12 @@
       "feature_area": "projects"
     }
   },
+  "Unable to pick the assessment.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
+    }
+  },
   "Unable to pick {name}.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -101998,6 +102141,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "Unable to take back your assessment.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
     }
   },
   "Unable to take the contribution back.": {
@@ -111270,6 +111419,16 @@
       "feature_area": "proposal"
     }
   },
+  "You assess {offering} yourself, beside its team’s assessment. Your colleagues cannot fill yours in. Once several are submitted, whoever completes the step picks the one that stands.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "You can accept or decline each proposal individually": {
     "context": {
       "feature_area": "invitations"
@@ -112022,6 +112181,16 @@
       "feature_area": "details"
     }
   },
+  "Your additional assessment of {offering} is taken out of the step. You can add it again until the step’s deadline; what you wrote stays.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "Your administrator has not enabled it for your account.": {
     "context": {
       "feature_area": "shell"
@@ -112075,6 +112244,18 @@
     }
   },
   "Your approval is needed.": {},
+  "Your assessment is ready to fill in.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
+  "Your assessment is taken back.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
   "Your availability": {
     "context": {
       "feature_area": "profile"
@@ -117560,6 +117741,26 @@
       },
       "feature_area": "dr",
       "action_type": "read"
+    }
+  },
+  "{assessment}, another was picked": {
+    "context": {
+      "variables": {
+        "assessment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
+  "{assessment}, picked": {
+    "context": {
+      "variables": {
+        "assessment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "{audience} ({role})": {

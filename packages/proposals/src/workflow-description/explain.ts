@@ -50,6 +50,9 @@ const STEP_FIELD_LABELS = (): Record<string, string> => ({
   contributor_source: translate('Contributors'),
   contributors_lead_only: translate('Only the lead contributes'),
   per_requested_offering: translate('One contribution per requested offering'),
+  allows_additional_assessments: translate(
+    'Additional assessments by the offering’s team',
+  ),
   delegable_to: translate('Can be handed to'),
   input_steps: translate('Reads the outputs of'),
   applicant_visible: translate('Visible to applicant'),

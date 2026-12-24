@@ -1,6 +1,8 @@
 import { FC } from 'react';
 import { OfferingAssessment } from 'waldur-js-client';
 
+import { StandingBadge, verdictOf } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { contributionStatusLabel } from '@/proposals/workflow/constants';
 
@@ -25,10 +27,13 @@ export const OfferingAssessmentNote: FC<{ assessment: OfferingAssessment }> = ({
           })
         : assessment.step_name}
     </span>
-    <ContributionOutcomeBadge
-      outcome={assessment.outcome}
-      fallback={contributionStatusLabel(assessment.status)}
-    />
+    <span className="flex flex-wrap gap-1">
+      <ContributionOutcomeBadge
+        outcome={verdictOf(assessment)}
+        fallback={contributionStatusLabel(assessment.status)}
+      />
+      <StandingBadge assessment={assessment} />
+    </span>
     {assessment.status === 'submitted' && assessment.contributor_full_name && (
       <span className="text-quaternary text-xs">
         {translate('Submitted by {name}', {
@@ -36,7 +41,7 @@ export const OfferingAssessmentNote: FC<{ assessment: OfferingAssessment }> = ({
         })}
       </span>
     )}
-    {assessment.conditions && (
+    {assessment.status === 'submitted' && assessment.conditions && (
       <span className="text-quaternary text-xs wrap-anywhere">
         {translate('Conditions: {conditions}', {
           conditions: assessment.conditions,

@@ -11,8 +11,8 @@ import { stageStillOpen } from '@/proposals/workflow/stages';
  * it: `running` with the step, which runs or, its stage not over, runs again;
  * `revision` where the proposal has moved on, the step staying completed,
  * until the allocation decision is made or held. Null when it may not.
- * An `additional` assessment decides nothing, so it never makes a completed
- * step run again.
+ * One of an offering's several assessments that does not stand decides
+ * nothing, so it never makes a completed step run again.
  */
 export const reopeningMode = (
   proposal: Pick<
@@ -21,7 +21,7 @@ export const reopeningMode = (
   >,
   step: ProposalWorkflowStepInstance,
   steps: ProposalWorkflowStepInstance[],
-  additional = false,
+  stands = true,
 ): 'running' | 'revision' | null => {
   if (proposal.state !== 'in_review') return null;
   if (step.status === 'active') return 'running';
@@ -34,7 +34,7 @@ export const reopeningMode = (
       proposal.workflow_step,
     )
   ) {
-    return additional ? null : 'running';
+    return stands ? 'running' : null;
   }
   const decided = steps.some(
     (other) =>
