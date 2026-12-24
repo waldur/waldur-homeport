@@ -69772,11 +69772,6 @@
       "feature_area": "team"
     }
   },
-  "Remove all selected users from project.": {
-    "context": {
-      "feature_area": "team"
-    }
-  },
   "Remove attribute": {
     "context": {
       "primary_ui_type": "title",
