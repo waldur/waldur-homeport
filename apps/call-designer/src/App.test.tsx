@@ -3454,6 +3454,12 @@ describe('Call designer', () => {
       },
     ];
 
+    // The steps using a role are in its expanded row.
+    const expandRapporteur = async () =>
+      userEvent.click(
+        await screen.findByRole('button', { name: 'Expand Rapporteur' }),
+      );
+
     beforeEach(() => {
       // The table reads its rows as the API sends them, headers included.
       vi.mocked(proposalProtectedCallsProposalRolesList).mockResolvedValue({
@@ -3499,19 +3505,18 @@ describe('Call designer', () => {
       expect(
         await screen.findByRole('heading', { name: 'Evaluator roles' }),
       ).toBeTruthy();
+      await expandRapporteur();
       await screen.findByRole('button', { name: 'Rapporteur assignment' });
       const usedBy = document.body.textContent;
-      expect(usedBy).toMatch(/Picked in:\s*Rapporteur assignment/);
-      expect(usedBy).toMatch(/Completes:\s*Old consensus\s*Disabled/);
-      expect(usedBy).toMatch(/Contributes to:\s*Individual reports/);
-      expect(screen.getByText('Not used by any enabled step')).toBeTruthy();
+      expect(usedBy).toMatch(/Picked in:?\s*Rapporteur assignment/);
+      expect(usedBy).toMatch(/Completes:?\s*Old consensus \(disabled\)/);
+      expect(usedBy).toMatch(/Contributes to:?\s*Individual reports/);
+      expect(screen.getByText('Not used')).toBeTruthy();
     });
 
     it('reads the steps again on Refresh', async () => {
       renderAt(evaluatorRolesHref('autumn'));
-      expect(
-        await screen.findByText('Not used by any enabled step'),
-      ).toBeTruthy();
+      expect(await screen.findByText('Not used')).toBeTruthy();
       // Another call manager has the step hand its slots to the spare role.
       vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue(
         page([
@@ -3522,16 +3527,20 @@ describe('Call designer', () => {
         ]),
       );
       await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Expand Spare expert' }),
+      );
       await waitFor(() =>
         expect(document.body.textContent).toMatch(
-          /Takes handed-over slots in:\s*Individual reports/,
+          /Takes handed-over slots in:?\s*Individual reports/,
         ),
       );
-      expect(screen.queryByText('Not used by any enabled step')).toBeNull();
+      expect(screen.queryByText('Not used')).toBeNull();
     });
 
     it("opens a step's settings at the setting naming the role", async () => {
       renderAt(evaluatorRolesHref('autumn'));
+      await expandRapporteur();
       await userEvent.click(
         await screen.findByRole('button', { name: 'Individual reports' }),
       );
@@ -3598,6 +3607,7 @@ describe('Call designer', () => {
         data: { uuid: 'autumn', name: 'Autumn call', state: 'archived' },
       } as any);
       renderAt(evaluatorRolesHref('autumn'));
+      await expandRapporteur();
       await screen.findByText('Rapporteur assignment');
       expect(
         screen.queryByRole('button', { name: 'Rapporteur assignment' }),

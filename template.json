@@ -17764,16 +17764,15 @@
       "feature_area": "reports"
     }
   },
-  "Completes": {},
+  "Completes": {
+    "context": {
+      "feature_area": "roles"
+    }
+  },
   "Completes the step": {},
   "Completes the step with one outcome for every proposal of the round where it is active. Proposals elsewhere in their evaluation are skipped and listed.": {
     "context": {
       "feature_area": "lifecycle"
-    }
-  },
-  "Completes:": {
-    "context": {
-      "feature_area": "roles"
     }
   },
   "Completing evaluator role": {},
@@ -19419,7 +19418,7 @@
     }
   },
   "Contributes": {},
-  "Contributes to:": {
+  "Contributes to": {
     "context": {
       "feature_area": "roles"
     }
@@ -54018,6 +54017,12 @@
       "feature_area": "cost-policies"
     }
   },
+  "Not enough people": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Not equal to": {
     "context": {
       "primary_ui_type": "label"
@@ -54552,12 +54557,8 @@
   },
   "Not used": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "plans"
-    }
-  },
-  "Not used by any enabled step": {
-    "context": {
-      "feature_area": "roles"
     }
   },
   "Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.": {},
@@ -62224,7 +62225,7 @@
       "feature_area": "contributions"
     }
   },
-  "Picked in:": {
+  "Picked in": {
     "context": {
       "feature_area": "roles"
     }
@@ -85317,7 +85318,7 @@
       "feature_area": "provider-calls"
     }
   },
-  "Takes handed-over slots in:": {
+  "Takes handed-over slots in": {
     "context": {
       "feature_area": "roles"
     }
@@ -105584,7 +105585,7 @@
   "Used by": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "roles"
+      "feature_area": "settings"
     }
   },
   "Used by one resource": {
@@ -126351,6 +126352,16 @@
         }
       },
       "feature_area": "contributions"
+    }
+  },
+  "{step} (disabled)": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "roles"
     }
   },
   "{step} ({count})": {

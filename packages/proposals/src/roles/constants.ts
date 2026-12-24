@@ -117,13 +117,13 @@ export type RoleUseField =
 export const roleUseLabel = (field: RoleUseField): string => {
   switch (field) {
     case 'assigns_roles':
-      return translate('Picked in:');
+      return translate('Picked in');
     case 'completer_proposal_role':
-      return translate('Completes:');
+      return translate('Completes');
     case 'contributor_source':
-      return translate('Contributes to:');
+      return translate('Contributes to');
     case 'delegable_to':
-      return translate('Takes handed-over slots in:');
+      return translate('Takes handed-over slots in');
   }
 };
 

@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CallProposalRolesSection } from './CallProposalRolesSection';
 
-const { rows, dropdowns } = vi.hoisted(() => ({
+const { rows, dropdowns, steps } = vi.hoisted(() => ({
+  steps: {
+    value: [{ uuid: 'assign', assigns_roles: ['lead', 'external'] }] as
+      any[] | undefined,
+  },
   rows: [
     {
       uuid: 'lead',
@@ -33,12 +37,16 @@ const { rows, dropdowns } = vi.hoisted(() => ({
   dropdowns: { value: [] as any[] },
 }));
 
+vi.mock('./queries', () => ({
+  useCallStepsNamingRoles: () => ({ data: steps.value, refetch: vi.fn() }),
+}));
+
 vi.mock('waldur-table/src/useTable', () => ({
   useTable: () => ({ fetch: vi.fn() }),
 }));
 
 vi.mock('waldur-table/src/BaseTable', () => ({
-  default: ({ columns, rowActions, title }) => (
+  default: ({ columns, rowActions, expandableRow: Expanded, title }) => (
     <>
       <h2>{title}</h2>
       {rows.map((row) => (
@@ -47,6 +55,7 @@ vi.mock('waldur-table/src/BaseTable', () => ({
             <span key={index}>{column.render({ row })}</span>
           ))}
           {rowActions({ row, fetch: vi.fn() })}
+          <Expanded row={row} fetch={vi.fn()} />
         </div>
       ))}
     </>
@@ -69,14 +78,14 @@ describe('CallProposalRolesSection', () => {
 
     const lead = screen.getByTestId('row-lead');
     expect(lead).toHaveTextContent('Lead rapporteur');
-    expect(lead).toHaveTextContent('Has a lead');
+    expect(lead).toHaveTextContent('Has a lead:Yes');
     expect(lead).toHaveTextContent('Panel members of the call');
     expect(lead).toHaveTextContent('Writes the consolidated report.');
 
     const external = screen.getByTestId('row-external');
     expect(external).toHaveTextContent('Any user');
     expect(external).toHaveTextContent('At least 2');
-    expect(external).not.toHaveTextContent('Has a lead');
+    expect(external).toHaveTextContent('Has a lead:No');
   });
 
   it('offers editing and removal, and only explains why on a read-only call', () => {
@@ -103,15 +112,26 @@ describe('CallProposalRolesSection', () => {
   it('warns when the call cannot staff a role', () => {
     renderWithProviders(<CallProposalRolesSection call={call} />);
     expect(screen.getByTestId('row-lead')).toHaveTextContent(
-      'The call has no panel members',
+      'Not enough people',
     );
-    expect(screen.getByTestId('row-external')).not.toHaveTextContent(
-      'The call has',
+    expect(screen.getByTestId('row-external')).toHaveTextContent('Ready');
+  });
+
+  it('tells which roles no enabled step uses, once the steps are read', () => {
+    steps.value = undefined;
+    renderWithProviders(<CallProposalRolesSection call={call} />);
+    expect(screen.getByTestId('row-external')).not.toHaveTextContent('Ready');
+
+    steps.value = [{ uuid: 'assign', assigns_roles: ['lead'] }];
+    renderWithProviders(<CallProposalRolesSection call={call} />);
+    expect(screen.getAllByTestId('row-external').at(-1)).toHaveTextContent(
+      'Not used',
     );
+    steps.value = [{ uuid: 'assign', assigns_roles: ['lead', 'external'] }];
   });
 
   it('names the steps using a role only when asked to', () => {
     renderWithProviders(<CallProposalRolesSection call={call} />);
-    expect(screen.queryByText('Used by')).toBeNull();
+    expect(screen.queryByText('Picked in')).toBeNull();
   });
 });
