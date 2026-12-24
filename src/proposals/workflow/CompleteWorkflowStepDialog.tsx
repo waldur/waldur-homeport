@@ -254,10 +254,11 @@ export const CompleteWorkflowStepDialog: FC<
               validate={required}
               placeholder={translate('Select an outcome...')}
             />
-            {step.waiting_for && !refusal && (
+            {step.waiting_for && !step.per_requested_offering && !refusal && (
               // The step's own work is not in -- nobody holds the role that
               // writes it, say: completing decides it without them, which
-              // the call team may do, but on purpose.
+              // the call team may do, but on purpose. Not on a step the
+              // requested offerings assess: nothing stands in for those.
               <BooleanGroup
                 name="confirm_waiting"
                 label={translate('Complete it without that work')}

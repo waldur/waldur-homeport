@@ -88,6 +88,7 @@ const slot = (overrides: Record<string, unknown>) => ({
   conditions: '',
   comment: '',
   can_fill: false,
+  stands: true,
   ...overrides,
 });
 
@@ -155,8 +156,106 @@ describe('StepContributionsSection', () => {
     expect(screen.getByText('Submitted by Ada Own')).toBeInTheDocument();
     expect(screen.getByText('Submitted by Bo Further')).toBeInTheDocument();
     expect(
-      screen.getByText(/Additional assessments are shown for reference/),
+      screen.getByText(/unless one of its additional assessments is picked/),
     ).toBeInTheDocument();
+  });
+
+  const assessments = (own = {}, extra = {}) => [
+    slot({
+      uuid: 'c-own',
+      offering_name: 'HPC',
+      requested_offering_uuid: 'ro-hpc',
+      status: 'submitted',
+      outcome: 'accepted',
+      ...own,
+    }),
+    slot({
+      uuid: 'c-extra',
+      offering_name: 'HPC',
+      requested_offering_uuid: 'ro-hpc',
+      is_additional: true,
+      status: 'submitted',
+      outcome: 'rejected',
+      contributor_uuid: 'u-2',
+      contributor_full_name: 'Bo Further',
+      ...extra,
+    }),
+  ];
+
+  it('asks whoever picks for the assessment that stands', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page(assessments({ can_pick: true }, { can_pick: true })),
+    );
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+    expect(await screen.findByTestId('assessments-to-pick')).toHaveTextContent(
+      'Several assessments of HPC are submitted',
+    );
+    expect(
+      screen.getAllByRole('button', { name: 'Pick this assessment' }),
+    ).toHaveLength(2);
+  });
+
+  it('marks the picked one, which may still be changed', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page(
+        assessments(
+          { can_pick: true, stands: false },
+          { is_picked: true, picked_by_full_name: 'Mia Manager' },
+        ),
+      ),
+    );
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+    expect(await screen.findByText('Picked')).toBeInTheDocument();
+    expect(screen.getByText('Not picked')).toBeInTheDocument();
+    expect(screen.getByTestId('contribution-picked')).toHaveTextContent(
+      'Picked by Mia Manager',
+    );
+    expect(screen.queryByTestId('assessments-to-pick')).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: 'Pick this assessment' }),
+    ).toHaveLength(1);
+  });
+
+  it('tells the team that another assessment than theirs was picked', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page(assessments({ stands: false }).slice(0, 1)),
+    );
+    renderWithProviders(
+      <StepContributionsSection
+        proposal={proposal}
+        workflowStates={[{ ...step, status: 'completed' } as any]}
+      />,
+    );
+    expect(await screen.findByText('Not picked')).toBeInTheDocument();
+  });
+
+  it('offers adding an assessment, and taking back one’s own', async () => {
+    vi.mocked(useUser).mockReturnValue({ uuid: 'u-2' } as any);
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page([
+        slot({ uuid: 'c-gpu', offering_name: 'GPU', can_add_assessment: true }),
+        slot({
+          uuid: 'c-extra',
+          offering_name: 'HPC',
+          is_additional: true,
+          can_fill: true,
+          contributor_uuid: 'u-2',
+        }),
+      ]),
+    );
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Add your own assessment' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: 'Take back your assessment' }),
+    ).toHaveLength(1);
   });
 
   it('names the author of an additional assessment still open, not as its submitter', async () => {
@@ -401,6 +500,27 @@ describe('StepContributionsSection', () => {
     expect(
       within(cards[0]).queryByRole('button', { name: /Submit contribution/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it('gives no verdict for a contribution withdrawn after it was submitted', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+      page([
+        slot({
+          uuid: 'c-hpc',
+          offering_name: 'HPC',
+          status: 'withdrawn',
+          outcome: 'rejected',
+          submitted_at: '2026-12-01T10:00:00Z',
+        }),
+      ]),
+    );
+
+    renderWithProviders(
+      <StepContributionsSection proposal={proposal} workflowStates={[step]} />,
+    );
+
+    expect(await screen.findByText('Withdrawn')).toBeInTheDocument();
+    expect(screen.queryByText('Rejected')).not.toBeInTheDocument();
   });
 
   it('shows the outcome and conditions of a submitted contribution', async () => {

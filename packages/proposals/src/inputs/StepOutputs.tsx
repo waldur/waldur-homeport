@@ -10,6 +10,7 @@ import {
 import { AlertItem, Badge, EmptyState } from 'waldur-ui';
 
 import { contributionTitle } from '../contributions/contributionText';
+import { StandingBadge } from '../contributions/StandingBadge';
 import { outcomeLabel } from '../outcomes';
 import { ReopenedNotice } from '../review/ReopenedNotice';
 import { formatScore, overallScaleOf } from '../review/reviewScale';
@@ -100,7 +101,10 @@ export const ContributionOutput: FC<{
   return (
     <div className="border border-secondary rounded-lg p-3 flex flex-col gap-2.5">
       <div className="flex justify-between items-center gap-2.5">
-        <h6 className="mb-0">{contributionTitle(contribution)}</h6>
+        <span className="flex flex-wrap items-center gap-1.5">
+          <h6 className="mb-0">{contributionTitle(contribution)}</h6>
+          <StandingBadge assessment={contribution} />
+        </span>
         {contribution.submitted_at && (
           <span className="text-quaternary text-xs">
             {translate('Submitted {date}', {

@@ -123,6 +123,29 @@ describe('buildStepBody', () => {
     });
   });
 
+  it('takes additional assessments only where the offerings assess', () => {
+    const values = {
+      ...EMPTY_STEP_VALUES,
+      name: 'Technical assessment',
+      per_requested_offering: true,
+      allows_additional_assessments: true,
+    };
+    const shown = (step: typeof values) =>
+      stepFieldShown('allows_additional_assessments', kind('assessment'), step);
+
+    expect(shown(values)).toBe(true);
+    expect(
+      buildStepBody(values, kind('assessment')).allows_additional_assessments,
+    ).toBe(true);
+
+    const perPerson = { ...values, per_requested_offering: false };
+    expect(shown(perPerson)).toBe(false);
+    expect(
+      buildStepBody(perPerson, kind('assessment'))
+        .allows_additional_assessments,
+    ).toBe(false);
+  });
+
   it('sends the maximum of a step of named contributors', () => {
     const body = buildStepBody(
       {

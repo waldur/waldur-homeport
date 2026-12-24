@@ -682,6 +682,16 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           />
         )}
 
+        {show('allows_additional_assessments') && (
+          <BooleanGroup
+            name="allows_additional_assessments"
+            label={translate('Additional assessments by the offering’s team')}
+            description={translate(
+              'Any member of an offering’s team may add an assessment of their own beside the team’s. Once an offering has several, whoever completes the step picks the one that stands, and the step waits for that.',
+            )}
+          />
+        )}
+
         {leadOnlyAvailable && (
           <BooleanGroup
             name="contributors_lead_only"

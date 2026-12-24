@@ -5,6 +5,8 @@ import {
   CheckIcon,
   PaperPlaneTiltIcon,
   PencilSimpleIcon,
+  PlusIcon,
+  SealCheckIcon,
   ShareFatIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -35,10 +37,15 @@ import {
   getRequestedLines,
   isContributionOpen,
   isContributionWorkOpen,
+  offeringsToPickFor,
   ReopenedNotice,
+  StandingBadge,
+  useAssessmentActions,
+  verdictOf,
 } from 'waldur-proposals';
 import {
   AccordionCard,
+  AlertItem,
   Badge,
   BaseButton,
   cn,
@@ -303,7 +310,7 @@ const useReopeningMode = (
         proposal,
         step,
         workflowStates ?? [step],
-        contribution.is_additional,
+        contribution.stands,
       )
     : null;
 };
@@ -450,6 +457,7 @@ const useContributionActions = ({
     contribution,
     refetch,
   );
+  const assessment = useAssessmentActions(proposal, contribution, refetch);
   const delegation = delegationLine(contribution);
   const title = contributionTitle(contribution);
   const isOpen = isContributionOpen(step, contribution);
@@ -464,7 +472,14 @@ const useContributionActions = ({
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   // Submitting closes the form: what was answered is shown read-only.
   const showForm = editing && hasForm && fillable;
+  const canTakeBackOwn =
+    contribution.is_additional &&
+    isOpen &&
+    stepActive &&
+    viewer?.uuid === contribution.contributor_uuid;
   return {
+    assessment,
+    canTakeBackOwn,
     archived,
     openDialog,
     reopening,
@@ -527,6 +542,14 @@ const ContributionDetails: FC<ContributionCardProps> = ({
       {delegation && (
         <div className="text-quaternary" data-testid="contribution-delegate">
           {delegation}
+        </div>
+      )}
+      {contribution.is_picked && contribution.picked_by_full_name && (
+        <div className="text-quaternary" data-testid="contribution-picked">
+          {translate('Picked by {name} {time}', {
+            name: contribution.picked_by_full_name,
+            time: formatRelative(contribution.picked_at),
+          })}
         </div>
       )}
       {run && awarded ? (
@@ -659,10 +682,48 @@ const ContributionRowActions: FC<
     decline,
     takeBack,
     title,
+    assessment,
+    canTakeBackOwn,
   } = useContributionActions(props);
   const items: ReactNode[] = [];
   const disabled = Boolean(archived);
   const tooltip = archived || undefined;
+  if (contribution.can_pick) {
+    items.push(
+      <ActionItem
+        key="pick"
+        title={translate('Pick this assessment')}
+        iconNode={<SealCheckIcon weight="bold" />}
+        action={() => assessment.pick.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
+  }
+  if (contribution.can_add_assessment) {
+    items.push(
+      <ActionItem
+        key="add-assessment"
+        title={translate('Add your own assessment')}
+        iconNode={<PlusIcon weight="bold" />}
+        action={() => assessment.add.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
+  }
+  if (canTakeBackOwn) {
+    items.push(
+      <ActionItem
+        key="take-back-own"
+        title={translate('Take back your assessment')}
+        iconNode={<XIcon weight="bold" />}
+        action={() => assessment.takeBackOwn.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
+  }
   if (contribution.can_accept) {
     items.push(
       <ActionItem
@@ -741,7 +802,7 @@ const ContributionRowActions: FC<
               contributionUuid: contribution.uuid,
               title,
               revision: reopening === 'revision',
-              additional: contribution.is_additional,
+              assessment: contribution,
               refetch,
             },
           })
@@ -834,8 +895,11 @@ const ContributionsTable: FC<{
     {
       title: translate('Outcome'),
       render: ({ row }) =>
-        row.outcome ? (
-          <ContributionOutcomeBadge outcome={row.outcome} />
+        verdictOf(row) ? (
+          <span className="flex flex-wrap gap-1">
+            <ContributionOutcomeBadge outcome={row.outcome} />
+            <StandingBadge assessment={row} />
+          </span>
         ) : (
           DASH_ESCAPE_CODE
         ),
@@ -942,6 +1006,9 @@ const StepContributions: FC<{
     }
     return byOffering;
   }, [awards]);
+  // Nobody picks on an archived call.
+  const archived = useArchivedCallReason(step);
+  const toPickFor = archived ? [] : offeringsToPickFor(contributions);
   return (
     <AccordionCard
       id={`step-contributions-${step.call_step_uuid}`}
@@ -950,7 +1017,7 @@ const StepContributions: FC<{
         step.per_requested_offering
           ? contributions.some((contribution) => contribution.is_additional)
             ? translate(
-                'One contribution per requested offering, filled by its team, decides. Additional assessments are shown for reference.',
+                'One contribution per requested offering, filled by its team, decides, unless one of its additional assessments is picked instead.',
               )
             : translate(
                 'One contribution per requested offering, filled by its team.',
@@ -973,6 +1040,19 @@ const StepContributions: FC<{
         >
           {step.step_description}
         </p>
+      )}
+      {toPickFor.length > 0 && (
+        <AlertItem
+          variant="warning"
+          type="floating"
+          className="mb-3"
+          title={translate('Pick the assessment that stands')}
+          body={translate(
+            'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
+            { offerings: toPickFor.join(', ') },
+          )}
+          data-testid="assessments-to-pick"
+        />
       )}
       <ContributionsTable
         contributions={contributions}

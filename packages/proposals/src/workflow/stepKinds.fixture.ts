@@ -135,6 +135,7 @@ export const STEP_KINDS: StepKind[] = [
       'coi_declaration_text',
       'contributor_source',
       'per_requested_offering',
+      'allows_additional_assessments',
       'allows_conditional_acceptance',
       'contributors_lead_only',
       'delegable_to',

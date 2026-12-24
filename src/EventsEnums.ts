@@ -413,6 +413,7 @@ export const ProjectsEnum = {
 
 export const ProposalEnum = {
   proposal_applicant_responded: 'proposal_applicant_responded',
+  proposal_assessment_picked: 'proposal_assessment_picked',
   proposal_automatic_decision_deferred: 'proposal_automatic_decision_deferred',
   proposal_award_changed: 'proposal_award_changed',
   proposal_budget_overridden: 'proposal_budget_overridden',

@@ -1,6 +1,6 @@
 import { OfferingAssessment } from 'waldur-js-client';
 
-import { assessedOfferingName } from 'waldur-proposals';
+import { assessedOfferingName, isOverruled } from 'waldur-proposals';
 
 import { translate } from '@/i18n';
 import {
@@ -10,7 +10,13 @@ import {
 
 type Assessment = Pick<
   OfferingAssessment,
-  'call_step_uuid' | 'offering_name' | 'status' | 'outcome' | 'is_additional'
+  | 'call_step_uuid'
+  | 'offering_name'
+  | 'status'
+  | 'outcome'
+  | 'is_additional'
+  | 'is_picked'
+  | 'stands'
 >;
 
 /** One requested offering's result at a per-offering step. */
@@ -54,8 +60,8 @@ const SUMMARY_ORDER = [
  * What each per-offering step concluded about each requested offering, by
  * call step: the aggregate word ("Infeasible") says one offering was
  * rejected, not that the proposal stopped -- the others go on. Built only
- * from the assessments the viewer already reads. An offering's additional
- * assessments are listed, but the summary counts each offering once.
+ * from the assessments the viewer already reads. Every assessment of an
+ * offering is listed, but the summary counts the one that stands.
  */
 export const getStepOfferingResults = (
   assessments: Assessment[] | undefined,
@@ -68,7 +74,7 @@ export const getStepOfferingResults = (
   for (const [stepUuid, rows] of Object.entries(byStep)) {
     const counts: Record<string, number> = {};
     for (const row of rows) {
-      if (row.is_additional) continue;
+      if (!row.stands) continue;
       const key =
         row.status === 'submitted' && row.outcome ? row.outcome : 'pending';
       counts[key] = (counts[key] ?? 0) + 1;
@@ -78,7 +84,15 @@ export const getStepOfferingResults = (
         .map((key) => countLabel(key, counts[key]))
         .join(', '),
       results: rows.map((row) => ({
-        offering: assessedOfferingName(row),
+        offering: row.is_picked
+          ? translate('{assessment}, picked', {
+              assessment: assessedOfferingName(row),
+            })
+          : isOverruled(row)
+            ? translate('{assessment}, another was picked', {
+                assessment: assessedOfferingName(row),
+              })
+            : assessedOfferingName(row),
         result: resultOf(row),
       })),
     };

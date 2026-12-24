@@ -57,10 +57,27 @@ describe('ReopenContributionDialog', () => {
     expect(screen.getByText(/The applicant is not told/)).toBeInTheDocument();
   });
 
-  it('says that the step does not wait for an additional assessment', () => {
-    renderDialog({ contributionUuid: 'contribution-1', additional: true });
+  it('says what reopening one of several assessments does to the pick', () => {
+    const assessment = {
+      status: 'submitted',
+      is_additional: true,
+      is_picked: false,
+      stands: false,
+    };
+    const { unmount } = renderDialog({
+      contributionUuid: 'contribution-1',
+      revision: false,
+      assessment,
+    });
     expect(
-      screen.getByText(/the step does not wait for it/),
+      screen.getByText(/submitting it again undoes a pick/),
     ).toBeInTheDocument();
+    unmount();
+    renderDialog({
+      contributionUuid: 'contribution-1',
+      revision: false,
+      assessment: { ...assessment, is_picked: true, stands: true },
+    });
+    expect(screen.getByText(/It is no longer picked/)).toBeInTheDocument();
   });
 });

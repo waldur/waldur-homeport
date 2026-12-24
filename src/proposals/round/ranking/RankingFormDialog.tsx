@@ -105,7 +105,7 @@ const RecommendationFields: FC<{ proposalUuid?: string }> = ({
       if (
         assessment.status === 'submitted' &&
         assessment.outcome === 'rejected' &&
-        !assessment.is_additional
+        assessment.stands
       ) {
         result[assessment.requested_offering_uuid] = assessment.step_name;
       }

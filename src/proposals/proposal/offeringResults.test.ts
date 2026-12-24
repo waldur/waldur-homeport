@@ -7,6 +7,7 @@ const row = (offering: string, status: string, outcome = '') => ({
   offering_name: offering,
   status,
   outcome,
+  stands: true,
 });
 
 describe('getStepOfferingResults', () => {
@@ -37,13 +38,38 @@ describe('getStepOfferingResults', () => {
   it('lists an additional assessment without counting its offering twice', () => {
     const results = getStepOfferingResults([
       row('Cluster', 'submitted', 'accepted'),
-      { ...row('Cluster', 'submitted', 'rejected'), is_additional: true },
+      {
+        ...row('Cluster', 'submitted', 'rejected'),
+        is_additional: true,
+        stands: false,
+      },
     ] as any);
     expect(results.tech.summary).toBe('1 accepted');
     expect(results.tech.results).toEqual([
       { offering: 'Cluster', result: 'Accepted' },
       { offering: 'Cluster (additional assessment)', result: 'Rejected' },
     ]);
+  });
+
+  it('counts the picked assessment in place of the offering’s own', () => {
+    const results = getStepOfferingResults([
+      {
+        ...row('Cluster', 'submitted', 'accepted'),
+        stands: false,
+      },
+      {
+        ...row('Cluster', 'submitted', 'rejected'),
+        is_additional: true,
+        is_picked: true,
+      },
+    ] as any);
+    expect(results.tech.summary).toBe('1 rejected');
+    expect(results.tech.results[0].offering).toBe(
+      'Cluster, another was picked',
+    );
+    expect(results.tech.results[1].offering).toBe(
+      'Cluster (additional assessment), picked',
+    );
   });
 
   it('has nothing for a viewer who reads no assessments', () => {

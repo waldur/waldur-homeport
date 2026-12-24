@@ -3,8 +3,10 @@ import { Form } from 'react-final-form';
 import {
   proposalProposalsReopenContribution,
   ProposalWorkflowStepInstance,
+  StepContribution,
 } from 'waldur-js-client';
 
+import { isOverruled } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { DateTimeGroup, SubmitButton, TextGroup } from '@/form';
@@ -17,6 +19,11 @@ import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 
 import { proposalContributionsKey } from './queries';
 
+type ReopenedAssessment = Pick<
+  StepContribution,
+  'is_additional' | 'is_picked' | 'stands' | 'status'
+>;
+
 interface ReopenContributionDialogProps {
   resolve: {
     proposal: Pick<Proposal, 'uuid'>;
@@ -28,8 +35,8 @@ interface ReopenContributionDialogProps {
     title: string;
     /** The proposal has moved on: the step stays completed. */
     revision: boolean;
-    /** An additional assessment, which the step does not wait for. */
-    additional?: boolean;
+    /** The contribution, to tell what reopening it does to a pick. */
+    assessment?: ReopenedAssessment;
     refetch?(): void;
   };
 }
@@ -48,15 +55,21 @@ const validateDueAt = (value: string | Date | null) =>
     : undefined;
 
 /** What reopening does, for whoever is about to. */
-const explain = (isReview: boolean, revision: boolean, additional: boolean) =>
-  [
+const explain = (
+  isReview: boolean,
+  revision: boolean,
+  assessment?: ReopenedAssessment,
+) => {
+  const additional = Boolean(assessment?.is_additional);
+  const overruled = Boolean(assessment && isOverruled(assessment));
+  return [
     isReview
       ? translate(
           'The reviewer revises the review and submits it again. Its scores and comments are kept to start from; its score counts again once resubmitted.',
         )
-      : additional
+      : additional || overruled
         ? translate(
-            'The author revises the additional assessment and submits it again. Its answers are kept, and the step does not wait for it.',
+            'The author revises the assessment and submits it again. Its answers are kept.',
           )
         : translate(
             'The contributor revises the contribution and submits it again. Its answers are kept; its outcome counts again once resubmitted.',
@@ -65,11 +78,20 @@ const explain = (isReview: boolean, revision: boolean, additional: boolean) =>
       ? translate(
           'The step stays completed and the proposal stays where it is; later steps read the revised version.',
         )
-      : null,
+      : assessment?.is_picked
+        ? translate(
+            'It is no longer picked: once it is submitted again, the assessment that stands is picked anew.',
+          )
+        : additional || overruled
+          ? translate(
+              'The step waits for it, and submitting it again undoes a pick made for the offering.',
+            )
+          : null,
     translate('The applicant is not told.'),
   ]
     .filter(Boolean)
     .join(' ');
+};
 
 /**
  * Reopens a submitted contribution, or a submitted review, for whoever wrote
@@ -83,7 +105,7 @@ export const ReopenContributionDialog: FC<ReopenContributionDialogProps> = ({
     reviewUuid,
     title,
     revision,
-    additional = false,
+    assessment,
     refetch,
   },
 }) => {
@@ -126,7 +148,7 @@ export const ReopenContributionDialog: FC<ReopenContributionDialogProps> = ({
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Request changes')}
-            subtitle={explain(isReview, revision, additional)}
+            subtitle={explain(isReview, revision, assessment)}
             footer={
               <>
                 <CloseDialogButton disabled={reopen.isPending} />
