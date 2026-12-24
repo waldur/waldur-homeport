@@ -39,6 +39,11 @@ export const PendingMembershipReviews: React.FC<{}> = () => {
         },
       ]}
       title={translate('Pending membership reviews')}
+      // A section of the drawer, so the small title and toolbar of a table
+      // in a dialog (FeatureRulesDialog), not a page table's.
+      headerClassName="min-h-[40px] py-0"
+      titleClassName="h4 font-medium text-secondary"
+      hideRefresh
       verboseName={translate('membership reviews')}
       initialSorting={{ field: 'created', mode: 'asc' }}
       initialPageSize={5}

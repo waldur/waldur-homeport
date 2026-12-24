@@ -54,12 +54,16 @@ export const ProjectUsersList = ({
   project,
   extraColumns,
   hideExpiration,
+  inDialog,
 }: {
   hideTabs?: boolean;
   project?: any;
   /** Columns after the Team table's own, e.g. the membership review's. */
   extraColumns?: Column<UserRoleDetails>[];
   hideExpiration?: boolean;
+  /** In a dialog: no title row, the 40px toolbar, small controls, and no
+   * table border inside the card's (as FeatureRulesDialog). */
+  inDialog?: boolean;
 }) => {
   const values = useFilterValues('project-users');
 
@@ -92,8 +96,21 @@ export const ProjectUsersList = ({
       extraColumns={extraColumns}
       hideExpiration={hideExpiration}
       tabs={!hideTabs && tabs}
+      {...(inDialog && {
+        hideTitle: true,
+        hideRefresh: true,
+        headerClassName: 'min-h-[40px] py-0',
+        dropdownActionsSize: 'sm' as const,
+        minHeight: 'auto',
+        className:
+          '[&_[data-slot=table-responsive]]:border-0 [&_.table-toolbar-search_input]:h-9',
+      })}
       tableActions={
-        <TeamDropdownActions project={_project} refetch={tableProps.fetch} />
+        <TeamDropdownActions
+          project={_project}
+          refetch={tableProps.fetch}
+          size={inDialog ? 'sm' : undefined}
+        />
       }
       dropdownActions={
         <TeamSecondaryDropdownActions
@@ -118,6 +135,7 @@ export const ProjectUsersList = ({
           rows={rows}
           refetch={refetch}
           project={_project}
+          size={inDialog ? 'sm' : undefined}
         />
       )}
     />

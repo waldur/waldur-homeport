@@ -100,33 +100,41 @@ export function TableToolbarActions({
   const showFilterButtonNextToSearch =
     !isSm && ['menu', 'sidebar'].includes(filterPosition) && slots.filters;
 
+  // The selection bar. Without a title it takes the free space beside the
+  // buttons, so the search and buttons already shown stay where they are.
+  const selectionBar = selectedRows?.length > 0 && slots.multiSelectActions && (
+    <div
+      className={classNames(
+        'flex justify-start flex-wrap whitespace-nowrap gap-3',
+        showTitle ? 'order-1' : 'ms-auto',
+      )}
+    >
+      <div className="flex items-center font-normal text-primary me-1.5">
+        <BaseButton
+          iconNode={<XIcon weight="bold" />}
+          tooltip={translate('Clear selection')}
+          onClick={actions.resetSelection}
+          variant="text-secondary"
+          className="me-1"
+          size="sm"
+        />
+        <span>
+          ({selectedRows?.length}) {translate('Selected')}
+        </span>
+      </div>
+      {createElement(slots.multiSelectActions, {
+        rows: selectedRows,
+        refetch: () => {
+          actions.fetch();
+          actions.resetSelection();
+        },
+      })}
+    </div>
+  );
+
   return (
     <>
-      {/* Multi-select actions */}
-      {selectedRows?.length > 0 && slots.multiSelectActions && (
-        <div className="order-1 flex justify-start flex-wrap whitespace-nowrap gap-3">
-          <div className="flex items-center font-normal text-primary me-1.5">
-            <BaseButton
-              iconNode={<XIcon weight="bold" />}
-              tooltip={translate('Clear selection')}
-              onClick={actions.resetSelection}
-              variant="text-secondary"
-              className="me-1"
-              size="sm"
-            />
-            <span>
-              ({selectedRows?.length}) {translate('Selected')}
-            </span>
-          </div>
-          {createElement(slots.multiSelectActions, {
-            rows: selectedRows,
-            refetch: () => {
-              actions.fetch();
-              actions.resetSelection();
-            },
-          })}
-        </div>
-      )}
+      {(showTitle || !(config.hasQuery || showActionsColumn)) && selectionBar}
 
       {/* Right side: search, filters and table actions */}
       {(config.hasQuery || showActionsColumn) && (
@@ -164,10 +172,13 @@ export function TableToolbarActions({
                   onClick={onClickFilterButton}
                   hasFilter={!!filtersStorage?.length}
                   filterCount={filtersStorage?.length || 0}
+                  size={config.dropdownActionsSize}
                 />
               )}
             </div>
           )}
+
+          {!showTitle && selectionBar}
 
           {showActionsColumn && (
             <div className="flex page-sm:justify-end page-max-sm:flex-wrap page-max-sm:w-full whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2">

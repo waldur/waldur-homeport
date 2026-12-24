@@ -110,7 +110,7 @@ export const MembershipReviewConfigPage: FC = () => {
               description={translate(
                 'Applies to every project of this organization.',
               )}
-              disabled={!canEdit}
+              readOnly={!canEdit}
             />
             {values.membership_review_enabled && (
               <BooleanGroup
@@ -119,7 +119,7 @@ export const MembershipReviewConfigPage: FC = () => {
                 description={translate(
                   'When a review is due and when it is overdue. Reviews always appear in Pending confirmations and on the project.',
                 )}
-                disabled={!canEdit}
+                readOnly={!canEdit}
               />
             )}
           </form>

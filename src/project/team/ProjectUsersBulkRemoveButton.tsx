@@ -8,7 +8,12 @@ import { RemovalActionButton } from '@/table/RemovalActionButton';
 import { renderFieldOrDash } from '@/table/utils';
 import { useUser } from '@/workspace/hooks';
 
-export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
+export const ProjectUsersBulkRemoveButton = ({
+  rows,
+  refetch,
+  project,
+  size = undefined,
+}) => {
   const currentUser = useUser();
 
   const canRemoveUsers = hasPermission(currentUser, {
@@ -72,6 +77,7 @@ export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
       action={() => deleteMutation.mutate()}
       tooltip={translate('Remove all selected users from project.')}
       disabled={deleteMutation.isPending}
+      size={size}
     />
   );
 };

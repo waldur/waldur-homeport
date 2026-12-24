@@ -77,7 +77,7 @@ export const MembershipReviewWarningBar: FC = () => {
         <BaseButton
           onClick={openReview}
           label={translate('Review members')}
-          variant={isOverdue ? 'danger' : 'warning'}
+          variant={isOverdue ? 'text-danger' : 'text-warning'}
           size="sm"
         />
       }

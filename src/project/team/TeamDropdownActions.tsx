@@ -14,11 +14,13 @@ import { AddUserButton } from './AddUserButton';
 interface TeamDropdownActionsProps {
   project: Project;
   refetch?(): void;
+  size?: 'sm' | 'lg';
 }
 
 export const TeamDropdownActions = ({
   project,
   refetch,
+  size = 'lg',
 }: TeamDropdownActionsProps) => {
   const tableState = useSelector(
     getTableState('marketplace-project-service-accounts'),
@@ -35,7 +37,7 @@ export const TeamDropdownActions = ({
   }
 
   return (
-    <ActionsMenu side="bottom" toggle="add" size="lg" align="start">
+    <ActionsMenu side="bottom" toggle="add" size={size} align="start">
       {!isCourseProject && (
         <InvitationCreateButton
           project={project}
