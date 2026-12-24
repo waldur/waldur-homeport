@@ -11,6 +11,8 @@ export const EXPERT_REPORT_NEEDS: ReadonlyArray<MyTask['needed']> = [
   'contribute',
   // A report handed to the expert, to take over or hand back.
   'accept_delegation',
+  // A report another expert wrote, to approve or return.
+  'approve',
   'review',
   'complete',
   'write_round_report',

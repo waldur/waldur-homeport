@@ -73,6 +73,8 @@ const alwaysSentLabel = (event: string): string =>
     contribution_delegated: translate('Contribution handed on'),
     change_request: translate('Request for changes'),
     changes_submitted: translate('Changes submitted'),
+    contribution_approval: translate('Approval of a contribution'),
+    reviews_closed: translate('Step completed without a review'),
     round_step_opened: translate('Round step opened'),
     round_report_requested: translate('Round report requested'),
     round_report_due: translate('Round report due'),

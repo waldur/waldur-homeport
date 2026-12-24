@@ -4,12 +4,19 @@ import {
   ProposalWorkflowStepInstance,
   StepContribution,
 } from 'waldur-js-client';
+import { ownApproval } from 'waldur-proposals';
 
 /** One report the expert writes on the proposal, or will. */
 export type ReportEntry =
   | {
       /** The expert's contribution to a started step: a form, or its record. */
       kind: 'contribution';
+      step: ProposalWorkflowStepInstance;
+      contribution: StepContribution;
+    }
+  | {
+      /** Another expert's report the user is asked to approve, or did. */
+      kind: 'approval';
       step: ProposalWorkflowStepInstance;
       contribution: StepContribution;
     }
@@ -159,14 +166,39 @@ export const myReportSteps = ({
         (contribution) =>
           !contribution.review_uuid && !GONE.includes(contribution.status),
       );
+      const toApprove = contributions
+        .filter(
+          (contribution) =>
+            sameUuid(contribution.proposal_step_uuid, step.uuid) &&
+            contribution.status === 'submitted' &&
+            Boolean(ownApproval(contribution)),
+        )
+        .map((contribution): ReportEntry => ({
+          kind: 'approval',
+          step,
+          contribution,
+        }));
       if (own.length) {
         // The ones still open first: they are the ones the user acts on.
         const open = own.filter((item) =>
           OPEN_CONTRIBUTION.includes(item.status),
         );
-        return [...open, ...own.filter((item) => !open.includes(item))].map(
-          (contribution) => ({ kind: 'contribution', step, contribution }),
-        );
+        const written = (items: StepContribution[]) =>
+          items.map((contribution): ReportEntry => ({
+            kind: 'contribution',
+            step,
+            contribution,
+          }));
+        // Someone else may lead since: their report is the one to approve,
+        // and the user's earlier one stays readable below it.
+        return [
+          ...written(open),
+          ...toApprove,
+          ...written(own.filter((item) => !open.includes(item))),
+        ];
+      }
+      if (toApprove.length) {
+        return toApprove;
       }
       if (
         allowOpen &&
@@ -187,7 +219,9 @@ export const myReportSteps = ({
 export const entryKey = (entry: ReportEntry) =>
   entry.kind === 'contribution'
     ? `contribution:${entry.contribution.uuid}`
-    : `${entry.kind}:${entry.step.uuid}`;
+    : entry.kind === 'approval'
+      ? `approval:${entry.contribution.uuid}`
+      : `${entry.kind}:${entry.step.uuid}`;
 
 /**
  * The id of a report's card, which a task's link names: the step's call

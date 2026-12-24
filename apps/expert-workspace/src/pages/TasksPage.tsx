@@ -684,6 +684,7 @@ const writeLabel = (task: MyTask) => {
   if (task.needed === 'accept_delegation') {
     return translate('Take over or hand back');
   }
+  if (task.needed === 'approve') return translate('Approve or return');
   if (task.progress?.status === 'draft') return translate('Continue');
   if (task.progress?.status === 'not_started') return translate('Start');
   return translate('Write the report');
@@ -785,7 +786,7 @@ const ReportsSection = ({
   const columns = useMemo(reportColumns, []);
   return (
     <SectionCard
-      title={translate('Reports to write')}
+      title={translate('Reports to write or approve')}
       description={
         reports.length
           ? translate(

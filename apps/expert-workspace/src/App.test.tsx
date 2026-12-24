@@ -353,7 +353,7 @@ describe('Expert workspace: Tasks', () => {
       ]),
     );
     renderApp();
-    await screen.findByText('Reports to write');
+    await screen.findByText('Reports to write or approve');
     expect(
       screen.getAllByTestId('reports-group').map((group) => group.textContent),
     ).toEqual([
@@ -576,7 +576,7 @@ describe('Expert workspace: Tasks', () => {
       ]),
     );
     renderApp();
-    await screen.findByText('Reports to write');
+    await screen.findByText('Reports to write or approve');
     const [draft, notStarted, noForm, handedOver] = reportRows();
 
     expect(draft.textContent).toContain('REG-27-03-001');
@@ -627,7 +627,7 @@ describe('Expert workspace: Tasks', () => {
       ]),
     );
     renderApp();
-    await screen.findByText('Reports to write');
+    await screen.findByText('Reports to write or approve');
     expect(vi.mocked(proposalMyTasksList).mock.calls[0][0].query).toMatchObject(
       { include_upcoming: true },
     );

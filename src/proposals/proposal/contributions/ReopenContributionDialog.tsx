@@ -9,6 +9,7 @@ import {
 import { isOverruled } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
+import { requiredText } from '@/core/validators';
 import { DateTimeGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -45,9 +46,6 @@ interface FormValues {
   message?: string;
   due_at?: string | Date | null;
 }
-
-const validateMessage = (value?: string) =>
-  value?.trim() ? undefined : translate('This field is required.');
 
 const validateDueAt = (value: string | Date | null) =>
   value && new Date(value) <= new Date()
@@ -181,7 +179,7 @@ export const ReopenContributionDialog: FC<ReopenContributionDialogProps> = ({
                   : translate('Message to the contributor')
               }
               required
-              validate={validateMessage}
+              validate={requiredText}
               maxLength={2000}
               placeholder={translate('What should be revised')}
             />

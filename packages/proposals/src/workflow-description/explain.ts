@@ -55,6 +55,7 @@ const STEP_FIELD_LABELS = (): Record<string, string> => ({
   ),
   delegable_to: translate('Can be handed to'),
   input_steps: translate('Reads the outputs of'),
+  approved_by_step: translate('Approved by the contributors of'),
   applicant_visible: translate('Visible to applicant'),
   release_to_applicant: translate('Report released to the applicant'),
   applicant_visibility_timing: translate('Outcome shown to the applicant'),

@@ -27,6 +27,7 @@ import {
   proposalProposalsReleasedReportsList,
   proposalProposalsResourcesList,
   proposalProposalsRetrieve,
+  proposalProposalsStepChecklistResponsesList,
   proposalProposalsStepChecklistRetrieve,
   proposalProposalsStepInputsList,
   proposalProposalsSubmitContribution,
@@ -2274,5 +2275,92 @@ describe('Expert workspace: writing a report', () => {
     expect(
       screen.queryByRole('link', { name: /^Write in the portal/ }),
     ).toBeNull();
+  });
+
+  describe("another expert's report to approve", () => {
+    const toApprove = (hasForm: boolean) =>
+      given({
+        steps: [
+          technical,
+          individual({ status: 'completed' }),
+          consolidated({
+            status: 'active',
+            checklist_status: hasForm ? { has_checklist: true } : null,
+          }),
+        ],
+        contributions: [
+          contribution({
+            uuid: 'c-lead',
+            proposal_step_uuid: 's-con',
+            call_step_uuid: 'cs-con',
+            contributor_uuid: null,
+            contributor_full_name: 'Expert 1',
+            status: 'submitted',
+            can_fill: false,
+            can_approve: true,
+            comment: 'We agree on funding it.',
+            reopening: {
+              is_being_revised: false,
+              resubmitted_at: '2027-04-23T10:00:00Z',
+            },
+            approvals: [
+              {
+                uuid: 'a-mine',
+                status: 'pending',
+                is_current: true,
+                is_own: true,
+                question_comments: [],
+              },
+            ],
+          }),
+        ],
+      });
+
+    it('is approved without a form, and says it was revised', async () => {
+      toApprove(false);
+      const panel = await openProposal();
+      const prompt = await within(panel).findByTestId('approve-contribution');
+      expect(within(panel).getByText('We agree on funding it.')).toBeTruthy();
+      expect(within(panel).getByTestId('revised-after-reopening')).toBeTruthy();
+      expect(
+        (within(prompt).getByRole('button', { name: 'Approve' }) as any)
+          .disabled,
+      ).toBe(false);
+      expect(
+        proposalProposalsStepChecklistResponsesList,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('waits for its answers, and loads them again', async () => {
+      const user = userEvent.setup();
+      vi.mocked(proposalProposalsStepChecklistResponsesList)
+        .mockRejectedValueOnce(new Error('down'))
+        .mockResolvedValue({
+          data: [
+            {
+              uuid: 'c-lead',
+              answers: [
+                {
+                  question_uuid: 'q-assess',
+                  question_description: 'Assessment of the proposal',
+                  question_type: 'text_area',
+                  answer_data: 'Strong plan.',
+                  answer_display: 'Strong plan.',
+                },
+              ],
+            },
+          ],
+        } as any);
+      toApprove(true);
+      const panel = await openProposal();
+      const approve = async () =>
+        (await within(panel).findByRole('button', { name: 'Approve' })) as any;
+      expect((await approve()).disabled).toBe(true);
+      await user.click(
+        within(panel).getByRole('button', { name: 'Try again' }),
+      );
+      expect(await within(panel).findByText('Strong plan.')).toBeTruthy();
+      expect((await approve()).disabled).toBe(false);
+    });
   });
 });

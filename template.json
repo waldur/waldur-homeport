@@ -7795,6 +7795,7 @@
       "feature_area": "dr"
     }
   },
+  "Approval due soon": {},
   "Approval gate": {
     "context": {
       "feature_area": "dr"
@@ -7803,6 +7804,17 @@
   "Approval limit": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "Approval of a contribution": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
+  "Approval requested": {},
+  "Approvals": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Approvals required": {
@@ -7846,6 +7858,7 @@
       "feature_area": "actions"
     }
   },
+  "Approve or return": {},
   "Approve order": {
     "context": {
       "primary_ui_type": "label",
@@ -7896,6 +7909,17 @@
       "feature_area": "dr"
     }
   },
+  "Approve: {name}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
   "Approved": {
     "context": {
       "primary_ui_type": "label",
@@ -7916,6 +7940,11 @@
   },
   "Approved by provider owner": {},
   "Approved by service manager": {},
+  "Approved by the contributors of": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Approved by {name}. It usually takes a few minutes; this page moves on to the VM when it is there.": {
     "context": {
       "variables": {
@@ -7924,6 +7953,11 @@
         }
       },
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Approver": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Approvers approve own": {},
@@ -17382,9 +17416,19 @@
       "feature_area": "service-providers"
     }
   },
+  "Comment on single questions": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Comment on the allocation decision": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Comment on this question": {
+    "context": {
+      "feature_area": "stepForm"
     }
   },
   "Comment prefix with user info.": {},
@@ -17787,6 +17831,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reports"
+    }
+  },
+  "Completed with": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "proposal"
     }
   },
   "Completes": {
@@ -19459,6 +19509,7 @@
       "feature_area": "evaluators"
     }
   },
+  "Contribution approved": {},
   "Contribution declined": {
     "context": {
       "feature_area": "mail"
@@ -27887,6 +27938,11 @@
   "Earlier steps whose public parts the applicant reads while this step runs and afterwards: reviews without private comments, and the submitted contributions of steps with contributors.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Earlier versions returned": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Earliest": {
@@ -51889,6 +51945,7 @@
       "feature_area": "support"
     }
   },
+  "No longer needed": {},
   "No longer offered": {
     "context": {
       "feature_area": "common"
@@ -57646,6 +57703,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Only this approver gets more time. The others keep their deadlines.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Only this contribution gets more time. The others keep their deadlines.": {
     "context": {
       "feature_area": "contributions"
@@ -58845,6 +58907,11 @@
   "Optional. The applicant reads this text in place of the report as written.": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Optional. The author sees each comment beside its question.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Optional. The new user also manages these, and the same token works for all of them, so one site agent can serve them together. Optional features must be available on each of them.": {
@@ -68461,6 +68528,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Read it and approve it, or return it with comments on what should change.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "Read of {name}": {
     "context": {
       "variables": {
@@ -68952,6 +69024,11 @@
   "Recorded on each proposal with the outcome.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Recorded on the proposal, for the call team only. Reviews still being written are closed, and their reviewers are told.": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "Recorded with the change and in the event log; not shown to the reviewer.": {
@@ -71323,7 +71400,7 @@
       "feature_area": "report"
     }
   },
-  "Reports to write": {
+  "Reports to write or approve": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -73905,6 +73982,13 @@
       "feature_area": "actions"
     }
   },
+  "Return": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "contributions",
+      "action_type": "create"
+    }
+  },
   "Return to call": {
     "context": {
       "feature_area": "chat"
@@ -73925,10 +74009,44 @@
       "feature_area": "oauth"
     }
   },
+  "Return with comments": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
+  "Return with comments: {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "contributions"
+    }
+  },
+  "Returned": {},
   "Returned to applicant": {},
+  "Returned to its author with your comments.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
+    }
+  },
   "Returned to the pool": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Returned {date} by {name}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "Retype": {
@@ -76848,6 +76966,7 @@
       "feature_area": "proposal"
     }
   },
+  "Say why the step is completed without it.": {},
   "Say why you answer for the applicant.": {},
   "Says who the link is for.": {
     "context": {
@@ -78677,6 +78796,11 @@
   "Select provider...": {
     "context": {
       "feature_area": "provider"
+    }
+  },
+  "Select questions...": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Select recipients": {
@@ -83612,6 +83736,12 @@
       "feature_area": "mail"
     }
   },
+  "Step completed without a review": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
+  "Step completed without the review": {},
   "Step deadline": {
     "context": {
       "feature_area": "contributions"
@@ -87072,6 +87202,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "structure"
+    }
+  },
+  "The author revises it and submits it again. Everyone is then asked to approve the new version. The applicant is not told.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "The author revises the assessment and submits it again. Its answers are kept.": {
@@ -90954,6 +91089,11 @@
       "feature_area": "reports"
     }
   },
+  "The report did not load.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "The report goes back to whoever handed it to you, who is told.": {
     "context": {
       "feature_area": "report"
@@ -91940,6 +92080,11 @@
   "The step cannot move on yet": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "The step does not have all it asks for": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "The step durations have been updated.": {
@@ -93208,6 +93353,11 @@
   "They accept or decline it. Once they accept, they fill it alone; you keep reading it and can take it back while it is open.": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "They approve the contribution, or return it with comments, before the step completes. Its author is never asked.": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "They belong to one call; a call created from the template starts without them.": {
@@ -97806,6 +97956,12 @@
       "feature_area": "manage"
     }
   },
+  "Unable to approve the contribution.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
+    }
+  },
   "Unable to approve {n} orders.": {
     "context": {
       "variables": {
@@ -101669,6 +101825,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "api-keys"
+    }
+  },
+  "Unable to return the contribution.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "contributions"
     }
   },
   "Unable to retype volume.": {
@@ -109563,6 +109725,11 @@
       "feature_area": "contributions"
     }
   },
+  "What should change": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "What stays on the sources": {
     "context": {
       "feature_area": "offering-merges"
@@ -110597,6 +110764,12 @@
       "feature_area": "support"
     }
   },
+  "Why it was completed": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "proposal"
+    }
+  },
   "Why relevant": {
     "context": {
       "feature_area": "changelog"
@@ -110636,6 +110809,11 @@
   "Why you cannot write it": {
     "context": {
       "feature_area": "report"
+    }
+  },
+  "Why you complete it anyway": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "Why-So analysis": {
@@ -111500,6 +111678,11 @@
       "feature_area": "invitations"
     }
   },
+  "You agree with it as it stands. Your approval cannot be taken back.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "You already applied for this offering": {
     "context": {
       "feature_area": "create"
@@ -111590,6 +111773,12 @@
   "You answer for the applicant": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "You approved it.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "contributions"
     }
   },
   "You are about to DELETE ALL subscription queues across ALL users.": {
@@ -112740,6 +112929,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "dr"
+    }
+  },
+  "Your approval is being saved.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
+  "Your approval is needed": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Your approval is needed.": {},
@@ -118125,6 +118324,20 @@
         }
       },
       "feature_area": "applicationForm"
+    }
+  },
+  "{approved} of {total} approved": {
+    "context": {
+      "variables": {
+        "approved": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "contributions",
+      "action_type": "confirm"
     }
   },
   "{approvers} approve it, here or in the portal; then the provider sets it up.": {

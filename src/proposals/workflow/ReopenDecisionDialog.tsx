@@ -2,6 +2,7 @@ import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import { proposalProposalsReopenDecision } from 'waldur-js-client';
 
+import { requiredText } from '@/core/validators';
 import { DateTimeGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -22,10 +23,6 @@ interface ReopenDecisionDialogProps {
     refetch?(): void;
   };
 }
-
-// The backend trims the reason, so spaces alone would arrive empty.
-const validateReason = (value?: string) =>
-  value?.trim() ? undefined : translate('This field is required.');
 
 const validateReopenDeadline = (value: string | Date | null) => {
   if (!value) return undefined;
@@ -85,7 +82,7 @@ export const ReopenDecisionDialog: FC<ReopenDecisionDialogProps> = ({
               name="reason"
               label={translate('Reason')}
               required
-              validate={validateReason}
+              validate={requiredText}
               maxLength={1000}
               placeholder={translate(
                 'For example, the board changed the outcome when adopting the list',

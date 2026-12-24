@@ -70,6 +70,7 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   checklist: translate('Evaluation form'),
   checklist_required: translate('Form required'),
   input_steps: translate('Reads the outputs of'),
+  approved_by_step: translate('Approved by the contributors of'),
   applicant_visible: translate('Visible to applicant'),
   release_to_applicant: translate('Report released to the applicant'),
   applicant_visibility_timing: translate('Outcome shown to the applicant'),
@@ -179,6 +180,10 @@ export const StepCheckPage: FC<CheckPageProps> = ({
         return values.delegable_to === 'offering_team'
           ? translate("Anyone with a role on the slot's offering")
           : (roleName(values.delegable_to) ?? NOT_SET());
+      case 'approved_by_step':
+        return values.approved_by_step
+          ? stepLabel(values.approved_by_step)
+          : NOT_SET();
       case 'input_steps':
         return values.input_steps.length
           ? values.input_steps.map(stepLabel).join(', ')

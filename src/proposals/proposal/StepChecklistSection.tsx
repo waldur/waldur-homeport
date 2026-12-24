@@ -85,6 +85,8 @@ const UnsavedAnswersBlocker: FC = () => {
 };
 
 interface StepChecklistSectionProps {
+  /** What is remarked about single questions, by question. */
+  notes?: Record<string, string>;
   proposal: Proposal;
   /** The workflow_states row for the step whose checklist is shown. */
   step: ChecklistStep;
@@ -121,6 +123,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   embedded,
   renderActions,
   guardUnsaved,
+  notes,
 }) => {
   // The answers of an applicant's step, given by someone else.
   const confirmChange = useConfirmApplicantChange(proposal);
@@ -134,6 +137,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
         canEdit={canEdit}
         refetch={refetch}
         contributionUuid={contributionUuid}
+        notes={notes}
         saveLabel={
           embedded ? translate('Save answers') : translate('Submit answers')
         }

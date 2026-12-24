@@ -54,7 +54,9 @@ export const ChecklistQuestions: FC<{
   values: Record<string, unknown> | undefined;
   canEdit: boolean;
   uploadFile?: AnswerFileUploader;
-}> = ({ questions, values, canEdit, uploadFile }) => {
+  /** What is remarked about single questions, by question, below each. */
+  notes?: Record<string, string>;
+}> = ({ questions, values, canEdit, uploadFile, notes }) => {
   const meetsDependencies = getDependencyCheck(
     questions,
     complianceFieldName,
@@ -69,12 +71,27 @@ export const ChecklistQuestions: FC<{
           values || {},
         )}
         renderQuestion={(question) => (
-          <ChecklistQuestionInput
-            question={question}
-            name={complianceFieldName(question)}
-            disabled={!canEdit}
-            meetsDependencies={meetsDependencies}
-          />
+          <>
+            <ChecklistQuestionInput
+              question={question}
+              name={complianceFieldName(question)}
+              disabled={!canEdit}
+              meetsDependencies={meetsDependencies}
+            />
+            {notes?.[question.uuid] && (
+              <AlertItem
+                variant="warning"
+                className="mb-5"
+                title={translate('Comment on this question')}
+                body={
+                  <span className="whitespace-pre-line">
+                    {notes[question.uuid]}
+                  </span>
+                }
+                data-testid="question-note"
+              />
+            )}
+          </>
         )}
       />
     </AnswerFileUploadContext.Provider>
@@ -309,6 +326,9 @@ export interface StepChecklistFormProps {
    * applicant: false stops the save.
    */
   confirmSave?(): Promise<boolean>;
+  /** What is remarked about single questions, by question: what an approver
+   * asked to change, say. */
+  notes?: Record<string, string>;
   /** Shown while the form loads; a spinner by default. */
   loading?: ReactNode;
   /** Draws the frame around the form's questions and buttons. */
@@ -345,6 +365,7 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
   savePrimary,
   savedMessage,
   closeModal = false,
+  notes,
   confirmSave,
   loading,
   renderFrame,
@@ -608,6 +629,7 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
                   values={values}
                   canEdit={canEdit}
                   uploadFile={uploadFile}
+                  notes={notes}
                 />
               )}
               {/* Until the answers are changed: then it may no longer hold. */}

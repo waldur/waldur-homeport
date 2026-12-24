@@ -735,6 +735,8 @@ const NextActions: FC<{
       step: step.key,
       name: step.name,
       outcomes: step.outcomes,
+      evaluation_tracks: [],
+      continues_on_negative: false,
       contribution_outcomes: step.contribution_outcomes,
       open_slots: [],
       can_reopen: [],

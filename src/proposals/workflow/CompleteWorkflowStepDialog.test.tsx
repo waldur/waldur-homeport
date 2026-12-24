@@ -55,6 +55,66 @@ describe('CompleteWorkflowStepDialog', () => {
     ).toBeInTheDocument();
   });
 
+  describe('on a step short of what it asks for', () => {
+    const MISSING = '1 of 2 required approvals given';
+    const renderShort = () => {
+      vi.mocked(proposalProposalsCompleteWorkflowStep)
+        .mockReset()
+        .mockResolvedValue({ data: {} } as any);
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1' } as any,
+            step: {
+              uuid: 'step-1',
+              kind: 'assessment',
+              allowed_outcomes: ['done', 'declined'],
+              step_name: 'Consensus report',
+              waiting_for: 'Waiting for an approval.',
+              override_needed: MISSING,
+            } as any,
+          }}
+        />,
+      );
+      return userEvent.setup();
+    };
+
+    it('completes it only with a reason', async () => {
+      const user = renderShort();
+      expect(screen.getByTestId('gate-override')).toHaveTextContent(MISSING);
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByText('Done'));
+      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
+      await user.type(
+        screen.getByLabelText(/Why you complete it anyway/),
+        'The expert is ill.',
+      );
+      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await waitFor(() =>
+        expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: expect.objectContaining({
+              outcome: 'done',
+              gate_override_reason: 'The expert is ill.',
+            }),
+          }),
+        ),
+      );
+    });
+
+    it('asks for none when declining', async () => {
+      const user = renderShort();
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByText('Declined'));
+      expect(screen.queryByLabelText(/Why you complete it anyway/)).toBeNull();
+      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await waitFor(() =>
+        expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
+      );
+    });
+  });
+
   describe('with answers filled in from an earlier step', () => {
     const prefilled = (extra: object = {}) => ({
       uuid: 'score',
