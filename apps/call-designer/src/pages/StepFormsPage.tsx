@@ -37,7 +37,13 @@ import {
 import { SaveAsTemplateButton } from '../components/TemplateDialogs';
 import { PreviewFormButton } from '../components/WholePreview';
 import { CallStep, EditableCall, isArchived, useCallSteps } from '../queries';
-import { leaveTo, stepFormHref, stepsHref, workflowStepsHref } from '../router';
+import {
+  appCrumb,
+  leaveTo,
+  stepFormHref,
+  stepsHref,
+  workflowStepsHref,
+} from '../router';
 import { useConfigureStep } from '../stepConfig';
 
 type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
@@ -486,6 +492,7 @@ const StepForm = ({
             title={step.name}
             badge={step.is_enabled === false ? <OffBadge /> : undefined}
             breadcrumbs={[
+              appCrumb(call.uuid),
               listCrumb,
               { key: 'step', text: step.name, active: true },
             ]}

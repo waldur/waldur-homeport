@@ -38,7 +38,13 @@ import {
   useIsStaff,
   useTemplateOwners,
 } from '../queries';
-import { leaveTo, replace, templateHref, templatesHref } from '../router';
+import {
+  appCrumb,
+  leaveTo,
+  replace,
+  templateHref,
+  templatesHref,
+} from '../router';
 
 const ROW_CLASSES =
   'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-secondary bg-primary px-4 py-3';
@@ -448,6 +454,7 @@ const TemplateForm = ({
             title={template.name}
             badge={<ScopeBadge template={template} />}
             breadcrumbs={[
+              appCrumb(callUuid),
               listCrumb,
               { key: 'template', text: template.name, active: true },
             ]}

@@ -8,16 +8,18 @@ import {
   TreeStructureIcon,
   UserListIcon,
 } from '@phosphor-icons/react';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, ScopeSwitcher } from 'waldur-layout';
 import { setEvaluatorRolesHref } from 'waldur-proposals';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
+  IBreadcrumbItem,
   LinkProvider,
   NoResult,
   SidebarNavItem,
   SidebarSection,
+  useBreadcrumbs,
 } from 'waldur-ui';
 
 import { callManageUrl, portal } from './links';
@@ -37,6 +39,7 @@ import {
   useWorkflowCheck,
 } from './queries';
 import {
+  appCrumb,
   checksHref,
   evaluatorRolesHref,
   formHref,
@@ -155,6 +158,37 @@ const ChecksNavItem = ({
   );
 };
 
+/** The page titles in the top bar's trail, after the app's own crumb. */
+const PAGE_TITLES = {
+  application: () => translate('Application form'),
+  'project-details': () => translate('Project details'),
+  steps: () => translate('Step forms'),
+  'workflow-steps': () => translate('Steps'),
+  'evaluator-roles': () => translate('Evaluator roles'),
+  checks: () => translate('Checks'),
+  templates: () => translate('Form templates'),
+};
+
+/** The trail of a page of the sidebar, as the provider call desk's: the app,
+ * then the page. A step's or a template's page sets its own, longer one. */
+const PageBreadcrumbs = ({
+  page,
+  callUuid,
+}: {
+  page: keyof typeof PAGE_TITLES;
+  callUuid?: string;
+}) => {
+  const items = useMemo<IBreadcrumbItem[]>(
+    () => [
+      appCrumb(callUuid),
+      { key: page, text: PAGE_TITLES[page](), active: true },
+    ],
+    [page, callUuid],
+  );
+  useBreadcrumbs(items);
+  return null;
+};
+
 export const App = () => {
   useMatrixChatCheck();
   const route = useRoute();
@@ -217,15 +251,6 @@ export const App = () => {
           ),
         }}
         logoutHref={portal.logout()}
-        // Only once a call the user can edit is open.
-        backLink={
-          call
-            ? {
-                href: callManageUrl(call.uuid),
-                label: translate('Back to call'),
-              }
-            : undefined
-        }
         sidebarContent={
           <>
             <SidebarSection label={translate('Forms')}>
@@ -304,11 +329,20 @@ export const App = () => {
                 />
               </SidebarSection>
             )}
+            {call && (
+              <SidebarSection label={translate('In the portal')}>
+                <SidebarNavItem
+                  label={translate('Back to call')}
+                  href={callManageUrl(call.uuid)}
+                />
+              </SidebarSection>
+            )}
           </>
         }
         orgSwitcher={
           <ScopeSwitcher
             label={translate('Calls')}
+            caption={translate('Call')}
             scopes={list.map((item) => ({
               id: item.uuid,
               name: callLabel(item, list),
@@ -323,6 +357,9 @@ export const App = () => {
           />
         }
       >
+        {route.page === 'step' || route.page === 'template' ? null : (
+          <PageBreadcrumbs page={route.page} callUuid={callUuid} />
+        )}
         {onTemplates ? (
           <TemplatesPage
             templateUuid={

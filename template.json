@@ -11634,7 +11634,6 @@
   },
   "Back to call": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "call-designer"
     }
   },
@@ -39295,6 +39294,11 @@
     }
   },
   "In the pool": {},
+  "In the portal": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "In this portal": {
     "context": {
       "primary_ui_type": "title",
