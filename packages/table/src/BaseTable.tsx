@@ -537,7 +537,9 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
                     props.cardBordered
                       ? 'first:pt-[var(--card-padding-y)]'
                       : 'first:[--card-content-pt:0px]',
-                    'max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
+                    // In an expanded row with nothing above, the header band starts at
+                    // the border.
+                    'in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
                   ),
               // Nothing under the rows (no pager shown, no footer): the last
               // row ends the card. The pager hides itself on one short page.

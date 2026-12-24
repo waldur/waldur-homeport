@@ -1,13 +1,15 @@
-import { FC, ReactNode, useMemo } from 'react';
+import { FC, ReactNode, useEffect, useMemo } from 'react';
 import { Infosystem, InfosystemEnvironmentSummary } from 'waldur-js-client';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { OrganizationLink } from '@/customer/list/OrganizationLink';
 import { translate } from '@/i18n';
-import { SimpleTable } from '@/table/SimpleTable';
+import { createClientPaginatedFetcher } from '@/table/api';
+import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { Column, TableProps } from '@/table/types';
+import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { EnvironmentKindBadge } from './environments';
@@ -46,13 +48,27 @@ const environmentColumns: Column<InfosystemEnvironmentSummary>[] = [
 const EnvironmentsRow: FC<{ row: Infosystem }> = ({ row }) => {
   // In order already: production first.
   const environments = row.environments || [];
-  return environments.length ? (
-    <SimpleTable<InfosystemEnvironmentSummary>
-      rows={environments}
-      columns={environmentColumns}
-    />
-  ) : (
-    <span className="text-tertiary">{translate('No environments')}</span>
+  const tableProps = useTable({
+    table: `infosystem-environments-${row.uuid}`,
+    fetchData: createClientPaginatedFetcher(environments),
+  });
+  useEffect(() => {
+    tableProps.fetch();
+  }, [row.environments]);
+  return (
+    <ExpandableContainer>
+      <Table<InfosystemEnvironmentSummary>
+        {...tableProps}
+        columns={environmentColumns}
+        verboseName={translate('environments')}
+        emptyMessage={translate('No environments')}
+        placeholderHasRetry={false}
+        minHeight="auto"
+        hideTitle
+        hasActionBar={false}
+        hasPagination={false}
+      />
+    </ExpandableContainer>
   );
 };
 
