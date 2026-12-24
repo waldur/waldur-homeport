@@ -114,21 +114,6 @@ export const states: StateDeclaration[] = [
     },
   },
 
-  // #892 mockup: sample data only.
-  {
-    name: 'project.membership-review-mockup',
-    url: 'membership-review-mockup/',
-    component: lazyComponent(() =>
-      import('./membership-review-mockup/MembershipReviewMockPage').then(
-        (module) => ({ default: module.MembershipReviewMockPage }),
-      ),
-    ),
-    data: {
-      breadcrumb: () => translate('Membership review'),
-      priority: 125,
-    },
-  },
-
   {
     name: 'project.resources',
     url: 'resources/',
@@ -313,7 +298,7 @@ export const states: StateDeclaration[] = [
     parent: 'project-team',
     data: {
       skipBreadcrumb: true,
-      breadcrumb: () => translate('Permissions reviews'),
+      breadcrumb: () => translate('Membership reviews'),
       feature: ProjectFeatures.show_permission_reviews,
     },
   },

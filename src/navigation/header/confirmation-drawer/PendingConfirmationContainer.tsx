@@ -5,6 +5,7 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
 import { PendingConsumerOrders } from './PendingConsumerOrders';
+import { PendingMembershipReviews } from './PendingMembershipReviews';
 import { PendingProjectUpdates } from './PendingProjectUpdates';
 import { PendingProviderOrders } from './PendingProviderOrders';
 
@@ -12,6 +13,7 @@ interface OwnProps {
   pendingOrdersCount: number;
   pendingProvidersCount: number;
   pendingProjectUpdatesCount: number;
+  pendingMembershipReviewsCount?: number;
 }
 
 const EmptyPendingItemsPlaceholder = () => {
@@ -30,7 +32,8 @@ export const PendingConfirmationContainer: React.FC<OwnProps> = (props) => {
   const hasPendingItem = Boolean(
     (showConsumerOrders && props.pendingOrdersCount) ||
     (showProviderOrders && props.pendingProvidersCount) ||
-    props.pendingProjectUpdatesCount,
+    props.pendingProjectUpdatesCount ||
+    props.pendingMembershipReviewsCount,
   );
   if (!hasPendingItem) {
     return <EmptyPendingItemsPlaceholder />;
@@ -45,6 +48,11 @@ export const PendingConfirmationContainer: React.FC<OwnProps> = (props) => {
       {showProviderOrders && props.pendingProvidersCount > 0 && (
         <div className="mb-4">
           <PendingProviderOrders />
+        </div>
+      )}
+      {props.pendingMembershipReviewsCount > 0 && (
+        <div className="mb-4">
+          <PendingMembershipReviews />
         </div>
       )}
       {props.pendingProjectUpdatesCount > 0 && (

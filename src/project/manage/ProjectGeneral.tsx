@@ -4,10 +4,14 @@ import { projectsPartialUpdate, Project } from 'waldur-js-client';
 
 import { PropertyCard, PropertyList, PropertyItem } from 'waldur-ui';
 
+import { CheckOrX } from '@/core/CheckOrX';
 import { ENV } from '@/core/config';
 import { parseDate } from '@/core/dateUtils';
+import { isFeatureVisible } from '@/features/connect';
+import { CustomerFeatures } from '@/FeaturesEnums';
 import { CompactEditButton } from '@/form/CompactEditButton';
 import {
+  BooleanEditField,
   DateEditField,
   EditFieldProvider,
   MarkdownEditField,
@@ -156,6 +160,29 @@ export const ProjectGeneral: React.FC<ProjectGeneralProps> = ({ project }) => {
             }
             isStaffOnly
           />
+
+          {isFeatureVisible(CustomerFeatures.show_permission_reviews) && (
+            // #892 mockup: a new project field; unset follows the organization.
+            <BooleanEditField
+              name="membership_review_enabled"
+              label={translate('Review project members every quarter')}
+              description={translate(
+                'Overrides the organization setting (organization default: {value}).',
+                {
+                  value: (project as any).customer_membership_review_enabled
+                    ? translate('Enabled')
+                    : translate('Disabled'),
+                },
+              )}
+              renderValue={(v) => (
+                <CheckOrX
+                  value={
+                    v ?? (project as any).customer_membership_review_enabled
+                  }
+                />
+              )}
+            />
+          )}
 
           {project.effective_end_date && project.grace_period_days > 0 && (
             <PropertyItem

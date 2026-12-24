@@ -1,7 +1,10 @@
 import { ListChecksIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { marketplaceProjectUpdateRequestsCount } from 'waldur-js-client';
+import {
+  marketplaceProjectUpdateRequestsCount,
+  projectPermissionsReviewsCount,
+} from 'waldur-js-client';
 
 import { IconButton } from 'waldur-ui';
 
@@ -12,12 +15,13 @@ import { DrawerExpandToolbar } from '@/drawer/DrawerExpandToolbar';
 import { DRAWER_SHELL_CLASS } from '@/drawer/shellClasses';
 import { isDrawerOpenWithClass } from '@/drawer/utils';
 import { isFeatureVisible } from '@/features/connect';
-import { MarketplaceFeatures } from '@/FeaturesEnums';
+import { CustomerFeatures, MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { countOrders } from '@/marketplace/common/api';
 
 import {
   PENDING_CONSUMER_ORDERS_FILTER,
+  PENDING_MEMBERSHIP_REVIEWS_FILTER,
   PENDING_PROVIDER_ORDERS_FILTER,
 } from './confirmation-drawer/constants';
 import { HeaderButtonBullet } from './HeaderButtonBullet';
@@ -55,10 +59,18 @@ export const ConfirmationDrawerToggle: React.FC = () => {
               query: { state: ['pending'] },
             }).then(fetchResultCount)
           : 0;
+      const pendingMembershipReviewsCount = isFeatureVisible(
+        CustomerFeatures.show_permission_reviews,
+      )
+        ? await projectPermissionsReviewsCount({
+            query: PENDING_MEMBERSHIP_REVIEWS_FILTER,
+          }).then(fetchResultCount)
+        : 0;
       return {
         pendingOrdersCount,
         pendingProvidersCount,
         pendingProjectUpdatesCount,
+        pendingMembershipReviewsCount,
       };
     },
   });
@@ -70,7 +82,8 @@ export const ConfirmationDrawerToggle: React.FC = () => {
   const showBullet = Boolean(
     counters?.pendingOrdersCount ||
     counters?.pendingProvidersCount ||
-    counters?.pendingProjectUpdatesCount,
+    counters?.pendingProjectUpdatesCount ||
+    counters?.pendingMembershipReviewsCount,
   );
 
   const handleOpenDrawer = () => {

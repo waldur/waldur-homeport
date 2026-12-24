@@ -63,11 +63,10 @@ const CustomerOrderAutoApproval = lazyComponent(() =>
     default: module.CustomerOrderAutoApproval,
   })),
 );
-// #892 mockup: sample data only.
-const OrganizationMembershipReviewSettingsMock = lazyComponent(() =>
-  import('@/project/membership-review-mockup/MembershipReviewSettingsMock').then(
-    (module) => ({ default: module.OrganizationMembershipReviewSettingsMock }),
-  ),
+const MembershipReviewConfigPage = lazyComponent(() =>
+  import('../membership-review/MembershipReviewConfigPage').then((module) => ({
+    default: module.MembershipReviewConfigPage,
+  })),
 );
 const ProjectDigestConfigPage = lazyComponent(() =>
   import('../project-digest/ProjectDigestConfigPage').then((module) => ({
@@ -185,11 +184,14 @@ export const CustomerManageContainer = () => {
               title: translate('Project digest'),
             }
           : null,
-        {
-          key: 'membership-review',
-          component: OrganizationMembershipReviewSettingsMock,
-          title: translate('Membership review'),
-        },
+        (userIsOwnerOrStaff || user?.is_support) &&
+        isFeatureVisible(CustomerFeatures.show_permission_reviews)
+          ? {
+              key: 'membership-review',
+              component: MembershipReviewConfigPage,
+              title: translate('Membership review'),
+            }
+          : null,
         isUserStaff
           ? {
               key: 'remove',

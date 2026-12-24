@@ -8,6 +8,7 @@ import {
   ProjectsListUsersFilter,
   selectProjectsListUsersFilter,
 } from '@/table/generated/ProjectsListUsersFilter';
+import { Column } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { useProject } from '@/workspace/hooks';
@@ -51,9 +52,12 @@ const TeamSecondaryDropdownActions = ({ project, refetch }) => {
 export const ProjectUsersList = ({
   hideTabs = false,
   project,
+  extraColumns,
 }: {
   hideTabs?: boolean;
   project?: any;
+  /** Columns after the Team table's own, e.g. the membership review's. */
+  extraColumns?: Column<UserRoleDetails>[];
 }) => {
   const values = useFilterValues('project-users');
 
@@ -83,6 +87,7 @@ export const ProjectUsersList = ({
       {...tableProps}
       context="project"
       userFieldPrefix="user_"
+      extraColumns={extraColumns}
       tabs={!hideTabs && tabs}
       tableActions={
         <TeamDropdownActions project={_project} refetch={tableProps.fetch} />
