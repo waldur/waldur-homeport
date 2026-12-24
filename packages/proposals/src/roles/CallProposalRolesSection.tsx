@@ -1,5 +1,5 @@
-import { PlusCircleIcon } from '@phosphor-icons/react';
-import { FC, useCallback, useMemo } from 'react';
+import { InfoIcon, PlusCircleIcon } from '@phosphor-icons/react';
+import { FC, Fragment, useCallback, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   CallProposalRole,
@@ -11,11 +11,20 @@ import {
   ActionsDropdown,
   Column,
   createFetcher,
+  ExpandableContainer,
   renderFieldOrDash,
   Table,
   useTable,
 } from 'waldur-table';
-import { Badge, BaseButton, useModal } from 'waldur-ui';
+import {
+  Badge,
+  BadgeVariant,
+  BaseButton,
+  formatBooleanValue,
+  LinkButton,
+  PropertyItem,
+  useModal,
+} from 'waldur-ui';
 
 import { getCallReadOnlyReason } from '../configuration/callReadOnly';
 import { stepName } from '../workflow/constants';
@@ -35,7 +44,6 @@ import {
 } from './ProposalRoleActions';
 import { ProposalRoleFormDialog } from './ProposalRoleFormDialog';
 import { useCallStepsNamingRoles } from './queries';
-import { StaffingWarning } from './StaffingWarning';
 
 interface CallProposalRolesSectionProps {
   call: Call;
@@ -48,50 +56,76 @@ interface CallProposalRolesSectionProps {
   onChanged?(): void;
 }
 
-const UsedBy: FC<{
-  uses: Array<{ field: RoleUseField; steps: CallWorkflowStep[] }>;
-  onOpenStep?: CallProposalRolesSectionProps['onOpenStep'];
-}> = ({ uses, onOpenStep }) => {
-  if (!uses.length) {
-    return renderFieldOrDash(null);
+/**
+ * One state per role, once the steps are read: unused first, since staffing
+ * a role no step asks for does not matter; why, in the badge's tooltip.
+ */
+const roleStatus = (
+  row: CallProposalRole,
+  used: ReturnType<typeof rolesUsedBySteps> | null,
+): { label: string; variant: BadgeVariant; hint?: string } | null => {
+  if (!used) {
+    return null;
   }
-  return (
-    <dl className="m-0 flex flex-col gap-1 py-2">
-      {uses.map(({ field, steps }) => (
-        <div key={field} className="flex flex-wrap items-baseline gap-x-1.5">
-          <dt className="font-normal text-quaternary">{roleUseLabel(field)}</dt>
-          {steps.map((step, index) => (
-            <dd key={step.uuid} className="m-0">
-              {onOpenStep ? (
-                <button
-                  type="button"
-                  className="text-sm font-semibold text-brand"
-                  onClick={() => onOpenStep(step, field)}
-                >
-                  {stepName(step)}
-                </button>
-              ) : (
-                <span className="text-primary">{stepName(step)}</span>
-              )}
-              {step.is_enabled === false && (
-                <Badge
-                  variant="neutral"
-                  size="sm"
-                  shape="pill"
-                  tone="outline"
-                  className="ms-1"
-                >
-                  {translate('Disabled')}
-                </Badge>
-              )}
-              {index < steps.length - 1 && ','}
-            </dd>
-          ))}
-        </div>
-      ))}
-    </dl>
-  );
+  if (!isRoleUsed(used, row)) {
+    return {
+      label: translate('Not used'),
+      variant: 'warning',
+      hint: translate(
+        'No enabled step assigns this role or is worked on by its holders, so proposals do not ask for them. Name it in a step, or delete it.',
+      ),
+    };
+  }
+  if (row.holders_warning) {
+    return {
+      label: translate('Not enough people'),
+      variant: 'warning',
+      hint: row.holders_warning,
+    };
+  }
+  return { label: translate('Ready'), variant: 'success' };
 };
+
+const RoleDetails: FC<{
+  row: CallProposalRole;
+  uses?: Array<{ field: RoleUseField; steps: CallWorkflowStep[] }>;
+  onOpenStep?: CallProposalRolesSectionProps['onOpenStep'];
+}> = ({ row, uses, onOpenStep }) => (
+  <ExpandableContainer asTable>
+    <PropertyItem
+      label={translate('Has a lead')}
+      value={formatBooleanValue(row.allows_lead ?? false)}
+    />
+    {uses?.map(({ field, steps }) => (
+      <PropertyItem
+        key={field}
+        label={roleUseLabel(field)}
+        value={
+          <span>
+            {steps.map((step, index) => {
+              const name =
+                step.is_enabled === false
+                  ? translate('{step} (disabled)', { step: stepName(step) })
+                  : stepName(step);
+              return (
+                <Fragment key={step.uuid}>
+                  {onOpenStep ? (
+                    <LinkButton onClick={() => onOpenStep(step, field)}>
+                      {name}
+                    </LinkButton>
+                  ) : (
+                    name
+                  )}
+                  {index < steps.length - 1 && ', '}
+                </Fragment>
+              );
+            })}
+          </span>
+        }
+      />
+    ))}
+  </ExpandableContainer>
+);
 
 /**
  * The evaluator roles a call gives on each of its proposals, such as a lead
@@ -147,54 +181,35 @@ export const CallProposalRolesSection: FC<CallProposalRolesSectionProps> = ({
   const columns: Column<CallProposalRole>[] = [
     {
       title: translate('Role'),
-      render: ({ row }) => (
-        <div className="flex items-center gap-1.5">
-          <span className="text-primary">{row.name}</span>
-          {row.allows_lead && (
-            <Badge variant="primary" size="sm" shape="pill" tone="outline">
-              {translate('Has a lead')}
-            </Badge>
-          )}
-          {used && !isRoleUsed(used, row) && (
-            <Badge
-              variant="warning"
-              size="sm"
-              shape="pill"
-              tone="outline"
-              title={translate(
-                'No enabled step assigns this role or is worked on by its holders, so proposals do not ask for them. Name it in a step, or delete it.',
-              )}
-            >
-              {translate('Not used by any enabled step')}
-            </Badge>
-          )}
-        </div>
-      ),
+      render: ({ row }) => row.name,
     },
-    ...(showUsedBy
-      ? [
-          {
-            title: translate('Used by'),
-            className: 'min-w-[420px]',
-            render: ({ row }) => (
-              <UsedBy
-                uses={steps ? stepsUsingRole(steps, row) : []}
-                onOpenStep={isReadOnly ? undefined : onOpenStep}
-              />
-            ),
-          } as Column<CallProposalRole>,
-        ]
-      : []),
+    {
+      title: translate('Status'),
+      render: ({ row }) => {
+        const status = roleStatus(row, used);
+        if (!status) {
+          return renderFieldOrDash(null);
+        }
+        return (
+          <Badge
+            as={status.hint ? 'button' : undefined}
+            variant={status.variant}
+            rightIcon={status.hint ? <InfoIcon weight="bold" /> : undefined}
+            shape="pill"
+            tone="outline"
+            tooltip={status.hint}
+          >
+            {status.label}
+          </Badge>
+        );
+      },
+    },
     {
       title: translate('Staffing'),
       render: ({ row }) =>
-        row.holders_warning ? (
-          <StaffingWarning warning={row.holders_warning} />
-        ) : row.eligible_count === null || row.eligible_count === undefined ? (
-          renderFieldOrDash(null)
-        ) : (
-          translate('{count} may hold it', { count: row.eligible_count })
-        ),
+        row.eligible_count === null || row.eligible_count === undefined
+          ? renderFieldOrDash(null)
+          : translate('{count} may hold it', { count: row.eligible_count }),
     },
     {
       title: translate('Who may hold it'),
@@ -206,12 +221,7 @@ export const CallProposalRolesSection: FC<CallProposalRolesSectionProps> = ({
     },
     {
       title: translate('Description'),
-      render: ({ row }) =>
-        row.description ? (
-          <span className="text-quaternary">{row.description}</span>
-        ) : (
-          renderFieldOrDash(null)
-        ),
+      render: ({ row }) => renderFieldOrDash(row.description),
     },
   ];
 
@@ -233,6 +243,13 @@ export const CallProposalRolesSection: FC<CallProposalRolesSectionProps> = ({
           size="lg"
         />
       }
+      expandableRow={({ row }) => (
+        <RoleDetails
+          row={row}
+          uses={showUsedBy && steps ? stepsUsingRole(steps, row) : undefined}
+          onOpenStep={isReadOnly ? undefined : onOpenStep}
+        />
+      )}
       rowActions={({ row }) =>
         isReadOnly ? (
           <ActionsDropdown disabled tooltip={getCallReadOnlyReason(call)} />
