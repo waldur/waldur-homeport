@@ -11,6 +11,7 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { getMembershipReviewColumns } from '@/project/team/membershipReviewColumns';
 import { ProjectUsersList } from '@/project/team/ProjectUsersList';
 import { useProject } from '@/workspace/hooks';
 
@@ -36,10 +37,7 @@ export const PendingMembershipReviewDialog: FunctionComponent<
     errorMessage: translate('Unable to complete review.'),
   });
 
-  const title =
-    scope === 'customer'
-      ? translate('Please review organization permissions')
-      : translate('Please review project permissions');
+  const title = translate('Membership review');
 
   return (
     <ModalDialog
@@ -60,7 +58,13 @@ export const PendingMembershipReviewDialog: FunctionComponent<
       {scope === 'customer' ? (
         <CustomerUsersList />
       ) : (
-        <ProjectUsersList project={project} hideTabs />
+        <ProjectUsersList
+          project={project}
+          hideTabs
+          hideExpiration
+          inDialog
+          extraColumns={getMembershipReviewColumns()}
+        />
       )}
     </ModalDialog>
   );

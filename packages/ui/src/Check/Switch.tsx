@@ -58,6 +58,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
       tooltip,
       align,
       inline = true,
+      readOnly,
       ...props
     },
     ref,
@@ -79,6 +80,9 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           onChange={(event) => onCheckedChange?.(event.target.checked)}
           className={HIDDEN_INPUT}
           {...props}
+          // Read-only: the switch can't change, but its label stays readable.
+          disabled={props.disabled || readOnly}
+          aria-readonly={readOnly || undefined}
           {...mergeDescribedBy(props, inputProps)}
         />
         <span aria-hidden="true" className={SWITCH_TRACK} />

@@ -30,7 +30,7 @@ export const useTeamTableTabs = (project: Project) => {
       isFeatureVisible(ProjectFeatures.show_permission_reviews) &&
         hasProjectPermission && {
           key: 'reviews',
-          title: translate('Permission reviews'),
+          title: translate('Membership reviews'),
           state: 'project-permissions-reviews',
         },
       isFeatureVisible(InvitationsFeatures.show_service_accounts) && {

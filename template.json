@@ -7631,6 +7631,11 @@
       "feature_area": "calculator"
     }
   },
+  "Applies to every project of this organization.": {
+    "context": {
+      "feature_area": "membership-review"
+    }
+  },
   "Applies to every project without its own goal.": {
     "context": {
       "feature_area": "metrics"
@@ -18575,6 +18580,11 @@
     }
   },
   "Confirm the statement to file it.": {},
+  "Confirm who still belongs to this project and remove anyone who has left.": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
@@ -18630,7 +18640,7 @@
   "Confirmed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "infosystem"
+      "feature_area": "core"
     }
   },
   "Confirmed by declaration": {
@@ -28973,6 +28983,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Email people about their reviews": {
+    "context": {
+      "feature_area": "membership-review"
+    }
+  },
   "Email verification has been sent. Please check your inbox.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -31427,6 +31442,11 @@
   "Every proposal the report covers is ranked.": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "Every quarter, the people who may remove members of a project confirm who still belongs to it.": {
+    "context": {
+      "feature_area": "membership-review"
     }
   },
   "Every remaining resource is terminated. A project left with no active resources is deleted.": {
@@ -47200,10 +47220,38 @@
       "feature_area": "details"
     }
   },
+  "Membership review": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "details"
+    }
+  },
+  "Membership review due": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "Membership review has been completed.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "core"
+    }
+  },
+  "Membership review overdue": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
+  "Membership review settings updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "membership-review"
+    }
+  },
+  "Membership reviews": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "project"
     }
   },
   "Membership sync": {
@@ -57685,6 +57733,16 @@
       "feature_area": "workflow-check"
     }
   },
+  "Open since {date}. The organization’s owners can see that it is overdue.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "project"
+    }
+  },
   "Open source identity and access management solution.": {
     "context": {
       "feature_area": "providers"
@@ -59942,6 +60000,16 @@
       "feature_area": "metrics"
     }
   },
+  "Overrides the organization setting (organization default: {value}).": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
   "Overrun": {
     "context": {
       "primary_ui_type": "title",
@@ -61198,6 +61266,11 @@
       "feature_area": "dashboard"
     }
   },
+  "Pending membership reviews": {
+    "context": {
+      "feature_area": "confirmation-drawer"
+    }
+  },
   "Pending offering requests": {
     "context": {
       "primary_ui_type": "label",
@@ -61709,12 +61782,6 @@
       "feature_area": "user"
     }
   },
-  "Permission reviews": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "team"
-    }
-  },
   "Permission that will be auto-selected for users": {
     "context": {
       "feature_area": "options"
@@ -61734,11 +61801,6 @@
         }
       },
       "feature_area": "permissions"
-    }
-  },
-  "Permissions reviews": {
-    "context": {
-      "feature_area": "project"
     }
   },
   "Permissions that never apply": {
@@ -62898,16 +62960,6 @@
         }
       },
       "feature_area": "actions"
-    }
-  },
-  "Please review organization permissions": {
-    "context": {
-      "feature_area": "core"
-    }
-  },
-  "Please review project permissions": {
-    "context": {
-      "feature_area": "core"
     }
   },
   "Please review the application below. If you want to add a comment to a specific field, click on the comment action in the corresponding field.": {
@@ -69794,11 +69846,6 @@
       "feature_area": "team"
     }
   },
-  "Remove all selected users from project.": {
-    "context": {
-      "feature_area": "team"
-    }
-  },
   "Remove attribute": {
     "context": {
       "primary_ui_type": "title",
@@ -73803,6 +73850,11 @@
       "feature_area": "questions"
     }
   },
+  "Review members": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "Review membership": {
     "context": {
       "primary_ui_type": "label",
@@ -73822,6 +73874,11 @@
   "Review order": {
     "context": {
       "feature_area": "UserPendingActionsList"
+    }
+  },
+  "Review project members every quarter": {
+    "context": {
+      "feature_area": "membership-review"
     }
   },
   "Review removed successfully.": {
@@ -102672,6 +102729,12 @@
       "feature_area": "actions"
     }
   },
+  "Unable to update membership review settings.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "membership-review"
+    }
+  },
   "Unable to update metric.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -109378,6 +109441,11 @@
       "feature_area": "common"
     }
   },
+  "When a review is due and when it is overdue. Reviews always appear in Pending confirmations and on the project.": {
+    "context": {
+      "feature_area": "membership-review"
+    }
+  },
   "When a round closes, move unsubmitted drafts to the next round instead of canceling them. Applicants keep their content and are notified by email. Drafts are canceled as before when the call has no later round.": {
     "context": {
       "feature_area": "configuration"
@@ -115060,6 +115128,11 @@
       "feature_area": "details"
     }
   },
+  "membership reviews": {
+    "context": {
+      "feature_area": "core"
+    }
+  },
   "metric definitions": {
     "context": {
       "feature_area": "metrics"
@@ -115663,11 +115736,6 @@
           "type": "unknown"
         }
       }
-    }
-  },
-  "permission reviews": {
-    "context": {
-      "feature_area": "core"
     }
   },
   "personal access tokens": {

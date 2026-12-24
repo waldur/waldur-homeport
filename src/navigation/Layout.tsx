@@ -34,6 +34,7 @@ import { FeedbackWidget } from '@/feedback/widget/FeedbackWidget';
 import { InvitationCheck } from '@/invitations/InvitationCheck';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { GracePeriodWarningBar } from '@/project/GracePeriodWarningBar';
+import { MembershipReviewWarningBar } from '@/project/MembershipReviewWarningBar';
 import { RemovedProjectWarningBar } from '@/project/RemovedProjectWarningBar';
 import { OfferingUsersWarningBar } from '@/user/OfferingUsersWarningBar';
 import { PendingTosWarningBar } from '@/user/PendingTosWarningBar';
@@ -223,6 +224,7 @@ const LayoutContent: React.FC<PropsWithChildren> = ({ children }) => {
                     <OfferingUsersWarningBar />
                     <RemovedProjectWarningBar />
                     <GracePeriodWarningBar />
+                    <MembershipReviewWarningBar />
                     <div
                       // The page content under the chrome; also the hook
                       // BillingDetails.scss prints the invoice from.

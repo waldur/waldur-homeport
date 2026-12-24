@@ -42,7 +42,8 @@ export const SwitchField: FunctionComponent<SwitchFieldProps> = ({
       input.onChange(checked);
       onChange?.(checked);
     }}
-    disabled={readOnly || disabled}
+    disabled={disabled}
+    readOnly={readOnly}
     label={label}
     description={description}
     tooltip={tooltip}

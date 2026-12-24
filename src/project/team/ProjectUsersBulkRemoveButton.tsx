@@ -1,14 +1,26 @@
 import { projectsDeleteUser } from 'waldur-js-client';
 
+import { ButtonSize, Menu } from 'waldur-ui';
+
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
-import { RemovalActionButton } from '@/table/RemovalActionButton';
+import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { renderFieldOrDash } from '@/table/utils';
 import { useUser } from '@/workspace/hooks';
 
-export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
+export const ProjectUsersBulkRemoveButton = ({
+  rows,
+  refetch,
+  project,
+  size = 'lg',
+}: {
+  rows;
+  refetch;
+  project;
+  size?: ButtonSize;
+}) => {
   const currentUser = useUser();
 
   const canRemoveUsers = hasPermission(currentUser, {
@@ -67,11 +79,18 @@ export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
   }
 
   return (
-    <RemovalActionButton
-      title={translate('Remove')}
-      action={() => deleteMutation.mutate()}
-      tooltip={translate('Remove all selected users from project.')}
-      disabled={deleteMutation.isPending}
-    />
+    // The bulk actions menu every table shows (BatchProjectActions).
+    <Menu>
+      <Menu.TriggerButton variant="primary" size={size}>
+        {translate('All actions')}
+      </Menu.TriggerButton>
+      <Menu.Content look="actions" side="bottom">
+        <RemovalActionItem
+          title={translate('Remove')}
+          action={() => deleteMutation.mutate()}
+          disabled={deleteMutation.isPending}
+        />
+      </Menu.Content>
+    </Menu>
   );
 };

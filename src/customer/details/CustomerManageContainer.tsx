@@ -63,6 +63,11 @@ const CustomerOrderAutoApproval = lazyComponent(() =>
     default: module.CustomerOrderAutoApproval,
   })),
 );
+const MembershipReviewConfigPage = lazyComponent(() =>
+  import('../membership-review/MembershipReviewConfigPage').then((module) => ({
+    default: module.MembershipReviewConfigPage,
+  })),
+);
 const ProjectDigestConfigPage = lazyComponent(() =>
   import('../project-digest/ProjectDigestConfigPage').then((module) => ({
     default: module.ProjectDigestConfigPage,
@@ -177,6 +182,14 @@ export const CustomerManageContainer = () => {
               key: 'project-digest',
               component: ProjectDigestConfigPage,
               title: translate('Project digest'),
+            }
+          : null,
+        (userIsOwnerOrStaff || user?.is_support) &&
+        isFeatureVisible(CustomerFeatures.show_permission_reviews)
+          ? {
+              key: 'membership-review',
+              component: MembershipReviewConfigPage,
+              title: translate('Membership review'),
             }
           : null,
         isUserStaff

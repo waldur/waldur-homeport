@@ -298,7 +298,7 @@ export const states: StateDeclaration[] = [
     parent: 'project-team',
     data: {
       skipBreadcrumb: true,
-      breadcrumb: () => translate('Permissions reviews'),
+      breadcrumb: () => translate('Membership reviews'),
       feature: ProjectFeatures.show_permission_reviews,
     },
   },

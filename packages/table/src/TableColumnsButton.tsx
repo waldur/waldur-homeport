@@ -339,7 +339,7 @@ export const TableColumnButton: FC<TableProps> = (props) => (
       <BaseButton
         disabled={props.mode !== 'table'}
         variant="tertiary"
-        size="lg"
+        size={props.dropdownActionsSize ?? 'lg'}
         tooltip={translate('Toggle visible columns')}
         iconNode={<GearIcon weight="bold" />}
       />
