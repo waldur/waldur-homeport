@@ -1,4 +1,5 @@
 import { createElement, MouseEvent } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { createAppRouter } from 'waldur-shell';
 
 import { confirmDiscard, hasUnsavedChanges } from './unsavedChanges';
@@ -148,3 +149,11 @@ export const templateHref = (
     call: callUuid,
     question: questionUuid,
   });
+
+/** The app's own crumb, first in every page's trail, as in the provider call
+ * desk: it opens the call's application form. */
+export const appCrumb = (callUuid?: string) => ({
+  key: 'app',
+  text: translate('Call designer'),
+  to: formHref(callUuid),
+});

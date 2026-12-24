@@ -7,7 +7,13 @@ import {
 import { useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader } from 'waldur-layout';
-import { BaseButton, LoadingSpinner, NoResult } from 'waldur-ui';
+import {
+  BaseButton,
+  Card,
+  CardContent,
+  LoadingSpinner,
+  NoResult,
+} from 'waldur-ui';
 
 import { ArchivedForm } from '../components/ArchivedForm';
 import { FormEditor } from '../components/FormEditor';
@@ -239,7 +245,11 @@ export const ApplicationFormPage = ({
         }
       />
     ) : (
-      <NoForm call={call} />
+      <Card>
+        <CardContent>
+          <NoForm call={call} />
+        </CardContent>
+      </Card>
     )}
   </Page>
 );

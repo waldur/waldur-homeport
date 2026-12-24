@@ -403,6 +403,23 @@ describe('Call designer', () => {
     expect(back().getAttribute('href')).toContain('/call/spring/manage/');
   });
 
+  it('labels the call picker and shows the page in the top bar trail', async () => {
+    renderApp();
+    await screen.findByText('Form of Autumn call');
+    expect(
+      screen.getByRole('button', { name: /Autumn call/ }).textContent,
+    ).toMatch(/Call\s*Autumn call/);
+    const app = screen.getByRole('link', { name: 'Call designer' });
+    expect(app.getAttribute('href')).toContain('call=autumn');
+
+    await userEvent.click(screen.getByRole('button', { name: /^Steps$/ }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('navigation', { name: /breadcrumb/i }).textContent,
+      ).toMatch(/Call designer.*Steps/),
+    );
+  });
+
   it('offers no way back to a call the user cannot edit', async () => {
     renderApp('reviewed');
     await screen.findByText('You cannot edit this call');
