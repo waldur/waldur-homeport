@@ -1,3 +1,4 @@
+import { CheckCircleIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Form, useFormState } from 'react-final-form';
 import { customersPartialUpdate } from 'waldur-js-client';
@@ -91,6 +92,8 @@ export const MembershipReviewConfigPage: FC = () => {
               disabled={formState.pristine}
               form={FORM_ID}
               label={translate('Save')}
+              iconNode={<CheckCircleIcon weight="bold" />}
+              iconOnLeft
             />
           </Tooltip>
         ) : undefined
