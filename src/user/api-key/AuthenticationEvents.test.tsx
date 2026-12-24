@@ -1,18 +1,28 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useUser } from '@/workspace/hooks';
-
 import { AuthenticationEvents } from './AuthenticationEvents';
 
-vi.mock('waldur-table/src/useTable', () => ({ useTable: () => ({}) }));
+const useTable = vi.hoisted(() => vi.fn());
+
+vi.mock('waldur-table/src/useTable', () => ({ useTable }));
 vi.mock('@/table/Table', () => ({
-  default: ({ columns }) => (
-    <ul>
-      {columns.filter(Boolean).map((column) => (
-        <li key={column.title}>{column.title}</li>
-      ))}
-    </ul>
+  default: ({ title, columns, hasQuery, expandableRow }) => (
+    <div>
+      <h1>{title}</h1>
+      {hasQuery && <span>search</span>}
+      {expandableRow && <span>expandable</span>}
+      <ul>
+        {columns.map((column) => (
+          <li
+            key={column.title}
+            data-ellipsis={String(column.ellipsis ?? true)}
+          >
+            {column.title}
+          </li>
+        ))}
+      </ul>
+    </div>
   ),
 }));
 
@@ -21,29 +31,34 @@ const user = {
   url: 'https://example.com/api/users/user-uuid/',
 };
 
-const renderAs = (viewer: Record<string, unknown>) => {
-  vi.mocked(useUser).mockReturnValue(viewer as any);
-  render(<AuthenticationEvents user={user} />);
-};
-
 describe('AuthenticationEvents', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useTable.mockReturnValue({});
   });
 
-  it('shows the IP address column to staff', () => {
-    renderAs({ ...user, is_staff: true });
-    expect(screen.getByText('IP address')).toBeInTheDocument();
+  it('asks for the authentication events of the user only', () => {
+    render(<AuthenticationEvents user={user} />);
+    expect(useTable.mock.calls[0][0].filter).toEqual({
+      scope: user.url,
+      feature: 'auth',
+    });
   });
 
-  it('shows the IP address column to support', () => {
-    renderAs({ ...user, is_support: true });
-    expect(screen.getByText('IP address')).toBeInTheDocument();
+  it('is the audit log table under its own title', () => {
+    render(<AuthenticationEvents user={user} />);
+    expect(
+      screen.getByRole('heading', { name: 'Authentication events' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('search')).toBeInTheDocument();
+    expect(screen.getByText('expandable')).toBeInTheDocument();
   });
 
-  it('hides the IP address column from an ordinary user', () => {
-    renderAs({ ...user, is_staff: false, is_support: false });
-    expect(screen.queryByText('IP address')).not.toBeInTheDocument();
-    expect(screen.getByText('Message')).toBeInTheDocument();
+  it('does not cut the message', () => {
+    render(<AuthenticationEvents user={user} />);
+    expect(screen.getByText('Message')).toHaveAttribute(
+      'data-ellipsis',
+      'false',
+    );
   });
 });

@@ -45,6 +45,9 @@ export const BaseEventsList: FunctionComponent<BaseEventsListProps> = ({
           title: translate('Message'),
           render: ({ row }) => eventsRegistry.formatEvent(row),
           export: 'message',
+          // Messages are sentences: wrap them instead of cutting them short.
+          ellipsis: false,
+          className: 'whitespace-normal wrap-anywhere min-w-56 py-2',
         },
         {
           title: translate('User'),
