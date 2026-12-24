@@ -2,7 +2,11 @@ import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
+  CallManagingOrganisation,
+  callManagingOrganisationsDaysOffRetrieve,
   callManagingOrganisationsList,
+  callManagingOrganisationsRetrieve,
+  OrganisationDaysOff,
   CallWorkflowStep,
   Checklist,
   checklistsAdminList,
@@ -531,3 +535,36 @@ export const useTemplateOwners = () => {
     refetch: () => Promise.all([organizations.refetch(), grants.refetch()]),
   };
 };
+
+/**
+ * The working calendar of the organization that manages a call: its
+ * weekends, public holidays and closures, which every call of it shares.
+ */
+export const useManagingOrganisation = (managerUuid: string | undefined) =>
+  useQuery<CallManagingOrganisation>({
+    queryKey: [CALL_DESIGNER_QUERY_KEY, 'managing-organisation', managerUuid],
+    queryFn: async () => {
+      const { data } = await callManagingOrganisationsRetrieve({
+        path: { uuid: managerUuid },
+      });
+      return data;
+    },
+    enabled: Boolean(managerUuid),
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
+/** The organization's days off in the coming year, besides the weekends. */
+export const useOrganisationDaysOff = (managerUuid: string | undefined) =>
+  useQuery<OrganisationDaysOff>({
+    queryKey: [CALL_DESIGNER_QUERY_KEY, 'days-off', managerUuid],
+    queryFn: async () => {
+      const { data } = await callManagingOrganisationsDaysOffRetrieve({
+        path: { uuid: managerUuid },
+      });
+      return data;
+    },
+    enabled: Boolean(managerUuid),
+    refetchOnWindowFocus: false,
+    retry: false,
+  });

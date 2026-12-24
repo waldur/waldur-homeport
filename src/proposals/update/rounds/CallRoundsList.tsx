@@ -1,4 +1,5 @@
-import { FC, useCallback } from 'react';
+import { useCurrentStateAndParams } from '@uirouter/react';
+import { FC, useCallback, useEffect, useRef } from 'react';
 import {
   ProtectedRound,
   proposalProtectedCallsRoundsList,
@@ -45,6 +46,31 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
     }),
     queryField: 'name',
   });
+
+  // A link to one round, such as the Call designer's, opens its row, on the
+  // tab it names.
+  const { params } = useCurrentStateAndParams();
+  const linkedRound =
+    typeof params.round === 'string'
+      ? params.round.replace(/-/g, '').toLowerCase()
+      : undefined;
+  const linkedTab =
+    typeof params.round_tab === 'string' ? params.round_tab : undefined;
+  const linkedOpened = useRef(false);
+  const { rows, toggled, toggleRow } = tableProps;
+  useEffect(() => {
+    if (linkedOpened.current || !linkedRound) {
+      return;
+    }
+    const row = rows.find((item) => item.uuid === linkedRound);
+    if (!row) {
+      return;
+    }
+    linkedOpened.current = true;
+    if (!toggled?.[row.uuid]) {
+      toggleRow(row.uuid);
+    }
+  }, [linkedRound, rows, toggled, toggleRow]);
 
   const refetch = useCallback(() => {
     tableProps.fetch();
@@ -98,6 +124,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
       <RoundExpandableRow
         row={props.row}
         call={call}
+        initialTab={props.row.uuid === linkedRound ? linkedTab : undefined}
         canReadMail={canReadSentMail(user, call)}
         // Closing rounds alone does not open the committee's record.
         committee={
@@ -111,7 +138,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
         }
       />
     ),
-    [call, canUpdate, user, refetch],
+    [call, canUpdate, user, refetch, linkedRound, linkedTab],
   );
 
   return (

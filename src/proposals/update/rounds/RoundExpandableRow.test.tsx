@@ -13,6 +13,9 @@ vi.mock('@/proposals/round/sent-emails/RoundSentEmailsTable', () => ({
 vi.mock('@/proposals/round/ranking/RoundRankingTable', () => ({
   RoundRankingTable: () => null,
 }));
+vi.mock('@/proposals/round/steps/RoundStepsPanel', () => ({
+  RoundStepsPanel: () => <div data-testid="round-steps" />,
+}));
 vi.mock('@/proposals/round/meeting-notes/RoundMeetingNotesPanel', () => ({
   RoundMeetingNotesPanel: () => null,
 }));
@@ -105,5 +108,55 @@ describe('RoundExpandableRow sent emails', () => {
     expect(
       screen.queryByRole('tab', { name: 'Meeting notes' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('RoundExpandableRow opened by a link', () => {
+  it('opens on the tab the link names', () => {
+    renderWithProviders(
+      <RoundExpandableRow
+        row={round}
+        call={call}
+        committee={{ canEdit: true, callUuid: 'call-uuid' }}
+        initialTab="steps"
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Steps' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByTestId('round-steps')).toBeInTheDocument();
+  });
+
+  it('opens on the details for whoever cannot see the Steps tab', () => {
+    renderWithProviders(
+      <RoundExpandableRow
+        row={round}
+        call={call}
+        canReadMail
+        initialTab="steps"
+      />,
+    );
+    expect(
+      screen.queryByRole('tab', { name: 'Steps' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('opens on the details without one', () => {
+    renderWithProviders(
+      <RoundExpandableRow
+        row={round}
+        call={call}
+        committee={{ canEdit: true, callUuid: 'call-uuid' }}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 });

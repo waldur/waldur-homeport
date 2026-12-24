@@ -16821,10 +16821,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "waldur-proposals@workspace:packages/proposals"
   dependencies:
+    "@types/luxon": "npm:^3.7.2"
     "@types/react": "npm:^18.3.0"
     classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.53.1"
     final-form-arrays: "npm:^3.1.0"
+    luxon: "npm:^3.7.2"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
   peerDependencies:
@@ -16837,6 +16839,7 @@ __metadata:
     react-final-form-arrays: ^3.1.4
     waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
+    waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"

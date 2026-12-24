@@ -1,4 +1,5 @@
 import {
+  CalendarDotsIcon,
   ClipboardTextIcon,
   CopySimpleIcon,
   FlowArrowIcon,
@@ -27,6 +28,7 @@ import { ApplicationFormPage } from './pages/ApplicationFormPage';
 import { ChecksPage } from './pages/ChecksPage';
 import { EvaluatorRolesPage } from './pages/EvaluatorRolesPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
+import { SchedulePage } from './pages/SchedulePage';
 import { StepFormsPage } from './pages/StepFormsPage';
 import { StepsPage } from './pages/StepsPage';
 import { TemplatesPage } from './pages/TemplatesPage';
@@ -47,6 +49,7 @@ import {
   projectDetailsHref,
   renderLink,
   replace,
+  scheduleHref,
   stepsHref,
   templateHref,
   templatesHref,
@@ -165,6 +168,7 @@ const PAGE_TITLES = {
   steps: () => translate('Step forms'),
   'workflow-steps': () => translate('Steps'),
   'evaluator-roles': () => translate('Evaluator roles'),
+  schedule: () => translate('Schedule'),
   checks: () => translate('Checks'),
   templates: () => translate('Form templates'),
 };
@@ -205,9 +209,11 @@ export const App = () => {
         ? checksHref
         : route.page === 'workflow-steps'
           ? workflowStepsHref
-          : onTemplates
-            ? templatesHref
-            : formHref;
+          : route.page === 'schedule'
+            ? scheduleHref
+            : onTemplates
+              ? templatesHref
+              : formHref;
   /** Opens a page of the sidebar: the one open already adds no history
    * entry for Back to stop at. */
   const openPage = (href: string, open: boolean) =>
@@ -304,6 +310,14 @@ export const App = () => {
                   )
                 }
               />
+              <SidebarNavItem
+                icon={<CalendarDotsIcon size={20} weight="bold" />}
+                label={translate('Schedule')}
+                active={route.page === 'schedule'}
+                onClick={() =>
+                  openPage(scheduleHref(callUuid), route.page === 'schedule')
+                }
+              />
             </SidebarSection>
             {call && (
               // The checks read the forms and the workflow alike.
@@ -391,6 +405,8 @@ export const App = () => {
                 <StepsPage key={call.uuid} call={call} />
               ) : route.page === 'evaluator-roles' ? (
                 <EvaluatorRolesPage key={call.uuid} call={call} />
+              ) : route.page === 'schedule' ? (
+                <SchedulePage key={call.uuid} call={call} />
               ) : route.page === 'checks' ? (
                 <ChecksPage key={call.uuid} call={call} />
               ) : (

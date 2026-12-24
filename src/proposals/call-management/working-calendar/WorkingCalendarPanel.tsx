@@ -9,6 +9,7 @@ import {
   callManagingOrganisationsRetrieve,
 } from 'waldur-js-client';
 
+import { cleanPeriods } from 'waldur-proposals';
 import {
   BaseButton,
   Card,
@@ -80,13 +81,7 @@ export const calendarBody = (
       .toUpperCase();
   }
   if (body.closures) {
-    body.closures = (body.closures as NonWorkingPeriod[])
-      .filter((period) => period.start)
-      .map((period) => ({
-        start: period.start,
-        end: period.end || null,
-        name: (period.name || '').trim(),
-      }));
+    body.closures = cleanPeriods(body.closures as NonWorkingPeriod[]);
   }
   if (body.working_holidays) {
     body.working_holidays = body.working_holidays.filter(Boolean);

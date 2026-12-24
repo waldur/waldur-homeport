@@ -55,6 +55,8 @@ interface RoundExpandableRowProps {
    * proposal's alone, which the backend leaves out.
    */
   canReadMail?: boolean;
+  /** The tab a link opened the round on, such as `steps`. */
+  initialTab?: string;
 }
 
 /**
@@ -229,8 +231,8 @@ const RoundDetails: FunctionComponent<RoundExpandableRowProps> = ({
 export const RoundExpandableRow: FunctionComponent<RoundExpandableRowProps> = (
   props,
 ) => {
-  const { row, committee, canReadMail } = props;
-  const [tab, setTab] = useState('details');
+  const { row, committee, canReadMail, initialTab } = props;
+  const [tab, setTab] = useState(initialTab || 'details');
   if (!committee && !canReadMail) {
     return (
       <ExpandableContainer>
