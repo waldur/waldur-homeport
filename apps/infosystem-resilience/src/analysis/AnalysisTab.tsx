@@ -2,14 +2,16 @@ import {
   ArrowsClockwiseIcon,
   CaretDownIcon,
   CaretUpIcon,
+  EyeSlashIcon,
 } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
-  DetailsHiddenNote,
   formatExpectedRange,
+  DetailsHiddenNote,
   formatVolumeChip,
+  getDetailsHiddenLabel,
   getDriftDescription,
   getDriftLabel,
   getHiddenComponentsNote,
@@ -37,17 +39,19 @@ import {
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
 import { useManagedMutation } from 'waldur-shell';
-import { Column, renderFieldOrDash, SimpleTable } from 'waldur-table';
+import {
+  Column,
+  createClientPaginatedFetcher,
+  renderFieldOrDash,
+  Table,
+  useTable,
+} from 'waldur-table';
 import {
   AlertItem,
   Badge,
   BaseButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardToolbar,
   Collapsible,
+  HelpIcon,
   CollapsibleContent,
   CollapsibleTrigger,
   LoadingSpinner,
@@ -181,22 +185,33 @@ const VolumeDetails: FC<{ volumes: AnalysisComponent[] }> = ({ volumes }) => {
   );
 };
 
+const useAnalysis = (uuid: string) =>
+  useQuery({
+    queryKey: [ANALYSIS_QUERY_KEY, uuid],
+    queryFn: () =>
+      infosystemEnvironmentsAnalysisRetrieve({
+        path: { uuid },
+      }).then(
+        // The calculated availability is not in the SDK yet.
+        (response) => response.data as unknown as AnalysisData,
+      ),
+  });
+
+/** The page header's action: how the figures are worked out. */
+export const AnalysisHowItWorks: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
+  const { data } = useAnalysis(infosystem.uuid);
+  return data ? <HowItWorksButton analysis={data} /> : null;
+};
+
 export const AnalysisTab: FC<{
   infosystem: InfosystemEnvironment;
   canManage: boolean;
 }> = ({ infosystem, canManage }) => {
   const queryClient = useQueryClient();
   const { showSuccess } = useNotify();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: [ANALYSIS_QUERY_KEY, infosystem.uuid],
-    queryFn: () =>
-      infosystemEnvironmentsAnalysisRetrieve({
-        path: { uuid: infosystem.uuid },
-      }).then(
-        // The calculated availability is not in the SDK yet.
-        (response) => response.data as unknown as AnalysisData,
-      ),
-  });
+  const { data, isLoading, isError, refetch } = useAnalysis(infosystem.uuid);
 
   const reevaluate = useManagedMutation({
     mutationFn: () =>
@@ -224,28 +239,27 @@ export const AnalysisTab: FC<{
     () => [
       {
         title: translate('Component'),
-        render: ({ row }) => (
-          <div>
-            <div className="font-medium">{row.name}</div>
-            <div className="text-sm text-tertiary">
-              {getRoleLabel(row.role)} · {getKindLabel(row.kind)}
-            </div>
-            {row.kind === 'reference' && (
-              // Its resources, sites and single point of failure are those
-              // of the component it uses.
-              <div className="mt-1 text-sm">
-                <SharedFrom
-                  infosystemUuid={row.referenced?.environment_uuid}
-                  infosystemName={row.referenced?.environment_name}
-                  componentName={row.referenced?.component_name}
-                  broken={row.broken}
-                  showComponent
-                />
-              </div>
-            )}
-            {row.details_hidden && <DetailsHiddenNote />}
-          </div>
-        ),
+        render: ({ row }) =>
+          row.details_hidden ? (
+            <span className="inline-flex items-center gap-2">
+              {row.name}
+              <HelpIcon
+                icon={EyeSlashIcon}
+                label={getDetailsHiddenLabel()}
+                aria-label={getDetailsHiddenLabel()}
+              />
+            </span>
+          ) : (
+            row.name
+          ),
+      },
+      {
+        title: translate('Role'),
+        render: ({ row }) => getRoleLabel(row.role),
+      },
+      {
+        title: translate('Kind'),
+        render: ({ row }) => getKindLabel(row.kind),
       },
       {
         title: translate('Bound'),
@@ -254,12 +268,23 @@ export const AnalysisTab: FC<{
       },
       {
         title: translate('Resources'),
-        render: ({ row }) => (
-          <div>
-            {renderFieldOrDash(formatBindings(row))}
-            <VolumeDetails volumes={row.volumes} />
-          </div>
-        ),
+        render: ({ row }) =>
+          row.kind === 'reference' ? (
+            // Its resources, sites and single point of failure are those
+            // of the component it uses.
+            <SharedFrom
+              infosystemUuid={row.referenced?.environment_uuid}
+              infosystemName={row.referenced?.environment_name}
+              componentName={row.referenced?.component_name}
+              broken={row.broken}
+              showComponent
+            />
+          ) : (
+            <div>
+              {renderFieldOrDash(formatBindings(row))}
+              <VolumeDetails volumes={row.volumes} />
+            </div>
+          ),
       },
       {
         title: translate('Drift'),
@@ -276,9 +301,13 @@ export const AnalysisTab: FC<{
           row.details_hidden ? (
             renderFieldOrDash(null)
           ) : isFoldedSinglePoint(row) ? (
-            <Badge variant="danger">{translate('Yes')}</Badge>
+            <Badge variant="danger" shape="pill" tone="outline">
+              {translate('Yes')}
+            </Badge>
           ) : (
-            translate('No')
+            <Badge variant="neutral" shape="pill" tone="outline">
+              {translate('No')}
+            </Badge>
           ),
       },
       {
@@ -318,6 +347,14 @@ export const AnalysisTab: FC<{
   );
 
   const rows = useMemo(() => foldAnalysisRows(data?.components || []), [data]);
+  const tableProps = useTable({
+    table: `InfosystemAnalysis-${infosystem.uuid}`,
+    fetchData: createClientPaginatedFetcher(rows),
+  });
+  // The fetcher closes over the rows: fetch again when they change.
+  useEffect(() => {
+    tableProps.fetch();
+  }, [rows]);
 
   if (isLoading) return <LoadingSpinner />;
   if (isError || !data) return <LoadingErred loadData={refetch} />;
@@ -329,78 +366,68 @@ export const AnalysisTab: FC<{
 
   const availability = getAvailability(data);
 
+  const notes = [
+    hiddenNote,
+    'reason' in data.availability && data.availability.reason,
+  ].filter(Boolean);
+
   return (
     <>
-      <div className="mb-3 flex justify-end">
-        <HowItWorksButton analysis={data} />
-      </div>
-      <StatCardGrid stats={getResilienceStats(data)} />
+      <StatCardGrid stats={getResilienceStats(data)} spaceless />
       {availability && availability.components.length > 0 && (
-        <div className="mb-4">
-          <CalculationTable
-            infosystemUuid={infosystem.uuid}
-            availability={availability}
-          />
-        </div>
+        <CalculationTable
+          infosystemUuid={infosystem.uuid}
+          availability={availability}
+        />
       )}
-      <Card>
-        <CardHeader>
-          <CardTitle as="div" className="mb-0">
-            {translate('Components')}
-          </CardTitle>
-          {canManage && (
-            <CardToolbar>
-              <BaseButton
-                label={translate('Re-evaluate bindings')}
-                iconNode={<ArrowsClockwiseIcon weight="bold" />}
-                variant="tertiary"
-                onClick={() => reevaluate.mutate(undefined)}
-                disabled={reevaluate.isPending}
-                disabledReason={
-                  reevaluate.isPending
-                    ? translate('Re-evaluation is running.')
-                    : undefined
-                }
-              />
-            </CardToolbar>
+      {data.broken_references?.length > 0 && (
+        <AlertItem
+          variant="warning"
+          type="floating"
+          title={
+            data.broken_references.length === 1
+              ? translate('Broken reference: {names}', {
+                  names: data.broken_references[0],
+                })
+              : translate('Broken references: {names}', {
+                  names: data.broken_references.join(', '),
+                })
+          }
+          body={translate(
+            'The component a shared component used was deleted from the infosystem that owned it, so it has no resources now. Delete it, or add that part as a component of this infosystem.',
           )}
-        </CardHeader>
-        <CardContent>
-          {data.broken_references?.length > 0 && (
-            <AlertItem
-              variant="warning"
-              type="floating"
-              className="mb-4"
-              title={
-                data.broken_references.length === 1
-                  ? translate('Broken reference: {names}', {
-                      names: data.broken_references[0],
-                    })
-                  : translate('Broken references: {names}', {
-                      names: data.broken_references.join(', '),
-                    })
+          data-testid="broken-references"
+        />
+      )}
+      <Table<FoldedAnalysisComponent>
+        {...tableProps}
+        title={translate('Components')}
+        subtitle={notes.join(' ')}
+        columns={columns}
+        verboseName={translate('components')}
+        hasPagination={false}
+        minHeight="auto"
+        // Rows already in memory: asking again finds nothing new.
+        placeholderHasRetry={false}
+        hideRefresh
+        tableActions={
+          canManage && (
+            <BaseButton
+              label={translate('Re-evaluate bindings')}
+              iconNode={<ArrowsClockwiseIcon weight="bold" />}
+              variant="tertiary"
+              size="lg"
+              onClick={() => reevaluate.mutate(undefined)}
+              disabled={reevaluate.isPending}
+              disabledReason={
+                reevaluate.isPending
+                  ? translate('Re-evaluation is running.')
+                  : undefined
               }
-              body={translate(
-                'The component a shared component used was deleted from the infosystem that owned it, so it has no resources now. Delete it, or add that part as a component of this infosystem.',
-              )}
-              data-testid="broken-references"
             />
-          )}
-          <SimpleTable<FoldedAnalysisComponent>
-            columns={columns}
-            rows={rows}
-            rowKey="uuid"
-          />
-          {hiddenNote && (
-            <p className="text-sm text-tertiary mt-3 mb-0">{hiddenNote}</p>
-          )}
-          {'reason' in data.availability && data.availability.reason && (
-            <p className="text-sm text-tertiary mt-3 mb-0">
-              {data.availability.reason}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+          )
+        }
+      />
     </>
   );
 };

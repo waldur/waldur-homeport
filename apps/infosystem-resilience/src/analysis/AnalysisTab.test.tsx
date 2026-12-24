@@ -8,7 +8,7 @@ import { useModal } from 'waldur-ui';
 
 import { renderWithProviders, testStore as store } from '../test/render';
 
-import { AnalysisTab } from './AnalysisTab';
+import { AnalysisHowItWorks, AnalysisTab } from './AnalysisTab';
 
 const INFOSYSTEM = { uuid: 'is-1', name: 'e-Tax' } as any;
 
@@ -75,9 +75,9 @@ describe('AnalysisTab', () => {
     );
     expect(await screen.findByText('shared db')).toBeInTheDocument();
     expect(
-      screen.getByText('Connected to resources outside your projects'),
+      screen.getByLabelText('Connected to resources outside your projects'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Database · Bound')).toBeInTheDocument();
+    expect(screen.getByText('Database')).toBeInTheDocument();
     // The shown component keeps its findings, without a total of hidden ones.
     expect(screen.getByText('1 (expected ≥ 2)')).toBeInTheDocument();
     expect(screen.getByText('Below minimum')).toBeInTheDocument();
@@ -127,9 +127,9 @@ describe('AnalysisTab', () => {
     renderWithProviders(
       <AnalysisTab infosystem={INFOSYSTEM} canManage={false} />,
     );
-    expect(await screen.findByText('Application · Bound')).toBeInTheDocument();
+    expect(await screen.findByText('Application')).toBeInTheDocument();
     expect(
-      screen.queryByText('Connected to resources outside your projects'),
+      screen.queryByLabelText('Connected to resources outside your projects'),
     ).not.toBeInTheDocument();
   });
 
@@ -208,9 +208,8 @@ describe('AnalysisTab', () => {
     renderWithProviders(
       <AnalysisTab infosystem={INFOSYSTEM} canManage={false} />,
     );
-    expect(
-      await screen.findByText('Load balancer · Shared'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Load balancer')).toBeInTheDocument();
+    expect(screen.getByText('Shared')).toBeInTheDocument();
     expect(screen.getByTestId('shared-from')).toHaveTextContent(
       'registry-lb in Population registry',
     );
@@ -277,7 +276,7 @@ describe('AnalysisTab', () => {
     });
 
     it('opens How it works from the header', async () => {
-      renderTab();
+      renderWithProviders(<AnalysisHowItWorks infosystem={INFOSYSTEM} />);
       await userEvent.click(
         await screen.findByRole('button', { name: 'How it works' }),
       );

@@ -110,7 +110,7 @@ const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
 const ClusterSection = ({ cluster }: { cluster: RancherCluster }) => {
   const urls = endpoints(cluster);
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-4">
       <SectionCard
         title={translate('Kubernetes cluster')}
         description={cluster.name}

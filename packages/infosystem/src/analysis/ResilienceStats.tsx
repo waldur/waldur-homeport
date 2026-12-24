@@ -1,6 +1,6 @@
 import { FC, ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { StatCardGridItem, StatCardLink, Tag, Tooltip } from 'waldur-ui';
+import { DASH, StatCardGridItem, StatCardLink, Tooltip } from 'waldur-ui';
 
 import {
   AnalysisData,
@@ -12,42 +12,40 @@ import {
 import {
   formatAvailabilityLine,
   formatAvailabilityValue,
-  getAvailabilityTone,
   TargetBadge,
 } from './AvailabilityParts';
 import { HowItWorksLink } from './HowItWorksButton';
 import { summarizeAnalysis } from './summary';
 
 /** How many names a summary card shows before "+N more". */
-const MAX_CHIPS = 3;
+const MAX_NAMES = 3;
 
 /**
- * A few names as chips, the rest behind "+N more" with every one of them in
- * its tooltip. `relative` keeps the chips above a card's overlay link, so
- * the tooltip opens on hover.
+ * A few names as plain text, the rest behind "+N more" with every one of
+ * them in its tooltip. `relative` keeps the tooltip above a card's overlay
+ * link, so it opens on hover.
  */
-export const NameChips: FC<{ names: string[]; max?: number }> = ({
+export const NameList: FC<{ names: string[]; max?: number }> = ({
   names,
-  max = MAX_CHIPS,
+  max = MAX_NAMES,
 }) => {
   if (!names.length) return null;
-  const shown = names.slice(0, max);
+  const shown = names.slice(0, max).join(', ');
   const rest = names.slice(max);
   return (
-    <span className="relative flex flex-wrap gap-1" data-testid="name-chips">
-      {shown.map((name) => (
-        <Tag key={name} size="sm">
-          {name}
-        </Tag>
-      ))}
+    <span className="relative" data-testid="name-list">
+      {shown}
       {rest.length > 0 && (
-        <Tooltip label={rest.join(', ')}>
-          <Tag size="sm" className="text-tertiary">
-            {translate('+{count} more', { count: rest.length })}
-            {/* The hidden names, for whoever cannot hover. */}
-            <span className="sr-only">{`: ${rest.join(', ')}`}</span>
-          </Tag>
-        </Tooltip>
+        <>
+          {' '}
+          <Tooltip label={rest.join(', ')}>
+            <span className="underline decoration-dotted">
+              {translate('+{count} more', { count: rest.length })}
+              {/* The hidden names, for whoever cannot hover. */}
+              <span className="sr-only">{`: ${rest.join(', ')}`}</span>
+            </span>
+          </Tooltip>
+        </>
       )}
     </span>
   );
@@ -68,7 +66,7 @@ const Footer: FC<{
   return (
     <span className="flex flex-col gap-1.5">
       {!namesFirst && text}
-      <NameChips names={names} />
+      <NameList names={names} />
       {namesFirst && text}
     </span>
   );
@@ -120,6 +118,11 @@ const AvailabilityFooter: FC<{
   );
 };
 
+/** A figure to show: a value, or the upper bound of a partial one. */
+const isAvailabilityKnown = (availability: AvailabilityAnalysis) =>
+  (availability.status === 'known' && availability.value !== null) ||
+  (availability.status === 'partial' && availability.at_most !== null);
+
 const getAvailabilityStat = (
   data: AnalysisData,
   missingPromises: string[],
@@ -132,9 +135,7 @@ const getAvailabilityStat = (
     return {
       label: translate('Availability'),
       value:
-        legacy.status && legacy.status !== 'unknown'
-          ? legacy.status
-          : translate('Unknown'),
+        legacy.status && legacy.status !== 'unknown' ? legacy.status : DASH,
       footer: missingPromises.length ? (
         <Footer
           line={formatMissingPromises(missingPromises.length)}
@@ -148,8 +149,9 @@ const getAvailabilityStat = (
   }
   return {
     label: translate('Availability'),
-    value: formatAvailabilityValue(availability),
-    tone: getAvailabilityTone(availability),
+    value: isAvailabilityKnown(availability)
+      ? formatAvailabilityValue(availability)
+      : DASH,
     footer: (
       <AvailabilityFooter
         data={data}
@@ -180,21 +182,16 @@ export const getResilienceStats = (
   return [
     {
       label: translate('Sites spanned'),
-      value: summary.sites.length
-        ? summary.sites.length
-        : translate('No known site'),
+      value: summary.sites.length || DASH,
       footer: <Footer line={unmapped} names={summary.sites} namesFirst />,
       link,
     },
     {
       label: translate('Single points of failure'),
       value: spof.length,
-      tone: spof.length ? 'danger' : 'success',
       footer: spof.length ? (
         <Footer names={spof.map(formatSinglePoint)} />
-      ) : (
-        translate('None found')
-      ),
+      ) : undefined,
       link,
     },
     getAvailabilityStat(data, summary.missingPromises, link),

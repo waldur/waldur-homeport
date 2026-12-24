@@ -484,7 +484,7 @@ const VmDetail = ({
   const rules = useApprovalRules(project);
 
   const overview = (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <StatCardGrid
         spaceless
         stats={[
@@ -672,7 +672,7 @@ const VmDetail = ({
             value: 'network',
             title: translate('Network & firewall'),
             content: (
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-4">
                 <SectionCard title={translate('Addresses')}>
                   <PropertyList variant="summary">
                     <PropertyItem

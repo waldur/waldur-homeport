@@ -6,7 +6,7 @@ import {
   LAB_AVAILABILITY,
   PRE_SITE_AVAILABILITY,
 } from './fixtures/labAvailability';
-import { getResilienceStats, NameChips } from './ResilienceStats';
+import { getResilienceStats, NameList } from './ResilienceStats';
 
 const component = (name: string, role: string) =>
   ({ uuid: `uuid-${name}`, name, role, details_hidden: false }) as any;
@@ -28,27 +28,27 @@ const analysis = (overrides = {}) =>
 
 const renderFooter = (footer) => render(<div>{footer}</div>);
 
-describe('NameChips', () => {
+describe('NameList', () => {
   it('shows at most three names and counts the rest', () => {
-    render(<NameChips names={['a', 'b', 'c', 'd', 'e']} />);
-    expect(screen.getByText('a')).toBeInTheDocument();
-    expect(screen.getByText('c')).toBeInTheDocument();
-    expect(screen.queryByText('d')).not.toBeInTheDocument();
+    render(<NameList names={['a', 'b', 'c', 'd', 'e']} />);
+    expect(screen.getByTestId('name-list')).toHaveTextContent(
+      /^a, b, c \+2 more/,
+    );
     expect(screen.getByText('+2 more')).toBeInTheDocument();
     // The hidden names still reach a screen reader.
     expect(screen.getByText(': d, e')).toBeInTheDocument();
   });
 
-  it('has no "more" chip for three names or fewer', () => {
-    render(<NameChips names={['a', 'b', 'c']} />);
+  it('has no "more" for three names or fewer', () => {
+    render(<NameList names={['a', 'b', 'c']} />);
     expect(screen.queryByText(/more/)).not.toBeInTheDocument();
   });
 });
 
 describe('getResilienceStats', () => {
-  it('says "No known site" and counts the unmapped components once', () => {
+  it('shows a dash for no known site and counts the unmapped components once', () => {
     const [sites] = getResilienceStats(analysis());
-    expect(sites.value).toBe('No known site');
+    expect(sites.value).toBe('—');
     renderFooter(sites.footer);
     expect(
       screen.getByText('2 components have no site mapping'),
@@ -72,7 +72,7 @@ describe('getResilienceStats', () => {
   it('lists a machine once when its volumes are a single point too', () => {
     const [, spof] = getResilienceStats(analysis());
     expect(spof.value).toBe(1);
-    expect(spof.tone).toBe('danger');
+    expect(spof.tone).toBeUndefined();
     renderFooter(spof.footer);
     expect(screen.getByText('db')).toBeInTheDocument();
     expect(screen.queryByText('db volumes')).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe('getResilienceStats', () => {
         },
       }),
     );
-    expect(availability.value).toBe('Unknown');
+    expect(availability.value).toBe('—');
     renderFooter(availability.footer);
     expect(
       screen.getByText('4 offerings promise no availability'),
@@ -109,7 +109,7 @@ describe('getResilienceStats', () => {
     it('shows a known figure, its downtime, what limits it and the missed target', () => {
       const [, , availability] = withAvailability();
       expect(availability.value).toBe('99.85%');
-      expect(availability.tone).toBe('danger');
+      expect(availability.tone).toBeUndefined();
       renderFooter(availability.footer);
       expect(
         screen.getByText('≈ 13 h 9 m down a year · limited by is-db'),
@@ -149,7 +149,7 @@ describe('getResilienceStats', () => {
         target: 0.995,
         meets_target: true,
       });
-      expect(availability.tone).toBe('success');
+      expect(availability.tone).toBeUndefined();
       renderFooter(availability.footer);
       expect(screen.getByText('Meets 99.50%')).toBeInTheDocument();
     });
@@ -186,7 +186,7 @@ describe('getResilienceStats', () => {
       expect(screen.getByText('Block storage')).toBeInTheDocument();
     });
 
-    it('says "Unknown" when nothing on the path has a promise', () => {
+    it('shows a dash when nothing on the path has a promise', () => {
       const [, , availability] = withAvailability({
         status: 'unknown',
         value: null,
@@ -195,7 +195,7 @@ describe('getResilienceStats', () => {
         downtime: null,
         limiting_component: null,
       });
-      expect(availability.value).toBe('Unknown');
+      expect(availability.value).toBe('—');
     });
 
     it('leaves the dialog link out of a tile that links elsewhere', () => {
@@ -210,8 +210,9 @@ describe('getResilienceStats', () => {
       const [, spof] = withAvailability();
       expect(spof.value).toBe(2);
       renderFooter(spof.footer);
-      expect(screen.getByText('is-db (single copy)')).toBeInTheDocument();
-      expect(screen.getByText('is-web (single site)')).toBeInTheDocument();
+      expect(
+        screen.getByText('is-db (single copy), is-web (single site)'),
+      ).toBeInTheDocument();
     });
   });
 });

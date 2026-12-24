@@ -210,8 +210,10 @@ export const CalculationTable: FC<{
       enableExport
       verboseName={translate('components')}
       hasPagination={false}
+      minHeight="auto"
       // Rows already in memory: asking again finds nothing new.
       placeholderHasRetry={false}
+      hideRefresh
       expandableRow={({ row }) => <SiteBreakdown row={row} />}
     />
   );
