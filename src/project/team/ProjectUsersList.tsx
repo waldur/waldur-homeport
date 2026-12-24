@@ -53,11 +53,13 @@ export const ProjectUsersList = ({
   hideTabs = false,
   project,
   extraColumns,
+  hideExpiration,
 }: {
   hideTabs?: boolean;
   project?: any;
   /** Columns after the Team table's own, e.g. the membership review's. */
   extraColumns?: Column<UserRoleDetails>[];
+  hideExpiration?: boolean;
 }) => {
   const values = useFilterValues('project-users');
 
@@ -88,6 +90,7 @@ export const ProjectUsersList = ({
       context="project"
       userFieldPrefix="user_"
       extraColumns={extraColumns}
+      hideExpiration={hideExpiration}
       tabs={!hideTabs && tabs}
       tableActions={
         <TeamDropdownActions project={_project} refetch={tableProps.fetch} />

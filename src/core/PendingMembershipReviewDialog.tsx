@@ -61,6 +61,7 @@ export const PendingMembershipReviewDialog: FunctionComponent<
         <ProjectUsersList
           project={project}
           hideTabs
+          hideExpiration
           extraColumns={getMembershipReviewColumns()}
         />
       )}
