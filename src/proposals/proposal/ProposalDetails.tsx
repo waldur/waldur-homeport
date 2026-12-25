@@ -242,12 +242,17 @@ export const ProposalDetails = ({
       ),
     [myRoleAssignments],
   );
-  const { canManageEvaluators, canViewEvaluators } = evaluatorAccess({
-    user,
-    proposal,
-    activeStep,
-    heldRoles,
-  });
+  // Of the steps running at once, one that lets the viewer assign evaluators
+  // may be another than the first.
+  const accessPerStep = (activeSteps.length ? activeSteps : [undefined]).map(
+    (step) => evaluatorAccess({ user, proposal, activeStep: step, heldRoles }),
+  );
+  const canManageEvaluators = accessPerStep.some(
+    (access) => access.canManageEvaluators,
+  );
+  const canViewEvaluators = accessPerStep.some(
+    (access) => access.canViewEvaluators,
+  );
   // The call's role vocabulary is for those who assign it; a holder reads
   // the assignments alone, and is not allowed the call's configuration.
   const { data: allCallProposalRoles } = useCallProposalRoles(
@@ -265,6 +270,22 @@ export const ProposalDetails = ({
     const used = rolesUsedBySteps(callSteps);
     return allCallProposalRoles.filter((role) => isRoleUsed(used, role));
   }, [allCallProposalRoles, callSteps]);
+
+  // Whoever oversees the call manages every role; the completer of a running
+  // assignment step the roles that step assigns.
+  const managesAnyRole = changesAnyHolder(user, proposal);
+  const managedRoles = useMemo(() => {
+    if (managesAnyRole || !callSteps) return undefined;
+    const running = activeSteps.filter(
+      (step) => step.kind === 'assignment' && step.is_completer,
+    );
+    return new Set(
+      callSteps
+        .filter((step) => running.some((s) => s.call_step_uuid === step.uuid))
+        .flatMap((step) => step.assigns_roles ?? [])
+        .map((uuid) => uuid.replace(/-/g, '')),
+    );
+  }, [managesAnyRole, callSteps, activeSteps]);
 
   // Reviewers the evaluators suggest: each holder lists their own, and
   // suggests more while a step collecting them runs; the call's managers
@@ -587,7 +608,8 @@ export const ProposalDetails = ({
               proposal={proposal}
               roles={callProposalRoles ?? []}
               canManage={canManageEvaluators && !archived}
-              changesAnyHolder={changesAnyHolder(user, proposal)}
+              managedRoles={managedRoles}
+              changesAnyHolder={managesAnyRole}
               workflowStates={workflowStates}
             />
           )}

@@ -39,13 +39,13 @@ const panelMember = user('panel-uuid', [onCall('CALL.PANEL_MEMBER')]);
 const assignmentStep = {
   kind: 'assignment',
   completer: 'panel_member',
-  completer_proposal_role_uuid: null,
+  is_completer: true,
 } as any;
 
 const reportStep = {
   kind: 'assessment',
   completer: 'proposal_role',
-  completer_proposal_role_uuid: 'rapporteur',
+  is_completer: true,
 } as any;
 
 const access = (
@@ -70,28 +70,57 @@ describe('evaluatorAccess', () => {
     vi.restoreAllMocks();
   });
 
-  it('lets only the lead complete a step its lead alone contributes to', () => {
-    const leadOnlyReport = {
-      ...reportStep,
-      contributors_lead_only: true,
-      contributor_proposal_role_uuid: 'rapporteur',
+  describe('on a step the panel chair completes', () => {
+    const chairStep = { ...assignmentStep, completer: 'panel_chair' };
+    const nothing = {
+      canManageEvaluators: false,
+      canViewEvaluators: false,
+      completesActiveStep: false,
     };
-    expect(
-      access(panelMember, leadOnlyReport, [
-        { role_uuid: 'rapporteur', is_lead: false },
-      ]).completesActiveStep,
-    ).toBe(false);
-    expect(
-      access(panelMember, leadOnlyReport, [
-        { role_uuid: 'rapporteur', is_lead: true },
-      ]).completesActiveStep,
-    ).toBe(true);
-    expect(
-      access(panelMember, reportStep, [
-        { role_uuid: 'rapporteur', is_lead: false },
-      ]).completesActiveStep,
-    ).toBe(true);
+
+    it.each([
+      ["the call's chair or vice-chair", panelMember],
+      [
+        "a round's chair or vice-chair, who holds no role on the call",
+        user('round-chair-uuid', [
+          {
+            role_name: 'ROUND.PANEL_MEMBER',
+            scope_type: 'round',
+            scope_uuid: 'round-uuid',
+          },
+        ]),
+      ],
+    ])('lets %s assign evaluators and complete it', (_name, chair) => {
+      expect(access(chair, chairStep)).toEqual({
+        canManageEvaluators: true,
+        canViewEvaluators: true,
+        completesActiveStep: true,
+      });
+    });
+
+    it("gives another panel member and another round's chair nothing", () => {
+      expect(
+        access(panelMember, { ...chairStep, is_completer: false }),
+      ).toEqual(nothing);
+    });
+
+    it('gives a chair on the applicant team nothing', () => {
+      const applicant = user('chair-uuid', [
+        onCall('CALL.PANEL_MEMBER'),
+        onProposal('PROPOSAL.MEMBER'),
+      ]);
+      expect(access(applicant, chairStep)).toEqual(nothing);
+    });
   });
+
+  it.each(['applicant', 'call_manager', 'offering_manager'])(
+    'offers no step card to a completer acting elsewhere: %s',
+    (completer) => {
+      expect(
+        access(panelMember, { ...reportStep, completer }).completesActiveStep,
+      ).toBe(false);
+    },
+  );
 
   it('lets those overseeing the call manage and see evaluators', () => {
     expect(access(manager)).toMatchObject({
@@ -140,7 +169,11 @@ describe('evaluatorAccess', () => {
       canViewEvaluators: true,
       completesActiveStep: true,
     });
-    expect(access(holder, reportStep, [{ role_uuid: 'other' }])).toEqual({
+    expect(
+      access(holder, { ...reportStep, is_completer: false }, [
+        { role_uuid: 'other' },
+      ]),
+    ).toEqual({
       canManageEvaluators: false,
       canViewEvaluators: true,
       completesActiveStep: false,
@@ -148,7 +181,9 @@ describe('evaluatorAccess', () => {
   });
 
   it('gives a bystander nothing', () => {
-    expect(access(user('someone'), assignmentStep)).toEqual({
+    expect(
+      access(user('someone'), { ...assignmentStep, is_completer: false }),
+    ).toEqual({
       canManageEvaluators: false,
       canViewEvaluators: false,
       completesActiveStep: false,

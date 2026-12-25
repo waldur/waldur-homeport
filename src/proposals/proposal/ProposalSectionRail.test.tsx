@@ -134,8 +134,9 @@ const workflowStates = [
   },
 ];
 
+let shownStates: any[] = workflowStates;
 vi.mock('../workflow/queries', () => ({
-  fetchProposalWorkflowStates: () => Promise.resolve(workflowStates),
+  fetchProposalWorkflowStates: () => Promise.resolve(shownStates),
   proposalWorkflowStatesKey: (uuid: string) => ['ProposalWorkflowStates', uuid],
 }));
 
@@ -226,6 +227,7 @@ describe('ProposalDetails section rail', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     myRoles = [];
+    shownStates = workflowStates;
     originalRoles = ENV.roles;
     ENV.roles = [
       {
@@ -253,6 +255,68 @@ describe('ProposalDetails section rail', () => {
 
   afterEach(() => {
     ENV.roles = originalRoles;
+  });
+
+  describe('to a panel chair, who holds no role on the call itself', () => {
+    const chair = {
+      uuid: 'chair',
+      permissions: [
+        {
+          role_name: 'ROUND.PANEL_MEMBER',
+          scope_type: 'round',
+          scope_uuid: 'round-1',
+        },
+      ],
+    };
+    const chairStep = {
+      uuid: 'state-chair',
+      step: 'domain_panel_chair',
+      step_name: 'Domain Panel Chair assignment',
+      call_step_uuid: 'step-chair',
+      kind: 'assignment',
+      status: 'active',
+      completer: 'panel_chair',
+      is_completer: true,
+    };
+    const sections = async () => {
+      renderAs(chair, 'proposals.manage-proposal');
+      await screen.findByRole('list', { name: 'On this page' });
+      return () => railEntries().map(([, href]) => href);
+    };
+
+    beforeEach(() => {
+      vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+        data: [],
+      } as any);
+    });
+
+    it('lists the evaluators and the step they complete', async () => {
+      shownStates = [chairStep];
+      const hrefs = await sections();
+      await waitFor(() =>
+        expect(hrefs()).toEqual(
+          expect.arrayContaining(['#step-evaluators', '#step-current-actions']),
+        ),
+      );
+    });
+
+    it('does so while another step runs beside theirs', async () => {
+      shownStates = [workflowStates[1], chairStep];
+      const hrefs = await sections();
+      await waitFor(() =>
+        expect(hrefs()).toEqual(
+          expect.arrayContaining(['#step-evaluators', '#step-current-actions']),
+        ),
+      );
+    });
+
+    it("lists neither when the step is another chair's", async () => {
+      shownStates = [{ ...chairStep, is_completer: false }];
+      const hrefs = await sections();
+      await waitFor(() => expect(hrefs().length).toBeGreaterThan(0));
+      expect(hrefs()).not.toContain('#step-evaluators');
+      expect(hrefs()).not.toContain('#step-current-actions');
+    });
   });
 
   it('lists every section the call manager has, in page order', async () => {

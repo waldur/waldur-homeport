@@ -31,8 +31,9 @@ export const useCallProposalRoles = (
     enabled: Boolean(callUuid) && enabled,
     refetchOnWindowFocus,
     retry: false,
-    // Readable by those who manage the call only. Anyone else asking is
-    // answered 404, which must not take them off the page they are on.
+    // Readable by those with a role on the call or on one of its rounds.
+    // Anyone else asking is answered 404, which must not take them off the
+    // page they are on.
     meta: { skipGlobalErrorRedirect: true },
   });
 
