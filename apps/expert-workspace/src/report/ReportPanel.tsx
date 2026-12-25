@@ -34,6 +34,7 @@ import {
   ApproveContributionActions,
   awaitsApproval,
   ContributionApprovals,
+  EarlierReport,
   isContributionOpen,
   ownApproval,
   proposalContributionsKey,
@@ -1089,6 +1090,7 @@ const ReportBody = ({
           contribution={contribution}
         />
       ) : null}
+      <EarlierReport proposalUuid={proposal.uuid} step={step} />
       <EarlierReports proposalUuid={proposal.uuid} step={step} />
       {archived ? (
         <p className="mb-0 text-sm text-tertiary" data-testid="report-archived">

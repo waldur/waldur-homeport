@@ -14,7 +14,10 @@ import {
 import { TabbedSection } from '@/form/TabbedSection';
 import { withEditField } from '@/form/withEditField';
 import { formatJsx, translate } from '@/i18n';
-import { userAutocomplete } from '@/marketplace/common/autocompletes';
+import {
+  callAutocomplete,
+  userAutocomplete,
+} from '@/marketplace/common/autocompletes';
 import { RoleEnum } from '@/permissions/enums';
 import { CallDurationPolicy } from '@/proposals/CallDurationPolicy';
 import { formatPrepaidMonths } from '@/proposals/prepaidDuration';
@@ -202,6 +205,11 @@ export const GeneralConfigurationSection: FC<
     if ('order_author_user' in body) {
       body.order_author_user = normalizeOrderAuthorUser(body.order_author_user);
     }
+    if ('predecessor_calls' in body) {
+      body.predecessor_calls = (body.predecessor_calls ?? []).map(
+        normalizeUuidChoice,
+      );
+    }
     Object.assign(body, exclusiveDurationPolicy(body));
     const scaleEdited = 'review_score_scale' in body;
     if (scaleEdited) expandReviewScale(body);
@@ -214,7 +222,17 @@ export const GeneralConfigurationSection: FC<
   };
 
   const scope = useMemo(
-    () => ({ ...props.call, review_score_scale: callReviewScale(props.call) }),
+    () => ({
+      ...props.call,
+      review_score_scale: callReviewScale(props.call),
+      // The picker shows option objects; the call has the UUIDs and names.
+      predecessor_calls: (props.call.predecessor_calls ?? []).map(
+        (uuid, index) => ({
+          uuid,
+          name: props.call.predecessor_call_names?.[index],
+        }),
+      ),
+    }),
     [props.call],
   );
 
@@ -315,6 +333,25 @@ export const GeneralConfigurationSection: FC<
               renderValue={(value) =>
                 evaluationStartOptions.find((o) => o.value === value)?.label ||
                 translate('On submission')
+              }
+            />
+            <AsyncSelectEditField
+              name="predecessor_calls"
+              label={translate('Earlier calls')}
+              description={translate(
+                "Applicants may resubmit their proposals to these calls, besides this call's own, where a workflow step starts from the report on the earlier proposal. Evaluators of this call then read the earlier report. You can add calls you manage.",
+              )}
+              loadOptions={callAutocomplete}
+              getOptionValue={(option) => option.uuid}
+              getOptionLabel={(option) => option.name}
+              isMulti
+              isClearable
+              placeholder={translate('Select calls')}
+              disabled={props.isReadOnly}
+              renderValue={() =>
+                props.call.predecessor_call_names?.length
+                  ? props.call.predecessor_call_names.join(', ')
+                  : translate('None')
               }
             />
             <NumberEditField

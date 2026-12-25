@@ -1131,6 +1131,16 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           />
         )}
 
+        {show('starts_from_resubmission') && (
+          <BooleanGroup
+            name="starts_from_resubmission"
+            label={translate('Start from the report on the earlier proposal')}
+            description={translate(
+              'Applicants may name the earlier proposal they resubmit. Once a call manager confirms it, this form starts from the answers the same step gave the earlier proposal, and that report is shown beside it.',
+            )}
+          />
+        )}
+
         {show('status_labels') && (
           <StatusLabelsFields kind={kind} values={values} />
         )}

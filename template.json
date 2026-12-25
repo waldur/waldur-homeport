@@ -7454,6 +7454,16 @@
       "feature_area": "configuration"
     }
   },
+  "Applicants may name the earlier proposal they resubmit. Once a call manager confirms it, this form starts from the answers the same step gave the earlier proposal, and that report is shown beside it.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "Applicants may resubmit their proposals to these calls, besides this call's own, where a workflow step starts from the report on the earlier proposal. Evaluators of this call then read the earlier report. You can add calls you manage.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Applicants must give a purchase order reference or attach the document before the proposal can be submitted. The provider sets this on the offering; the call keeps the setting it had when the offering was added.": {
     "context": {
       "feature_area": "offerings"
@@ -17856,6 +17866,16 @@
       "feature_area": "proposal"
     }
   },
+  "Completed {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "inputs"
+    }
+  },
   "Completes": {
     "context": {
       "feature_area": "roles"
@@ -18669,6 +18689,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "Confirm the resubmission": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Confirm the statement to file it.": {},
@@ -24132,6 +24157,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Decision on the earlier proposal": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "Decision started": {
     "context": {
       "feature_area": "rounds"
@@ -27926,6 +27956,11 @@
   "Each usage report must be connected with a billing plan to assure correct calculation of accounting data.": {
     "context": {
       "feature_area": "usage"
+    }
+  },
+  "Earlier calls": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Earlier invoices": {
@@ -38993,6 +39028,11 @@
   "If you need assistance beyond what the AI can provide, please contact the helpdesk.": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "If you resubmit a proposal that was not awarded, pick it here. The call team confirms it, and the evaluators then read the earlier report beside the new one.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "If you want user to be able to modify resource options after creation, please configure options for user below": {
@@ -54236,6 +54276,12 @@
     }
   },
   "Not a Waldur event queue": {},
+  "Not a resubmission": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "create"
+    }
+  },
   "Not accepted": {
     "context": {
       "primary_ui_type": "label",
@@ -54400,6 +54446,11 @@
   "Not confirmed by the site agent": {
     "context": {
       "feature_area": "site-agents"
+    }
+  },
+  "Not confirmed yet": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Not connected": {
@@ -70436,7 +70487,9 @@
   },
   "Remove link": {
     "context": {
-      "feature_area": "markdown"
+      "primary_ui_type": "submit_button",
+      "feature_area": "create",
+      "action_type": "create"
     }
   },
   "Remove listener": {
@@ -70638,6 +70691,11 @@
         }
       },
       "feature_area": "site-agents"
+    }
+  },
+  "Remove the resubmission link": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Remove the rule of {component}? Proposals may then request any amount of it.": {
@@ -71388,6 +71446,11 @@
     }
   },
   "Report is invalid.": {},
+  "Report on the earlier proposal": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "Report overdue since {date}": {
     "context": {
       "primary_ui_type": "label",
@@ -73951,6 +74014,21 @@
     }
   },
   "Restricts who may submit a proposal. Email patterns, user affiliations and identity sources form a single group: an applicant matching any one value in it passes. Nationalities and organization types are each checked on top of that, and every assurance level listed is required. A field left empty is not checked, and only attributes this deployment collects are listed. An applicant is checked when a proposal is created.": {},
+  "Resubmission of": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "Resubmission of an earlier proposal": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "Resubmissions": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Result": {
     "context": {
       "primary_ui_type": "title",
@@ -74420,6 +74498,11 @@
   "Review request": {
     "context": {
       "feature_area": "marketplace-remote"
+    }
+  },
+  "Review resubmission": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Review results of validation": {
@@ -78532,6 +78615,11 @@
   "Select billing period": {
     "context": {
       "feature_area": "import-usage"
+    }
+  },
+  "Select calls": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Select category...": {
@@ -83539,6 +83627,11 @@
       "feature_area": "mail"
     }
   },
+  "Start from the report on the earlier proposal": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Start from the suggestions": {
     "context": {
       "primary_ui_type": "title",
@@ -83708,6 +83801,7 @@
       "feature_area": "mail"
     }
   },
+  "Starts from the report on the earlier proposal": {},
   "Starts the components of this boot level together.": {
     "context": {
       "feature_area": "dr"
@@ -87201,6 +87295,16 @@
       "feature_area": "restrictions"
     }
   },
+  "The applicant names {proposal}.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "The applicant of each proposal.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -88690,6 +88794,17 @@
     }
   },
   "The due date must be in the future.": {},
+  "The earlier proposal has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "create"
+    }
+  },
+  "The earlier proposal the applicant says this one resubmits. The evaluators read its report once the call team confirms it, but not which proposal it is.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "The earliest time this award may be approved on the receiving portal. Leave empty to allow approval at any time.": {
     "context": {
       "feature_area": "actions"
@@ -89506,6 +89621,7 @@
       "feature_area": "dr"
     }
   },
+  "The link is removed and the proposal is evaluated as a new one. The applicant cannot name an earlier proposal again. Answers an expert already saved from the earlier report stay.": {},
   "The link you have now stops working. Calendar apps subscribed to it need the new one.": {
     "context": {
       "feature_area": "calendar"
@@ -91022,6 +91138,11 @@
       "feature_area": "ranking"
     }
   },
+  "The proposal resubmits an earlier one, which has no report from this step.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "The proposal scores below the quality threshold: it can only be declined.": {},
   "The proposal was canceled.": {},
   "The proposal's applicant submits the response.": {
@@ -91246,6 +91367,11 @@
   "The report goes back to whoever handed it to you, who is told.": {
     "context": {
       "feature_area": "report"
+    }
+  },
+  "The report had no answers.": {
+    "context": {
+      "feature_area": "inputs"
     }
   },
   "The report has been released to the applicant.": {
@@ -91508,6 +91634,12 @@
   "The restriction stays until the all-time limit is raised or cleared.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "The resubmission has been reviewed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "create"
     }
   },
   "The results are published once their adoption is recorded.": {
@@ -95078,6 +95210,11 @@
   "This proposal is not open to you": {
     "context": {
       "feature_area": "expert-workspace"
+    }
+  },
+  "This proposal resubmits an earlier one. The form starts from the answers below; check them against the new proposal.": {
+    "context": {
+      "feature_area": "inputs"
     }
   },
   "This proposal's resource request is not from a template": {
@@ -100788,6 +100925,11 @@
       "feature_area": "inputs"
     }
   },
+  "Unable to load the report on the earlier proposal.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "Unable to load the report.": {
     "context": {
       "feature_area": "reports"
@@ -102047,6 +102189,12 @@
     }
   },
   "Unable to reveal the secret.": {},
+  "Unable to review the resubmission.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "Unable to revoke Terms of service consent.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -102298,6 +102446,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "steps"
+    }
+  },
+  "Unable to save the earlier proposal.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
     }
   },
   "Unable to save the export archive.": {
@@ -110579,6 +110733,7 @@
       "feature_area": "options"
     }
   },
+  "Where the earlier proposal has a report, the evaluators read it and the form of the new one starts from it.": {},
   "Where the path ended: the proposal state, every step reached and the mail each role received.": {
     "context": {
       "feature_area": "scenarios"
@@ -123871,6 +124026,33 @@
       }
     }
   },
+  "{name} ({where})": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "where": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{name} ({where}, submitted {date})": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "where": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      }
+    }
+  },
   "{name} already exists here. Replace it?": {
     "context": {
       "variables": {
@@ -127921,6 +128103,16 @@
     }
   },
   "{track} is the default track": {
+    "context": {
+      "variables": {
+        "track": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-steps"
+    }
+  },
+  "{track} is the track for resubmissions": {
     "context": {
       "variables": {
         "track": {

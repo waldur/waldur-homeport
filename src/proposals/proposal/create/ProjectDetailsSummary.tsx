@@ -3,7 +3,7 @@ import { FC, useMemo } from 'react';
 import { EvaluationTrack, proposalPublicCallsRetrieve } from 'waldur-js-client';
 
 import { formatScienceFields } from 'waldur-proposals';
-import { AccordionCard, PropertyItem, PropertyList } from 'waldur-ui';
+import { AccordionCard, Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { CompactEditButton } from '@/form/CompactEditButton';
@@ -21,6 +21,7 @@ import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { CommentSection } from './CommentSection';
 import { DocumentationFiles } from './DocumentationFiles';
 import { getFieldStates, shouldRenderField } from './proposalFields';
+import { earlierProposalLabel } from './ResubmissionField';
 
 const ChangePanelDialog = lazyComponent(() =>
   import('./ChangePanelDialog').then((module) => ({
@@ -31,6 +32,12 @@ const ChangePanelDialog = lazyComponent(() =>
 const ChangeEvaluationTrackDialog = lazyComponent(() =>
   import('./ChangeEvaluationTrackDialog').then((module) => ({
     default: module.ChangeEvaluationTrackDialog,
+  })),
+);
+
+const ReviewResubmissionDialog = lazyComponent(() =>
+  import('./ReviewResubmissionDialog').then((module) => ({
+    default: module.ReviewResubmissionDialog,
   })),
 );
 
@@ -163,6 +170,45 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
                   tooltip={translate('Change panel')}
                   onClick={() =>
                     openDialog(ChangePanelDialog, {
+                      resolve: { proposal, refetch },
+                    })
+                  }
+                />
+              )
+            }
+          />
+        )}
+
+        {proposal.resubmission_of && (
+          <PropertyItem
+            label={translate('Resubmission of')}
+            value={
+              <span className="flex flex-wrap items-center gap-2">
+                {earlierProposalLabel(proposal.resubmission_of)}
+                {proposal.resubmission_confirmed_at ? (
+                  <Badge variant="success" shape="pill" tone="outline">
+                    {translate('Confirmed')}
+                  </Badge>
+                ) : (
+                  <Badge variant="warning" shape="pill" tone="outline">
+                    {translate('Not confirmed yet')}
+                  </Badge>
+                )}
+              </span>
+            }
+            tooltip={translate(
+              'The earlier proposal the applicant says this one resubmits. The evaluators read its report once the call team confirms it, but not which proposal it is.',
+            )}
+            actions={
+              proposal.resubmission_reviewable && (
+                <CompactEditButton
+                  tooltip={
+                    proposal.resubmission_confirmed_at
+                      ? translate('Remove the resubmission link')
+                      : translate('Review resubmission')
+                  }
+                  onClick={() =>
+                    openDialog(ReviewResubmissionDialog, {
                       resolve: { proposal, refetch },
                     })
                   }
