@@ -106,6 +106,7 @@ export interface StepFormValues {
   /** When the applicant learns how the step ended. */
   applicant_visibility_timing: ApplicantVisibilityTimingEnum;
   collects_reviewer_suggestions: boolean;
+  starts_from_resubmission: boolean;
   parallel_with_previous: boolean;
   /** Key of the earlier step whose outcome decides whether this one runs. */
   run_condition_step: string | null;
@@ -183,6 +184,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   release_to_applicant: false,
   applicant_visibility_timing: 'on_completion',
   collects_reviewer_suggestions: false,
+  starts_from_resubmission: false,
   parallel_with_previous: false,
   run_condition_step: null,
   run_condition_kind: 'outcomes',
@@ -291,6 +293,7 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   applicant_visibility_timing:
     step.applicant_visibility_timing ?? 'on_completion',
   collects_reviewer_suggestions: step.collects_reviewer_suggestions ?? false,
+  starts_from_resubmission: step.starts_from_resubmission ?? false,
   parallel_with_previous: step.parallel_with_previous ?? false,
   run_condition_step: step.run_condition?.step || null,
   run_condition_kind:
@@ -364,6 +367,7 @@ const normalizeTracks = (tracks: EvaluationTrack[] | undefined) => {
     ...(track.key ? { key: track.key } : {}),
     name: track.name,
     is_default: index === chosen,
+    ...(track.for_resubmissions ? { for_resubmissions: true } : {}),
   }));
 };
 
@@ -540,6 +544,10 @@ export const buildStepBody = (
     body.collects_reviewer_suggestions =
       !!values.collects_reviewer_suggestions &&
       (values.contributor_source ?? '').startsWith('proposal_role:');
+  }
+  if (has('starts_from_resubmission')) {
+    body.starts_from_resubmission =
+      !!values.starts_from_resubmission && startsReport(values);
   }
   if (has('parallel_with_previous')) {
     // The allocation decision and applicant steps run alone.
@@ -854,6 +862,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   release_to_applicant: 'inputs',
   applicant_visibility_timing: 'inputs',
   collects_reviewer_suggestions: 'inputs',
+  starts_from_resubmission: 'inputs',
   allows_change_requests: 'inputs',
   status_labels: 'inputs',
   duration_in_days: 'timing',
@@ -907,6 +916,16 @@ const canBeApproved = (values: StepFormValues) =>
   !values.round_scoped &&
   (values.contributor_source || 'none') !== 'none';
 
+/** Whether the step's report may start from the one on the proposal
+ * resubmitted: a single report, during the evaluation. */
+const startsReport = (values: StepFormValues) =>
+  !values.per_requested_offering &&
+  !values.round_scoped &&
+  !isPostAward(values.phase) &&
+  (values.contributor_source || 'none') !== 'none' &&
+  (Boolean(values.contributors_lead_only) ||
+    Number(values.max_contributions) === 1);
+
 /**
  * Whether the dialogs show `field` for a step of `kind` with `values`: the
  * kind is configured with it, and whatever it depends on is set. Whether a
@@ -952,6 +971,8 @@ export const stepFieldShown = (
       );
     case 'evaluation_tracks':
       return mayAssignTracks(values);
+    case 'starts_from_resubmission':
+      return startsReport(values);
     case 'run_condition_score_spread':
       return (
         !values.is_allocation_decision &&

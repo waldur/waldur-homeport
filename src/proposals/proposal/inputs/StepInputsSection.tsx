@@ -12,6 +12,7 @@ import { uploadingFilesReason } from 'waldur-projects';
 import {
   AwaitsResultsBadge,
   ContributionOutput,
+  EarlierReport,
   isResponseStep,
   readsInputs,
   showsStepInputs,
@@ -316,7 +317,10 @@ const EvaluatorInputsCard: FC<StepCardProps> = ({ proposal, step }) => {
         step.status === 'active',
       )}
     >
-      {outputs ? <StepInputsList outputs={outputs} /> : <StepInputsError />}
+      <div className="flex flex-col gap-5">
+        <EarlierReport proposalUuid={proposal.uuid} step={step} />
+        {outputs ? <StepInputsList outputs={outputs} /> : <StepInputsError />}
+      </div>
     </AccordionCard>
   );
 };

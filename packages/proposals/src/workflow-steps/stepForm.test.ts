@@ -863,6 +863,44 @@ describe('evaluation tracks', () => {
   });
 });
 
+describe('starting from the report on the earlier proposal', () => {
+  const assessment = {
+    ...kind('assessment')!,
+    config_fields: [
+      ...new Set([
+        ...kind('assessment')!.config_fields,
+        'starts_from_resubmission',
+      ]),
+    ],
+  };
+  const values = {
+    ...EMPTY_STEP_VALUES,
+    name: 'Consensus report',
+    contributor_source: 'proposal_role:lead',
+    max_contributions: 1,
+    starts_from_resubmission: true,
+  };
+
+  it('is for a single report on the proposal', () => {
+    expect(buildStepBody(values, assessment).starts_from_resubmission).toBe(
+      true,
+    );
+    [
+      { max_contributions: 2 },
+      { per_requested_offering: true },
+      { contributor_source: 'none' },
+    ].forEach((change) => {
+      const changed = { ...values, ...change };
+      expect(
+        stepFieldShown('starts_from_resubmission', assessment, changed),
+      ).toBe(false);
+      expect(buildStepBody(changed, assessment).starts_from_resubmission).toBe(
+        false,
+      );
+    });
+  });
+});
+
 describe('when the applicant learns how a step ended', () => {
   const atResults = {
     ...EMPTY_STEP_VALUES,

@@ -6,11 +6,7 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
-import {
-  defaultTrack,
-  outcomeTakesTrack,
-  UnsavedPrefillWarning,
-} from 'waldur-proposals';
+import { outcomeTakesTrack, UnsavedPrefillWarning } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -136,15 +132,11 @@ export const CompleteWorkflowStepDialog: FC<
   const tracks = step.evaluation_tracks ?? [];
   const picksTrack = (outcome: string | undefined) =>
     outcomeTakesTrack(tracks, outcome, step.on_negative === 'continue');
-  // Completed again after being reopened, the step keeps the proposal's track.
   const initialValues = useMemo(
     () => ({
-      evaluation_track:
-        step.evaluation_tracks?.find(
-          (track) => track.key === proposal.evaluation_track,
-        )?.key ?? defaultTrack(step.evaluation_tracks),
+      evaluation_track: step.suggested_evaluation_track ?? undefined,
     }),
-    [step.evaluation_tracks, proposal.evaluation_track],
+    [step.suggested_evaluation_track],
   );
 
   const { showErrorResponse, showSuccess } = useNotify();

@@ -5,11 +5,12 @@ import { FieldArray } from 'react-final-form-arrays';
 import { StringField } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { EvaluationTrack } from 'waldur-js-client';
-import { BaseButton, Radio } from 'waldur-ui';
+import { BaseButton, Checkbox, Radio } from 'waldur-ui';
 
 /**
  * The evaluation tracks a decision step gives proposals: a name each, and
- * the one a proposal takes when nobody picks. A track keeps the key it was
+ * the one a proposal takes when nobody picks, and maybe one that a confirmed
+ * resubmission takes instead. A track keeps the key it was
  * saved with, so renaming it leaves the conditions of later steps alone.
  */
 export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
@@ -24,6 +25,11 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
         tracks.forEach((track, i) =>
           fields.update(i, { ...track, is_default: i === index }),
         );
+      // At most one track is for resubmissions.
+      const markForResubmissions = (index: number) =>
+        tracks.forEach((track, i) =>
+          fields.update(i, { ...track, for_resubmissions: i === index }),
+        );
       return (
         <div className="flex flex-col gap-1.5">
           {tracks.length === 0 ? (
@@ -36,6 +42,9 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
             <div className="flex gap-1.5 text-quaternary small">
               <span className="grow">{translate('Track')}</span>
               <span className="w-16 text-center">{translate('Default')}</span>
+              <span className="w-28 text-center">
+                {translate('Resubmissions')}
+              </span>
               {/* Under the remove button. */}
               <span className="w-8" />
             </div>
@@ -70,6 +79,18 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
                     aria-label={translate('{track} is the default track', {
                       track: label,
                     })}
+                  />
+                </span>
+                <span className="w-28 flex justify-center">
+                  <Checkbox
+                    checked={!!tracks[index]?.for_resubmissions}
+                    onChange={(event) =>
+                      markForResubmissions(event.target.checked ? index : -1)
+                    }
+                    aria-label={translate(
+                      '{track} is the track for resubmissions',
+                      { track: label },
+                    )}
                   />
                 </span>
                 <BaseButton

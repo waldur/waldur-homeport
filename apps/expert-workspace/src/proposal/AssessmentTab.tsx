@@ -4,6 +4,7 @@ import { Proposal, ProposalWorkflowStepInstance } from 'waldur-js-client';
 import { QueryState } from 'waldur-layout';
 import {
   isResponseStep,
+  readsInputs,
   ReleasedReportBody,
   showsStepInputs,
   StepInputsError,
@@ -60,9 +61,10 @@ const StepInputsBlock = ({
 export const AssessmentTab = ({ proposal }: { proposal: Proposal }) => {
   const states = useWorkflowStates(proposal.uuid);
   const reports = useReleasedReports(proposal.uuid);
-  // The applicant's steps are theirs to answer; an expert reads the rest.
+  // The applicant's steps are theirs to answer; an expert reads the rest. The
+  // report on an earlier proposal stands beside the form (ReportPanel).
   const steps = stepsShowingInputs(states.data).filter(
-    (step) => !isResponseStep(step),
+    (step) => !isResponseStep(step) && readsInputs(step),
   );
   // Whether any step's inputs are on the tab: the backend refuses the
   // inputs of a step the user holds no work on, and a tab of refused steps

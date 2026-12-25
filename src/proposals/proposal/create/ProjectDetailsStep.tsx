@@ -18,6 +18,7 @@ import {
   getTrackedFields,
   isProposalFieldFilled,
 } from './proposalFields';
+import { ResubmissionField } from './ResubmissionField';
 import { UploadDocumentationFiles } from './UploadDocumentationFiles';
 
 /** The reviewers' comment on each field. */
@@ -87,6 +88,12 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
         />
       }
     >
+      {proposal && (
+        <ResubmissionField
+          proposal={proposal}
+          refetch={props.params?.refetch}
+        />
+      )}
       <ProjectDetailsFields
         call={call}
         states={fieldStates}

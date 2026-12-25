@@ -77,6 +77,9 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   release_to_applicant: translate('Report released to the applicant'),
   applicant_visibility_timing: translate('Outcome shown to the applicant'),
   collects_reviewer_suggestions: translate('Collects reviewer suggestions'),
+  starts_from_resubmission: translate(
+    'Starts from the report on the earlier proposal',
+  ),
   allows_change_requests: translate('May request changes'),
   duration_in_days: translate('Duration (days)'),
   transition_mode: translate('Transition'),

@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  EarlierReport,
+  proposalProposalsEarlierReportsList,
   proposalProposalsReleasedReportsList,
   proposalProposalsStepInputsList,
   ProposalWorkflowStepInstance,
@@ -40,6 +42,26 @@ export const stepInputsQuery = (proposalUuid: string, stepUuid: string) => ({
 export const useStepInputs = (proposalUuid: string, stepUuid: string) =>
   useQuery<StepInput[] | null>(stepInputsQuery(proposalUuid, stepUuid));
 
+/**
+ * The report a step gave the earlier proposal this one resubmits: one or
+ * none, and null when the viewer holds no work on the step.
+ */
+export const useEarlierReports = (proposalUuid: string, stepUuid: string) =>
+  useQuery<EarlierReport[] | null>({
+    queryKey: ['ProposalEarlierReports', proposalUuid, stepUuid],
+    queryFn: () =>
+      proposalProposalsEarlierReportsList({
+        path: { uuid: proposalUuid },
+        query: { step_uuid: stepUuid },
+      })
+        .then((response) => response.data ?? [])
+        .catch((error) => {
+          if (isRefused(error)) return null;
+          throw error;
+        }),
+    refetchOnWindowFocus: false,
+  });
+
 /** The reports released to the applicant; empty for anyone else. */
 export const useReleasedReports = (proposalUuid: string) =>
   useQuery<ReleasedReport[]>({
@@ -58,8 +80,8 @@ const STARTED = ['active', 'completed', 'expired'];
 
 /**
  * The steps whose inputs are shown on the proposal: every step that reads
- * earlier steps once it has started -- the response to reviews, the step
- * running now and those done -- and every applicant step, which is where
+ * earlier steps, or the report on the proposal resubmitted, once it has
+ * started -- the response to reviews, the step running now and those done -- and every applicant step, which is where
  * the applicant acts on it even when it reads nothing. Whether the viewer
  * may read them is the backend's to say: it refuses whoever held no work on
  * the step.
@@ -69,7 +91,9 @@ export const stepsShowingInputs = (
 ): ProposalWorkflowStepInstance[] =>
   (steps ?? []).filter(
     (step) =>
-      ((step.input_step_uuids ?? []).length > 0 || isResponseStep(step)) &&
+      (readsInputs(step) ||
+        step.starts_from_resubmission ||
+        isResponseStep(step)) &&
       STARTED.includes(step.status),
   );
 

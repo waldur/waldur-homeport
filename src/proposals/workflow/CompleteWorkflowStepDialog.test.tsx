@@ -56,15 +56,16 @@ describe('CompleteWorkflowStepDialog', () => {
   });
 
   describe('on a check that assigns evaluation tracks', () => {
-    const renderCheck = (step = {}, proposal = {}) => {
+    const renderCheck = (step = {}) => {
       vi.mocked(proposalProposalsCompleteWorkflowStep)
         .mockReset()
         .mockResolvedValue({ data: {} } as any);
       renderWithProviders(
         <CompleteWorkflowStepDialog
           resolve={{
-            proposal: { uuid: 'proposal-1', ...proposal } as any,
+            proposal: { uuid: 'proposal-1' } as any,
             step: {
+              suggested_evaluation_track: 'standard',
               ...step,
               uuid: 'step-1',
               kind: 'decision',
@@ -73,6 +74,11 @@ describe('CompleteWorkflowStepDialog', () => {
               evaluation_tracks: [
                 { key: 'standard', name: 'Standard', is_default: true },
                 { key: 'priority', name: 'EU priority', is_default: false },
+                {
+                  key: 'resubmission',
+                  name: 'Resubmission',
+                  for_resubmissions: true,
+                },
               ],
             } as any,
           }}
@@ -105,9 +111,9 @@ describe('CompleteWorkflowStepDialog', () => {
       expect(screen.getByText('Evaluation track')).toBeInTheDocument();
     });
 
-    it('keeps the track the proposal has when completed again', () => {
-      renderCheck({}, { evaluation_track: 'priority' });
-      expect(screen.getByText('EU priority')).toBeInTheDocument();
+    it('starts from the track the backend suggests', () => {
+      renderCheck({ suggested_evaluation_track: 'resubmission' });
+      expect(screen.getByText('Resubmission')).toBeInTheDocument();
       expect(screen.queryByText('Standard')).toBeNull();
     });
 

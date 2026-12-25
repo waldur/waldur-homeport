@@ -17,6 +17,7 @@ import {
   marketplaceTagsList,
   projectsList,
   ProjectsListData,
+  proposalProtectedCallsList,
   usersList,
 } from 'waldur-js-client';
 
@@ -102,6 +103,12 @@ export const userAutocomplete = createLoadOptions(usersList, 'full_name', {
   field: ['full_name', 'url', 'username', 'email', 'uuid'],
   o: ['full_name'],
 });
+
+export const callAutocomplete = createLoadOptions(
+  proposalProtectedCallsList,
+  'name',
+  { field: ['uuid', 'name'] },
+);
 
 export const resourceOfferingsAutocomplete = (
   category_uuid: string,
