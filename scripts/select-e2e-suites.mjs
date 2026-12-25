@@ -15,8 +15,14 @@ export const AREAS = {
   openstack: ['src/openstack/'],
   vmware: ['src/vmware/'],
   matrix: ['src/matrix/'],
-  // The Expert workspace has a smoke test among the call suites.
-  calls: ['src/proposals/', 'src/reviewer/', 'apps/expert-workspace/'],
+  // The Expert workspace and the Provider call desk have smoke tests among the
+  // call suites.
+  calls: [
+    'src/proposals/',
+    'src/reviewer/',
+    'apps/expert-workspace/',
+    'apps/provider-calls/',
+  ],
   // The reporting screens: of all the suites, only the read-only one opens
   // them (waldur/waldur-mastermind#1653). Their pages load lazily from
   // routes.ts; the files in SHARED below are loaded on every page.

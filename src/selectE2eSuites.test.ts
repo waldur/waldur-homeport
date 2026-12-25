@@ -22,6 +22,7 @@ describe('selectE2eSuites', () => {
     [['src/proposals/call-management/CallsList.tsx'], 'calls'],
     [['src/reviewer/ReviewsList.tsx'], 'calls'],
     [['apps/expert-workspace/src/pages/TasksPage.tsx'], 'calls'],
+    [['apps/provider-calls/src/pages/AllocationsPage.tsx'], 'calls'],
     [
       ['apps/expert-workspace/README.md', 'src/matrix/chat/RoomView.tsx'],
       'calls matrix',
