@@ -697,6 +697,9 @@ Trigger integration tests:
         # The shared packages are built into the image; the ESLint and
         # Stylelint plugins have no src/ and stay out.
         - packages/*/src/**/*
+        # The micro-apps are built into the image too. "Select E2E suites"
+        # names the area of one that a suite opens, and "none" for the others.
+        - apps/**/*
         - locales/**/*
         - docker/**/*
         - Dockerfile
