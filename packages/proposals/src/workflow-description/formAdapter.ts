@@ -6,6 +6,7 @@ import {
 } from 'waldur-js-client';
 
 import { stepName } from '../workflow/constants';
+import { trackNames } from '../workflow/evaluationTracks';
 import {
   runConditionBody,
   stepFieldShown,
@@ -129,6 +130,13 @@ export const fromStepForm = (
           scoreSpreadAbove:
             values.run_condition_kind === 'score_spread'
               ? Number(values.run_condition_score_spread)
+              : null,
+          trackNames:
+            values.run_condition_kind === 'tracks'
+              ? trackNames(
+                  values.run_condition_tracks,
+                  conditionStep?.evaluation_tracks,
+                )
               : null,
         }
       : null,

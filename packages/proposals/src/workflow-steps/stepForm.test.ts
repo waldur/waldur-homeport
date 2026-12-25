@@ -806,6 +806,63 @@ describe('a run condition on how far apart the scores lie', () => {
   });
 });
 
+describe('evaluation tracks', () => {
+  const check = {
+    ...kind('decision')!,
+    config_fields: [
+      ...new Set([
+        ...kind('decision')!.config_fields,
+        'evaluation_tracks',
+        'run_condition',
+      ]),
+    ],
+  };
+  const values = {
+    ...EMPTY_STEP_VALUES,
+    name: 'Administrative check',
+    evaluation_tracks: [
+      { key: 'standard', name: ' Standard ' },
+      { name: '' },
+      { name: 'EU funding priority', is_default: true },
+    ],
+  };
+
+  it('are sent with their keys, without the unnamed, one of them the default', () => {
+    expect(buildStepBody(values, check).evaluation_tracks).toEqual([
+      { key: 'standard', name: 'Standard', is_default: false },
+      { name: 'EU funding priority', is_default: true },
+    ]);
+    const [first] = buildStepBody(
+      { ...values, evaluation_tracks: [{ name: 'Only' }] },
+      check,
+    ).evaluation_tracks!;
+    expect(first.is_default).toBe(true);
+  });
+
+  it('are not for the allocation decision, a round step or a step after the award', () => {
+    expect(stepFieldShown('evaluation_tracks', check, values)).toBe(true);
+    [
+      { is_allocation_decision: true },
+      { round_scoped: true },
+      { phase: 'closing' as const },
+    ].forEach((change) => {
+      const changed = { ...values, ...change };
+      expect(stepFieldShown('evaluation_tracks', check, changed)).toBe(false);
+      expect(buildStepBody(changed, check).evaluation_tracks).toEqual([]);
+    });
+  });
+
+  it('may decide whether a later step runs', () => {
+    const condition = { step: 'administrative_check', tracks: ['standard'] };
+    const read = stepFormValues({ run_condition: condition } as any);
+    expect(read.run_condition_kind).toBe('tracks');
+    expect(runConditionBody(read)).toEqual(condition);
+    expect(runConditionBody({ ...read, run_condition_tracks: [] })).toBeNull();
+    expect(stepFieldShown('run_condition_tracks', check, read)).toBe(true);
+    expect(stepFieldShown('run_condition_outcomes', check, read)).toBe(false);
+  });
+});
+
 describe('when the applicant learns how a step ended', () => {
   const atResults = {
     ...EMPTY_STEP_VALUES,

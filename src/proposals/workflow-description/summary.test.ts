@@ -224,5 +224,11 @@ describe('run conditions in a few words', () => {
         scoreSpreadAbove: 1,
       }),
     ).toBe('Expert evaluation scores differ by more than 1');
+    expect(
+      conditionText({
+        stepName: 'Administrative check',
+        trackNames: ['Standard', 'Resubmission'],
+      }),
+    ).toBe('Administrative check track = Standard / Resubmission');
   });
 });

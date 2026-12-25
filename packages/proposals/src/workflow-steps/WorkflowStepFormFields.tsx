@@ -39,12 +39,14 @@ import {
   transitionModeDescription,
   transitionModeLabel,
 } from '../workflow/constants';
+import { trackOptions } from '../workflow/evaluationTracks';
 import {
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
 } from '../workflow/queries';
 
 import { CriteriaListField } from './CriteriaListField';
+import { EvaluationTracksField } from './EvaluationTracksField';
 import { StatusLabelsFields } from './StatusLabelsFields';
 import {
   asksStepFormUse,
@@ -127,6 +129,37 @@ const SyncDiscussion: FC<{
   return null;
 };
 
+/**
+ * A condition on tracks goes with the step that assigns them: naming another
+ * step, which assigns none of them, it is on that step's outcomes.
+ */
+const SyncConditionTracks: FC<{
+  values: StepFormValues;
+  tracks: { value: string }[];
+  loaded: boolean;
+}> = ({ values, tracks, loaded }) => {
+  const form = useForm<StepFormValues>();
+  const { run_condition_kind: conditionKind, run_condition_tracks: named } =
+    values;
+  useEffect(() => {
+    if (!loaded || conditionKind !== 'tracks') return;
+    if (!tracks.length) {
+      form.batch(() => {
+        form.change('run_condition_kind', 'outcomes');
+        form.change('run_condition_tracks', []);
+      });
+      return;
+    }
+    const known = (named ?? []).filter((key) =>
+      tracks.some((track) => track.value === key),
+    );
+    if (known.length !== (named ?? []).length) {
+      form.change('run_condition_tracks', known);
+    }
+  }, [form, loaded, tracks, conditionKind, named]);
+  return null;
+};
+
 interface WorkflowStepFormFieldsProps {
   kind: StepKind | undefined;
   values: StepFormValues;
@@ -184,9 +217,17 @@ const requiredSpread = (value: number | string | null | undefined) =>
     ? translate('Enter the number of points, 0 or more.')
     : undefined;
 
-const RUN_CONDITION_KIND_CHOICES = () => [
+const requiredTracks = (value: string[] | undefined) =>
+  value?.length ? undefined : translate('Pick at least one track.');
+
+// The track is offered for the step that assigns one, or that a condition
+// already names so.
+const runConditionKindChoices = (withTracks: boolean) => [
   { value: 'outcomes', label: translate('Its outcome') },
   { value: 'score_spread', label: translate('How far apart its scores lie') },
+  ...(withTracks
+    ? [{ value: 'tracks', label: translate('The track it assigns') }]
+    : []),
 ];
 
 // What a contribution to a per-offering step concludes, besides the step's
@@ -468,6 +509,15 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
         (callSteps ?? []).find(
           (candidate) => candidate.key === values.run_condition_step,
         ),
+      ),
+    [callSteps, values.run_condition_step],
+  );
+  const conditionTrackChoices = useMemo(
+    () =>
+      trackOptions(
+        (callSteps ?? []).find(
+          (candidate) => candidate.key === values.run_condition_step,
+        )?.evaluation_tracks,
       ),
     [callSteps, values.run_condition_step],
   );
@@ -872,6 +922,18 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           </FormGroup>
         )}
 
+        {show('evaluation_tracks') && (
+          <FormGroup
+            group
+            label={translate('Evaluation tracks')}
+            description={translate(
+              'Whoever completes the step puts the proposal on one of these tracks. Later steps can run on some tracks only. The applicant does not see the track.',
+            )}
+          >
+            <EvaluationTracksField name="evaluation_tracks" />
+          </FormGroup>
+        )}
+
         {show('blind_review') && (
           <BooleanGroup
             name="blind_review"
@@ -1140,7 +1202,7 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
             name="run_condition_step"
             label={translate('Run only when')}
             description={translate(
-              'Leave empty to run the step on every proposal. Otherwise it runs only when this earlier step, or one of its contributions, ends with one of the outcomes below; other proposals skip it.',
+              'Leave empty to run the step on every proposal. Otherwise this earlier step decides, as set below, which proposals it runs on; other proposals skip it.',
             )}
             options={conditionStepChoices}
             simpleValue={true}
@@ -1154,7 +1216,7 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           <RadioGroup
             name="run_condition_kind"
             label={translate('Decided by')}
-            choices={RUN_CONDITION_KIND_CHOICES()}
+            choices={runConditionKindChoices(conditionTrackChoices.length > 0)}
           />
         )}
 
@@ -1169,6 +1231,29 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
             step={0.5}
             required={true}
             validate={requiredSpread}
+          />
+        )}
+
+        <SyncConditionTracks
+          values={values}
+          tracks={conditionTrackChoices}
+          loaded={Boolean(callSteps)}
+        />
+
+        {show('run_condition_tracks') && (
+          <SelectGroup
+            name="run_condition_tracks"
+            label={translate('On the tracks')}
+            description={translate(
+              'Proposals on another evaluation track skip the step.',
+            )}
+            options={conditionTrackChoices}
+            simpleValue={true}
+            isMulti={true}
+            isClearable={true}
+            required={true}
+            validate={requiredTracks}
+            placeholder={translate('Select...')}
           />
         )}
 

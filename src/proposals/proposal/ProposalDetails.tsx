@@ -294,6 +294,10 @@ export const ProposalDetails = ({
     (canInviteSuggested ||
       (canManageEvaluators &&
         activeSteps.some((step) => step.kind === 'assignment')));
+  // The backend says while and for whom the track can still change.
+  const changeableTracks = workflowStates?.find(
+    (step) => step.evaluation_track_changeable,
+  )?.evaluation_tracks;
   const suggestionAccess = reviewerSuggestionAccess({
     steps: workflowStates,
     activeStep,
@@ -519,6 +523,7 @@ export const ProposalDetails = ({
             proposal={proposal}
             reviews={reviews}
             canChangePanel={canChangePanel && !archived}
+            changeableTracks={archived ? undefined : changeableTracks}
             refetch={refetch}
           />
           {hasCompliance && <ComplianceSummary proposal={proposal} />}

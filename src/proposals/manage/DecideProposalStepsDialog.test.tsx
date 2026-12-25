@@ -94,6 +94,41 @@ describe('DecideProposalStepsDialog', () => {
     } as any);
   });
 
+  it('puts every proposal on the track picked for them', async () => {
+    vi.mocked(proposalProtectedCallsDecidableWorkflowSteps).mockResolvedValue({
+      data: [
+        {
+          call_step_uuid: 'admin',
+          step_name: 'Administrative check',
+          allowed_outcomes: ['eligible', 'ineligible'],
+          evaluation_tracks: [
+            { key: 'standard', name: 'Standard', is_default: true },
+            { key: 'priority', name: 'EU priority', is_default: false },
+          ],
+          proposal_uuids: ['p1', 'p2'],
+        },
+      ],
+    } as any);
+    vi.mocked(proposalProtectedCallsDecideWorkflowSteps).mockResolvedValue({
+      data: run({ uuid: null, dry_run: true }),
+    } as any);
+    render();
+    const user = userEvent.setup();
+    expect(
+      await screen.findByText('Default for each proposal'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox'));
+    await user.click(await screen.findByText('EU priority'));
+    await user.click(screen.getByLabelText(/^Eligible/));
+    await user.click(screen.getByRole('button', { name: 'Preview' }));
+    await waitFor(() =>
+      expect(
+        vi.mocked(proposalProtectedCallsDecideWorkflowSteps).mock.calls[0][0]
+          .body,
+      ).toMatchObject({ outcome: 'eligible', evaluation_track: 'priority' }),
+    );
+  });
+
   it('previews the run, then decides on the server and lists the refusals by name', async () => {
     vi.mocked(proposalProtectedCallsDecideWorkflowSteps).mockImplementation(
       ({ body }: any) =>

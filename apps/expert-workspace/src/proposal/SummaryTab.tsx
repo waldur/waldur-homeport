@@ -123,6 +123,10 @@ export const SummaryTab = ({
           value={proposal.panel_name}
         />
         <PropertyList.Item
+          label={translate('Evaluation track')}
+          value={proposal.evaluation_track_name}
+        />
+        <PropertyList.Item
           label={translate('Your role')}
           value={roles.length ? describeRoles(roles) : null}
         />

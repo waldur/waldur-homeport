@@ -6,6 +6,7 @@ import {
   AutomaticDecisionGuardEnum,
   CallStepKindEnum,
   CallWorkflowStep,
+  EvaluationTrack,
   OnNegativeEnum,
   OutcomeSetEnum,
   PatchedCallWorkflowStepRequest,
@@ -55,6 +56,8 @@ export interface StepFormValues {
   completer: ResponsibleRoleEnum | null;
   completer_proposal_role: string | null;
   assigns_roles: string[];
+  /** The evaluation tracks the step gives proposals; empty for none. */
+  evaluation_tracks: EvaluationTrack[];
   duration_in_days: number | null;
   transition_mode: TransitionModeEnum | null;
   is_allocation_decision: boolean;
@@ -106,11 +109,13 @@ export interface StepFormValues {
   parallel_with_previous: boolean;
   /** Key of the earlier step whose outcome decides whether this one runs. */
   run_condition_step: string | null;
-  /** Whether the step runs on that step's outcomes or on its scores. */
+  /** Whether that step's outcomes, scores or tracks decide. */
   run_condition_kind: RunConditionKind;
   run_condition_outcomes: string[];
   /** Points by which that step's scores must differ for this one to run. */
   run_condition_score_spread: number | null;
+  /** Keys of the evaluation tracks that step assigns on which this runs. */
+  run_condition_tracks: string[];
   allows_change_requests: boolean;
   /** Run once per round: opened for the round and completed for it. */
   round_scoped: boolean;
@@ -123,7 +128,7 @@ export interface StepFormValues {
 
 export type WorkflowPhase = WorkflowPhaseEnum;
 
-type RunConditionKind = 'outcomes' | 'score_spread';
+type RunConditionKind = 'outcomes' | 'score_spread' | 'tracks';
 
 /** Whether a step of `phase` runs on an accepted proposal, in a run. */
 export const isPostAward = (phase: WorkflowPhase | null | undefined) =>
@@ -142,6 +147,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   completer: null,
   completer_proposal_role: null,
   assigns_roles: [],
+  evaluation_tracks: [],
   duration_in_days: null,
   transition_mode: 'automatic_on_completion',
   is_allocation_decision: false,
@@ -182,6 +188,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   run_condition_kind: 'outcomes',
   run_condition_outcomes: [],
   run_condition_score_spread: null,
+  run_condition_tracks: [],
   allows_change_requests: false,
   round_scoped: false,
   phase: 'evaluation',
@@ -239,6 +246,7 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   completer: (step.completer || null) as ResponsibleRoleEnum | null,
   completer_proposal_role: step.completer_proposal_role ?? null,
   assigns_roles: step.assigns_roles ?? [],
+  evaluation_tracks: step.evaluation_tracks ?? [],
   duration_in_days: step.duration_in_days ?? null,
   transition_mode: (step.transition_mode ||
     'automatic_on_completion') as TransitionModeEnum,
@@ -288,9 +296,12 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   run_condition_kind:
     step.run_condition?.score_spread_above != null
       ? 'score_spread'
-      : 'outcomes',
+      : step.run_condition?.tracks?.length
+        ? 'tracks'
+        : 'outcomes',
   run_condition_outcomes: step.run_condition?.outcomes ?? [],
   run_condition_score_spread: step.run_condition?.score_spread_above ?? null,
+  run_condition_tracks: step.run_condition?.tracks ?? [],
   allows_change_requests: step.allows_change_requests ?? false,
   round_scoped: step.round_scoped ?? false,
   phase: (step.phase || 'evaluation') as WorkflowPhase,
@@ -338,6 +349,35 @@ const normalizeCriteria = (
           : Number(c.weight),
     }))
     .filter((c) => c.name.length > 0);
+
+/** The tracks to save: those with a name, one of them the default. */
+const normalizeTracks = (tracks: EvaluationTrack[] | undefined) => {
+  const named = (tracks ?? [])
+    .map((track) => ({ ...track, name: (track?.name ?? '').trim() }))
+    .filter((track) => track.name);
+  const chosen = Math.max(
+    named.findIndex((track) => track.is_default),
+    0,
+  );
+  return named.map((track, index) => ({
+    // A new track has no key: the backend derives one from its name.
+    ...(track.key ? { key: track.key } : {}),
+    name: track.name,
+    is_default: index === chosen,
+  }));
+};
+
+/** Whether a step may give proposals evaluation tracks: a decision on one
+ * proposal during its evaluation, but not the allocation decision. */
+const mayAssignTracks = (
+  values: Pick<
+    StepFormValues,
+    'is_allocation_decision' | 'round_scoped' | 'phase'
+  >,
+) =>
+  !values.is_allocation_decision &&
+  !values.round_scoped &&
+  !isPostAward(values.phase);
 
 /**
  * The request body for a step of `kind`: only the fields its kind is
@@ -507,6 +547,11 @@ export const buildStepBody = (
       !!values.parallel_with_previous && runsInStage(kind, values);
   }
   if (has('run_condition')) body.run_condition = runConditionBody(values);
+  if (has('evaluation_tracks')) {
+    body.evaluation_tracks = mayAssignTracks(values)
+      ? normalizeTracks(values.evaluation_tracks)
+      : [];
+  }
   if (has('allows_change_requests')) {
     // Never on the allocation decision: the award changes through it.
     // After the award no step is the allocation decision.
@@ -543,7 +588,7 @@ export const buildStepBody = (
 
 /**
  * The run condition the form describes: the earlier step and either the
- * outcomes it runs on or the score spread; null to run on every proposal.
+ * outcomes or tracks it runs on, or the score spread; null to run on every proposal.
  */
 export const runConditionBody = (
   values: Pick<
@@ -552,6 +597,7 @@ export const runConditionBody = (
     | 'run_condition_kind'
     | 'run_condition_outcomes'
     | 'run_condition_score_spread'
+    | 'run_condition_tracks'
     | 'is_allocation_decision'
   >,
 ): PatchedCallWorkflowStepRequest['run_condition'] => {
@@ -561,6 +607,14 @@ export const runConditionBody = (
     return spread === null || spread === undefined || (spread as any) === ''
       ? null
       : { step: values.run_condition_step, score_spread_above: Number(spread) };
+  }
+  if (values.run_condition_kind === 'tracks') {
+    return (values.run_condition_tracks ?? []).length
+      ? {
+          step: values.run_condition_step,
+          tracks: values.run_condition_tracks,
+        }
+      : null;
   }
   return (values.run_condition_outcomes ?? []).length
     ? {
@@ -784,6 +838,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   passing_score_total: 'evaluation',
   passing_score_per_criterion: 'evaluation',
   criteria: 'evaluation',
+  evaluation_tracks: 'evaluation',
   blind_review: 'evaluation',
   has_discussion: 'evaluation',
   // Never shown: no step kind lists it among its fields.
@@ -810,6 +865,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   run_condition_kind: 'timing',
   run_condition_outcomes: 'timing',
   run_condition_score_spread: 'timing',
+  run_condition_tracks: 'timing',
   phase: 'basics',
   project_end_offset_days: 'timing',
 };
@@ -834,6 +890,7 @@ const CONFIG_FIELDS: Partial<Record<keyof StepFormValues, string>> = {
   run_condition_kind: 'run_condition',
   run_condition_outcomes: 'run_condition',
   run_condition_score_spread: 'run_condition',
+  run_condition_tracks: 'run_condition',
   checklist_use: 'checklist',
 };
 
@@ -884,8 +941,17 @@ export const stepFieldShown = (
         !values.is_allocation_decision &&
         !isPostAward(values.phase) &&
         !!values.run_condition_step &&
-        values.run_condition_kind !== 'score_spread'
+        values.run_condition_kind === 'outcomes'
       );
+    case 'run_condition_tracks':
+      return (
+        !values.is_allocation_decision &&
+        !isPostAward(values.phase) &&
+        !!values.run_condition_step &&
+        values.run_condition_kind === 'tracks'
+      );
+    case 'evaluation_tracks':
+      return mayAssignTracks(values);
     case 'run_condition_score_spread':
       return (
         !values.is_allocation_decision &&

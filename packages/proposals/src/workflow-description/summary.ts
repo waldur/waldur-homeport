@@ -7,6 +7,7 @@ import {
 } from 'waldur-js-client';
 
 import { outcomeLabel } from '../workflow/constants';
+import { trackNames } from '../workflow/evaluationTracks';
 import { applicantLabelsApply } from '../workflow/statusLabels';
 
 /**
@@ -41,6 +42,8 @@ export interface SummaryStep {
     outcomes: string[];
     /** Runs on how far apart that step's scores lie, not on its outcome. */
     scoreSpreadAbove?: number | null;
+    /** Runs on the evaluation track that step gave the proposal. */
+    trackNames?: string[] | null;
   } | null;
   stageMateNames: string[];
   applicantVisible: boolean;
@@ -330,6 +333,7 @@ export const conditionText = (condition: {
   stepName: string;
   outcomes?: string[] | null;
   scoreSpreadAbove?: number | null;
+  trackNames?: string[] | null;
 }): string =>
   condition.scoreSpreadAbove !== null &&
   condition.scoreSpreadAbove !== undefined
@@ -337,9 +341,37 @@ export const conditionText = (condition: {
         step: condition.stepName,
         points: condition.scoreSpreadAbove,
       })
-    : `${condition.stepName} = ${(condition.outcomes ?? [])
-        .map(outcomeLabel)
-        .join(' / ')}`;
+    : condition.trackNames?.length
+      ? translate('{step} track = {tracks}', {
+          step: condition.stepName,
+          tracks: condition.trackNames.join(' / '),
+        })
+      : `${condition.stepName} = ${(condition.outcomes ?? [])
+          .map(outcomeLabel)
+          .join(' / ')}`;
+
+/** A step's run condition with its step and tracks by name. */
+const namedCondition = (
+  condition: NonNullable<WorkflowDescriptionStep['run_condition']>,
+  description: Pick<WorkflowDescription, 'steps'>,
+) => {
+  const source = description.steps.find((step) => step.key === condition.step);
+  return {
+    stepName: source?.name ?? condition.step,
+    outcomes: condition.outcomes,
+    scoreSpreadAbove: condition.score_spread_above,
+    trackNames: trackNames(condition.tracks, source?.evaluation_tracks),
+  };
+};
+
+/** When a described step runs, in a few words; empty when it always does. */
+export const runConditionText = (
+  step: WorkflowDescriptionStep,
+  description: Pick<WorkflowDescription, 'steps'>,
+): string =>
+  step.run_condition
+    ? conditionText(namedCondition(step.run_condition, description))
+    : '';
 
 export const formatStepSummary = (step: SummaryStep): string => {
   const parts = stepSummaryParts(step);
@@ -410,12 +442,7 @@ export const fromDescription = (
     ),
     inputStepNames: step.input_steps.map((key) => names.get(key) ?? key),
     runCondition: step.run_condition
-      ? {
-          stepName:
-            names.get(step.run_condition.step) ?? step.run_condition.step,
-          outcomes: step.run_condition.outcomes,
-          scoreSpreadAbove: step.run_condition.score_spread_above,
-        }
+      ? namedCondition(step.run_condition, description)
       : null,
     stageMateNames: description.steps
       .filter(

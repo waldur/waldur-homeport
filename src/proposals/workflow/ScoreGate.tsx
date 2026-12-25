@@ -39,7 +39,18 @@ export const ScoreGateAlert: FC<{
   gate?: StepScoreGate | null;
   className?: string;
 }> = ({ gate, className }) =>
-  gate ? (
+  gate?.waived ? (
+    <AlertItem
+      variant="info"
+      type="floating"
+      className={className}
+      title={translate('No score needed on this evaluation track')}
+      body={translate(
+        'The track skips every step that scores the proposal, so the minimum score does not apply.',
+      )}
+      data-testid="score-gate"
+    />
+  ) : gate ? (
     <AlertItem
       variant={gate.passes ? 'info' : 'warning'}
       type="floating"

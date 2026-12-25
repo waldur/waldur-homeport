@@ -55,6 +55,74 @@ describe('CompleteWorkflowStepDialog', () => {
     ).toBeInTheDocument();
   });
 
+  describe('on a check that assigns evaluation tracks', () => {
+    const renderCheck = (step = {}, proposal = {}) => {
+      vi.mocked(proposalProposalsCompleteWorkflowStep)
+        .mockReset()
+        .mockResolvedValue({ data: {} } as any);
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1', ...proposal } as any,
+            step: {
+              ...step,
+              uuid: 'step-1',
+              kind: 'decision',
+              allowed_outcomes: ['eligible', 'ineligible'],
+              step_name: 'Administrative check',
+              evaluation_tracks: [
+                { key: 'standard', name: 'Standard', is_default: true },
+                { key: 'priority', name: 'EU priority', is_default: false },
+              ],
+            } as any,
+          }}
+        />,
+      );
+      return userEvent.setup();
+    };
+    const pick = async (user, box: number, option: string) => {
+      await user.click(screen.getAllByRole('combobox')[box]);
+      await user.click(await screen.findByText(option));
+    };
+    const body = () =>
+      vi.mocked(proposalProposalsCompleteWorkflowStep).mock.calls[0][0].body;
+
+    it('starts from the default track and sends the one picked', async () => {
+      const user = renderCheck();
+      expect(screen.getByText('Standard')).toBeInTheDocument();
+      await pick(user, 0, 'Eligible');
+      await pick(user, 1, 'EU priority');
+      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await waitFor(() =>
+        expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
+      );
+      expect(body().evaluation_track).toBe('priority');
+    });
+
+    it('asks for one when the proposal goes on whatever the outcome', async () => {
+      const user = renderCheck({ on_negative: 'continue' });
+      await pick(user, 0, 'Ineligible');
+      expect(screen.getByText('Evaluation track')).toBeInTheDocument();
+    });
+
+    it('keeps the track the proposal has when completed again', () => {
+      renderCheck({}, { evaluation_track: 'priority' });
+      expect(screen.getByText('EU priority')).toBeInTheDocument();
+      expect(screen.queryByText('Standard')).toBeNull();
+    });
+
+    it('asks for no track when the proposal is turned down', async () => {
+      const user = renderCheck();
+      await pick(user, 0, 'Ineligible');
+      expect(screen.queryByText('Evaluation track')).toBeNull();
+      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await waitFor(() =>
+        expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
+      );
+      expect(body()).not.toHaveProperty('evaluation_track');
+    });
+  });
+
   describe('on a step short of what it asks for', () => {
     const MISSING = '1 of 2 required approvals given';
     const renderShort = () => {
