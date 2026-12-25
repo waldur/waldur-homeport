@@ -61,6 +61,7 @@ import {
 } from '../../proposal-roles/constants';
 import {
   MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY,
+  PROPOSAL_ROLE_CANDIDATES_KEY,
   proposalRoleAssignmentsKey,
   useEndedProposalRoleAssignments,
   useProposalRoleAssignments,
@@ -259,7 +260,7 @@ const useUnassignableReasons = (
   );
   const results = useQueries({
     queries: pooled.map((section) => ({
-      queryKey: ['proposalRoleCandidates', proposal.uuid, section.uuid],
+      queryKey: [PROPOSAL_ROLE_CANDIDATES_KEY, proposal.uuid, section.uuid],
       queryFn: () =>
         proposalProposalsRoleAssignmentCandidatesList({
           path: { uuid: proposal.uuid },

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
@@ -12,8 +12,15 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { proposalContributionsKey } from '@/proposals/proposal/contributions/queries';
+import {
+  MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY,
+  proposalRoleAssignmentsKey,
+  PROPOSAL_ROLE_CANDIDATES_KEY,
+} from '@/proposals/proposal-roles/queries';
 import { Proposal } from '@/proposals/types';
 import { formatPanelDomains } from '@/proposals/update/panels/utils';
+import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 
 interface ChangePanelDialogProps {
   resolve: {
@@ -32,6 +39,7 @@ interface ChangePanelDialogProps {
 export const ChangePanelDialog: FC<ChangePanelDialogProps> = ({
   resolve: { proposal, refetch },
 }) => {
+  const queryClient = useQueryClient();
   const { data: panels = [], isLoading } = useQuery({
     queryKey: ['CallPanels', proposal.call_uuid],
     queryFn: () =>
@@ -57,7 +65,21 @@ export const ChangePanelDialog: FC<ChangePanelDialogProps> = ({
       }),
     successMessage: translate('The panel has been changed.'),
     errorMessage: translate('Unable to change the panel.'),
-    refetch,
+    refetch: () => {
+      refetch?.();
+      // The panel decides who may hold the roles, the move may replace its
+      // chair and with it whose contributions are open, and the assignment
+      // step waits for them.
+      for (const queryKey of [
+        [PROPOSAL_ROLE_CANDIDATES_KEY, proposal.uuid],
+        proposalRoleAssignmentsKey(proposal.uuid),
+        [MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY],
+        proposalWorkflowStatesKey(proposal.uuid),
+        proposalContributionsKey(proposal.uuid),
+      ]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
   });
 
   return (

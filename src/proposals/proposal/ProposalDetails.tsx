@@ -182,8 +182,8 @@ export const ProposalDetails = ({
     () => activeStepsOf(workflowStates),
     [workflowStates],
   );
-  // Evaluator roles on the proposal (its rapporteurs, say). The whole
-  // applicant team never sees them; see evaluatorAccess.
+  // Evaluator roles on the proposal (its rapporteurs, say). The applicant
+  // team never sees them, unless staff; see evaluatorAccess.
   const onApplicantTeam = isOnProposalTeam(user, proposal);
   // To the applicant a step waiting for the results is under way too, done or
   // not: the page opens on the one that runs, which may wait on them.
