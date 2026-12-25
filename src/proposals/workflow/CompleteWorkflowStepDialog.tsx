@@ -6,7 +6,11 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
-import { UnsavedPrefillWarning } from 'waldur-proposals';
+import {
+  defaultTrack,
+  outcomeTakesTrack,
+  UnsavedPrefillWarning,
+} from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -24,6 +28,7 @@ import { useNotify } from '@/store/notify';
 import { useUser } from '@/workspace/hooks';
 
 import { outcomeLabel } from './constants';
+import { EvaluationTrackGroup } from './EvaluationTrackGroup';
 import { ProposalBudgetTable, useProposalBudget } from './ProposalBudgetPanel';
 import { proposalWorkflowStatesKey } from './queries';
 import { OUTCOME_ALLOWED_BELOW_THRESHOLD, ScoreGateAlert } from './ScoreGate';
@@ -31,6 +36,7 @@ import { OUTCOME_ALLOWED_BELOW_THRESHOLD, ScoreGateAlert } from './ScoreGate';
 interface CompleteStepFormValues {
   outcome?: OutcomeEnum;
   outcome_reason?: string;
+  evaluation_track?: string;
   confirm_shortfall?: boolean;
   confirm_waiting?: boolean;
   override_budget?: boolean;
@@ -125,6 +131,22 @@ export const CompleteWorkflowStepDialog: FC<
     budget.data?.entries.some((entry) => !entry.fits),
   );
 
+  // On the check that assigns evaluation tracks, the one the proposal takes;
+  // a proposal the check turns down takes none.
+  const tracks = step.evaluation_tracks ?? [];
+  const picksTrack = (outcome: string | undefined) =>
+    outcomeTakesTrack(tracks, outcome, step.on_negative === 'continue');
+  // Completed again after being reopened, the step keeps the proposal's track.
+  const initialValues = useMemo(
+    () => ({
+      evaluation_track:
+        step.evaluation_tracks?.find(
+          (track) => track.key === proposal.evaluation_track,
+        )?.key ?? defaultTrack(step.evaluation_tracks),
+    }),
+    [step.evaluation_tracks, proposal.evaluation_track],
+  );
+
   const { showErrorResponse, showSuccess } = useNotify();
   // A refused completion (too few reviews, a score below threshold, an award
   // item with no amount) says what to fix. Kept in the dialog, where the
@@ -139,6 +161,9 @@ export const CompleteWorkflowStepDialog: FC<
           step_uuid: step.uuid,
           outcome: values.outcome!,
           outcome_reason: values.outcome_reason,
+          ...(picksTrack(values.outcome)
+            ? { evaluation_track: values.evaluation_track }
+            : {}),
           ...(values.override_budget
             ? {
                 override_budget: true,
@@ -180,6 +205,7 @@ export const CompleteWorkflowStepDialog: FC<
 
   return (
     <Form<CompleteStepFormValues>
+      initialValues={initialValues}
       onSubmit={(values) => completeStep.mutate(values)}
     >
       {({ handleSubmit, values }) => (
@@ -279,6 +305,14 @@ export const CompleteWorkflowStepDialog: FC<
               validate={required}
               placeholder={translate('Select an outcome...')}
             />
+            {picksTrack(values.outcome) && (
+              <EvaluationTrackGroup
+                tracks={tracks}
+                description={translate(
+                  'Which of the later steps run depends on it. The applicant does not see it.',
+                )}
+              />
+            )}
             {step.override_needed &&
               values.outcome !== OUTCOME_ALLOWED_BELOW_THRESHOLD && (
                 <TextGroup

@@ -1,17 +1,12 @@
-import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
-import { proposalPublicCallsRetrieve } from 'waldur-js-client';
+import { EvaluationTrack, proposalPublicCallsRetrieve } from 'waldur-js-client';
 
 import { formatScienceFields } from 'waldur-proposals';
-import {
-  AccordionCard,
-  BaseButton,
-  PropertyItem,
-  PropertyList,
-} from 'waldur-ui';
+import { AccordionCard, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
+import { CompactEditButton } from '@/form/CompactEditButton';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { propVal } from '@/property/propertyFields';
@@ -33,12 +28,20 @@ const ChangePanelDialog = lazyComponent(() =>
   })),
 );
 
+const ChangeEvaluationTrackDialog = lazyComponent(() =>
+  import('./ChangeEvaluationTrackDialog').then((module) => ({
+    default: module.ChangeEvaluationTrackDialog,
+  })),
+);
+
 interface ProjectDetailsSummaryProps {
   proposal: Proposal;
   reviews?: ProposalReview[];
   onAddCommentClick?({ commentField, label }): void;
   /** The viewer may move the proposal to another panel of its call. */
   canChangePanel?: boolean;
+  /** The tracks the viewer may move the proposal between; none otherwise. */
+  changeableTracks?: EvaluationTrack[];
   refetch?(): void;
 }
 
@@ -49,6 +52,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
   reviews,
   onAddCommentClick,
   canChangePanel,
+  changeableTracks,
   refetch,
 }) => {
   const openState = useSectionOpenState();
@@ -155,14 +159,33 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
             )}
             actions={
               canChangePanel && (
-                <BaseButton
-                  variant="text-primary"
-                  size="sm"
-                  iconNode={<PencilSimpleIcon weight="bold" />}
+                <CompactEditButton
                   tooltip={translate('Change panel')}
                   onClick={() =>
                     openDialog(ChangePanelDialog, {
                       resolve: { proposal, refetch },
+                    })
+                  }
+                />
+              )
+            }
+          />
+        )}
+
+        {proposal.evaluation_track_name && (
+          <PropertyItem
+            label={translate('Evaluation track')}
+            value={proposal.evaluation_track_name}
+            tooltip={translate(
+              'Which steps evaluate the proposal, as chosen when it was checked. Not shown to the applicant team.',
+            )}
+            actions={
+              !!changeableTracks?.length && (
+                <CompactEditButton
+                  tooltip={translate('Change evaluation track')}
+                  onClick={() =>
+                    openDialog(ChangeEvaluationTrackDialog, {
+                      resolve: { proposal, tracks: changeableTracks, refetch },
                     })
                   }
                 />

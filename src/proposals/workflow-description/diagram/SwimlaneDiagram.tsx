@@ -17,7 +17,7 @@ import { StepFormPage } from '@/proposals/update/workflow-steps/stepForm';
 import { outcomeLabel } from '@/proposals/workflow/constants';
 
 import { OpenStep } from '../RoleMatrix';
-import { actorTitle, conditionText } from '../summary';
+import { actorTitle, runConditionText } from '../summary';
 
 import {
   columnLabels,
@@ -445,27 +445,15 @@ export const useDiagramLayout = (
   showDisabled?: boolean,
 ): DiagramLayout => {
   const actorLabels = useActorLabels(description);
-  const stepNames = useMemo(
-    () => new Map(description.steps.map((step) => [step.key, step.name])),
-    [description],
-  );
   return useMemo(
     () =>
       layoutDiagram(description, {
         showDisabled,
         actorLabel: (key) => actorLabels.get(key) ?? key,
         conditionLabel: (step: WorkflowDescriptionStep) =>
-          step.run_condition
-            ? conditionText({
-                stepName:
-                  stepNames.get(step.run_condition.step) ??
-                  step.run_condition.step,
-                outcomes: step.run_condition.outcomes,
-                scoreSpreadAbove: step.run_condition.score_spread_above,
-              })
-            : '',
+          runConditionText(step, description),
       }),
-    [description, showDisabled, actorLabels, stepNames],
+    [description, showDisabled, actorLabels],
   );
 };
 

@@ -1,5 +1,8 @@
 import { FC } from 'react';
 import { Form } from 'react-final-form';
+import { EvaluationTrack } from 'waldur-js-client';
+
+import { defaultTrack, outcomeTakesTrack } from 'waldur-proposals';
 
 import { required } from '@/core/validators';
 import { SelectGroup, SubmitButton } from '@/form';
@@ -8,13 +11,17 @@ import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { outcomeLabel } from '@/proposals/workflow/constants';
+import { EvaluationTrackGroup } from '@/proposals/workflow/EvaluationTrackGroup';
 
 interface DryRunOutcomeDialogProps {
   resolve: {
     title: string;
     submitLabel: string;
     outcomes: string[];
-    onSubmit(outcome: string): void;
+    /** The evaluation tracks the step gives proposals, if it does. */
+    tracks?: EvaluationTrack[];
+    continuesOnNegative?: boolean;
+    onSubmit(outcome: string, track?: string): void;
   };
 }
 
@@ -24,17 +31,30 @@ interface DryRunOutcomeDialogProps {
  * gets one more action.
  */
 export const DryRunOutcomeDialog: FC<DryRunOutcomeDialogProps> = ({
-  resolve: { title, submitLabel, outcomes, onSubmit },
+  resolve: {
+    title,
+    submitLabel,
+    outcomes,
+    tracks,
+    continuesOnNegative,
+    onSubmit,
+  },
 }) => {
   const { closeDialog } = useModal();
   return (
-    <Form<{ outcome?: string }>
+    <Form<{ outcome?: string; track?: string }>
+      initialValues={{ track: defaultTrack(tracks) }}
       onSubmit={(values) => {
-        onSubmit(values.outcome);
+        onSubmit(
+          values.outcome,
+          outcomeTakesTrack(tracks, values.outcome, continuesOnNegative)
+            ? values.track
+            : undefined,
+        );
         closeDialog();
       }}
     >
-      {({ handleSubmit }) => (
+      {({ handleSubmit, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={title}
@@ -57,6 +77,9 @@ export const DryRunOutcomeDialog: FC<DryRunOutcomeDialogProps> = ({
               validate={required}
               placeholder={translate('Select an outcome...')}
             />
+            {outcomeTakesTrack(tracks, values.outcome, continuesOnNegative) && (
+              <EvaluationTrackGroup name="track" tracks={tracks} />
+            )}
           </ModalDialog>
         </form>
       )}

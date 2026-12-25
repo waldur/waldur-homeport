@@ -4384,6 +4384,11 @@
       "action_type": "create"
     }
   },
+  "Add track": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Add user": {
     "context": {
       "feature_area": "dashboard"
@@ -14996,6 +15001,11 @@
       "feature_area": "project"
     }
   },
+  "Change evaluation track": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Change flavor": {
     "context": {
       "feature_area": "actions"
@@ -15206,6 +15216,13 @@
   "Change this round": {
     "context": {
       "feature_area": "schedule"
+    }
+  },
+  "Change track": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "create",
+      "action_type": "create"
     }
   },
   "Change vs the previous 30 days": {},
@@ -24457,6 +24474,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Default for each proposal": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "manage"
+    }
+  },
   "Default for offerings that do not set their own login shell. Leave empty to let each offering decide.": {
     "context": {
       "feature_area": "service-providers"
@@ -31261,6 +31284,17 @@
     }
   },
   "Evaluation steps with their notification rules and criteria.": {},
+  "Evaluation track": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "manage"
+    }
+  },
+  "Evaluation tracks": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Evaluation workflow": {
     "context": {
       "primary_ui_type": "title",
@@ -43390,7 +43424,7 @@
       "feature_area": "pubsub"
     }
   },
-  "Leave empty to run the step on every proposal. Otherwise it runs only when this earlier step, or one of its contributions, ends with one of the outcomes below; other proposals skip it.": {
+  "Leave empty to run the step on every proposal. Otherwise this earlier step decides, as set below, which proposals it runs on; other proposals skip it.": {
     "context": {
       "feature_area": "workflow-steps"
     }
@@ -49571,6 +49605,16 @@
     }
   },
   "Name of the retention policy used by metric definitions that set none.": {},
+  "Name of track {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "workflow-steps"
+    }
+  },
   "Name of {name}": {
     "context": {
       "variables": {
@@ -53234,6 +53278,11 @@
       "feature_area": "applicationForm"
     }
   },
+  "No score needed on this evaluation track": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "No security groups selected": {
     "context": {
       "feature_area": "deploy"
@@ -53523,6 +53572,11 @@
   "No traceback recorded for this order.": {
     "context": {
       "feature_area": "resource-pending"
+    }
+  },
+  "No tracks: every proposal is evaluated the same way.": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "No trailing slashes allowed": {
@@ -56946,6 +57000,11 @@
   },
   "On the invoice open when it is paid. Earlier invoices stay as they were issued.": {},
   "On the paid month’s own invoice. This changes the total of an invoice already issued, and possibly paid.": {},
+  "On the tracks": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "On this page": {
     "context": {
       "feature_area": "proposal"
@@ -62565,6 +62624,13 @@
       "feature_area": "common"
     }
   },
+  "Pick another track first.": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "create",
+      "action_type": "create"
+    }
+  },
   "Pick assessment": {
     "context": {
       "feature_area": "contributions"
@@ -62576,6 +62642,7 @@
     }
   },
   "Pick at least one outcome.": {},
+  "Pick at least one track.": {},
   "Pick from the affiliations configured for this organization.": {
     "context": {
       "feature_area": "manage"
@@ -66482,6 +66549,11 @@
       "feature_area": "chat"
     }
   },
+  "Proposals on another evaluation track skip the step.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Proposals on {panel}": {
     "context": {
       "variables": {
@@ -69054,6 +69126,11 @@
       "feature_area": "manage"
     }
   },
+  "Recorded on the proposal, for the call team only.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Recorded on the proposal, for the call team only. Reviews still being written are closed, and their reviewers are told.": {
     "context": {
       "feature_area": "workflow"
@@ -70708,6 +70785,16 @@
         }
       },
       "feature_area": "users"
+    }
+  },
+  "Remove {track}": {
+    "context": {
+      "variables": {
+        "track": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-steps"
     }
   },
   "Remove {value}": {
@@ -76995,6 +77082,7 @@
     }
   },
   "Say why the step is completed without it.": {},
+  "Say why the track changes.": {},
   "Say why you answer for the applicant.": {},
   "Says who the link is for.": {
     "context": {
@@ -83971,6 +84059,11 @@
       "feature_area": "diagram"
     }
   },
+  "Steps the new track leaves out are skipped, and reviews still being written on them are closed. Steps it adds start. Not possible once an evaluation that would be dropped has been submitted. The applicant is not told.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Steps without a duration are drawn as points and add no time: {steps}.": {
     "context": {
       "variables": {
@@ -88678,6 +88771,12 @@
       "feature_area": "system"
     }
   },
+  "The evaluation track has been changed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "create"
+    }
+  },
   "The evaluator has been assigned.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -92642,6 +92741,22 @@
   "The token works only on the entity you choose here, and only as long as you keep your role on it.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The track it assigns": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "workflow-steps"
+    }
+  },
+  "The track skips every step that scores the proposal, so the minimum score does not apply.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
+  "The track the proposals decided here take. The applicants do not see it.": {
+    "context": {
+      "feature_area": "manage"
     }
   },
   "The type of organization the user belongs to": {
@@ -97067,7 +97182,27 @@
       "feature_area": "organizations"
     }
   },
+  "Track": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "Track name (e.g., Standard)": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "Track usage without enforcing limits. No QoS modifications, just notifications. Useful for monitoring before implementing enforcement.": {},
+  "Track {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "workflow-steps"
+    }
+  },
   "Tracked using UTC timezone, displayed with your browser’s timezone.": {},
   "Tracks real-time consumption and final billing amounts for reconciliation.": {
     "context": {
@@ -98213,6 +98348,12 @@
     "context": {
       "primary_ui_type": "notification_message",
       "feature_area": "project-groups"
+    }
+  },
+  "Unable to change the evaluation track.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
     }
   },
   "Unable to change the metric.": {
@@ -110516,6 +110657,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Which of the later steps run depends on it. The applicant does not see it.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "Which price to use for invoice items: sell or buy": {
     "context": {
       "feature_area": "settings"
@@ -110540,6 +110686,11 @@
   },
   "Which services are you interested in using? (Please select from the available service types.)": {},
   "Which source plan and component each target plan and component takes over. The merge is refused while anything a moved row uses is left unmapped.": {},
+  "Which steps evaluate the proposal, as chosen when it was checked. Not shown to the applicant team.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Which target component each source component becomes. A component used by usage, quotas or invoice lines must be mapped.": {
     "context": {
       "feature_area": "offering-merges"
@@ -110745,6 +110896,11 @@
   "Whoever completes the step": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Whoever completes the step puts the proposal on one of these tracks. Later steps can run on some tracks only. The applicant does not see the track.": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Whoever holds the role “{role}” on each proposal, assigned there by the step “{steps}”. Nobody is invited at the call level.": {
@@ -127323,6 +127479,18 @@
       }
     }
   },
+  "{step} track = {tracks}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        },
+        "tracks": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{step} — {call}, {round}": {
     "context": {
       "variables": {
@@ -127750,6 +127918,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{track} is the default track": {
+    "context": {
+      "variables": {
+        "track": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-steps"
     }
   },
   "{tried}/1 outcome": {

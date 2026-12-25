@@ -39,6 +39,7 @@ const STEP_FIELD_LABELS = (): Record<string, string> => ({
   outcome_set: translate('Outcomes'),
   on_negative: translate('On a negative outcome'),
   assigns_roles: translate('Assigns roles'),
+  evaluation_tracks: translate('Evaluation tracks'),
   checklist: translate('Checklist'),
   min_score_threshold: translate('Minimum score'),
   passing_score_total: translate('Passing line: score'),

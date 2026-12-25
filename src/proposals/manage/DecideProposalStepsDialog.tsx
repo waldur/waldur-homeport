@@ -10,6 +10,7 @@ import {
   proposalProtectedCallsDecideWorkflowSteps,
 } from 'waldur-js-client';
 
+import { outcomeTakesTrack } from 'waldur-proposals';
 import { BaseButton } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -19,6 +20,7 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { outcomeLabel } from '@/proposals/workflow/constants';
+import { EvaluationTrackGroup } from '@/proposals/workflow/EvaluationTrackGroup';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { useNotify } from '@/store/notify';
 
@@ -34,7 +36,22 @@ interface DecideValues {
   step: string;
   outcome: OutcomeEnum;
   outcome_reason?: string;
+  evaluation_track?: string;
 }
+
+/** Whether the outcome puts the proposals on a track of the step. */
+const picksTrack = (
+  group: DecidableWorkflowStep | undefined,
+  outcome: string | undefined,
+) =>
+  outcomeTakesTrack(
+    group?.evaluation_tracks,
+    outcome,
+    group?.continues_on_negative,
+  );
+
+/** Nobody picks: each proposal takes the track suggested for it. */
+const OWN_TRACK = 'own-default';
 
 interface DecideProposalStepsDialogProps {
   resolve: {
@@ -120,6 +137,11 @@ export const DecideProposalStepsDialog: FC<DecideProposalStepsDialogProps> = ({
         call_step_uuid: group.call_step_uuid,
         outcome: values.outcome,
         outcome_reason: values.outcome_reason || '',
+        ...(picksTrack(group, values.outcome) &&
+        values.evaluation_track &&
+        values.evaluation_track !== OWN_TRACK
+          ? { evaluation_track: values.evaluation_track }
+          : {}),
         proposal_uuids: group.proposal_uuids,
         dry_run: dryRun,
       },
@@ -327,6 +349,19 @@ export const DecideProposalStepsDialog: FC<DecideProposalStepsDialogProps> = ({
                   label: outcomeLabel(outcome),
                 }))}
               />
+              {picksTrack(group, values.outcome) && (
+                <EvaluationTrackGroup
+                  key={`track-${values.step}`}
+                  tracks={group.evaluation_tracks}
+                  description={translate(
+                    'The track the proposals decided here take. The applicants do not see it.',
+                  )}
+                  ownOption={{
+                    value: OWN_TRACK,
+                    label: translate('Default for each proposal'),
+                  }}
+                />
+              )}
               <TextGroup
                 name="outcome_reason"
                 label={translate('Reason')}

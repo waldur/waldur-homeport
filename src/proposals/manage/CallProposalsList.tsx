@@ -6,12 +6,19 @@ import {
   proposalProposalsFacetsList,
 } from 'waldur-js-client';
 
+import {
+  callWorkflowStepsKey,
+  fetchCallWorkflowSteps,
+  trackOptions,
+} from 'waldur-proposals';
+
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
+import { SelectFilter } from '@/table';
 import { createFetcher } from '@/table/api';
 import {
   ProposalProposalsFilter,
@@ -53,7 +60,12 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
   const values = useFilterValues(`CallProposalsList-${call.uuid}`);
 
   const formFilters = useMemo(
-    () => selectProposalProposalsFilter(values),
+    () => ({
+      ...selectProposalProposalsFilter(values),
+      ...(values?.evaluation_track
+        ? { evaluation_track: values.evaluation_track.value }
+        : {}),
+    }),
     [values],
   );
 
@@ -86,6 +98,22 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
     retry: false,
     refetchOnWindowFocus: false,
   });
+
+  // The track column and filter are for calls with a step assigning tracks.
+  const { data: callSteps } = useQuery({
+    queryKey: callWorkflowStepsKey(call.uuid),
+    queryFn: () => fetchCallWorkflowSteps(call.uuid),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const tracks = useMemo(
+    () =>
+      trackOptions(
+        callSteps?.find((step) => step.evaluation_tracks?.length)
+          ?.evaluation_tracks,
+      ),
+    [callSteps],
+  );
 
   const hasComplianceChecklist = Boolean(call.compliance_checklist);
   const user = useUser();
@@ -210,6 +238,23 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
               },
             ]
           : []),
+        ...(tracks.length
+          ? [
+              {
+                title: translate('Evaluation track'),
+                render: ({ row }) => (
+                  <>{renderFieldOrDash(row.evaluation_track_name)}</>
+                ),
+                keys: ['evaluation_track', 'evaluation_track_name'],
+                id: 'evaluation_track',
+                filter: 'evaluation_track',
+                inlineFilter: (row) =>
+                  tracks.find(
+                    (track) => track.value === row.evaluation_track,
+                  ) ?? null,
+              },
+            ]
+          : []),
         // Round ID and Ending are properties of the round, identical on every
         // row inside one call, and between them they took the width that left
         // State clipped. They stay on the cross-call lists, where they vary.
@@ -275,7 +320,21 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
           />
         </ArchivedCallContext.Provider>
       )}
-      filters={<ProposalProposalsFilter callUuid={call.uuid} hideCall />}
+      filters={
+        <>
+          <ProposalProposalsFilter callUuid={call.uuid} hideCall />
+          {tracks.length ? (
+            <SelectFilter
+              title={translate('Evaluation track')}
+              name="evaluation_track"
+              placeholder={translate('Evaluation track')}
+              options={tracks}
+              getValueLabel={(value) => value?.label}
+              isClearable
+            />
+          ) : null}
+        </>
+      }
       formId={ProposalProposalsFilterFormId}
       enableExport
       fullExport={canExport ? fullExport : undefined}

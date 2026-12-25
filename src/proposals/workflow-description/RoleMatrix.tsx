@@ -39,7 +39,7 @@ import {
 } from './explain';
 import { daysBeforeLabel } from './mail/labels';
 import { roleMatrixExportFields, roleMatrixExportRows } from './matrixExport';
-import { actorTitle, applicantLabelText, conditionText } from './summary';
+import { actorTitle, applicantLabelText, runConditionText } from './summary';
 import { useValidationTableExport } from './validationExport';
 
 export type OpenStep = (stepKey: string, page: StepFormPage) => void;
@@ -130,7 +130,7 @@ const StepCell: FC<{
   step: WorkflowDescriptionStep;
   description: WorkflowDescription;
 }> = ({ step, description }) => {
-  const condition = step.run_condition;
+  const condition = runConditionText(step, description);
   const mates = description.steps.filter((s) => s.stage === step.stage);
   const applicantName = applicantLabelText(
     step.applicant.label_kind,
@@ -159,13 +159,7 @@ const StepCell: FC<{
       {condition && (
         <div className="text-quaternary text-sm">
           {translate('Only if {condition}', {
-            condition: conditionText({
-              stepName:
-                description.steps.find((s) => s.key === condition.step)?.name ??
-                condition.step,
-              outcomes: condition.outcomes,
-              scoreSpreadAbove: condition.score_spread_above,
-            }),
+            condition,
           })}
         </div>
       )}

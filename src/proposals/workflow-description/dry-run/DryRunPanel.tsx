@@ -700,12 +700,14 @@ const NextActions: FC<{
                   }),
                   submitLabel: translate('Complete step'),
                   outcomes: step.outcomes,
-                  onSubmit: (outcome: string) =>
+                  tracks: step.evaluation_tracks,
+                  continuesOnNegative: step.continues_on_negative,
+                  onSubmit: (outcome: string, track?: string) =>
                     press(
                       key('Complete step'),
                       step.round_step
                         ? { step: step.step, outcome, round_step: true }
-                        : { step: step.step, outcome },
+                        : { step: step.step, outcome, ...(track && { track }) },
                     ),
                 },
               })

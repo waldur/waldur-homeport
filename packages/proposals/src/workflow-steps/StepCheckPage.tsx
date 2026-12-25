@@ -21,6 +21,7 @@ import {
   stepName,
   transitionModeLabel,
 } from '../workflow/constants';
+import { trackNames } from '../workflow/evaluationTracks';
 import { countStatusLabels } from '../workflow/statusLabels';
 import { fromStepForm } from '../workflow-description/formAdapter';
 import { useCallWorkflowDescription } from '../workflow-description/queries';
@@ -63,6 +64,7 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   passing_score_total: translate('Passing line: score'),
   passing_score_per_criterion: translate('Passing line: each criterion'),
   criteria: translate('Criteria'),
+  evaluation_tracks: translate('Evaluation tracks'),
   blind_review: translate('Blind review'),
   has_discussion: translate('Discussion'),
   discussion_call_managers: translate('Call managers join the discussion'),
@@ -86,6 +88,7 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   run_condition_score_spread: translate(
     'Scores more than this many points apart',
   ),
+  run_condition_tracks: translate('On the tracks'),
   status_labels: translate('Status labels'),
   phase: translate('Runs'),
   round_scoped: translate('Runs once per round'),
@@ -193,7 +196,24 @@ export const StepCheckPage: FC<CheckPageProps> = ({
       case 'run_condition_kind':
         return values.run_condition_kind === 'score_spread'
           ? translate('How far apart its scores lie')
-          : translate('Its outcome');
+          : values.run_condition_kind === 'tracks'
+            ? translate('The track it assigns')
+            : translate('Its outcome');
+      case 'run_condition_tracks':
+        return (
+          trackNames(
+            values.run_condition_tracks,
+            (steps ?? []).find((s) => s.key === values.run_condition_step)
+              ?.evaluation_tracks,
+          ).join(', ') || NOT_SET()
+        );
+      case 'evaluation_tracks':
+        return (
+          values.evaluation_tracks
+            .map((track) => track?.name)
+            .filter(Boolean)
+            .join(', ') || NOT_SET()
+        );
       case 'run_condition_outcomes':
         return values.run_condition_outcomes.length
           ? values.run_condition_outcomes.map(outcomeLabel).join(', ')

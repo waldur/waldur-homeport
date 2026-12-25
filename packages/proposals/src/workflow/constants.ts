@@ -133,6 +133,9 @@ export const kindLabel = (
 /** Outcomes that end the workflow negatively, unless the step says cancel. */
 const NEGATIVE_OUTCOMES: string[] = ['ineligible', 'infeasible', 'declined'];
 
+export const isNegativeOutcome = (outcome: string | null | undefined) =>
+  NEGATIVE_OUTCOMES.includes(outcome ?? '');
+
 /** Whether an outcome set has an outcome that stops the proposal. */
 export const hasNegativeOutcome = (
   kind: StepKind | undefined,
