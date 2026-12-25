@@ -5203,6 +5203,7 @@
   },
   "After the award": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "proposal"
     }
   },
@@ -11570,6 +11571,7 @@
       "feature_area": "proposals"
     }
   },
+  "Awarded allocations": {},
   "Awarded as requested.": {},
   "Awarded duration": {
     "context": {
@@ -30001,6 +30003,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Ending": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Ending with": {
     "context": {
       "feature_area": "workflow-steps"
@@ -30043,6 +30050,7 @@
   },
   "Ends": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "diagram"
     }
   },
@@ -32717,6 +32725,7 @@
       }
     }
   },
+  "Extension requested": {},
   "Extension, {start} to {end}": {
     "context": {
       "variables": {
@@ -34406,6 +34415,7 @@
       "feature_area": "proposal"
     }
   },
+  "Final report open": {},
   "Final report overdue": {
     "context": {
       "feature_area": "generated"
@@ -35702,6 +35712,16 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "From {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "From {from} to {to}.": {
@@ -51007,6 +51027,11 @@
     }
   },
   "No award is waiting for your approval.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "No awarded allocations. An award appears here once its order is approved.": {
     "context": {
       "feature_area": "provider-calls"
     }
@@ -91571,6 +91596,11 @@
       "feature_area": "system"
     }
   },
+  "The resources you deliver for awarded proposals, when they start and end, and the extension assessments and final reports that come with them.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "The response has been submitted.": {
     "context": {
       "feature_area": "inputs"
@@ -109318,6 +109348,16 @@
       "feature_area": "workflow"
     }
   },
+  "Waits for the project to start on {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "Waits for {count} approvals": {
     "context": {
       "variables": {
@@ -111511,6 +111551,17 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reports"
+    }
+  },
+  "Within {days} days": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "days": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "Without Kubernetes versions configured, users will see a warning and cannot create clusters.": {
