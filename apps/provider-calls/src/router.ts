@@ -14,6 +14,7 @@ export type PageKey =
   | 'team'
   | 'proposals'
   | 'awards'
+  | 'allocations'
   | 'demand';
 
 const PAGE_KEYS: PageKey[] = [
@@ -23,6 +24,7 @@ const PAGE_KEYS: PageKey[] = [
   'team',
   'proposals',
   'awards',
+  'allocations',
   'demand',
 ];
 

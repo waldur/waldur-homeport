@@ -2,6 +2,7 @@ import { translate } from 'waldur-i18n-runtime';
 import {
   ProposalStates,
   RequestedOfferingStates,
+  ResourceState,
   StepContributionStatus,
 } from 'waldur-js-client';
 import { BadgeVariant } from 'waldur-ui';
@@ -15,6 +16,18 @@ export const requestStateBadge = (
     requested: { label: translate('Waiting for you'), variant: 'warning' },
     accepted: { label: translate('Accepted'), variant: 'success' },
     canceled: { label: translate('Declined'), variant: 'neutral' },
+  })[state] as { label: string; variant: BadgeVariant };
+
+export const resourceStateBadge = (
+  state: ResourceState,
+): { label: string; variant: BadgeVariant } =>
+  ({
+    Creating: { label: translate('Creating'), variant: 'blue' },
+    OK: { label: translate('OK'), variant: 'success' },
+    Erred: { label: translate('Erred'), variant: 'danger' },
+    Updating: { label: translate('Updating'), variant: 'blue' },
+    Terminating: { label: translate('Terminating'), variant: 'neutral' },
+    Terminated: { label: translate('Terminated'), variant: 'neutral' },
   })[state] as { label: string; variant: BadgeVariant };
 
 export const slotStatusBadge = (

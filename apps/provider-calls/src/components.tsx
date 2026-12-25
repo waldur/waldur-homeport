@@ -27,6 +27,7 @@ export const PAGE_TITLES: Record<PageKey, () => string> = {
   team: () => translate('Technical assessments'),
   proposals: () => translate('Proposals'),
   awards: () => translate('Awards to provision'),
+  allocations: () => translate('Awarded allocations'),
   demand: () => translate('Demand overview'),
 };
 

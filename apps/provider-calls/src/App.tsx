@@ -3,6 +3,7 @@ import {
   CheckSquareOffsetIcon,
   EnvelopeSimpleIcon,
   FileTextIcon,
+  HardDrivesIcon,
   PackageIcon,
   TrayIcon,
   UsersThreeIcon,
@@ -26,6 +27,7 @@ import {
   providerOfferingRequestsUrl,
   providerOrdersUrl,
 } from './links';
+import { AllocationsPage } from './pages/AllocationsPage';
 import { AwardsPage } from './pages/AwardsPage';
 import { DemandPage } from './pages/DemandPage';
 import { InboxPage } from './pages/InboxPage';
@@ -65,6 +67,7 @@ const PAGES: Record<
   team: TeamWorkPage,
   proposals: ProposalsPage,
   awards: AwardsPage,
+  allocations: AllocationsPage,
   demand: DemandPage,
 };
 
@@ -171,6 +174,10 @@ export const App = () => {
                 'awards',
                 <CheckSquareOffsetIcon size={20} weight="bold" />,
                 provider ? awardsWaiting.data?.length : undefined,
+              )}
+              {navItem(
+                'allocations',
+                <HardDrivesIcon size={20} weight="bold" />,
               )}
             </SidebarSection>
             {provider ? (

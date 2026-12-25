@@ -15,7 +15,13 @@ import { proposalHref } from './router';
 /** Shared by the Inbox and the full lists, so both read the same. */
 
 /** "in 3 days"; an overdue one is a red pill, as the Inbox's overdue count. */
-const Due = ({ at, overdue }: { at: string | null; overdue: boolean }) =>
+export const Due = ({
+  at,
+  overdue,
+}: {
+  at: string | null;
+  overdue: boolean;
+}) =>
   at ? (
     overdue ? (
       <Badge variant="danger" shape="pill">
@@ -32,7 +38,7 @@ const Due = ({ at, overdue }: { at: string | null; overdue: boolean }) =>
  * Marks work that comes after the award: an extension's assessment or the
  * closing's report. Evaluation work, the usual case, carries no mark.
  */
-const PhaseBadge = ({ phase }: { phase?: string | null }) => {
+export const PhaseBadge = ({ phase }: { phase?: string | null }) => {
   if (phase === 'extension') {
     return (
       <Badge variant="purple" shape="pill">

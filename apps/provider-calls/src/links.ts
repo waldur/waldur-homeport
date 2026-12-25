@@ -36,6 +36,13 @@ export const providerOfferingUrl = (
 export const providerOrdersUrl = (providerUuid: string) =>
   portalPageUrl(`/providers/${providerUuid}/orders/`);
 
+/** A resource as its provider manages it. */
+export const providerResourceUrl = (
+  providerUuid: string,
+  resourceUuid: string,
+) =>
+  portalPageUrl(`/providers/${providerUuid}/resource-details/${resourceUuid}`);
+
 export const publicCallUrl = (callUuid: string) =>
   portalPageUrl(`/calls/${callUuid}/`);
 
