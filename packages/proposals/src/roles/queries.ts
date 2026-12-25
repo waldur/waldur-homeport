@@ -56,6 +56,9 @@ export const useCallStepsNamingRoles = (callUuid: string, enabled = true) =>
 
 export const MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY = 'myProposalRoleAssignments';
 
+/** Who may hold a role on a proposal: followed by the two uuids. */
+export const PROPOSAL_ROLE_CANDIDATES_KEY = 'proposalRoleCandidates';
+
 const myProposalRoleAssignmentsKey = (proposalUuid: string, userUuid: string) =>
   [MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY, proposalUuid, userUuid] as const;
 

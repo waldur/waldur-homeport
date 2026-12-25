@@ -150,6 +150,23 @@ describe('evaluatorAccess', () => {
     });
   });
 
+  it('shows staff the evaluators of a proposal they are on the team of', () => {
+    const staffAuthor = { ...user('author-uuid'), is_staff: true };
+    const staffMember = {
+      ...user('member-uuid', [onProposal('PROPOSAL.MEMBER')]),
+      is_staff: true,
+    };
+    for (const viewer of [staffAuthor, staffMember]) {
+      for (const step of [undefined, assignmentStep, reportStep]) {
+        expect(access(viewer, step)).toEqual({
+          canManageEvaluators: true,
+          canViewEvaluators: true,
+          completesActiveStep: false,
+        });
+      }
+    }
+  });
+
   it('lets the completer of a running assignment step manage evaluators and complete it', () => {
     expect(access(panelMember, assignmentStep)).toEqual({
       canManageEvaluators: true,

@@ -48,13 +48,15 @@ export interface EvaluatorAccess {
 
 /**
  * What the viewer may do with a proposal's evaluator roles. Mirrors the
- * backend, which decides every request again: the whole applicant team --
- * its author and anyone holding a role on it -- never sees or picks its
+ * backend, which decides every request again: staff see and manage them on
+ * every proposal, their own included; anyone else on the applicant team --
+ * its author and whoever holds a role on it -- never sees or picks its
  * evaluators, whatever else they hold; those overseeing the call manage
  * them at any time, the completer of an assignment step while it runs; a
  * holder sees who else evaluates. Who completes a step is the backend's
  * answer (`is_completer`): a seat on the call or on the round, a contract or
- * a conflict of interest decide it as well as the viewer's roles.
+ * a conflict of interest decide it as well as the viewer's roles. Nobody on
+ * the applicant team, staff included, completes an evaluator's step.
  *
  * `heldRoles` are the viewer's assignments on the proposal that give access,
  * i.e. not waiting for their conflict-of-interest confirmation.
@@ -80,19 +82,20 @@ export const evaluatorAccess = ({
   const onApplicantTeam = isOnProposalTeam(user, proposal);
   const completes = !onApplicantTeam && !!activeStep?.is_completer;
   const canManageEvaluators =
-    !onApplicantTeam &&
-    (Boolean(
-      hasPermission(user, {
-        permission: PermissionEnum.UPDATE_CALL,
-        scopeId: proposal.call_uuid,
-        callOrganizerId: proposal.call_managing_organisation_uuid,
-      }),
-    ) ||
-      (activeStep?.kind === 'assignment' && completes));
+    !!user.is_staff ||
+    (!onApplicantTeam &&
+      (Boolean(
+        hasPermission(user, {
+          permission: PermissionEnum.UPDATE_CALL,
+          scopeId: proposal.call_uuid,
+          callOrganizerId: proposal.call_managing_organisation_uuid,
+        }),
+      ) ||
+        (activeStep?.kind === 'assignment' && completes)));
   return {
     canManageEvaluators,
     canViewEvaluators:
-      !onApplicantTeam && (canManageEvaluators || heldRoles.length > 0),
+      canManageEvaluators || (!onApplicantTeam && heldRoles.length > 0),
     completesActiveStep:
       completes && !COMPLETERS_WITHOUT_STEP_CARD.includes(activeStep.completer),
   };

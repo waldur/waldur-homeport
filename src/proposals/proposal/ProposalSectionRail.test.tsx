@@ -405,6 +405,21 @@ describe('ProposalDetails section rail', () => {
     expect(proposalProposalsStepChecklistRetrieve).not.toHaveBeenCalled();
   });
 
+  it('lists the evaluators for staff on a proposal they wrote', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+      data: [],
+    } as any);
+
+    renderAs({ uuid: 'applicant', is_staff: true, permissions: [] });
+
+    await waitFor(() =>
+      expect(railEntries()).toContainEqual(['Evaluators', '#step-evaluators']),
+    );
+    // The suggestions stay the evaluators': the backend refuses them to
+    // anyone on the applicant team.
+    expect(proposalProposalsSuggestedReviewersList).not.toHaveBeenCalled();
+  });
+
   it('lists a rapporteur their own work and suggestions, not every suggestion', async () => {
     myRoles = [{ role_uuid: RAPPORTEUR_ROLE, awaits_coi_confirmation: false }];
     vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
