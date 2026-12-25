@@ -6,6 +6,7 @@ import {
   AsyncSelectEditField,
   BooleanEditField,
   EditFieldProvider,
+  EmailEditField,
   NumberEditField,
   SelectEditField,
   TextEditField,
@@ -513,6 +514,15 @@ export const GeneralConfigurationSection: FC<
                       .join(', ')
                   : translate('Nobody')
               }
+            />
+            <EmailEditField
+              name="contact_email"
+              label={translate('Contact email of the call office')}
+              description={translate(
+                'Copied on the mail telling the applicant and the provider the conditions of an award.',
+              )}
+              disabled={props.isReadOnly}
+              renderValue={(value) => value || translate('Nobody')}
             />
             <BooleanEditField
               name="reviewer_identity_visible_to_submitters"

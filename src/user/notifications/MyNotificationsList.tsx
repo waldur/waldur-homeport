@@ -166,7 +166,7 @@ export const MyNotificationsList = () => {
           label={getStatusLabel(row.status)}
           tooltip={
             row.status === 'disabled'
-              ? translate('Switched off on this site.')
+              ? translate('Switched off on this site or by the call.')
               : undefined
           }
           tone="outline"

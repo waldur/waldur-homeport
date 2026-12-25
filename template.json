@@ -6161,7 +6161,6 @@
       "feature_area": "connected-apps"
     }
   },
-  "Allow anonymous users to see plans": {},
   "Allow anonymous users to see shared offerings in active, paused and archived states": {},
   "Allow automated reviewer matching: reviewer suggestions, affinity scores and generated assignments.": {},
   "Allow bookings to be scheduled at weekends": {
@@ -6589,7 +6588,11 @@
       "primary_ui_type": "label"
     }
   },
-  "Always": {},
+  "Always": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
   "Always allowed by the provider": {
     "context": {
       "feature_area": "common"
@@ -6622,12 +6625,6 @@
     }
   },
   "Always keep at least this many most recent revisions per user, however old they are. Must be above 0, otherwise pruning can erase a user's history entirely.": {},
-  "Always sent": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "workflow-description"
-    }
-  },
   "Ambiguous — {count} organizations share this name.": {
     "context": {
       "variables": {
@@ -7354,6 +7351,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "update"
+    }
+  },
+  "Applicant declined part of the award": {
+    "context": {
+      "feature_area": "workflow-description"
     }
   },
   "Applicant eligibility": {
@@ -12444,7 +12446,6 @@
       "feature_area": "mappings"
     }
   },
-  "Billing export check interval in hours for reconciliation": {},
   "Billing export not available yet for this period. Final billing data is typically available after the month ends.": {
     "context": {
       "feature_area": "mappings"
@@ -12523,7 +12524,6 @@
       "feature_area": "settings"
     }
   },
-  "Billing sync interval in hours": {},
   "Billing sync reads invoices through this export type; without one it does nothing.": {
     "context": {
       "feature_area": "setup"
@@ -18256,6 +18256,11 @@
       "feature_area": "contributions"
     }
   },
+  "Conditions of an award": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
   "Conditions on this question changed for: {questions}. Check when they are shown.": {
     "context": {
       "variables": {
@@ -18830,6 +18835,11 @@
     }
   },
   "Conflict of interest recorded: replace the holder": {},
+  "Conflict of interest reported": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
   "Conflict of interest waived": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -19338,7 +19348,6 @@
       "feature_area": "billing"
     }
   },
-  "Consumption sync interval in hours (default: hourly)": {},
   "Contact": {
     "context": {
       "primary_ui_type": "title",
@@ -19354,6 +19363,11 @@
   "Contact email": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Contact email of the call office": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Contact emails": {
@@ -19644,6 +19658,11 @@
     }
   },
   "Copied on mail to the applicant": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "Copied on the mail telling the applicant and the provider the conditions of an award.": {
     "context": {
       "feature_area": "configuration"
     }
@@ -24518,9 +24537,6 @@
       "feature_area": "options"
     }
   },
-  "Default number of co-authored papers to trigger a COI.": {},
-  "Default number of years after leaving institution before COI expires.": {},
-  "Default number of years to look back for co-authorship COI detection.": {},
   "Default offerings for new projects": {
     "context": {
       "feature_area": "project-templates"
@@ -32163,6 +32179,11 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Expert contract signed, work opened": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
   "Expert contracts": {
     "context": {
       "primary_ui_type": "title",
@@ -38051,7 +38072,6 @@
   "How long, in minutes, an address that reached PASSWORD_FAILURES_PER_ADDRESS_LIMIT is refused password sign-in, re-authentication with a password and the admin login.": {},
   "How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user's initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.": {},
   "How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.": {},
-  "How maintenance notifications are delivered.": {},
   "How many backend units make one measured unit, e.g. 60 when the backend counts CPU-minutes and the measured unit is CPU-hours. The site agent converts limits and usage with it.": {
     "context": {
       "feature_area": "update"
@@ -41615,7 +41635,6 @@
   "It is used for rendering callback URL in HomePort": {},
   "It is used in marketplace order details and invoices for currency formatting.": {},
   "It is used in marketplace order header and UI footer.": {},
-  "It is used in marketplace order header.": {},
   "It is used in organization creation dialog in order to limit country choices to predefined set.": {},
   "It is used to automatically assign floating IP to your virtual machine.": {
     "context": {
@@ -45328,7 +45347,7 @@
       "feature_area": "diagram"
     }
   },
-  "Mail sent whatever the rules say.": {},
+  "Mail sent without a rule. Switch off what this call should not send.": {},
   "Mail {template} to {who}. Click to see it.": {
     "context": {
       "variables": {
@@ -54770,7 +54789,7 @@
       "feature_area": "sent-emails"
     }
   },
-  "Not sent: this notification is switched off on this site.": {
+  "Not sent: this notification is switched off, on this call or on the whole site.": {
     "context": {
       "feature_area": "sent-emails"
     }
@@ -54915,8 +54934,6 @@
       "feature_area": "plans"
     }
   },
-  "Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.": {},
-  "Not used: scripts are copied into their container. Kept so that existing configuration stays valid.": {},
   "Not valid JSON.": {
     "context": {
       "feature_area": "integration"
@@ -55803,7 +55820,6 @@
       "feature_area": "oidc-discovery"
     }
   },
-  "OIDC authorization endpoint URL. Reserved for future OAuth 2.0 authorization code flow integration.": {},
   "OK": {
     "context": {
       "primary_ui_type": "label",
@@ -57713,6 +57729,7 @@
       "feature_area": "contributions"
     }
   },
+  "Only those who manage the call change this, until archived.": {},
   "Only those who may change the call change its forms.": {
     "context": {
       "feature_area": "workflow-description"
@@ -59854,6 +59871,12 @@
   "Other humanities": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Other mail": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "workflow-description"
     }
   },
   "Other medical sciences": {
@@ -68804,6 +68827,11 @@
   "Receives": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "Receives the conditions of an award on this offering, together with the applicant. Leave empty for the offering's managers.": {
+    "context": {
+      "feature_area": "offerings"
     }
   },
   "Recent": {
@@ -79554,6 +79582,16 @@
       "feature_area": "feedback"
     }
   },
+  "Send: {mail}": {
+    "context": {
+      "variables": {
+        "mail": {
+          "type": "email"
+        }
+      },
+      "feature_area": "mail"
+    }
+  },
   "Sender address": {
     "context": {
       "feature_area": "email"
@@ -85222,12 +85260,8 @@
       "feature_area": "sent-emails"
     }
   },
-  "Switched off on this portal": {
-    "context": {
-      "feature_area": "mail"
-    }
-  },
-  "Switched off on this site.": {
+  "Switched off for the whole portal, so it is not sent on any call.": {},
+  "Switched off on this site or by the call.": {
     "context": {
       "feature_area": "notifications"
     }
@@ -85238,6 +85272,11 @@
     }
   },
   "Switched off, the portal's wording is sent and this one kept.": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
+  "Switched off: not sent": {
     "context": {
       "feature_area": "mail"
     }
@@ -89445,6 +89484,12 @@
     }
   },
   "The mail cannot be previewed.": {},
+  "The mail of the call has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "mail"
+    }
+  },
   "The mail server accepted it. Mail returned later is not seen here.": {
     "context": {
       "feature_area": "sent-emails"
@@ -90000,6 +90045,11 @@
   },
   "The offering uses the service provider username policy and accounts have waited too long for their usernames. The site agent's default username backend generates none: set the usernames, or configure one that does, such as LDAP.": {},
   "The offering uses the service provider username policy, but the service provider may not create offering users. The site agent then generates no usernames and skips membership sync.": {},
+  "The offering's managers": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "The offerings are fixed once the draft exists. Delete the draft and start a new merge to pick others.": {
     "context": {
       "feature_area": "wizard"
@@ -100737,6 +100787,11 @@
       "feature_area": "evaluators"
     }
   },
+  "Unable to load which mail the call sends.": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
   "Unable to load who was given access to the project.": {
     "context": {
       "feature_area": "proposal"
@@ -102673,6 +102728,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer-suggestions"
+    }
+  },
+  "Unable to switch the mail.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "mail"
     }
   },
   "Unable to sync FreeIPA profile.": {

@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   CallNotificationMailType,
+  CallNotificationSetting,
   callWorkflowStepNotificationRulesList,
   CallWorkflowStepNotificationRule,
   NotificationPreview,
   proposalProtectedCallsNotificationMailTypesList,
   proposalProtectedCallsNotificationPreviewRetrieve,
+  proposalProtectedCallsNotificationSettingsList,
   proposalProtectedCallsRetrieve,
   rolesList,
 } from 'waldur-js-client';
@@ -31,6 +33,9 @@ const mailPreviewKey = (callUuid: string, target?: MailTarget) =>
 
 export const mailTypesKey = (callUuid: string) =>
   ['callMailTypes', callUuid] as const;
+
+export const mailSettingsKey = (callUuid: string) =>
+  ['callMailSettings', callUuid] as const;
 
 export const stepRulesKey = (callUuid: string, step?: string) =>
   ['callStepNotificationRules', callUuid, step] as const;
@@ -110,6 +115,19 @@ export const useMailTypes = (callUuid: string) =>
     queryKey: mailTypesKey(callUuid),
     queryFn: () =>
       proposalProtectedCallsNotificationMailTypesList({
+        path: { uuid: callUuid },
+      }).then((response) => response.data ?? []),
+    refetchOnWindowFocus: false,
+    retry: false,
+    meta: OWN_ERROR_STATE,
+  });
+
+/** Every mail the call may switch off, and whether it is sent. */
+export const useMailSettings = (callUuid: string) =>
+  useQuery<CallNotificationSetting[]>({
+    queryKey: mailSettingsKey(callUuid),
+    queryFn: () =>
+      proposalProtectedCallsNotificationSettingsList({
         path: { uuid: callUuid },
       }).then((response) => response.data ?? []),
     refetchOnWindowFocus: false,
