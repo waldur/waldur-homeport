@@ -385,7 +385,6 @@
   "Number of days to retain old catalog versions": "Number of days to retain old catalogue versions",
   "Number of extra days after project end date before resources are terminated. Overrides customer-level setting (organization default: {days} days).": "Number of extra days after project end date before resources are terminated. Overrides customer-level setting (organisation default: {days} days).",
   "OAuth/OIDC token claim name containing user roles for automatic staff/support assignment. If the claim contains 'staff', user gets is_staff=True. If it contains 'support', user gets is_support=True. Leave empty to disable role synchronization from identity provider.": "OAuth/OIDC token claim name containing user roles for automatic staff/support assignment. If the claim contains 'staff', user gets is_staff=True. If it contains 'support', user gets is_support=True. Leave empty to disable role synchronisation from identity provider.",
-  "OIDC authorization endpoint URL. Reserved for future OAuth 2.0 authorization code flow integration.": "OIDC authorisation endpoint URL. Reserved for future OAuth 2.0 authorisation code flow integration.",
   "ORCID OAuth Authorization URL. Use https://sandbox.orcid.org/oauth for testing.": "ORCID OAuth Authorisation URL. Use https://sandbox.orcid.org/oauth for testing.",
   "ORCID data synchronized successfully.": "ORCID data synchronised successfully.",
   "ORCID did not return an authorization code.": "ORCID did not return an authorisation code.",

@@ -62,7 +62,7 @@ export const deliveryStatus = (
       label: translate('Switched off'),
       variant: 'neutral' as const,
       hint: translate(
-        'Not sent: this notification is switched off on this site.',
+        'Not sent: this notification is switched off, on this call or on the whole site.',
       ),
     },
     opted_out: {

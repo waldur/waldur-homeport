@@ -116,7 +116,7 @@ const MailFields: FC<{
     {mail.enabled === false && (
       <PropertyItem
         label={translate('Sending')}
-        value={translate('Switched off on this portal')}
+        value={translate('Switched off: not sent')}
       />
     )}
   </>

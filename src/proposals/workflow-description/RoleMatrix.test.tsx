@@ -126,7 +126,7 @@ describe('NotificationMatrix', () => {
     expect(
       (await screen.findAllByText(/May tell the applicant too much/)).length,
     ).toBeGreaterThan(0);
-    await user.click(screen.getByRole('tab', { name: 'Always sent' }));
+    await user.click(screen.getByRole('tab', { name: 'Other mail' }));
     expect(
       await screen.findByText(/Proposal accepted or rejected/),
     ).toBeInTheDocument();

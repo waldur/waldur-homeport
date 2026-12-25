@@ -13,7 +13,12 @@ import { useUser } from '@/workspace/hooks';
 
 import { CALL_MAIL_STATE, mailPageParams, mailTitle } from './mailPage';
 import { MailView } from './MailView';
-import { MailTarget, useCallForMail, useMailPreview } from './queries';
+import {
+  MailTarget,
+  useCallForMail,
+  useMailPreview,
+  useMailTypes,
+} from './queries';
 
 export const previewErrorText = (error: unknown): string => {
   const body = getErrorBody(error);
@@ -31,7 +36,7 @@ export const previewErrorText = (error: unknown): string => {
 export const canEditMailOf = (user, call): boolean =>
   Boolean(call && call.state !== 'archived' && canUpdateCall(user, call));
 
-const useCanEditMail = (callUuid: string) => {
+export const useCanEditMail = (callUuid: string) => {
   const user = useUser();
   const { data: call } = useCallForMail(callUuid);
   return canEditMailOf(user, call);
@@ -53,6 +58,9 @@ export const MailDialog: FC<Props> = ({ resolve }) => {
   const router = useRouter();
   const canEdit = useCanEditMail(callUuid);
   const preview = useMailPreview(callUuid, target);
+  // A mail kept in the portal's wording is not among those a call words.
+  const { data: mailTypes } = useMailTypes(callUuid);
+  const isWorded = mailTypes?.some((type) => type.key === preview.data?.key);
 
   return (
     <ModalDialog
@@ -63,7 +71,7 @@ export const MailDialog: FC<Props> = ({ resolve }) => {
       footer={
         <>
           <CloseDialogButton label={translate('Close')} />
-          {canEdit && (
+          {canEdit && isWorded && (
             <BaseButton
               variant="primary"
               size="lg"

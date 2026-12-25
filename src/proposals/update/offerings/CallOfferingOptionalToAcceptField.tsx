@@ -4,8 +4,6 @@ import {
   RequestedOffering,
 } from 'waldur-js-client';
 
-import { PropertyList } from 'waldur-ui';
-
 import { BooleanEditField, EditFieldProvider } from '@/form/editFields';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -22,7 +20,8 @@ interface CallOfferingOptionalToAcceptFieldProps {
  * Whether an applicant may decline what is awarded on this offering while
  * accepting the rest of the award: support or training offered alongside the
  * resources, say. A declined item is not provisioned. The backend keeps the
- * offering optional once an applicant has declined an item on it.
+ * offering optional once an applicant has declined an item on it. A row: the
+ * caller holds the `PropertyList`.
  */
 export const CallOfferingOptionalToAcceptField: FC<
   CallOfferingOptionalToAcceptFieldProps
@@ -45,16 +44,14 @@ export const CallOfferingOptionalToAcceptField: FC<
       callback={mutateAsync}
       readOnlyReason={readOnlyReason}
     >
-      <PropertyList>
-        <BooleanEditField
-          name="optional_to_accept"
-          label={translate('Optional to accept')}
-          description={translate(
-            'The applicant may decline what is awarded on this offering while accepting the rest of the award. A declined item is not provisioned.',
-          )}
-          disabled={Boolean(readOnlyReason)}
-        />
-      </PropertyList>
+      <BooleanEditField
+        name="optional_to_accept"
+        label={translate('Optional to accept')}
+        description={translate(
+          'The applicant may decline what is awarded on this offering while accepting the rest of the award. A declined item is not provisioned.',
+        )}
+        disabled={Boolean(readOnlyReason)}
+      />
     </EditFieldProvider>
   );
 };

@@ -32,6 +32,11 @@ import { useRowsTable } from '@/table/useRowsTable';
 
 import { explainRef } from './explain';
 import { RECIPIENTS, recipientLabel, triggerLabel } from './mail/labels';
+import {
+  MailSwitches,
+  MailSwitchesError,
+  SwitchedOffMark,
+} from './mail/MailSwitches';
 import { MailTarget } from './mail/queries';
 import { useOpenMailDialog } from './mail/useOpenMailDialog';
 import {
@@ -83,6 +88,12 @@ const alwaysSentLabel = (event: string): string =>
     call_offering_terms_changed: translate(
       'What the call asks of the offering changed',
     ),
+    conflict_reported: translate('Conflict of interest reported'),
+    expert_assignments_activated: translate(
+      'Expert contract signed, work opened',
+    ),
+    award_conditions: translate('Conditions of an award'),
+    award_items_declined: translate('Applicant declined part of the award'),
     award_provision_failed: translate('Awarded item could not be provisioned'),
     call_manager_message: translate(
       "A call manager's own message to chosen proposals",
@@ -94,7 +105,9 @@ export const notificationTabIntro = (value: string): string =>
   ({
     rules: translate('Who is mailed on each event of each step.'),
     flags: translate('What looks wrong in the notification rules.'),
-    'always-sent': translate('Mail sent whatever the rules say.'),
+    'always-sent': translate(
+      'Mail sent without a rule. Switch off what this call should not send.',
+    ),
   })[value];
 
 /** That the call words the mail itself; ``forStep`` when the rule's step
@@ -277,23 +290,47 @@ const audienceText = (row: WorkflowDescriptionAlwaysSent) =>
 const AlwaysSentList: FC<{
   mails: WorkflowDescriptionAlwaysSent[];
   onOpen?(target: MailTarget): void;
-}> = ({ mails, onOpen }) => {
+  /** The call the mails are of; without one they are only described. */
+  callUuid?: string;
+}> = ({ mails, onOpen, callUuid }) => {
   const tableProps = useRowsTable('WorkflowAlwaysSentMail', mails, mails);
   const exportProps = useValidationTableExport();
   const columns: Column<WorkflowDescriptionAlwaysSent>[] = [
     {
       title: translate('Mail'),
       export: (row) =>
-        row.customised
-          ? `${alwaysSentLabel(row.event)} (${translate('Customized')})`
-          : alwaysSentLabel(row.event),
+        [
+          alwaysSentLabel(row.event),
+          row.customised && `(${translate('Customized')})`,
+          row.switched_off?.length > 0 && `(${translate('Switched off')})`,
+        ]
+          .filter(Boolean)
+          .join(' '),
       render: ({ row }) => (
         <span className="inline-flex items-center gap-1.5 text-primary">
           {alwaysSentLabel(row.event)}
           {row.customised && <CustomisedMark />}
+          {!callUuid && row.switched_off?.length > 0 && <SwitchedOffMark />}
         </span>
       ),
     },
+    ...(callUuid
+      ? [
+          {
+            id: 'sent',
+            title: translate('Sent'),
+            export: false as const,
+            render: ({ row }: { row: WorkflowDescriptionAlwaysSent }) => (
+              <MailSwitches
+                callUuid={callUuid}
+                row={row}
+                rowName={alwaysSentLabel(row.event)}
+                labelOf={mailTypeLabel}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       title: translate('Audience'),
       export: audienceText,
@@ -331,6 +368,7 @@ const AlwaysSentList: FC<{
   ];
   return (
     <section data-testid="always-sent-mail">
+      {callUuid && <MailSwitchesError callUuid={callUuid} />}
       <Table<WorkflowDescriptionAlwaysSent>
         {...tableProps}
         {...exportProps}
@@ -470,11 +508,12 @@ export const useNotificationTabs = ({
     },
     {
       value: 'always-sent',
-      title: translate('Always sent'),
+      title: translate('Other mail'),
       content: (
         <AlwaysSentList
           mails={description.notifications.always_sent}
           onOpen={onOpen}
+          callUuid={callUuid ?? params.call_uuid}
         />
       ),
     },
