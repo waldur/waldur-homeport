@@ -57,6 +57,7 @@ import {
   coiStateForOverseers,
   coiStateLabel,
   emptyPoolMessage,
+  isRoleUsed,
 } from '../../proposal-roles/constants';
 import {
   MY_PROPOSAL_ROLE_ASSIGNMENTS_KEY,
@@ -158,6 +159,12 @@ interface ProposalEvaluatorsSectionProps {
   /** Whether the viewer may assign, revoke and move the lead. */
   canManage: boolean;
   /**
+   * The roles a peer may manage: those their running assignment steps
+   * assign. Undefined while unknown, and for those overseeing the call, who
+   * manage every role.
+   */
+  managedRoles?: Set<string>;
+  /**
    * Whether the viewer may change any holder and move any lead, as those
    * overseeing the call do; a peer managing the roles in an assignment step
    * takes neither the lead nor anyone else's role.
@@ -230,7 +237,7 @@ interface EvaluatorsHeaderProps {
   proposal: Proposal;
   roles: CallProposalRole[];
   sections: RoleSection[];
-  canManage: boolean;
+  canManageRole(roleUuid: string): boolean;
   changesAnyHolder: boolean;
   refetch(): void;
 }
@@ -291,7 +298,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   proposal,
   roles,
   sections,
-  canManage,
+  canManageRole,
   changesAnyHolder,
   refetch,
 }) => {
@@ -301,7 +308,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   const counted = sections.filter((section) => section.role);
   const resolveFor = (section: RoleSection) => ({
     proposal,
-    roles,
+    roles: roles.filter((role) => canManageRole(role.uuid)),
     initialRole: section.uuid,
     leadRefusal: (roleUuid: string) =>
       moveLeadRefusal({
@@ -311,7 +318,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
       }),
     refetch,
   });
-  const assignable = canManage ? counted : [];
+  const assignable = counted.filter((section) => canManageRole(section.uuid));
   const unassignable = useUnassignableReasons(proposal, assignable);
   const roleIcons = evaluatorRoleIcons(roles);
   if (!counted.length) return null;
@@ -758,9 +765,12 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   proposal,
   roles,
   canManage,
+  managedRoles,
   changesAnyHolder,
   workflowStates = [],
 }) => {
+  const canManageRole = (uuid: string) =>
+    canManage && (!managedRoles || isRoleUsed(managedRoles, { uuid }));
   const openState = useSectionOpenState();
   const queryClient = useQueryClient();
   const { data, isLoading, isError, dataUpdatedAt } =
@@ -828,7 +838,7 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
           proposal={proposal}
           section={section}
           version={dataUpdatedAt}
-          canManage={canManage}
+          canManage={canManageRole(section.uuid)}
           changesAnyHolder={changesAnyHolder}
           refetch={refetch}
         />
@@ -869,7 +879,7 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
               proposal={proposal}
               roles={roles}
               sections={sections}
-              canManage={canManage}
+              canManageRole={canManageRole}
               changesAnyHolder={changesAnyHolder}
               refetch={refetch}
             />

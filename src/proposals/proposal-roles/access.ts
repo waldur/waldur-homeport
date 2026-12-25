@@ -23,21 +23,19 @@ type AccessProposal = Pick<
 
 type AccessStep = Pick<
   ProposalWorkflowStepInstance,
-  'kind' | 'completer' | 'completer_proposal_role_uuid'
-> &
-  Partial<
-    Pick<
-      ProposalWorkflowStepInstance,
-      'contributors_lead_only' | 'contributor_proposal_role_uuid'
-    >
-  >;
+  'kind' | 'completer' | 'is_completer'
+>;
 
-/** The call role behind each completer that is one. */
-const COMPLETER_CALL_ROLES: Record<string, string> = {
-  call_manager: 'CALL.MANAGER',
-  panel_member: 'CALL.PANEL_MEMBER',
-  reviewer: 'CALL.REVIEWER',
-};
+/**
+ * Completers the proposal page offers no step card for: the applicant's steps
+ * have their own actions, call managers act from the call's pages, and an
+ * offering's managers through their offering's assessment.
+ */
+const COMPLETERS_WITHOUT_STEP_CARD = [
+  'applicant',
+  'call_manager',
+  'offering_manager',
+];
 
 export interface EvaluatorAccess {
   /** Assign, revoke and move the lead of the proposal's evaluators. */
@@ -54,7 +52,9 @@ export interface EvaluatorAccess {
  * its author and anyone holding a role on it -- never sees or picks its
  * evaluators, whatever else they hold; those overseeing the call manage
  * them at any time, the completer of an assignment step while it runs; a
- * holder sees who else evaluates.
+ * holder sees who else evaluates. Who completes a step is the backend's
+ * answer (`is_completer`): a seat on the call or on the round, a contract or
+ * a conflict of interest decide it as well as the viewer's roles.
  *
  * `heldRoles` are the viewer's assignments on the proposal that give access,
  * i.e. not waiting for their conflict-of-interest confirmation.
@@ -68,8 +68,7 @@ export const evaluatorAccess = ({
   user: AccessUser | null | undefined;
   proposal: AccessProposal;
   activeStep: AccessStep | undefined;
-  heldRoles: (Pick<ProposalRoleAssignment, 'role_uuid'> &
-    Partial<Pick<ProposalRoleAssignment, 'is_lead'>>)[];
+  heldRoles: Pick<ProposalRoleAssignment, 'role_uuid'>[];
 }): EvaluatorAccess => {
   if (!user) {
     return {
@@ -79,31 +78,7 @@ export const evaluatorAccess = ({
     };
   }
   const onApplicantTeam = isOnProposalTeam(user, proposal);
-  const completerCallRole = COMPLETER_CALL_ROLES[activeStep?.completer ?? ''];
-  // The role itself, not staff standing in for it: staff manage the call
-  // from its own pages.
-  const holdsCompleterCallRole =
-    !!completerCallRole &&
-    Boolean(
-      user.permissions?.some(
-        (permission) =>
-          permission.role_name === completerCallRole &&
-          permission.scope_uuid === proposal.call_uuid,
-      ),
-    );
-  // On a step its role's lead alone contributes to, the lead alone
-  // completes it, as the backend decides.
-  const leadCompletes =
-    !!activeStep?.contributors_lead_only &&
-    activeStep.contributor_proposal_role_uuid ===
-      activeStep.completer_proposal_role_uuid;
-  const completesAsEvaluator =
-    activeStep?.completer === 'proposal_role' &&
-    heldRoles.some(
-      (a) =>
-        a.role_uuid === activeStep.completer_proposal_role_uuid &&
-        (!leadCompletes || !!a.is_lead),
-    );
+  const completes = !onApplicantTeam && !!activeStep?.is_completer;
   const canManageEvaluators =
     !onApplicantTeam &&
     (Boolean(
@@ -113,17 +88,13 @@ export const evaluatorAccess = ({
         callOrganizerId: proposal.call_managing_organisation_uuid,
       }),
     ) ||
-      (activeStep?.kind === 'assignment' && holdsCompleterCallRole));
+      (activeStep?.kind === 'assignment' && completes));
   return {
     canManageEvaluators,
     canViewEvaluators:
       !onApplicantTeam && (canManageEvaluators || heldRoles.length > 0),
-    // Call managers act on steps from the call's own pages.
     completesActiveStep:
-      !onApplicantTeam &&
-      activeStep?.completer !== 'applicant' &&
-      (completesAsEvaluator ||
-        (holdsCompleterCallRole && activeStep?.completer !== 'call_manager')),
+      completes && !COMPLETERS_WITHOUT_STEP_CARD.includes(activeStep.completer),
   };
 };
 

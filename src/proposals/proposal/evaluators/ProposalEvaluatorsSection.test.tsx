@@ -223,6 +223,30 @@ describe('ProposalEvaluatorsSection', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("lets a running step's completer manage only the roles it assigns", async () => {
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead, second]}
+        canManage
+        managedRoles={new Set(['second-role'.replace(/-/g, '')])}
+        changesAnyHolder={false}
+      />,
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Assign Second rapporteur' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Assign' })).toBeNull();
+    const leadSection = await section('lead-role');
+    await within(leadSection).findByText('Alice');
+    expect(within(leadSection).queryByTestId('row-actions')).toBeNull();
+    const secondSection = await section('second-role');
+    await within(secondSection).findByText('Bob');
+    expect(
+      within(secondSection).getByTestId('row-actions'),
+    ).toBeInTheDocument();
+  });
+
   it('tells the holder on their own row that it waits for their contract', async () => {
     vi.mocked(useUser).mockReturnValue({ uuid: 'alice-uuid' } as any);
     vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
