@@ -210,6 +210,29 @@ describe('ResourceRequestTemplates', () => {
     expect(screen.getByRole('button', { name: /save/i })).toBeDisabled();
   });
 
+  it('keeps one template of an offering limited to one request', async () => {
+    const { rerenderWithCall } = renderTemplates('multiple');
+    rerenderWithCall({
+      ...callWith('multiple'),
+      offerings: [{ uuid: 'offering-1', single_request_per_proposal: true }],
+    });
+    await screen.findByText('Basic tier');
+    const [first, second] = screen.getAllByRole('checkbox', {
+      name: 'Select row',
+    });
+
+    await userEvent.click(first);
+    expect(screen.getByRole('button', { name: /save/i })).toBeEnabled();
+    await userEvent.click(second);
+
+    expect(
+      screen.getByText(
+        'This call allows one request per proposal for: GH200. Keep one template for each.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save/i })).toBeDisabled();
+  });
+
   it('warns in multiple mode about a request not made from a template', async () => {
     mockSavedRequests([{ uuid: 'request-1', call_resource_template: null }]);
     renderTemplates('multiple');

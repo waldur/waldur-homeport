@@ -1585,6 +1585,11 @@
       "feature_area": "resource-pools"
     }
   },
+  "A proposal may request this offering once, and be awarded one item on it.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "A proposal must keep at least one proposal manager. Grant the role to someone else first.": {},
   "A proposal opens to you while you hold a role on it, with no conflict of interest standing.": {
     "context": {
@@ -42372,6 +42377,11 @@
       "feature_area": "options"
     }
   },
+  "Keep one template per offering": {
+    "context": {
+      "feature_area": "resource-requests-step"
+    }
+  },
   "Keep running": {
     "context": {
       "feature_area": "hpc"
@@ -57323,6 +57333,11 @@
   "One record per month, created when consumption for this license is synced from Arrow.": {
     "context": {
       "feature_area": "resources"
+    }
+  },
+  "One request per proposal": {
+    "context": {
+      "feature_area": "offerings"
     }
   },
   "One resource": {
@@ -81054,6 +81069,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Several templates of the same offering": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "resource-requests-step"
+    }
+  },
   "Severity": {
     "context": {
       "primary_ui_type": "title",
@@ -94007,6 +94028,26 @@
       "feature_area": "rounds"
     }
   },
+  "This call allows one request for {offering} per proposal. Edit or remove the existing one instead.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
+    }
+  },
+  "This call allows one request per proposal for: {offerings}. Keep one template for each.": {
+    "context": {
+      "variables": {
+        "offerings": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
+    }
+  },
   "This call allows one template per proposal. Choose the one to keep: saving removes the other requests.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -94899,6 +94940,11 @@
   "This offering includes the following components:": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "This offering is already requested.": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "This offering is not accepting applications right now.": {
@@ -125535,6 +125581,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{offering} (already requested)": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
     }
   },
   "{offering} / {component}": {

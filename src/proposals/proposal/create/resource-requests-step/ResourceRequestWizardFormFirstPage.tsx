@@ -104,7 +104,8 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
 
   // A second request on an offering the proposal already asks for is allowed
   // (another configuration, another period) and numbered at allocation, but
-  // is more often a slip: say so, do not block. Awards and templates are not
+  // is more often a slip: say so, do not block -- unless the call allows one
+  // request for it, which the backend holds to. Awards and templates are not
   // proposal requests and pass no proposal, which keeps the query off.
   const { data: existingRows } = useProposalResourceRows(
     props.data?.proposalUuid,
@@ -116,22 +117,48 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
   const repeatCount = offering?.uuid
     ? (requestedCounts.get(offering.uuid) ?? 0)
     : 0;
+  // Requests made before the limit stay as they are, and stay editable.
+  const savedOfferingUuid = existingRows?.find(
+    (row) => row.uuid === props.data?.editingRequestUuid,
+  )?.requested_offering?.uuid;
+  const isTaken = (option?: {
+    uuid?: string;
+    single_request_per_proposal?: boolean;
+  }) =>
+    Boolean(
+      option?.uuid &&
+      option.single_request_per_proposal &&
+      option.uuid !== savedOfferingUuid &&
+      requestedCounts.get(option.uuid),
+    );
+  const limitReached = isTaken(offering);
   const repeatNotice = !repeatCount
     ? null
-    : isEdit
+    : limitReached
       ? translate(
-          'Another request in this proposal already asks for {offering}.',
+          'This call allows one request for {offering} per proposal. Edit or remove the existing one instead.',
           { offering: offering.offering_name },
         )
-      : repeatCount === 1
+      : isEdit
         ? translate(
-            'You already requested {offering} in this proposal. Add it again only if you need a separate request.',
+            'Another request in this proposal already asks for {offering}.',
             { offering: offering.offering_name },
           )
-        : translate(
-            'You already requested {offering} in this proposal {count} times. Add it again only if you need a separate request.',
-            { offering: offering.offering_name, count: repeatCount },
-          );
+        : repeatCount === 1
+          ? translate(
+              'You already requested {offering} in this proposal. Add it again only if you need a separate request.',
+              { offering: offering.offering_name },
+            )
+          : translate(
+              'You already requested {offering} in this proposal {count} times. Add it again only if you need a separate request.',
+              { offering: offering.offering_name, count: repeatCount },
+            );
+
+  const validateOffering = (value: any) =>
+    required(value) ||
+    (isTaken(value)
+      ? translate('This offering is already requested.')
+      : undefined);
 
   return (
     <WizardForm {...props}>
@@ -168,7 +195,12 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
             )}
           </div>
         ) : (
-          <Field<any> name="offering" validate={required}>
+          <Field<any>
+            name="offering"
+            validate={validateOffering}
+            // Validates again once the proposal's requests are known.
+            key={String(limitReached)}
+          >
             {({ input, meta }) => (
               <FormField>
                 <FormLabel>{translate('Offering')}</FormLabel>
@@ -178,7 +210,14 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
                   options={pickerOptions}
                   isClearable={true}
                   getOptionValue={(option) => option.uuid}
-                  getOptionLabel={(option) => option.offering_name}
+                  getOptionLabel={(option) =>
+                    isTaken(option)
+                      ? translate('{offering} (already requested)', {
+                          offering: option.offering_name,
+                        })
+                      : option.offering_name
+                  }
+                  isOptionDisabled={isTaken}
                   placeholder={translate('Select offering...')}
                   isLoading={isLoading}
                   noUpdateOnBlur
@@ -212,7 +251,7 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
         )}
         {repeatNotice && pickerOptions.length > 0 && (
           <AlertItem
-            variant="warning"
+            variant={limitReached ? 'error' : 'warning'}
             type="floating"
             className="mt-4"
             title={translate('Already requested in this proposal')}
