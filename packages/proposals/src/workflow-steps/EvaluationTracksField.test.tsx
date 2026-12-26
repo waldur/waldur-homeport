@@ -37,6 +37,17 @@ describe('EvaluationTracksField', () => {
     ]);
   });
 
+  it('gives a track a priority', async () => {
+    const onSubmit = render([{ key: 'eu', name: 'EU', is_default: true }]);
+    const user = userEvent.setup();
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Priority of EU' }),
+      '1',
+    );
+    await user.click(screen.getByText('Save'));
+    expect(Number(onSubmit.mock.calls[0][0].tracks[0].priority)).toBe(1);
+  });
+
   it('keeps one default and the keys of saved tracks', async () => {
     const onSubmit = render([
       { key: 'a', name: 'A', is_default: true },

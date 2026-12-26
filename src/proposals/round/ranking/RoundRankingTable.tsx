@@ -118,6 +118,34 @@ const exportStepScores = (row: ProposalRanking) =>
     )
     .join('; ') || DASH_ESCAPE_CODE;
 
+/** Adds up to 100% with the rank's 10%: past it, the last column shrinks. */
+const getColumnWidths = (hasTracks: boolean, hasStepScores: boolean) => {
+  const [proposal, track, stepScores, finalScore, recommendation, notes] =
+    hasTracks
+      ? hasStepScores
+        ? [20, 12, 18, 12, 16, 12]
+        : [24, 14, 0, 14, 20, 18]
+      : hasStepScores
+        ? [22, 0, 22, 14, 18, 14]
+        : [28, 0, 0, 14, 26, 22];
+  return {
+    proposal: `${proposal}%`,
+    track: `${track}%`,
+    stepScores: `${stepScores}%`,
+    finalScore: `${finalScore}%`,
+    recommendation: `${recommendation}%`,
+    notes: `${notes}%`,
+  };
+};
+
+const describeTrack = (row: ProposalRanking) =>
+  row.evaluation_track_name && row.evaluation_track_priority
+    ? translate('{name} (priority {priority})', {
+        name: row.evaluation_track_name,
+        priority: row.evaluation_track_priority,
+      })
+    : row.evaluation_track_name;
+
 const RankingRowActions: FC<{
   row: ProposalRanking;
   round: RoundRankingTableProps['round'];
@@ -288,6 +316,12 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
     (row) => row.step_scores?.length,
   );
 
+  const hasTracks = (tableProps.rows ?? []).some(
+    (row) => row.evaluation_track_name,
+  );
+
+  const widths = getColumnWidths(hasTracks, hasStepScores);
+
   const lockedReason = translate(
     'The ranking was fixed when the round went to its decision.',
   );
@@ -349,7 +383,17 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               ) : null}
             </div>
           ),
-          width: hasStepScores ? '22%' : '28%',
+          width: widths.proposal,
+          ellipsis: false,
+        },
+        // Says why a proposal may come before a better ranked one. Exported
+        // whether or not the page on show has a track: another page may.
+        {
+          title: translate('Evaluation track'),
+          visible: hasTracks,
+          export: (row) => describeTrack(row) ?? DASH_ESCAPE_CODE,
+          render: ({ row }) => renderFieldOrDash(describeTrack(row)),
+          width: widths.track,
           ellipsis: false,
         },
         ...(hasStepScores
@@ -358,7 +402,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
                 title: translate('Evaluation score'),
                 export: exportStepScores,
                 render: StepScoresCell,
-                width: '22%',
+                width: widths.stepScores,
                 ellipsis: false,
               } satisfies Column<ProposalRanking>,
             ]
@@ -375,7 +419,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               onSave={(score) => update(row, { final_score: score })}
             />
           ),
-          width: '14%',
+          width: widths.finalScore,
           ellipsis: false,
         },
         {
@@ -389,7 +433,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               )
               .join('; ') || DASH_ESCAPE_CODE,
           render: RecommendationCell,
-          width: hasStepScores ? '18%' : '26%',
+          width: widths.recommendation,
           ellipsis: false,
         },
         {
@@ -400,7 +444,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               {renderFieldOrDash(row.notes)}
             </span>
           ),
-          width: hasStepScores ? '14%' : '22%',
+          width: widths.notes,
           ellipsis: false,
         },
       ]}

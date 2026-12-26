@@ -368,6 +368,9 @@ const normalizeTracks = (tracks: EvaluationTrack[] | undefined) => {
     name: track.name,
     is_default: index === chosen,
     ...(track.for_resubmissions ? { for_resubmissions: true } : {}),
+    ...(optionalCount(track.priority) === null
+      ? {}
+      : { priority: optionalCount(track.priority)! }),
   }));
 };
 
