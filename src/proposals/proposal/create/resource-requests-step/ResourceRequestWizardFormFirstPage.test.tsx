@@ -134,6 +134,61 @@ describe('ResourceRequestWizardFormFirstPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('blocks a second request for an offering limited to one', async () => {
+    const limited = { ...premium, single_request_per_proposal: true };
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: { offerings: [limited, slurm] },
+    } as any);
+    resourceRows.current = [request('r1', limited), request('r2', slurm)];
+    const values = renderPage({
+      initialValues: { offering: slurm },
+      data: { call: { uuid: 'call-1' }, proposalUuid: 'p1' },
+    });
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('combobox', { name: 'Offering' }));
+    await user.click(
+      await screen.findByText('HPC Premium Allocation (already requested)'),
+    );
+
+    expect(values().offering.uuid).toBe(slurm.uuid);
+  });
+
+  it('says how to change the existing request of a limited offering', async () => {
+    const limited = { ...premium, single_request_per_proposal: true };
+    resourceRows.current = [request('r1', limited)];
+    renderPage({
+      initialValues: { offering: limited },
+      data: { call: { uuid: 'call-1' }, proposalUuid: 'p1' },
+    });
+
+    expect(
+      await screen.findByText(
+        'This call allows one request for HPC Premium Allocation per proposal. Edit or remove the existing one instead.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('lets a request made before the limit be edited', async () => {
+    const limited = { ...premium, single_request_per_proposal: true };
+    resourceRows.current = [request('r1', limited), request('r2', limited)];
+    renderPage({
+      initialValues: { offering: limited },
+      data: {
+        call: { uuid: 'call-1' },
+        proposalUuid: 'p1',
+        editingRequestUuid: 'r1',
+      },
+    });
+
+    expect(
+      await screen.findByText(
+        'Another request in this proposal already asks for HPC Premium Allocation.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/allows one request/)).not.toBeInTheDocument();
+  });
+
   it('speaks in the singular for one earlier request', async () => {
     resourceRows.current = [request('r1', premium)];
     renderPage({

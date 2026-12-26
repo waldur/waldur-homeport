@@ -349,6 +349,26 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
     [single, currentChoice, selectedRows],
   );
 
+  // Offerings the call allows one request for, chosen through several
+  // templates: the backend would refuse all but the first.
+  const repeatedOfferings = useMemo(() => {
+    const limited = new Set(
+      (call.offerings ?? [])
+        .filter((offering) => offering.single_request_per_proposal)
+        .map((offering) => offering.uuid),
+    );
+    const seen = new Set<string>();
+    const repeated = new Set<string>();
+    for (const template of chosenTemplates) {
+      const key = template.requested_offering_uuid;
+      if (limited.has(key) && seen.has(key)) {
+        repeated.add(template.requested_offering_name);
+      }
+      seen.add(key);
+    }
+    return [...repeated].sort();
+  }, [call.offerings, chosenTemplates]);
+
   // Templates the saved requests were made from.
   const savedTemplates = useMemo(
     () =>
@@ -537,11 +557,17 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
           iconNode={<CheckCircleIcon weight="bold" />}
           // A single-template call needs one chosen: saving none would only
           // remove the request the proposal cannot be submitted without.
-          disabled={(!newCount && !removedCount) || (single && !currentChoice)}
+          disabled={
+            (!newCount && !removedCount) ||
+            (single && !currentChoice) ||
+            repeatedOfferings.length > 0
+          }
           disabledReason={
             single && !currentChoice
               ? translate('Choose a template first')
-              : translate('No changes to save')
+              : repeatedOfferings.length > 0
+                ? translate('Keep one template per offering')
+                : translate('No changes to save')
           }
           pending={isPending}
           className="min-w-dialog-action"
@@ -574,30 +600,40 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   const severalRequests = single && (data?.length ?? 0) > 1;
   // Saving keeps the chosen templates and removes every other request, which
   // should not happen unannounced.
-  const warning = severalRequests
+  const warning = repeatedOfferings.length
     ? {
-        title: translate('This proposal holds several resource requests'),
+        title: translate('Several templates of the same offering'),
         body: translate(
-          'This call allows one template per proposal. Choose the one to keep: saving removes the other requests.',
+          'This call allows one request per proposal for: {offerings}. Keep one template for each.',
+          { offerings: repeatedOfferings.join(', ') },
         ),
       }
-    : requestWithoutTemplate && single
+    : severalRequests
       ? {
-          title: translate(
-            "This proposal's resource request is not from a template",
-          ),
+          title: translate('This proposal holds several resource requests'),
           body: translate(
-            'This call allows one template per proposal. Choosing a template and saving replaces that request.',
+            'This call allows one template per proposal. Choose the one to keep: saving removes the other requests.',
           ),
         }
-      : requestWithoutTemplate
+      : requestWithoutTemplate && single
         ? {
-            title: translate('Some resource requests are not from a template'),
+            title: translate(
+              "This proposal's resource request is not from a template",
+            ),
             body: translate(
-              'This call only accepts its resource templates. Tick the templates you need and save: the other requests are removed.',
+              'This call allows one template per proposal. Choosing a template and saving replaces that request.',
             ),
           }
-        : null;
+        : requestWithoutTemplate
+          ? {
+              title: translate(
+                'Some resource requests are not from a template',
+              ),
+              body: translate(
+                'This call only accepts its resource templates. Tick the templates you need and save: the other requests are removed.',
+              ),
+            }
+          : null;
   // One shape whether or not the warning shows: a table that remounts clears
   // its selection, and Save would then remove every ticked request.
   const content = (

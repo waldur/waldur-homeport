@@ -12,6 +12,7 @@ import { CallOfferingContactField } from './CallOfferingContactField';
 import { CallOfferingOptionalToAcceptField } from './CallOfferingOptionalToAcceptField';
 import { CallOfferingRequestChecklistField } from './CallOfferingRequestChecklistField';
 import { CallOfferingRoundsField } from './CallOfferingRoundsField';
+import { CallOfferingSingleRequestField } from './CallOfferingSingleRequestField';
 
 interface CallOfferingExpandableRowProps {
   row: RequestedOffering;
@@ -39,6 +40,12 @@ export const CallOfferingExpandableRow: FunctionComponent<
         readOnlyReason={readOnlyReason}
       />
       <CallOfferingContactField
+        offering={row}
+        call={call}
+        refetch={refetch}
+        readOnlyReason={readOnlyReason}
+      />
+      <CallOfferingSingleRequestField
         offering={row}
         call={call}
         refetch={refetch}
