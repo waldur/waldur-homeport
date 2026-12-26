@@ -185,4 +185,26 @@ describe('getGracePeriodPauseReason', () => {
       (await screen.findAllByText(/is in its grace period, which ends on/))[0],
     ).toBeInTheDocument();
   });
+
+  it('names an organization usage policy that holds the pause', async () => {
+    renderFlags({
+      state: 'OK',
+      paused: true,
+      offering_plugin_options: { supports_pausing: true },
+      attributes: {
+        _policy_attribution: {
+          paused: {
+            policy_class: 'CustomerComponentUsagePolicy',
+            action: 'request_pausing',
+          },
+        },
+      },
+    });
+
+    await userEvent.hover(screen.getByText('Paused'));
+
+    expect(
+      (await screen.findAllByText('Organization usage policy'))[0],
+    ).toBeInTheDocument();
+  });
 });
