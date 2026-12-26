@@ -821,16 +821,16 @@ describe('evaluation tracks', () => {
     ...EMPTY_STEP_VALUES,
     name: 'Administrative check',
     evaluation_tracks: [
-      { key: 'standard', name: ' Standard ' },
+      { key: 'standard', name: ' Standard ', priority: '' as any },
       { name: '' },
-      { name: 'EU funding priority', is_default: true },
+      { name: 'EU funding priority', is_default: true, priority: '1' as any },
     ],
   };
 
   it('are sent with their keys, without the unnamed, one of them the default', () => {
     expect(buildStepBody(values, check).evaluation_tracks).toEqual([
       { key: 'standard', name: 'Standard', is_default: false },
-      { name: 'EU funding priority', is_default: true },
+      { name: 'EU funding priority', is_default: true, priority: 1 },
     ]);
     const [first] = buildStepBody(
       { ...values, evaluation_tracks: [{ name: 'Only' }] },

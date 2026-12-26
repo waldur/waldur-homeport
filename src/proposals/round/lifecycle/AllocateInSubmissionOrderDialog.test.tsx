@@ -21,6 +21,7 @@ const planRow = (name: string, planned: string, reason = '') => ({
   proposal_name: name,
   proposal_slug: '',
   submitted_at: '2026-10-01T10:00:00Z',
+  evaluation_track_name: name === 'Early' ? 'EU funding' : null,
   score: null,
   threshold: null,
   award: [{ offering_name: 'HPC', component_type: 'cpu', amount: 60 }],
@@ -106,6 +107,7 @@ describe('AllocateInSubmissionOrderDialog', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
 
     expect(await screen.findByText('Early')).toBeInTheDocument();
+    expect(screen.getByText('EU funding')).toBeInTheDocument();
     expect(
       screen.getByText('The resources of this cut-off are depleted.'),
     ).toBeInTheDocument();

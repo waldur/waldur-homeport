@@ -56,7 +56,7 @@ const useRowsTable = <T,>(table: string, rows: T[]) => {
   return useTable({ table, fetchData });
 };
 
-const planColumns: Column<AllocationPlanRow>[] = [
+const getPlanColumns = (hasTracks: boolean): Column<AllocationPlanRow>[] => [
   { title: '#', render: ({ row }) => row.order },
   {
     title: translate('Proposal'),
@@ -66,6 +66,15 @@ const planColumns: Column<AllocationPlanRow>[] = [
       </span>
     ),
   },
+  // Says why a proposal may come before one submitted earlier.
+  ...(hasTracks
+    ? [
+        {
+          title: translate('Evaluation track'),
+          render: ({ row }) => renderFieldOrDash(row.evaluation_track_name),
+        },
+      ]
+    : []),
   {
     title: translate('Submitted'),
     render: ({ row }) =>
@@ -129,6 +138,10 @@ const PlanTables: FC<{
   plan: AllocateInSubmissionOrderResponse;
 }> = ({ roundUuid, plan }) => {
   const planTable = useRowsTable(`AllocationPlan-${roundUuid}`, plan.plan);
+  const planColumns = useMemo(
+    () => getPlanColumns(plan.plan.some((row) => row.evaluation_track_name)),
+    [plan.plan],
+  );
   const budgetTable = useRowsTable(
     `AllocationPlanBudgets-${roundUuid}`,
     plan.budgets,
@@ -164,7 +177,7 @@ const PlanTables: FC<{
           className="mt-4"
           title={translate('No budget defined for this round')}
           body={translate(
-            'Every proposal that passes its gates is approved, in submission order.',
+            'Every proposal that passes its gates is approved, in the order above.',
           )}
           data-testid="no-budget"
         />
@@ -351,7 +364,7 @@ export const AllocateInSubmissionOrderDialog: FC<
               name: round.name,
             })}
             subtitle={translate(
-              'Proposals at the allocation decision are approved in the order they were submitted while their award fits what remains of the budgets. Those below the quality threshold are declined.',
+              'Proposals at the allocation decision are approved in the order they were submitted, those of a priority evaluation track first, while their award fits what remains of the budgets. Those below the quality threshold are declined.',
             )}
             footer={
               <>

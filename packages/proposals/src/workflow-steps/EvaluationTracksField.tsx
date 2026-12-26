@@ -2,7 +2,7 @@ import { PlusCircleIcon, TrashIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
-import { StringField } from 'waldur-form';
+import { NumberField, StringField } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { EvaluationTrack } from 'waldur-js-client';
 import { BaseButton, Checkbox, Radio } from 'waldur-ui';
@@ -10,7 +10,8 @@ import { BaseButton, Checkbox, Radio } from 'waldur-ui';
 /**
  * The evaluation tracks a decision step gives proposals: a name each, and
  * the one a proposal takes when nobody picks, and maybe one that a confirmed
- * resubmission takes instead. A track keeps the key it was
+ * resubmission takes instead. Proposals of a track with a priority are ranked
+ * and allocated before the others, 1 first. A track keeps the key it was
  * saved with, so renaming it leaves the conditions of later steps alone.
  */
 export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
@@ -45,6 +46,7 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
               <span className="w-28 text-center">
                 {translate('Resubmissions')}
               </span>
+              <span className="w-24 text-center">{translate('Priority')}</span>
               {/* Under the remove button. */}
               <span className="w-8" />
             </div>
@@ -93,6 +95,23 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
                     )}
                   />
                 </span>
+                <div className="w-24">
+                  <Field
+                    name={`${fieldName}.priority`}
+                    render={({ input, meta }) => (
+                      <NumberField
+                        input={input}
+                        meta={meta}
+                        min={1}
+                        step={1}
+                        placeholder={translate('None')}
+                        aria-label={translate('Priority of {track}', {
+                          track: label,
+                        })}
+                      />
+                    )}
+                  />
+                </div>
                 <BaseButton
                   type="button"
                   tooltip={translate('Remove')}
@@ -105,6 +124,13 @@ export const EvaluationTracksField: FC<{ name: string }> = ({ name }) => (
               </div>
             );
           })}
+          {tracks.length > 0 && (
+            <div className="text-quaternary small">
+              {translate(
+                "Proposals of a track with a priority come first in the round's ranking and in the allocation in submission order: 1 before 2, and those without one last.",
+              )}
+            </div>
+          )}
           <div>
             <BaseButton
               type="button"
