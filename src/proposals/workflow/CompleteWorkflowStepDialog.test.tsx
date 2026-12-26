@@ -189,6 +189,54 @@ describe('CompleteWorkflowStepDialog', () => {
     });
   });
 
+  describe('on a step nothing has been submitted to', () => {
+    const renderEmpty = (step = {}) =>
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1' } as any,
+            step: {
+              uuid: 'step-1',
+              kind: 'assessment',
+              allowed_outcomes: ['done', 'declined'],
+              step_name: 'Consensus report',
+              nothing_submitted: true,
+              ...step,
+            } as any,
+          }}
+        />,
+      );
+
+    it('says so on opening and offers only declining', async () => {
+      renderEmpty();
+      expect(screen.getByTestId('nothing-submitted')).toHaveTextContent(
+        'it can only be declined',
+      );
+      await userEvent.setup().click(screen.getByRole('combobox'));
+      expect(
+        await screen.findByRole('option', { name: 'Done' }),
+      ).toHaveAttribute('aria-disabled', 'true');
+      expect(
+        screen.getByRole('option', { name: 'Declined' }),
+      ).not.toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('does not offer declining where the step has no such outcome', () => {
+      renderEmpty({ allowed_outcomes: ['done'] });
+      expect(screen.getByTestId('nothing-submitted')).not.toHaveTextContent(
+        'declined',
+      );
+    });
+
+    it('gives the reason nobody can submit, without a way around it', () => {
+      const reason = "Nobody holds the role 'Lead expert': assign a holder.";
+      renderEmpty({ waiting_for: reason });
+      expect(screen.getByText(reason)).toBeInTheDocument();
+      expect(screen.queryByTestId('nothing-submitted')).toBeNull();
+      expect(screen.queryByText('Complete it without that work')).toBeNull();
+    });
+  });
+
   describe('with answers filled in from an earlier step', () => {
     const prefilled = (extra: object = {}) => ({
       uuid: 'score',

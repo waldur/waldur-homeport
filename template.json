@@ -55249,6 +55249,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Nothing has been submitted yet": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "Nothing has changed.": {
     "context": {
       "feature_area": "actions"
@@ -92526,6 +92531,16 @@
   },
   "The step must be at least 0.01.": {},
   "The step must divide the range from the lowest to the highest score.": {},
+  "The step needs submitted work to be completed.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
+  "The step needs submitted work to be completed. Until then it can only be declined.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "The step now words this mail itself.": {
     "context": {
       "primary_ui_type": "success_message",

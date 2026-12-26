@@ -107,17 +107,20 @@ export const CompleteWorkflowStepDialog: FC<
     step.completer === 'applicant' &&
     !isOnProposalTeam(user, proposal);
 
-  // Below the score threshold the backend refuses every outcome but
-  // declining; the options say so before the manager picks one.
-  const belowThreshold = step.score_gate ? !step.score_gate.passes : false;
+  // Below the score threshold, or with nothing submitted to a step that needs
+  // it, the backend refuses every outcome but declining; the options say so
+  // before the manager picks one.
+  const onlyDeclines =
+    Boolean(step.nothing_submitted) ||
+    (step.score_gate ? !step.score_gate.passes : false);
   const options = useMemo(
     () =>
       (step.allowed_outcomes ?? []).map((o) => ({
         label: outcomeLabel(o),
         value: o,
-        isDisabled: belowThreshold && o !== OUTCOME_ALLOWED_BELOW_THRESHOLD,
+        isDisabled: onlyDeclines && o !== OUTCOME_ALLOWED_BELOW_THRESHOLD,
       })),
-    [step.allowed_outcomes, belowThreshold],
+    [step.allowed_outcomes, onlyDeclines],
   );
 
   // Where the award stands against the call's budgets; the call team's to
@@ -244,6 +247,29 @@ export const CompleteWorkflowStepDialog: FC<
                 data-testid="gate-override"
               />
             )}
+            {step.nothing_submitted &&
+              !step.waiting_for &&
+              !step.awaiting_lead &&
+              !refusal && (
+                <AlertItem
+                  variant="warning"
+                  type="floating"
+                  className="mb-4"
+                  title={translate('Nothing has been submitted yet')}
+                  body={
+                    step.allowed_outcomes?.includes(
+                      OUTCOME_ALLOWED_BELOW_THRESHOLD,
+                    )
+                      ? translate(
+                          'The step needs submitted work to be completed. Until then it can only be declined.',
+                        )
+                      : translate(
+                          'The step needs submitted work to be completed.',
+                        )
+                  }
+                  data-testid="nothing-submitted"
+                />
+              )}
             {step.waiting_for &&
               !step.override_needed &&
               !step.awaiting_lead &&
@@ -320,6 +346,7 @@ export const CompleteWorkflowStepDialog: FC<
               )}
             {step.waiting_for &&
               !step.override_needed &&
+              !step.nothing_submitted &&
               !step.per_requested_offering &&
               !refusal && (
                 // The step's own work is not in -- nobody holds the role that
