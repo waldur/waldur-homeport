@@ -104,6 +104,7 @@ const otherMailLabel = (trigger: string): string | undefined =>
     review_closed: translate('Step completed without the review'),
     role_assigned: translate('Evaluator role assigned'),
     role_revoked: translate('Evaluator role removed'),
+    manager_changed: translate('Proposal handed over'),
   })[trigger];
 
 /** What a mail about a step or an evaluator can be sent on. */
@@ -120,6 +121,7 @@ export const MAIL_TRIGGERS = [
   'review_closed',
   'role_assigned',
   'role_revoked',
+  'manager_changed',
 ] as const;
 
 /** What a sent mail was about: the state it announced for a proposal's own

@@ -9,6 +9,7 @@ import {
   isExistingRoleBlocking,
   shouldHoldForWarnings,
 } from '@/permissions/existingRoles';
+import { ManagerHandOverHint } from '@/proposals/team/ManagerHandOverHint';
 import { useNotify } from '@/store/notify';
 
 import { RestrictionsInfoCard } from '../RestrictionsInfoCard';
@@ -285,6 +286,19 @@ export const InvitationCreateDialog = ({ resolve }: OwnProps) => {
                 <CustomMessageWrapper />
               ) : null}
             </div>
+            {resolve.roleTypes?.includes('proposal') && (
+              <FormSpy subscription={{ values: true }}>
+                {({ values }) => (
+                  <ManagerHandOverHint
+                    proposal={resolve.scope}
+                    roleNames={((values.rows ?? []) as GroupInviteRow[]).map(
+                      (row) => row?.role_project?.role?.name,
+                    )}
+                    invited
+                  />
+                )}
+              </FormSpy>
+            )}
           </ModalDialog>
         </form>
       )}

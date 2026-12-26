@@ -45,6 +45,7 @@ const ACTIVITY_TEAM_EVENT_TYPES = [
   UsersEnum.user_invitation_updated,
   UsersEnum.user_invitation_deleted,
   UsersEnum.user_group_invitation_updated,
+  ProposalEnum.proposal_manager_changed,
 ];
 
 const REPORT_EVENT_TYPES = [

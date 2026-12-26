@@ -562,6 +562,17 @@ export const GeneralConfigurationSection: FC<
               renderValue={(value) => value || translate('Nobody')}
             />
             <BooleanEditField
+              name="single_proposal_manager"
+              label={translate('One proposal manager per proposal')}
+              description={translate(
+                'Giving someone else the proposal manager role then hands the proposal over: they become its applicant, and the previous manager stays on the team as a proposal administrator. Cannot be switched on while undecided proposals have several managers.',
+              )}
+              disabled={props.isReadOnly}
+              renderValue={(value) =>
+                value ? translate('Yes') : translate('No')
+              }
+            />
+            <BooleanEditField
               name="reviewer_identity_visible_to_submitters"
               label={translate('Reviewer identity visible to applicants')}
               disabled={props.isReadOnly}
