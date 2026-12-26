@@ -21,6 +21,7 @@ import { ExpirationTimeGroup } from '@/project/team/ExpirationTimeGroup';
 import { getOnlyOneProjectManagerTooltip } from '@/project/team/onlyOneProjectManager';
 import { RoleGroup } from '@/project/team/RoleGroup';
 import { useProjectManagerBlock } from '@/project/team/useProjectHasActiveManager';
+import { ManagerHandOverHint } from '@/proposals/team/ManagerHandOverHint';
 import { getCurrentUser } from '@/user/UsersService';
 import { useSetUser, useUser } from '@/workspace/hooks';
 
@@ -304,6 +305,13 @@ const AddUserRoleForm: FC<AddUserRoleFormProps> = ({
           ) : (
             <FieldWarning error={existingRoleFeedback.message} />
           ))}
+        {scopeType === 'proposal' && (
+          <ManagerHandOverHint
+            proposal={values.scope}
+            roleNames={[values.role?.name]}
+            className="mb-5"
+          />
+        )}
         <ExpirationTimeGroup />
       </ModalDialog>
     </form>

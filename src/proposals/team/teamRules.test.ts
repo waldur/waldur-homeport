@@ -164,6 +164,9 @@ describe('proposal team rules', () => {
 
     it('can be removed when another manager remains', () => {
       expect(getRemoveDisabledReason(managerRow, 2)).toBeUndefined();
+      expect(getRemoveDisabledReason(managerRow, 1, true)).toBe(
+        'A proposal of this call has one proposal manager. Give the role to someone else to hand the proposal over.',
+      );
     });
 
     it('leaves other roles and an unknown count alone', () => {

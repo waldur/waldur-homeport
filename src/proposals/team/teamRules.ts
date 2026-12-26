@@ -231,16 +231,22 @@ export const canInviteToProposal = (
 /**
  * Why a row the user may otherwise revoke cannot be removed: a proposal keeps
  * at least one proposal manager, whoever asks. `managerCount` is the number of
- * active proposal managers, undefined while unknown.
+ * active proposal managers, undefined while unknown; `singleManager` whether
+ * the call keeps one, so that granting the role hands the proposal over.
  */
 export const getRemoveDisabledReason = (
   row: Pick<UserRoleDetails, 'role_name'>,
   managerCount: number | undefined,
+  singleManager?: boolean,
 ): string | undefined =>
   row?.role_name === RoleEnum.PROPOSAL_MANAGER &&
   managerCount !== undefined &&
   managerCount <= 1
-    ? translate(
-        'A proposal must keep at least one proposal manager. Grant the role to someone else first.',
-      )
+    ? singleManager
+      ? translate(
+          'A proposal of this call has one proposal manager. Give the role to someone else to hand the proposal over.',
+        )
+      : translate(
+          'A proposal must keep at least one proposal manager. Grant the role to someone else first.',
+        )
     : undefined;

@@ -1591,6 +1591,27 @@
     }
   },
   "A proposal must keep at least one proposal manager. Grant the role to someone else first.": {},
+  "A proposal of this call has one proposal manager. Give the role to someone else to hand the proposal over.": {},
+  "A proposal of this call has one proposal manager. The new one becomes its applicant. {manager} stays on the team as a proposal administrator, and open invitations to manage it are canceled.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "team"
+    }
+  },
+  "A proposal of this call has one proposal manager. Whoever accepts the invitation becomes its manager and applicant. {manager} stays on the team as a proposal administrator, and other open invitations to manage it are canceled.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "team"
+    }
+  },
   "A proposal opens to you while you hold a role on it, with no conflict of interest standing.": {
     "context": {
       "feature_area": "expert-workspace"
@@ -36356,6 +36377,11 @@
     }
   },
   "Gives offering users their usernames on the backend.": {},
+  "Giving someone else the proposal manager role then hands the proposal over: they become its applicant, and the previous manager stays on the team as a proposal administrator. Cannot be switched on while undecided proposals have several managers.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Glassmorphism": {
     "context": {
       "primary_ui_type": "label"
@@ -57330,6 +57356,11 @@
       "feature_area": "service-providers"
     }
   },
+  "One proposal manager per proposal": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "One record per month, created when consumption for this license is synced from Arrow.": {
     "context": {
       "feature_area": "resources"
@@ -66409,6 +66440,7 @@
     }
   },
   "Proposal fields and applicant visibility": {},
+  "Proposal handed over": {},
   "Proposal list and progress tracker.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -88637,6 +88669,11 @@
       "feature_area": "actions"
     }
   },
+  "The current proposal manager": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "The customer enters it": {
     "context": {
       "primary_ui_type": "label"
@@ -94542,6 +94579,11 @@
   "This form is used in more places of the call": {
     "context": {
       "feature_area": "call-designer"
+    }
+  },
+  "This hands the proposal over": {
+    "context": {
+      "feature_area": "team"
     }
   },
   "This identity provider does not expose its supported claims in the discovery document. You can manually add claim names below based on your IdP documentation.": {

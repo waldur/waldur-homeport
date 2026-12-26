@@ -22,6 +22,7 @@ import { RoleGroup } from '@/project/team/RoleGroup';
 import { UserListOptionInline } from '@/project/team/UserListOptionInline';
 import { useNotify } from '@/store/notify';
 
+import { ManagerHandOverHint } from './ManagerHandOverHint';
 import { ProposalExpiryHint } from './ProposalExpiryHint';
 import { getRefusals } from './refusals';
 import { addTeamUser, getTeamScopeType } from './teamApi';
@@ -85,7 +86,7 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
       }
       initialValues={initialValues}
     >
-      {({ handleSubmit, submitting, invalid }) => (
+      {({ handleSubmit, submitting, invalid, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Add member')}
@@ -139,6 +140,13 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
 
             {roles && roles.length === 1 ? null : (
               <RoleGroup types={roleTypes} roleNames={roles} />
+            )}
+            {getTeamScopeType(roleTypes) === 'proposal' && (
+              <ManagerHandOverHint
+                proposal={scope}
+                roleNames={[values.role?.name]}
+                className="mb-5"
+              />
             )}
             <GrantReasonGroup />
             <ExpirationTimeGroup />

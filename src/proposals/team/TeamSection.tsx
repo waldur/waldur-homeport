@@ -144,12 +144,18 @@ export const TeamSection: FC<
   // submitted.
   const fetchUsers = usersTable.fetch;
   const onTeamChange = rules?.onTeamChange;
+  const fetchInvitations = invitationsTable.fetch;
+  const singleManager = proposal?.call_single_proposal_manager;
   const refetchUsers = useCallback(() => {
     fetchUsers();
     onTeamChange?.();
+    // Handing the proposal over cancels its open manager invitations.
+    if (singleManager) {
+      fetchInvitations();
+    }
     // Who waits for an expert contract changes with the team.
     queryClient.invalidateQueries({ queryKey: [CALL_EXPERTS_QUERY_KEY] });
-  }, [fetchUsers, onTeamChange, queryClient]);
+  }, [fetchUsers, onTeamChange, queryClient, singleManager, fetchInvitations]);
 
   const showTeamActions = !props.readOnlyMode && (!rules || rules.dropdown);
   // Invitations and the change log are for those who manage the team.

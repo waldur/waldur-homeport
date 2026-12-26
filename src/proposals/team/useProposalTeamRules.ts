@@ -8,9 +8,11 @@ import { GenericPermission } from '@/permissions/types';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { Proposal } from '@/proposals/types';
 import { invalidateProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
+import { UsersService } from '@/user/UsersService';
 import { useUser } from '@/workspace/hooks';
 
 import { useProposalEditLocked } from './proposalEditLock';
+import { proposalManagersKey } from './proposalManagers';
 import {
   canInviteToProposal,
   canManageProposalTeam,
@@ -21,11 +23,6 @@ import {
   getRemoveDisabledReason,
   isOnProposalTeam,
 } from './teamRules';
-
-const proposalManagersKey = (proposalUuid: string) => [
-  'ProposalManagerCount',
-  proposalUuid,
-];
 
 /**
  * How many active proposal managers the proposal has, up to two: enough to
@@ -57,6 +54,7 @@ export const useProposalTeamRules = (proposal: Proposal | undefined) => {
   const managerCount = useProposalManagerCount(proposal);
 
   const proposalUuid = proposal?.uuid;
+  const singleManager = proposal?.call_single_proposal_manager;
   // Called after a member was added or removed: whether the proposal may be
   // submitted (it needs a manager) and who is its last manager may change.
   const onTeamChange = useCallback(() => {
@@ -65,15 +63,22 @@ export const useProposalTeamRules = (proposal: Proposal | undefined) => {
     queryClient.invalidateQueries({
       queryKey: proposalManagersKey(proposalUuid),
     });
-  }, [queryClient, proposalUuid]);
+    // The change may have handed the proposal over, and with it taken the
+    // manager role and the applicant's rights from the viewer.
+    if (singleManager) {
+      queryClient.invalidateQueries({ queryKey: ['Proposal', proposalUuid] });
+      UsersService.refreshCurrentUser().catch(() => {});
+    }
+  }, [queryClient, proposalUuid, singleManager]);
 
   const canRemoveRow = useCallback(
     (row: GenericPermission) => canRevokeProposalRow(user, proposal, row),
     [user, proposal],
   );
   const getRemoveReason = useCallback(
-    (row: GenericPermission) => getRemoveDisabledReason(row, managerCount),
-    [managerCount],
+    (row: GenericPermission) =>
+      getRemoveDisabledReason(row, managerCount, singleManager),
+    [managerCount, singleManager],
   );
 
   const locked = useProposalEditLocked();
