@@ -1,6 +1,9 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { marketplaceResourcesOfferingRetrieve } from 'waldur-js-client';
+import {
+  marketplaceResourcesOfferingForSubresourcesList,
+  marketplaceResourcesOfferingRetrieve,
+} from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
 import { PermissionEnum } from '@/permissions/enums';
@@ -10,7 +13,9 @@ import * as workspaceHooks from '@/workspace/hooks';
 import { OpenstackTenantActions } from './OpenstackTenantActions';
 
 vi.mock('@/features/connect', () => ({
-  isFeatureVisible: () => true,
+  // This one hides ordering from everyone but staff.
+  isFeatureVisible: (key: string) =>
+    key !== 'marketplace.hide_marketplace_from_end_users',
 }));
 
 ENV.plugins.WALDUR_CORE.ONLY_STAFF_MANAGES_SERVICES = false;
@@ -94,6 +99,56 @@ describe('OpenstackTenantActions', () => {
       .map((el) => el.textContent);
     expect(buttonLabels).not.toContain('Change quotas');
   });
+
+  it('creates a VM or a volume in the tenant', async () => {
+    vi.mocked(
+      marketplaceResourcesOfferingForSubresourcesList,
+    ).mockResolvedValue({
+      data: [
+        { uuid: 'vm-offering', type: 'OpenStack.Instance' },
+        { uuid: 'volume-offering', type: 'OpenStack.Volume' },
+      ],
+    } as any);
+    renderComponent();
+
+    expect(await screen.findByText('Create VM')).toBeInTheDocument();
+    expect(screen.getByText('Create volume')).toBeInTheDocument();
+    expect(
+      marketplaceResourcesOfferingForSubresourcesList,
+    ).toHaveBeenCalledWith({ path: { uuid: 'test-market-uuid' } });
+  });
+
+  it.each([
+    ['offers', [PermissionEnum.CREATE_ORDER], 1],
+    ['hides', [], 0],
+  ])(
+    '%s creating a VM by the permission to order',
+    async (_, permissions, count) => {
+      vi.mocked(
+        marketplaceResourcesOfferingForSubresourcesList,
+      ).mockResolvedValue({
+        data: [{ uuid: 'vm-offering', type: 'OpenStack.Instance' }],
+      } as any);
+      ENV.roles = [
+        ...originalRoles,
+        { name: 'member', permissions },
+      ] as typeof ENV.roles;
+      renderComponent({
+        is_staff: false,
+        permissions: [
+          {
+            scope_type: 'customer',
+            scope_uuid: 'customer-uuid',
+            role_name: 'member',
+          },
+        ],
+      });
+
+      // Let the query deliver its data, or the action is hidden either way.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(screen.queryAllByText('Create VM')).toHaveLength(count);
+    },
+  );
 
   it('offers an end date change request to a user who cannot set the date', async () => {
     vi.mocked(marketplaceResourcesOfferingRetrieve).mockResolvedValue({

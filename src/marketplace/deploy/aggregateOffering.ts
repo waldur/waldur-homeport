@@ -1,4 +1,4 @@
-import { Offering } from 'waldur-js-client';
+import { Offering, PublicOfferingDetails } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { INSTANCE_TYPE, VOLUME_TYPE } from '@/openstack/constants';
@@ -45,3 +45,8 @@ export const getOfferingChoiceError = (offering?: OfferingLinks) =>
   offering && isAggregateOffering(offering)
     ? translate('Choose the private cloud to create this in.')
     : undefined;
+
+/** Whether a tenant's offering can be ordered into now: an erred one cannot. */
+export const isTenantUsable = (offering: {
+  scope_state?: PublicOfferingDetails['scope_state'];
+}) => !offering.scope_state || offering.scope_state === 'OK';

@@ -22,7 +22,7 @@ import { INSTANCE_TYPE } from '@/openstack/constants';
 import { Quota } from '@/openstack/types';
 import { QuotaUsageBarChart } from '@/quotas/QuotaUsageBarChart';
 
-import { isAggregateOffering } from '../aggregateOffering';
+import { isAggregateOffering, isTenantUsable } from '../aggregateOffering';
 import { useOrderFormData } from '../selectors';
 import { FormStepProps } from '../types';
 
@@ -74,9 +74,6 @@ const loadTenants: QueryFunction<TenantPage> = async (context) => {
 
 const getTenantName = (offering: PublicOfferingDetails) =>
   offering.scope_name || offering.name;
-
-const isTenantUsable = (offering: PublicOfferingDetails) =>
-  !offering.scope_state || offering.scope_state === 'OK';
 
 const TenantQuotas = ({ offering }: { offering: PublicOfferingDetails }) => {
   const names = QUOTAS_BY_TYPE[offering.type] || DEFAULT_QUOTAS;
