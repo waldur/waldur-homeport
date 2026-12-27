@@ -15041,7 +15041,7 @@
   },
   "Change evaluation track": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "proposal"
     }
   },
   "Change flavor": {
@@ -92993,6 +92993,11 @@
       "feature_area": "wizard"
     }
   },
+  "The track can change only until the proposal has passed the steps right after the check that set it.": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "The track it assigns": {
     "context": {
       "primary_ui_type": "label",
@@ -101021,6 +101026,11 @@
   "Unable to load the email configuration": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "Unable to load the evaluation tracks.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "Unable to load the features of this user.": {

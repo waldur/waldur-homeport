@@ -14,6 +14,7 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 import { useUser } from '@/workspace/hooks';
 
+import { ChangeEvaluationTrackAction } from './ChangeEvaluationTrackAction';
 import {
   CreateManualAssignmentDialog,
   useReviewerAssignment,
@@ -28,8 +29,8 @@ const NotifyProposalsDialog = lazyComponent(() =>
 );
 
 // Decisions live on the detail page's workflow steps. What is left here is
-// assigning a reviewer, writing to the applicants, and taking the proposal
-// away as a document.
+// assigning a reviewer, changing the evaluation track, writing to the
+// applicants, and taking the proposal away as a document.
 export const ProposalRowActions = ({ row, refetch }) => {
   const { openDialog } = useModal();
   const user = useUser();
@@ -43,8 +44,9 @@ export const ProposalRowActions = ({ row, refetch }) => {
   // Those managing the call's reviews see the action; while the proposal
   // cannot take a reviewer, it says why.
   const { canManage: canAssign, blocker } = useReviewerAssignment(row);
-  // The call's managers write to its applicants, as from the selection.
-  const canMessage = canUpdateCall(user, {
+  // The call's managers write to its applicants, as from the selection, and
+  // change a proposal's evaluation track.
+  const canManageCall = canUpdateCall(user, {
     uuid: row.call_uuid,
     manager_uuid: row.call_managing_organisation_uuid,
   } as Call);
@@ -75,7 +77,14 @@ export const ProposalRowActions = ({ row, refetch }) => {
           )}
         </>
       )}
-      {canMessage && (
+      {canManageCall && row.evaluation_track && (
+        <ChangeEvaluationTrackAction
+          row={row}
+          refetch={refetch}
+          archived={archived}
+        />
+      )}
+      {canManageCall && (
         <ActionItem
           title={translate('Message the applicants')}
           action={() =>
