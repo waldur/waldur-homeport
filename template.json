@@ -66707,6 +66707,16 @@
       "feature_area": "chat"
     }
   },
+  "Proposals on {tracks} come first in the ranking and in submission-order allocation": {
+    "context": {
+      "variables": {
+        "tracks": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "diagram"
+    }
+  },
   "Proposals per call and round: how many were submitted, where they stand and how many were accepted.": {},
   "Proposals still without a decision will be rejected automatically": {
     "context": {
@@ -117044,6 +117054,11 @@
       "feature_area": "projects"
     }
   },
+  "priority": {
+    "context": {
+      "feature_area": "diagram"
+    }
+  },
   "processes": {
     "context": {
       "feature_area": "hpc"
@@ -117080,6 +117095,16 @@
   "proposals at the allocation decision": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "proposals on {tracks} come first in the ranking and in submission-order allocation": {
+    "context": {
+      "variables": {
+        "tracks": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-description"
     }
   },
   "provider accounts": {
@@ -122740,6 +122765,19 @@
         }
       },
       "feature_area": "cost-policies"
+    }
+  },
+  "{earlier}, then {later}": {
+    "context": {
+      "variables": {
+        "earlier": {
+          "type": "unknown"
+        },
+        "later": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow"
     }
   },
   "{error} Since {date}.": {

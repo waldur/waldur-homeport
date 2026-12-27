@@ -63,6 +63,37 @@ describe('WorkflowDiagramPanel', () => {
     // Hidden from sight, never from a screen reader.
     expect(list).toHaveClass('sr-only');
   });
+
+  it('says on the decision which evaluation tracks go first', () => {
+    const steps = DESCRIPTION.steps.map((step, index, all) => ({
+      ...step,
+      evaluation_tracks:
+        index === 0
+          ? [
+              { key: 'standard', name: 'Standard' },
+              { key: 'eu', name: 'EU funding priority', priority: 1 },
+            ]
+          : [],
+      is_allocation_decision: index === all.length - 1,
+    }));
+    renderWithProviders(
+      <WorkflowDiagramPanel
+        description={{ ...DESCRIPTION, steps }}
+        name="call"
+      />,
+    );
+    const items = within(
+      screen.getByRole('list', { name: 'Workflow steps and transitions' }),
+    ).getAllByRole('listitem');
+    expect(items.map((item) => /come first/.test(item.textContent!))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(items[2]).toHaveTextContent(
+      'Proposals on EU funding priority come first in the ranking and in submission-order allocation.',
+    );
+  });
 });
 
 describe('Timelines for assistive technology', () => {

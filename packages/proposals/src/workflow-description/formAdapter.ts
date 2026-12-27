@@ -6,7 +6,7 @@ import {
 } from 'waldur-js-client';
 
 import { stepName } from '../workflow/constants';
-import { trackNames } from '../workflow/evaluationTracks';
+import { trackNames, tracksGoingFirst } from '../workflow/evaluationTracks';
 import {
   runConditionBody,
   stepFieldShown,
@@ -115,6 +115,12 @@ export const fromStepForm = (
       isAllocationDecision &&
       !!values.decides_automatically &&
       values.automatic_decision_guard === 'provider_fulfilment',
+    tracksGoingFirst: tracksGoingFirst(
+      others.map((other) => ({
+        enabled: other.is_enabled !== false,
+        evaluation_tracks: other.evaluation_tracks,
+      })),
+    ),
     assignsRoleNames: (values.assigns_roles ?? []).map(
       (ref) => findRole(roles, roleRef(ref))?.name ?? ref,
     ),

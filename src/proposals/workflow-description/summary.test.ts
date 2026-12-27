@@ -55,6 +55,43 @@ describe('automatic decision summary', () => {
   });
 });
 
+describe('the priority of evaluation tracks', () => {
+  const summary = (
+    priorities: (number | undefined)[],
+    isDecision = true,
+  ): string => {
+    const steps = DESCRIPTION.steps.map((step, index) => ({
+      ...step,
+      evaluation_tracks:
+        index === 0
+          ? priorities.map((priority, i) => ({
+              key: `t${i}`,
+              name: ['Standard', 'Resubmission', 'EU funding'][i],
+              priority,
+            }))
+          : [],
+      is_allocation_decision: index === 1 && isDecision,
+    }));
+    return formatStepSummary(
+      fromDescription(steps[1], { ...DESCRIPTION, steps }),
+    );
+  };
+
+  it.each([
+    [[undefined, undefined, 1], 'proposals on EU funding come first'],
+    [[undefined, 1, 1], 'proposals on Resubmission / EU funding come first'],
+    [[3, 2, 1], 'proposals on EU funding, then Resubmission come first'],
+  ])('says which go first, for %j', (priorities, text) => {
+    expect(summary(priorities)).toContain(text);
+  });
+
+  it('says nothing without a difference, or on another step', () => {
+    expect(summary([undefined, undefined])).not.toContain('come first');
+    expect(summary([1, 1])).not.toContain('come first');
+    expect(summary([undefined, 1], false)).not.toContain('come first');
+  });
+});
+
 describe('a step shown at results publication', () => {
   const summary = (applicant: object, overrides = {}) =>
     formatStepSummary(

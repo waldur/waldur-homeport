@@ -78,6 +78,53 @@ describe('SwimlaneDiagram', () => {
     expect(within(badge).getByText('×3')).toBeInTheDocument();
   });
 
+  describe('the priority of evaluation tracks', () => {
+    const withTracks = (
+      priorities: (number | undefined)[],
+      enabled = true,
+    ): WorkflowDescription => ({
+      ...DESCRIPTION,
+      steps: DESCRIPTION.steps.map((step, index, steps) => ({
+        ...step,
+        ...(index === 0
+          ? {
+              enabled,
+              evaluation_tracks: priorities.map((priority, i) => ({
+                key: `t${i}`,
+                name: ['Standard', 'Resubmission', 'EU funding'][i],
+                priority,
+              })),
+            }
+          : {}),
+        is_allocation_decision: index === steps.length - 1,
+      })),
+    });
+    const badge = () => screen.queryByTestId('diagram-priority-badge');
+
+    it('marks the decision and names the tracks in order', () => {
+      const description = withTracks([undefined, 2, 1]);
+      renderWithProviders(<SwimlaneDiagram description={description} />);
+      const decision = description.steps[description.steps.length - 1];
+      expect(
+        screen.getByTestId(`diagram-box-${decision.key}`),
+      ).toContainElement(badge());
+      expect(badge()).toHaveTextContent(
+        'Proposals on EU funding, then Resubmission come first',
+      );
+    });
+
+    it.each([
+      ['no track has one', withTracks([undefined, undefined, undefined])],
+      ['all have the same', withTracks([1, 1, 1])],
+      ['the step assigning them is off', withTracks([undefined, 2, 1], false)],
+    ])('says nothing when %s', (_, description) => {
+      renderWithProviders(
+        <SwimlaneDiagram description={description} showDisabled />,
+      );
+      expect(badge()).not.toBeInTheDocument();
+    });
+  });
+
   it('overlays progress with overdue counts', () => {
     renderWithProviders(
       <SwimlaneDiagram

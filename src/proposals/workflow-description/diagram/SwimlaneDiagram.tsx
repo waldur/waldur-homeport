@@ -249,8 +249,19 @@ const Box: FC<{
   palette: DiagramPalette;
   /** The box's accessible name: step, stage, lane and outcomes. */
   label: string;
+  /** What the priority of evaluation tracks does, on the decision it affects. */
+  goingFirst?: string;
   onOpenStep?: OpenStep;
-}> = ({ box, actorLabels, rounds, progress, palette, label, onOpenStep }) => {
+}> = ({
+  box,
+  actorLabels,
+  rounds,
+  progress,
+  palette,
+  label,
+  goingFirst,
+  onOpenStep,
+}) => {
   const { step, x, y, width, height } = box;
   const open = (page: StepFormPage) => (event: MouseEvent | KeyboardEvent) => {
     event.stopPropagation();
@@ -270,6 +281,8 @@ const Box: FC<{
     .map((actor) => actorLabels.get(actor) ?? actor)
     .join(', ');
   const roundScoped = isRoundScoped(step);
+  // Left of the round badge, when there is one.
+  const badgeX = x + width - (roundScoped ? 112 : 58);
   const statusLabels = (step.extra as any)?.status_labels as
     Record<string, string> | undefined;
   return (
@@ -432,6 +445,27 @@ const Box: FC<{
             textAnchor="middle"
           >
             {rounds > 1 ? `×${rounds}` : translate('round')}
+          </text>
+        </g>
+      ) : null}
+      {goingFirst ? (
+        <g data-testid="diagram-priority-badge">
+          <title>{goingFirst}</title>
+          <rect
+            className="wd-badge"
+            x={badgeX}
+            y={y + 48}
+            width={50}
+            height={18}
+            rx={9}
+          />
+          <text
+            className="wd-badge-text"
+            x={badgeX + 25}
+            y={y + 61}
+            textAnchor="middle"
+          >
+            {translate('priority')}
           </text>
         </g>
       ) : null}
@@ -621,6 +655,7 @@ export const SwimlaneDiagram: FC<{
           progress={progress?.get(box.step.key)}
           palette={palette}
           label={stepBoxLabel(texts.get(box.step.key)!)}
+          goingFirst={texts.get(box.step.key)!.goingFirst}
           onOpenStep={onOpenStep}
         />
       ))}

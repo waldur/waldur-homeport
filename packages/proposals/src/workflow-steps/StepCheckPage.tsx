@@ -21,7 +21,7 @@ import {
   stepName,
   transitionModeLabel,
 } from '../workflow/constants';
-import { trackNames } from '../workflow/evaluationTracks';
+import { trackLabel, trackNames } from '../workflow/evaluationTracks';
 import { countStatusLabels } from '../workflow/statusLabels';
 import { fromStepForm } from '../workflow-description/formAdapter';
 import { useCallWorkflowDescription } from '../workflow-description/queries';
@@ -213,8 +213,8 @@ export const StepCheckPage: FC<CheckPageProps> = ({
       case 'evaluation_tracks':
         return (
           values.evaluation_tracks
-            .map((track) => track?.name)
-            .filter(Boolean)
+            .filter((track) => track?.name)
+            .map((track) => trackLabel(track.name, track.priority))
             .join(', ') || NOT_SET()
         );
       case 'run_condition_outcomes':
