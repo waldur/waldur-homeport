@@ -57,4 +57,18 @@ describe('diffRows', () => {
       'steps:check',
     ]);
   });
+
+  it("lists a step's own mail wording as a step's change", () => {
+    const wording = (field: string) => ({ ...changes.call[0], field });
+    expect(
+      diffRows({
+        ...changes,
+        steps: [],
+        call: [
+          wording('notification_overrides.step_event//check'),
+          wording('notification_overrides.step_event/'),
+        ],
+      }).map((row) => row.section),
+    ).toEqual(['steps', 'call']);
+  });
 });

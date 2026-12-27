@@ -1,16 +1,14 @@
 import { FC } from 'react';
 import { Form } from 'react-final-form';
-import { proposalProtectedCallsSaveAsTemplate } from 'waldur-js-client';
-
-import { required } from '@/core/validators';
-import { StringGroup, SubmitButton, TextGroup } from '@/form';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { useNotify } from '@/store/notify';
-
-import { Call } from '../types';
+import { required, StringGroup, SubmitButton, TextGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  ProtectedCall as Call,
+  proposalProtectedCallsSaveAsTemplate,
+} from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
+import { useManagedMutation } from 'waldur-shell';
+import { CloseDialogButton, ModalDialog } from 'waldur-ui';
 
 interface SaveAsTemplateDialogProps {
   resolve: { call: Pick<Call, 'uuid' | 'name' | 'description'> };

@@ -31,6 +31,7 @@ import {
   proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsStepChecklistsList,
   proposalProtectedCallsWorkflowCheckRetrieve,
+  proposalProtectedCallsWorkflowDiffRetrieve,
   proposalProtectedCallsWorkflowStepsList,
   proposalProtectedCallsWorkflowStepsStartForm,
   rolesList,
@@ -42,6 +43,7 @@ import { useModal } from 'waldur-ui';
 
 import { App } from './App';
 import {
+  callTemplateHref,
   checksHref,
   evaluatorRolesHref,
   formHref,
@@ -3434,7 +3436,7 @@ describe('Call designer', () => {
       await screen.findByRole('button', { name: /^Checks/ });
       // Each group's label, then its entries; Checks reads forms and workflow.
       expect(document.body.textContent).toMatch(
-        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
+        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Call template\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
       );
     });
 
@@ -3636,6 +3638,162 @@ describe('Call designer', () => {
         disabled(screen.getByTestId('edit-evaluator_picks_need_approval')),
       ).toBe(true);
       expect(disabled(screen.getByRole('button', { name: 'Add' }))).toBe(true);
+    });
+  });
+
+  describe('Call template', () => {
+    const change = (field: string, kind = 'behaviour') => ({
+      field,
+      kind,
+      old: 1,
+      new: 2,
+      added: [],
+      removed: [],
+    });
+    const showCall = (extra: object = {}, changes: object = {}) => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'autumn',
+          name: 'Autumn call',
+          state: 'draft',
+          has_proposals: false,
+          template_uuid: 'regular',
+          template_name: 'Regular Access',
+          template_version: 3,
+          template_latest_version: 3,
+          ...extra,
+        },
+      } as any);
+      vi.mocked(proposalProtectedCallsWorkflowDiffRetrieve).mockResolvedValue({
+        data: {
+          changes: {
+            steps: [],
+            // The call's own name always differs from its template's.
+            call: [change('name', 'cosmetic')],
+            proposal_roles: [],
+            panels: [],
+            forms: [],
+            summary: { behaviour: 0, cosmetic: 1 },
+            ...changes,
+          },
+        },
+      } as any);
+      renderAt(callTemplateHref('autumn'));
+    };
+    const button = (name: string) =>
+      screen.findByRole<HTMLButtonElement>('button', { name });
+
+    it('opens from the Workflow group of the menu', async () => {
+      renderApp();
+      await screen.findByText('Form of Autumn call');
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Call template$/ }),
+      );
+      expect(window.location.pathname).toBe('/workflow/template/');
+      expect(callInUrl()).toBe('autumn');
+    });
+
+    it('says an unchanged call matches its template', async () => {
+      showCall();
+      expect(
+        await screen.findByText('This call matches the template.'),
+      ).toBeTruthy();
+      expect(screen.getByText('Regular Access')).toBeTruthy();
+    });
+
+    it('lists the changed steps apart from the changed settings', async () => {
+      showCall(
+        {},
+        {
+          steps: [
+            {
+              key: 'admin',
+              name: 'Administrative check',
+              old_name: null,
+              change: 'changed',
+              kind: 'behaviour',
+              moved: false,
+              fields: [change('duration_in_days')],
+            },
+          ],
+          call: [change('name', 'cosmetic'), change('target_decision_days')],
+        },
+      );
+      const workflow = await screen.findByRole('region', { name: 'Workflow' });
+      expect(
+        await within(workflow).findByText('Administrative check'),
+      ).toBeTruthy();
+      expect(within(workflow).getByText('Behavior')).toBeTruthy();
+      expect(within(workflow).getByText(/1 → 2/)).toBeTruthy();
+      const settings = screen.getByRole('region', { name: 'Call settings' });
+      expect(
+        await within(settings).findByText('Target decision days'),
+      ).toBeTruthy();
+      expect(within(settings).queryByText('Name')).toBeNull();
+    });
+
+    it('lets only staff save the call as a template', async () => {
+      showCall();
+      expect((await button('Save as template')).disabled).toBe(true);
+    });
+
+    it('opens the save dialog for staff', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'staff',
+          is_staff: true,
+          permissions: [],
+          micro_apps: { 'call-designer': true },
+        },
+      } as any);
+      showCall();
+      const save = await button('Save as template');
+      await waitFor(() => expect(save.disabled).toBe(false));
+      await userEvent.click(save);
+      expect(useModal().openDialog).toHaveBeenCalled();
+    });
+
+    it('offers a new start only while the call has no proposals', async () => {
+      showCall();
+      const choose = await button('Choose a template');
+      expect(choose.disabled).toBe(false);
+      await userEvent.click(choose);
+      const [, options] = vi.mocked(useModal().openDialog).mock.lastCall;
+      expect(options.resolve.call.uuid).toBe('autumn');
+    });
+
+    it('says why a call with proposals cannot start again', async () => {
+      showCall({ has_proposals: true });
+      expect((await button('Choose a template')).disabled).toBe(true);
+      // In the card, and as the disabled button's tooltip.
+      expect(
+        screen.getAllByText(/This call has proposals/).length,
+      ).toBeTruthy();
+    });
+
+    it('compares nothing for a call that had no template', async () => {
+      showCall({
+        template_uuid: null,
+        template_name: null,
+        template_version: null,
+        template_latest_version: null,
+      });
+      expect(
+        await screen.findByText('This call was not started from a template.'),
+      ).toBeTruthy();
+      expect(proposalProtectedCallsWorkflowDiffRetrieve).not.toHaveBeenCalled();
+    });
+
+    it('still compares with a template deleted since', async () => {
+      showCall({
+        template_uuid: null,
+        template_name: null,
+        template_latest_version: null,
+      });
+      expect(await screen.findByText('Deleted since')).toBeTruthy();
+      expect(
+        await screen.findByText('This call matches the template.'),
+      ).toBeTruthy();
     });
   });
 

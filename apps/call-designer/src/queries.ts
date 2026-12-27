@@ -6,6 +6,8 @@ import {
   callManagingOrganisationsDaysOffRetrieve,
   callManagingOrganisationsList,
   callManagingOrganisationsRetrieve,
+  CallTemplate,
+  callTemplatesList,
   OrganisationDaysOff,
   CallWorkflowStep,
   Checklist,
@@ -17,15 +19,18 @@ import {
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsWorkflowCheckRetrieve,
+  proposalProtectedCallsWorkflowDiffRetrieve,
   rolesList,
   WorkflowCheck,
   WorkflowCheckFinding,
+  WorkflowDiff,
 } from 'waldur-js-client';
 import { isFeatureOn, PROJECT_FEATURES } from 'waldur-projects';
 import {
   CALL_WORKFLOW_CHECK_KEY,
   CALL_WORKFLOW_STEPS_KEY,
   callWorkflowCheckKey,
+  callWorkflowHistoryKey,
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
   ProposalFieldsCall,
@@ -336,6 +341,47 @@ export const useCall = (callUuid: string) =>
         return data;
       },
       ...REFRESH_ON_RETURN,
+    }),
+  );
+
+/**
+ * What the call changed from its template. Read again whenever the page
+ * opens: the forms, roles and settings changed on other pages count too.
+ */
+export const useTemplateDiff = (callUuid: string, enabled: boolean) =>
+  keepLoadedOnError(
+    useQuery<WorkflowDiff>({
+      queryKey: [
+        ...callWorkflowHistoryKey(callUuid),
+        'diff',
+        'template',
+        'current',
+      ],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsWorkflowDiffRetrieve({
+          path: { uuid: callUuid },
+          query: { from: 'template', to: 'current' },
+        });
+        return data;
+      },
+      enabled,
+      refetchOnMount: 'always',
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+/** The call templates the user may give a call: the published ones, every
+ * one for staff. */
+export const useCallTemplates = () =>
+  keepLoadedOnError(
+    useQuery<CallTemplate[]>({
+      queryKey: [CALL_DESIGNER_QUERY_KEY, 'call-templates'],
+      queryFn: () =>
+        getAllPages((page) =>
+          callTemplatesList({
+            query: { o: ['name'], page, page_size: MAX_PAGE_SIZE },
+          }),
+        ),
     }),
   );
 

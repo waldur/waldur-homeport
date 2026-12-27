@@ -18,6 +18,7 @@ import {
   WorkflowDescription,
 } from 'waldur-js-client';
 
+import { hasNewerTemplate } from 'waldur-proposals';
 import {
   cn,
   HelpIcon,
@@ -44,7 +45,6 @@ import { canUpdateCall } from '@/proposals/utils';
 import { summaryText } from '@/proposals/workflow-check/findings';
 import {
   changesViews,
-  hasNewerTemplate,
   WorkflowChangesSection,
 } from '@/proposals/workflow-check/WorkflowChangesSection';
 import {

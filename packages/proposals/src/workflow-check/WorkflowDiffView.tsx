@@ -1,22 +1,23 @@
 import { FC, useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import {
   WorkflowChanges,
   WorkflowDescription,
   WorkflowEntityChange,
   WorkflowFieldChange,
 } from 'waldur-js-client';
-
+import {
+  Column,
+  ExpandableContainer,
+  renderFieldOrDash,
+  Table,
+  useRowsTable,
+} from 'waldur-table';
 import { Badge, PropertyItem } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import { stepFieldLabel } from '@/proposals/workflow-description/explain';
-import { StepSummary } from '@/proposals/workflow-description/StepSummary';
-import { fromDescription } from '@/proposals/workflow-description/summary';
-import { ExpandableContainer } from '@/table/ExpandableContainer';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useRowsTable } from '@/table/useRowsTable';
-import { renderFieldOrDash } from '@/table/utils';
+import { stepFieldLabel } from '../workflow-description/explain';
+import { StepSummary } from '../workflow-description/StepSummary';
+import { fromDescription } from '../workflow-description/summary';
 
 type Section = 'steps' | 'call' | 'proposal_roles' | 'panels' | 'forms';
 
@@ -59,6 +60,12 @@ const changeVariant = (change: DiffRow['change']) =>
   )[change];
 
 const fieldLabel = (field: string): string => stepFieldLabel(field);
+
+/** Whether a call's change is a step's own wording of its mail, which belongs
+ * to the step: `notification_overrides.<mail>/<variant>/<step>`. The call's
+ * own wording names no step. */
+export const isStepWording = ({ field }: Pick<WorkflowFieldChange, 'field'>) =>
+  /^notification_overrides\.[^/]*\/[^/]*\/[^/]+$/.test(field);
 
 const formatValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') {
@@ -120,7 +127,7 @@ export const diffRows = (changes: WorkflowChanges): DiffRow[] => {
   changes.call.forEach((field) =>
     rows.push({
       id: `call:${field.field}`,
-      section: 'call',
+      section: isStepWording(field) ? 'steps' : 'call',
       name: fieldLabel(field.field),
       change: 'changed',
       kind: field.kind,
@@ -151,7 +158,7 @@ export const diffSummary = (changes: WorkflowChanges): string => {
 
 /**
  * The changes between two versions of a call's workflow, by step and
- * field. Cosmetic changes -- names, descriptions -- are muted. With the
+ * field, each marked as behavior or cosmetic (names, descriptions). With the
  * descriptions of both sides, a changed step shows its summary before and
  * after in the expanded row.
  */
@@ -159,9 +166,11 @@ export const WorkflowDiffView: FC<{
   changes: WorkflowChanges;
   before?: WorkflowDescription;
   after?: WorkflowDescription;
-}> = ({ changes, before, after }) => {
+  /** The table's own name, where a page shows more than one. */
+  table?: string;
+}> = ({ changes, before, after, table = 'WorkflowDiff' }) => {
   const rows = useMemo(() => diffRows(changes), [changes]);
-  const tableProps = useRowsTable('WorkflowDiff', rows, rows);
+  const tableProps = useRowsTable(table, rows, rows);
   const Details = useMemo(() => {
     const sentence = (
       description: WorkflowDescription | undefined,
@@ -228,7 +237,7 @@ export const WorkflowDiffView: FC<{
     },
     {
       title: translate('Change'),
-      width: '12%',
+      width: '18%',
       render: ({ row }) => (
         <div className="flex gap-1">
           <Badge
@@ -239,11 +248,16 @@ export const WorkflowDiffView: FC<{
           >
             {changeLabel(row.change)}
           </Badge>
-          {row.kind === 'cosmetic' && (
-            <Badge variant="neutral" size="sm" shape="pill" tone="outline">
-              {translate('Cosmetic')}
-            </Badge>
-          )}
+          <Badge
+            variant={row.kind === 'cosmetic' ? 'neutral' : 'warning'}
+            size="sm"
+            shape="pill"
+            tone="outline"
+          >
+            {row.kind === 'cosmetic'
+              ? translate('Cosmetic')
+              : translate('Behavior')}
+          </Badge>
         </div>
       ),
     },

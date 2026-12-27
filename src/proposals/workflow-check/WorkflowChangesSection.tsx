@@ -2,7 +2,8 @@ import { ArrowRightIcon } from '@phosphor-icons/react';
 import { FC, useMemo, useState } from 'react';
 import { WorkflowVersion } from 'waldur-js-client';
 
-import { AlertItem, BaseButton, Select } from 'waldur-ui';
+import { hasNewerTemplate, TemplateUpdateNotice } from 'waldur-proposals';
+import { Select } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -20,12 +21,13 @@ import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
 
-import { diffSummary, WorkflowDiffView } from './WorkflowDiffView';
+import { WorkflowDiffView } from './WorkflowDiffView';
 
 const reasonLabel = (reason: WorkflowVersion['reason']): string =>
   ({
     created: translate('Created'),
     created_from_template: translate('Created from a template'),
+    applied_template: translate('Applied a template'),
     imported: translate('Imported'),
     duplicated: translate('Duplicated'),
     edited: translate('Edited'),
@@ -50,74 +52,24 @@ const versionChanges = (version: WorkflowVersion): string => {
   });
 };
 
-/** Whether the template has changed since the call was created from it. */
-export const hasNewerTemplate = (call: Call) =>
-  call.template_latest_version != null &&
-  call.template_version != null &&
-  call.template_latest_version > call.template_version;
-
 /** What the call changed from the template it was created from. */
 const ChangesFromTemplate: FC<{ call: Call }> = ({ call }) => {
-  const [showTemplateUpdate, setShowTemplateUpdate] = useState(false);
   const { data, isLoading } = useCallWorkflowDiff(
     call.uuid,
     'template',
     'current',
   );
-  const newerTemplate = hasNewerTemplate(call);
-  const templateUpdate = useCallWorkflowDiff(
-    call.uuid,
-    'template',
-    'template_latest',
-    showTemplateUpdate,
-  );
   // The template's description is the baseline's only while the template
   // has not changed since the call was created from it.
   const { data: templateDescription } = useTemplateWorkflowDescription(
-    newerTemplate ? undefined : (call.template_uuid ?? undefined),
+    hasNewerTemplate(call) ? undefined : (call.template_uuid ?? undefined),
   );
   const { data: callDescription } = useCallWorkflowDescription(call.uuid);
   if (isLoading) return <LoadingSpinner />;
   if (!data) return null;
   return (
     <>
-      {newerTemplate && (
-        <AlertItem
-          variant="info"
-          className="mb-3"
-          title={translate(
-            'The template "{name}" has changed since this call was created from it: version {latest}, the call started from version {version}.',
-            {
-              name: call.template_name,
-              latest: call.template_latest_version,
-              version: call.template_version,
-            },
-          )}
-          actions={
-            <BaseButton
-              variant="tertiary"
-              size="sm"
-              label={
-                showTemplateUpdate
-                  ? translate("Hide the template's changes")
-                  : translate("Show the template's changes")
-              }
-              onClick={() => setShowTemplateUpdate((shown) => !shown)}
-            />
-          }
-        />
-      )}
-      {showTemplateUpdate && templateUpdate.data && (
-        <div className="mb-5">
-          <h5 className="mb-1">
-            {translate("The template's own changes since")}
-          </h5>
-          <p className="text-quaternary">
-            {diffSummary(templateUpdate.data.changes)}
-          </p>
-          <WorkflowDiffView changes={templateUpdate.data.changes} />
-        </div>
-      )}
+      <TemplateUpdateNotice call={call} />
       <WorkflowDiffView
         changes={data.changes}
         before={templateDescription}
