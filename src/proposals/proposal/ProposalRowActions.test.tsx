@@ -19,6 +19,11 @@ vi.mock('./create/utils', () => ({
 vi.mock('./ReviewProposalMyselfAction', () => ({
   ReviewProposalMyselfAction: () => null,
 }));
+vi.mock('./ChangeEvaluationTrackAction', () => ({
+  ChangeEvaluationTrackAction: ({ archived }: { archived?: string }) => (
+    <div data-testid="change-track">{archived}</div>
+  ),
+}));
 vi.mock('./DownloadProposalPdfAction', () => ({
   DownloadProposalPdfAction: () => null,
 }));
@@ -122,5 +127,41 @@ describe('ProposalRowActions', () => {
     expect(
       screen.queryByRole('menuitem', { name: /Message the applicants/ }),
     ).not.toBeInTheDocument();
+  });
+
+  describe('changing the evaluation track', () => {
+    const as = (is_staff: boolean) =>
+      vi.mocked(useUser).mockReturnValue({
+        uuid: 'someone',
+        is_staff,
+        permissions: [],
+      } as any);
+
+    it('is offered on a proposal with a track', async () => {
+      as(true);
+      await open({ evaluation_track: 'standard' });
+      expect(await screen.findByTestId('change-track')).toBeEmptyDOMElement();
+    });
+
+    it('is told that the call is archived', async () => {
+      as(true);
+      await open({ evaluation_track: 'standard', call_state: 'archived' });
+      expect(await screen.findByTestId('change-track')).toHaveTextContent(
+        getArchivedCallReason(),
+      );
+    });
+
+    it('is not offered on a proposal without a track', async () => {
+      as(true);
+      await open({ evaluation_track: null });
+      await screen.findByRole('menuitem', { name: /Message the applicants/ });
+      expect(screen.queryByTestId('change-track')).not.toBeInTheDocument();
+    });
+
+    it('is not offered to someone who does not manage the call', async () => {
+      as(false);
+      await open({ evaluation_track: 'standard' });
+      expect(screen.queryByTestId('change-track')).not.toBeInTheDocument();
+    });
   });
 });
