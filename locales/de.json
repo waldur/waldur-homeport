@@ -10377,5 +10377,9 @@
   "{name} is picked as the second.": "{name} ist als Zweitberichterstatter ausgewählt.",
   "{panel} (chair)": "{panel} (Vorsitz)",
   "{role}: {count} to pick": "{role}: noch {count} auszuwählen",
-  "{years} years": "{years} Jahre"
+  "{years} years": "{years} Jahre",
+  "Create VM": "VM erstellen",
+  "Create volume": "Volume erstellen",
+  "This project has no private cloud in these clouds yet. Order one first:": "Dieses Projekt hat in diesen Clouds noch keine Private Cloud. Bestellen Sie zuerst eine:",
+  "Existing private clouds": "Bestehende Private Clouds"
 }

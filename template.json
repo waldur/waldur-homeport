@@ -21857,6 +21857,11 @@
       "feature_area": "vendorOfferings"
     }
   },
+  "Create volume": {
+    "context": {
+      "feature_area": "actions"
+    }
+  },
   "Create your reviewer profile": {
     "context": {
       "feature_area": "invitations"
@@ -32120,6 +32125,12 @@
   "Existing offering with the same name will be overwritten.": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Existing private clouds": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "marketplace-popup"
     }
   },
   "Existing quota usage: {usage}": {
@@ -95309,6 +95320,11 @@
   "This project has no active resources.": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "This project has no private cloud in these clouds yet. Order one first:": {
+    "context": {
+      "feature_area": "marketplace-popup"
     }
   },
   "This project has no private cloud in {cloud}.": {

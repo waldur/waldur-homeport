@@ -1,4 +1,5 @@
 import { CaretLeftIcon } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRouter } from '@uirouter/react';
 import classNames from 'classnames';
@@ -10,18 +11,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ProviderOfferingDetails as Offering } from 'waldur-js-client';
+import {
+  ProviderOfferingDetails as Offering,
+  PublicOfferingDetails,
+} from 'waldur-js-client';
 
-import { LinkButton, Tooltip } from 'waldur-ui';
+import { Badge, LinkButton, Tooltip } from 'waldur-ui';
 
+import { SHORT_STALE_TIME } from '@/core/constants';
 import { ImagePlaceholder } from '@/core/ImagePlaceholder';
 import { markdownToPlainText } from '@/core/sanitize';
 import { truncate } from '@/core/utils';
 import { translate } from '@/i18n';
+import { isTenantUsable } from '@/marketplace/deploy/aggregateOffering';
 import { getItemAbbreviation } from '@/navigation/workspace/context-selector/utils';
 
-import { RECENTLY_ADDED_OFFERINGS_UUID } from './constants';
 import {
+  PROJECT_TENANTS_UUID,
+  RECENTLY_ADDED_OFFERINGS_UUID,
+} from './constants';
+import {
+  fetchCloudEntries,
   fetchOfferingsByPage,
   getSelectableRowProps,
   SELECTABLE_ROW_FOCUS_RING_CLASSNAME,
@@ -33,11 +43,33 @@ type ProviderOfferingResponse = Awaited<
   ReturnType<typeof fetchOfferingsByPage>
 >['pageElements'];
 
+/** What a row shows; only a project's tenants have a scope and a parent. */
+type OfferingRow = Pick<
+  PublicOfferingDetails,
+  'uuid' | 'name' | 'description' | 'image' | 'state' | 'paused_reason'
+> &
+  Partial<
+    Pick<PublicOfferingDetails, 'scope_name' | 'scope_state' | 'parent_name'>
+  >;
+
 const EmptyOfferingListPlaceholder: FunctionComponent = () => (
   <div className="flex items-center justify-center min-w-1/2 max-lg:w-full h-full text-secondary ellipsis">
     {translate('There are no offerings.')}
   </div>
 );
+
+/**
+ * A tenant's own VM or volume offering. A cloud's offering has a scope too, its
+ * service settings, whose state says nothing about ordering.
+ */
+const isTenantOffering = (item?: OfferingRow) =>
+  Boolean(item?.scope_name && item.parent_name);
+
+/** A tenant's entry is told apart by its cloud; others by their description. */
+const getOfferingSubtitle = (item: OfferingRow) =>
+  isTenantOffering(item)
+    ? item.parent_name
+    : truncate(markdownToPlainText(item.description), 120);
 
 const LoadingRow: FunctionComponent = () => (
   <div className="relative block py-4 px-6 text-center">
@@ -46,16 +78,26 @@ const LoadingRow: FunctionComponent = () => (
 );
 
 const OfferingListItem: FunctionComponent<{
-  item: ProviderOfferingResponse[0];
-  onClick: (item: ProviderOfferingResponse[0]) => void;
-  selectedItem?: ProviderOfferingResponse[0];
+  item: OfferingRow;
+  onClick: (item: OfferingRow) => void;
+  selectedItem?: OfferingRow;
 }> = ({ item, onClick, selectedItem }) => {
   const abbreviation = useMemo(() => getItemAbbreviation(item), [item]);
   const isPaused = item.state === 'Paused';
+  const isUsable = !isTenantOffering(item) || isTenantUsable(item);
+  const isDisabled = isPaused || !isUsable;
   const isSelected = selectedItem && item.uuid === selectedItem.uuid;
 
   return (
-    <Tooltip label={isPaused ? item.paused_reason || item.state : undefined}>
+    <Tooltip
+      label={
+        isPaused
+          ? item.paused_reason || item.state
+          : isUsable
+            ? undefined
+            : translate('This private cloud cannot take new resources.')
+      }
+    >
       <span>
         <div
           data-uuid={item.uuid}
@@ -65,13 +107,13 @@ const OfferingListItem: FunctionComponent<{
           className={classNames(
             'relative block py-4 px-6 border-0 transition-colors',
             SELECTABLE_ROW_FOCUS_RING_CLASSNAME,
-            isPaused
+            isDisabled
               ? 'bg-secondary opacity-50 cursor-not-allowed'
               : isSelected
                 ? 'cursor-pointer bg-tertiary'
                 : 'cursor-pointer bg-primary hover:bg-secondary',
           )}
-          {...getSelectableRowProps(() => onClick(item), isPaused)}
+          {...getSelectableRowProps(() => onClick(item), isDisabled)}
         >
           <div className="flex items-center self-stretch gap-2.5">
             {item.image ? (
@@ -95,19 +137,91 @@ const OfferingListItem: FunctionComponent<{
               <h5
                 className={classNames(
                   'ellipsis mb-1',
-                  isPaused ? 'text-quinary' : 'text-primary',
+                  isDisabled ? 'text-quinary' : 'text-primary',
                 )}
               >
                 {item.name}
               </h5>
               <p className="ellipsis text-xs mb-0 text-quaternary">
-                {truncate(markdownToPlainText(item.description), 120)}
+                {getOfferingSubtitle(item)}
               </p>
             </div>
+            {!isUsable && (
+              <Badge
+                variant="danger"
+                shape="pill"
+                tone="outline"
+                className="ms-auto shrink-0"
+              >
+                {item.scope_state}
+              </Badge>
+            )}
           </div>
         </div>
       </span>
     </Tooltip>
+  );
+};
+
+/**
+ * Follows the offerings when none of them is the project's tenant. A cloud it has no tenant in
+ * leads to ordering one; a cloud it has some in (the search matched the cloud,
+ * not the tenant) leads to the order form, which asks for the tenant.
+ */
+const CloudEntries: FunctionComponent<{
+  customer;
+  project;
+  category;
+  filter: string;
+  /** Nothing is listed above, so say when there is nothing here either. */
+  isAlone: boolean;
+  onClick: (item: OfferingRow) => void;
+}> = ({ customer, project, category, filter, isAlone, onClick }) => {
+  const { data, isPending } = useQuery({
+    queryKey: [
+      'MarketplacePopupCloudEntries',
+      customer?.uuid,
+      project.uuid,
+      category.uuid,
+      filter,
+    ],
+    queryFn: () => fetchCloudEntries(customer, project, category, filter),
+    staleTime: SHORT_STALE_TIME,
+  });
+  if (isPending) return isAlone ? <LoadingRow /> : null;
+  if (!data?.length) return isAlone ? <EmptyOfferingListPlaceholder /> : null;
+
+  const withTenants = data.filter((item) => item.aggregated_offering_count > 0);
+  const withoutTenants = data.filter(
+    (item) => item.aggregated_offering_count === 0,
+  );
+  return (
+    <>
+      {withTenants.map((item) => (
+        <OfferingListItem key={item.uuid} item={item} onClick={onClick} />
+      ))}
+      {withoutTenants.length > 0 && (
+        <>
+          <p className="text-secondary text-sm mx-6 my-3">
+            {translate(
+              'This project has no private cloud in these clouds yet. Order one first:',
+            )}
+          </p>
+          {withoutTenants.map((item) => (
+            <OfferingListItem
+              key={item.uuid}
+              item={{
+                ...item,
+                uuid: item.parent_uuid,
+                name: item.parent_name,
+                description: translate('Order a private cloud'),
+              }}
+              onClick={onClick}
+            />
+          ))}
+        </>
+      )}
+    </>
   );
 };
 
@@ -134,14 +248,14 @@ export const OfferingsPanel: FunctionComponent<OfferingsPanelProps> = ({
   selectable,
   onSelect,
 }) => {
-  const [selectedOffering, selectOffering] = useState<Offering>();
+  const [selectedOffering, selectOffering] = useState<OfferingRow>();
   const router = useRouter();
   const parentRef = useRef<HTMLDivElement>(null);
 
   const handleOfferingClick = useCallback(
-    (offering: Offering) => {
+    (offering: OfferingRow) => {
       selectOffering(offering);
-      if (onSelect) onSelect(offering);
+      if (onSelect) onSelect(offering as Offering);
       if (!selectable) {
         router.stateService.go('marketplace-offering-public', {
           offering_uuid: offering.uuid,
@@ -192,9 +306,13 @@ export const OfferingsPanel: FunctionComponent<OfferingsPanelProps> = ({
 
   const loadPage = useCallback(
     async (pageIndex: number) => {
-      if (inFlightPages.current.has(pageIndex)) return;
-      inFlightPages.current.add(pageIndex);
+      const pages = inFlightPages.current;
+      if (pages.has(pageIndex)) return;
+      pages.add(pageIndex);
       const { pageElements, itemCount: total } = await fetchPage(pageIndex);
+      // The project, category or search changed meanwhile: these rows would
+      // replace the current ones, and can be another project's tenants.
+      if (inFlightPages.current !== pages) return;
       setItemCount(total);
       setItems((prev) => {
         // The first page tells us how many total items exist; grow `items`
@@ -225,6 +343,16 @@ export const OfferingsPanel: FunctionComponent<OfferingsPanelProps> = ({
   }, [datasetKey, loadPage]);
 
   const count = itemCount ?? items.length;
+
+  // Other offerings can share the category, so its having rows does not mean
+  // the project has a tenant in it.
+  const showCloudEntries =
+    Boolean(project) &&
+    !importable &&
+    category?.uuid !== RECENTLY_ADDED_OFFERINGS_UUID &&
+    category?.uuid !== PROJECT_TENANTS_UUID &&
+    itemCount !== null &&
+    !items.some(isTenantOffering);
 
   const virtualizer = useVirtualizer({
     count,
@@ -267,7 +395,7 @@ export const OfferingsPanel: FunctionComponent<OfferingsPanelProps> = ({
       <h6 className="text-secondary font-medium mt-3 mb-1.5 ms-6 shrink-0">
         {translate('Offerings')}
       </h6>
-      {itemCount === 0 ? (
+      {itemCount === 0 && !showCloudEntries ? (
         <EmptyOfferingListPlaceholder />
       ) : (
         <div
@@ -301,6 +429,16 @@ export const OfferingsPanel: FunctionComponent<OfferingsPanelProps> = ({
               );
             })}
           </div>
+          {showCloudEntries && (
+            <CloudEntries
+              customer={customer}
+              project={project}
+              category={category}
+              filter={filter}
+              isAlone={itemCount === 0}
+              onClick={handleOfferingClick}
+            />
+          )}
         </div>
       )}
     </div>

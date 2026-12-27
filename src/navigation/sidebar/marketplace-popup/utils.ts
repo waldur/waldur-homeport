@@ -9,12 +9,29 @@ import {
 
 import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { Category } from '@/marketplace/types';
+import { INSTANCE_TYPE, VOLUME_TYPE } from '@/openstack/constants';
 import { Customer } from '@/workspace/types';
 
-export const fetchCategories = (
+import { PROJECT_TENANTS_UUID } from './constants';
+
+export interface PopupCategory extends Pick<
+  Category,
+  'uuid' | 'title' | 'offering_count' | 'icon' | 'group'
+> {
+  /** The project has no tenant to list here, but can order a cloud for one. */
+  needs_private_cloud?: boolean;
+}
+
+// Without a project, one VM and one volume entry stands for every tenant of a
+// cloud: a list of all tenants would be endless. A project has few tenants, and
+// the user picks one of them, so it lists its own ones instead.
+const collapsesTenants = (project?: Project) => !project;
+
+const listCategories = (
   customer: Customer,
   project: Project,
-  offering_name = '',
+  offering_name: string,
+  collapse_child_offerings: boolean,
 ) =>
   getAllPages((page) =>
     marketplaceCategoriesList({
@@ -27,19 +44,96 @@ export const fetchCategories = (
         // in sync with the catalog by hiding offerings the current user cannot
         // order (e.g. restricted to roles they do not hold).
         accessible: true,
-        // Count one entry per cloud for its tenants' VMs and volumes, as
-        // the offering list shows them.
-        collapse_child_offerings: true,
+        collapse_child_offerings,
         field: ['uuid', 'title', 'offering_count', 'icon', 'group'],
         offering_name,
       },
     }),
   );
 
-export const fetchOfferingsByPage = async (
+export const fetchCategories = async (
+  customer: Customer,
+  project: Project,
+  offering_name = '',
+  importable = false,
+): Promise<PopupCategory[]> => {
+  if (importable || collapsesTenants(project)) {
+    return listCategories(customer, project, offering_name, true);
+  }
+  const [categories, collapsed] = await Promise.all([
+    listCategories(customer, project, offering_name, false),
+    listCategories(customer, project, offering_name, true),
+  ]);
+  // A category with clouds but none of the project's tenants stays listed:
+  // the offerings panel then says to order a private cloud first.
+  const withClouds = new Set(
+    collapsed.filter((c) => c.offering_count > 0).map((c) => c.uuid),
+  );
+  return categories.map((category) =>
+    !category.offering_count && withClouds.has(category.uuid)
+      ? { ...category, needs_private_cloud: true }
+      : category,
+  );
+};
+
+/** How many VM and volume entries the project's own tenants have. */
+export const countProjectTenantOfferings = async (
+  customer: Customer,
+  project: Project,
+  search: string,
+) =>
+  (
+    await fetchOfferingsByPage(
+      customer,
+      project,
+      { uuid: PROJECT_TENANTS_UUID },
+      search,
+      1,
+      1,
+    )
+  ).itemCount;
+
+/**
+ * The entries standing for each cloud's tenants, with how many of them the
+ * project has. Shown when no tenant of the project is listed.
+ */
+export const fetchCloudEntries = async (
   customer: Customer,
   project: Project,
   category: Category,
+  search: string,
+) =>
+  (
+    await marketplacePublicOfferingsList({
+      query: {
+        ...(customer ? { allowed_customer_uuid: customer.uuid } : {}),
+        project_uuid: project.uuid,
+        category_uuid: category.uuid,
+        type: [INSTANCE_TYPE, VOLUME_TYPE],
+        name: search,
+        accessible: true,
+        collapse_child_offerings: true,
+        field: [
+          'uuid',
+          'name',
+          'description',
+          'image',
+          'state',
+          'paused_reason',
+          'parent_uuid',
+          'parent_name',
+          'aggregated_offering_count',
+        ],
+        state: ['Active', 'Paused'],
+        page_size: MAX_PAGE_SIZE,
+      },
+    })
+  ).data;
+
+export const fetchOfferingsByPage = async (
+  customer: Customer,
+  project: Project,
+  category: Pick<Category, 'uuid'>,
   search: string,
   page: number,
   pageSize: number,
@@ -48,7 +142,14 @@ export const fetchOfferingsByPage = async (
   const query = {
     ...(customer ? { allowed_customer_uuid: customer.uuid } : {}),
     ...(project ? { project_uuid: project.uuid } : {}),
-    category_uuid: category.uuid,
+    ...(category.uuid === PROJECT_TENANTS_UUID
+      ? {
+          // Tenants' offerings are private to the project; clouds are shared.
+          type: [INSTANCE_TYPE, VOLUME_TYPE],
+          shared: false,
+          o: ['name' as const],
+        }
+      : { category_uuid: category.uuid }),
     name: search,
     field: [
       'uuid',
@@ -77,9 +178,9 @@ export const fetchOfferingsByPage = async (
     : await marketplacePublicOfferingsList({
         query: {
           ...query,
+          field: [...query.field, 'scope_name', 'scope_state', 'parent_name'],
           accessible: true,
-          // One entry per cloud for its tenants' VMs and volumes.
-          collapse_child_offerings: true,
+          collapse_child_offerings: collapsesTenants(project),
         },
       });
   if (Array.isArray(response.data)) {
@@ -116,7 +217,7 @@ export const fetchLastNOfferings = async (
         // accessible: hide offerings the current user cannot order (matches the
         // catalog) from the "Recently added offerings" quick-add shortcut.
         accessible: true,
-        collapse_child_offerings: true,
+        collapse_child_offerings: collapsesTenants(project),
         field: [
           'uuid',
           'category_uuid',
@@ -129,6 +230,9 @@ export const fetchLastNOfferings = async (
           'state',
           'paused_reason',
           'plans',
+          'scope_name',
+          'scope_state',
+          'parent_name',
         ],
         state: ['Active', 'Paused'],
         o: ['-created'],

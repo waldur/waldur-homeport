@@ -12666,5 +12666,9 @@
   "{name} is picked as the second.": "{name} on valitud teiseks raportööriks.",
   "{panel} (chair)": "{panel} (esimees)",
   "{role}: {count} to pick": "{role}: valida {count}",
-  "{years} years": "{years} aastat"
+  "{years} years": "{years} aastat",
+  "Create VM": "Loo VM",
+  "Create volume": "Loo ketas",
+  "This project has no private cloud in these clouds yet. Order one first:": "Sellel projektil pole nendes teenustes veel privaatpilve. Tellige see kõigepealt:",
+  "Existing private clouds": "Olemasolevad privaatpilved"
 }

@@ -164,11 +164,17 @@ const createQueryClient = (
 
   client.setQueryData(['MarketplaceCategoryGroups'], groups);
   client.setQueryData(
-    ['MarketplacePopupCategories', '', mockCustomer.uuid, mockProject.uuid],
+    [
+      'MarketplacePopupCategories',
+      '',
+      mockCustomer.uuid,
+      mockProject.uuid,
+      false,
+    ],
     categories,
   );
   client.setQueryData(
-    ['MarketplacePopupCategories', '', undefined, undefined],
+    ['MarketplacePopupCategories', '', undefined, undefined, false],
     categories,
   );
 

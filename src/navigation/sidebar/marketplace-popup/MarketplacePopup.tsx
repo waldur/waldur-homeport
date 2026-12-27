@@ -1,5 +1,6 @@
+import { useRouter } from '@uirouter/react';
 import { debounce } from 'es-toolkit';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Form, useForm, useFormState } from 'react-final-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { Project } from 'waldur-js-client';
@@ -10,6 +11,8 @@ import { setMarketplaceFilter } from '@/marketplace/landing/filter/store/actions
 import { OrganizationAutocomplete } from '@/marketplace/orders/OrganizationAutocomplete';
 import { ProjectAutocomplete } from '@/marketplace/resources/list/ProjectAutocomplete';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { useCustomer, useProject } from '@/workspace/hooks';
+import { getResource } from '@/workspace/selectors';
 import { Customer } from '@/workspace/types';
 
 import { sidebarResourcesFilterSelector } from '../resources-filter/utils';
@@ -32,9 +35,11 @@ interface FormData {
   >;
 }
 
-const MarketplacePopupForm: FC<{ categoryUuid?: string }> = ({
-  categoryUuid,
-}) => {
+const MarketplacePopupForm: FC<{
+  categoryUuid?: string;
+  /** What the page is about, unless the caller has set the project itself. */
+  pageContext?: FormData;
+}> = ({ categoryUuid, pageContext }) => {
   const [filter, setFilter] = useState('');
   const dispatch = useDispatch();
   const form = useForm();
@@ -45,13 +50,45 @@ const MarketplacePopupForm: FC<{ categoryUuid?: string }> = ({
   const organizationUuid = organization?.uuid;
   const projectCustomerUuid = project?.customer_uuid;
 
-  // Clear project filter if organization is cleared or changed
+  // Clear project filter if organization is cleared or changed. A project
+  // that came without its organization stays.
+  const hadOrganization = useRef(false);
+  // A stored filter read back from the URL has a project without its
+  // organization's id, which is dropped here and not by the user.
+  const isPrefillDropped = useRef(false);
   useEffect(() => {
-    if (!project || !organization) return;
-    if (organizationUuid !== projectCustomerUuid) {
+    const wasCleared = hadOrganization.current && !organization;
+    hadOrganization.current = Boolean(organization);
+    if (!project) return;
+    if (
+      wasCleared ||
+      (organization && organizationUuid !== projectCustomerUuid)
+    ) {
+      const { initialValues: initial } = form.getState();
+      isPrefillDropped.current =
+        organizationUuid === initial?.organization?.uuid &&
+        project.uuid === initial?.project?.uuid;
       form.change('project', undefined);
     }
   }, [organizationUuid, projectCustomerUuid, project, organization, form]);
+
+  // The page may still be loading its resource when the dialog opens. Take its
+  // project then, but never over something the user has selected meanwhile.
+  const hasPageContext = useRef(Boolean(pageContext));
+  useEffect(() => {
+    if (!pageContext || hasPageContext.current) return;
+    hasPageContext.current = true;
+    const { values: selected, initialValues: initial } = form.getState();
+    const untouchedProject = isPrefillDropped.current
+      ? undefined
+      : initial?.project?.uuid;
+    if (
+      selected.organization?.uuid === initial?.organization?.uuid &&
+      selected.project?.uuid === untouchedProject
+    ) {
+      form.initialize(pageContext);
+    }
+  }, [pageContext, form]);
 
   useEffect(() => {
     dispatch(
@@ -115,27 +152,75 @@ const MarketplacePopupForm: FC<{ categoryUuid?: string }> = ({
   );
 };
 
+/** The organization and project of the page the dialog is opened from. */
+const usePageContext = (): FormData | null => {
+  const router = useRouter();
+  const customer = useCustomer();
+  const project = useProject();
+  // Set by a resource's page, and cleared when it is left.
+  const resource = useSelector(getResource);
+
+  return useMemo(() => {
+    if (resource?.project_uuid) {
+      return {
+        organization: {
+          uuid: resource.customer_uuid,
+          name: resource.customer_name,
+          abbreviation: resource.customer_abbreviation,
+        },
+        project: {
+          uuid: resource.project_uuid,
+          name: resource.project_name,
+          url: resource.project,
+          customer_uuid: resource.customer_uuid,
+          is_industry: undefined,
+        },
+      };
+    }
+    // The workspace keeps the last project after its page is left.
+    const { current, params } = router.globals;
+    const isProjectPage =
+      // project.dashboard, project-users, … but not the list of projects.
+      /^project([.-]|$)/.test(current?.name ?? '') &&
+      params?.uuid === project?.uuid;
+    if (!isProjectPage || !customer) return null;
+    // Without `url`: the order form takes an organization that has one as
+    // complete, and the workspace's lacks its payment profiles.
+    const { uuid, name, abbreviation } = customer;
+    return { organization: { uuid, name, abbreviation }, project };
+  }, [router, customer, project, resource]);
+};
+
 export const MarketplacePopup: FC<MarketplacePopupProps> = (props) => {
   const sidebarResourcesFilters = useSelector(sidebarResourcesFilterSelector);
+  const pageContext = usePageContext();
+  // As on opening: the page refreshes its resource behind the dialog.
+  const [initialPageContext] = useState(pageContext);
+  const hasCallerContext = Boolean(
+    props.resolve?.organization || props.resolve?.project,
+  );
 
   const initialValues = useMemo(() => {
     const preferredFilter =
       props.resolve?.organization || props.resolve?.project
         ? props.resolve
-        : sidebarResourcesFilters;
+        : (initialPageContext ?? sidebarResourcesFilters);
 
     return {
       organization: preferredFilter?.organization,
       project: preferredFilter?.project,
     };
-  }, [props.resolve, sidebarResourcesFilters]);
+  }, [props.resolve, initialPageContext, sidebarResourcesFilters]);
 
   return (
     <Form<FormData>
       onSubmit={() => {}}
       initialValues={initialValues}
       render={() => (
-        <MarketplacePopupForm categoryUuid={props.resolve?.categoryUuid} />
+        <MarketplacePopupForm
+          categoryUuid={props.resolve?.categoryUuid}
+          pageContext={hasCallerContext ? null : pageContext}
+        />
       )}
     />
   );

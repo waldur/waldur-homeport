@@ -19,6 +19,10 @@ import { UnlinkActionItem } from '@/resource/actions/UnlinkActionItem';
 
 import { ProviderActionsGroup } from '../../marketplace/resources/actions/ProviderActionsGroup';
 
+import {
+  CreateInstanceAction,
+  CreateVolumeAction,
+} from './actions/CreateSubresourceActions';
 import { EditAction } from './actions/EditAction';
 import { MigrateTenantAction } from './actions/MigrateTenantAction';
 import { SetQuotasAction } from './actions/SetQuotasAction';
@@ -26,6 +30,8 @@ import { SetQuotasAction } from './actions/SetQuotasAction';
 export const OpenstackTenantActions = (props) => (
   <>
     <ActionGroup title={translate('Resource actions')}>
+      <CreateInstanceAction resource={props.resource} />
+      <CreateVolumeAction resource={props.resource} />
       <EditAction {...props} />
       <MigrateTenantAction {...props} />
       <PullMarketplaceResourceAction {...props} />
