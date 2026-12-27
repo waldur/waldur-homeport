@@ -43,6 +43,7 @@
     "react-select": "^5.10.0",
     "redux": "^4.2.1",
     "waldur-api-client": "workspace:*",
+    "waldur-auth-core": "workspace:*",
     "waldur-boot-splash": "workspace:*",
     "waldur-design-tokens": "workspace:*",
     "waldur-form": "workspace:*",

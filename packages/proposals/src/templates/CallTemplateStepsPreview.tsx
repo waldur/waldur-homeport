@@ -1,15 +1,15 @@
 import { FC, useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { CallStepKindEnum, CallTemplateStep } from 'waldur-js-client';
 
-import { translate } from '@/i18n';
-import { WorkflowSequencePreview } from '@/proposals/update/workflow-steps/WorkflowSequencePreview';
-import { kindLabel } from '@/proposals/workflow/constants';
-import { useWorkflowStepKinds } from '@/proposals/workflow/queries';
-import { useTemplateWorkflowDescription } from '@/proposals/workflow-description/queries';
+import { kindLabel } from '../workflow/constants';
+import { useWorkflowStepKinds } from '../workflow/queries';
+import { useTemplateWorkflowDescription } from '../workflow-description/queries';
 import {
   formatStepSummary,
   fromDescription,
-} from '@/proposals/workflow-description/summary';
+} from '../workflow-description/summary';
+import { WorkflowSequencePreview } from '../workflow-steps/WorkflowSequencePreview';
 
 /**
  * The workflow a call created from a template starts with, each step with

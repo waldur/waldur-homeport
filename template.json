@@ -1122,7 +1122,7 @@
   },
   "A call created from the template will leave out": {
     "context": {
-      "feature_area": "transfer"
+      "feature_area": "templates"
     }
   },
   "A call created from {name} will leave out what this portal does not have:": {
@@ -7643,6 +7643,11 @@
       "feature_area": "access"
     }
   },
+  "Applied a template": {
+    "context": {
+      "feature_area": "workflow-check"
+    }
+  },
   "Applied on the next agent cycle at the latest; badges refresh after the agent reports back.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -12218,6 +12223,11 @@
       "feature_area": "policies"
     }
   },
+  "Behavior changes alter what happens to proposals, cosmetic ones only what people read.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Behind": {
     "context": {
       "primary_ui_type": "label",
@@ -14133,7 +14143,11 @@
   "Call setting": {},
   "Call setting: panel chair and vice-chair.": {},
   "Call setting: reviews are visible to applicants.": {},
-  "Call settings": {},
+  "Call settings": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Call slug": {},
   "Call state": {
     "context": {
@@ -14150,6 +14164,11 @@
   "Call team": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "Call template": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Call template created.": {
@@ -15357,6 +15376,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "workflow-check"
+    }
+  },
+  "Changes from the template": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Changes have been requested of the applicant.": {
@@ -20437,6 +20461,11 @@
       "feature_area": "call-designer"
     }
   },
+  "Could not compare the call with its template": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Could not connect to the call.": {
     "context": {
       "feature_area": "call"
@@ -20572,6 +20601,11 @@
       "feature_area": "call-designer"
     }
   },
+  "Could not load the call templates": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Could not load the call's workflow": {
     "context": {
       "feature_area": "call-designer"
@@ -20655,6 +20689,11 @@
   "Could not load the request questions": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "Could not load the template's changes. It may no longer be published.": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Could not load the templates": {
@@ -25643,6 +25682,11 @@
   "Deleted project": {
     "context": {
       "feature_area": "project-groups"
+    }
+  },
+  "Deleted since": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Deleted suggestion for {name}.": {
@@ -37726,7 +37770,7 @@
   },
   "Hide the template's changes": {
     "context": {
-      "feature_area": "workflow-check"
+      "feature_area": "templates"
     }
   },
   "Hide thresholds": {
@@ -57770,6 +57814,11 @@
       "action_type": "update"
     }
   },
+  "Only staff save call templates: a template carries the call's forms, which publishing it shows to every call manager.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Only staff users are allowed to perform this action.": {},
   "Only the assignee can reveal this key.": {
     "context": {
@@ -71396,6 +71445,13 @@
       "feature_area": "article-codes"
     }
   },
+  "Replace workflow": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "call-designer",
+      "action_type": "create"
+    }
+  },
   "Replace {form}?": {
     "context": {
       "variables": {
@@ -71426,6 +71482,11 @@
   "Replacement...": {
     "context": {
       "feature_area": "article-codes"
+    }
+  },
+  "Replaces the call's evaluator roles, its steps with their notification rules and email wording, and its step forms with a template's. Its settings, rounds and application form stay. Possible until the call has its first proposal.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Replica": {
@@ -77166,7 +77227,7 @@
   },
   "Save the call's settings and workflow, with the questions of its forms, as a call template. Rounds, offerings, documents and people are left out.": {
     "context": {
-      "feature_area": "transfer"
+      "feature_area": "templates"
     }
   },
   "Save the changed mappings and run the preview again.": {
@@ -77213,7 +77274,7 @@
   "Saved as an unpublished call template. Publish it under Administration to offer it to call managers.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "transfer"
+      "feature_area": "templates"
     }
   },
   "Saved filters ({count})": {
@@ -81971,7 +82032,7 @@
   },
   "Show the template's changes": {
     "context": {
-      "feature_area": "workflow-check"
+      "feature_area": "templates"
     }
   },
   "Show this option only when an earlier option has a value, or one of the values you pick.": {
@@ -83016,6 +83077,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Some parts could not be carried over:": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Some parts were left out of the export": {
     "context": {
       "feature_area": "transfer"
@@ -83465,6 +83531,11 @@
     }
   },
   "Staff orders skip it": {},
+  "Staff publish call templates. Until then, change the workflow on the Steps page.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Staff publish call templates; until then, start from a blank call or import a call file.": {
     "context": {
       "feature_area": "templates"
@@ -83721,6 +83792,11 @@
       "feature_area": "forecast"
     }
   },
+  "Start evaluation at the round's cut-off": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Start from": {
     "context": {
       "feature_area": "call-designer"
@@ -83778,6 +83854,11 @@
     }
   },
   "Start script": {},
+  "Start the workflow again from a template": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Start time": {
     "context": {
       "primary_ui_type": "title",
@@ -83821,6 +83902,11 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "Started from": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Started from template: {template}": {
@@ -87913,6 +87999,21 @@
       "feature_area": "offering-requests"
     }
   },
+  "The call now has the workflow of the template \"{template}\".": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
+  "The call now starts evaluation at the round's cut-off instead of on submission.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "The call now words this mail itself.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -88013,6 +88114,16 @@
     }
   },
   "The call's requested offerings.": {},
+  "The call's settings match the template.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
+  "The call's settings, rounds, offerings, documents, application form and team stay. A round's own due dates stay for the steps the template has too. A step form is deleted when only this call uses it and nobody has answered it.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "The call's steps could not be loaded, so durations cannot be changed. Reload the page to try again.": {
     "context": {
       "feature_area": "schedule"
@@ -88021,6 +88132,12 @@
   "The call's steps could not be loaded.": {
     "context": {
       "feature_area": "schedule"
+    }
+  },
+  "The call's workflow has been replaced.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-designer"
     }
   },
   "The call’s workflow gives the offering’s team no step of its own.": {
@@ -89049,6 +89166,16 @@
   "The evaluator roles whose holders are picked in this step, such as a lead and a second rapporteur. It cannot complete until each role has the holders it requires.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The evaluator roles, the steps with their notification rules and email wording, and the step forms of {call} are replaced with those of the template as it is now. This cannot be undone.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "The exact status name as it appears in your service desk (Jira, SMAX, Zammad).": {
@@ -92658,6 +92785,11 @@
       "feature_area": "schedule"
     }
   },
+  "The steps, evaluator roles and step forms match the template.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "The storage service did not answer.": {},
   "The store is checked when a backup first writes to it: the portal has no connection test yet.": {
     "context": {
@@ -92800,20 +92932,20 @@
       "feature_area": "ranking"
     }
   },
-  "The template \"{name}\" has changed since this call was created from it: version {latest}, the call started from version {version}.": {
+  "The template \"{name}\" has changed since: this call has version {version}, the latest is version {latest}.": {
     "context": {
       "variables": {
         "name": {
           "type": "string"
         },
-        "latest": {
+        "version": {
           "type": "unknown"
         },
-        "version": {
+        "latest": {
           "type": "unknown"
         }
       },
-      "feature_area": "workflow-check"
+      "feature_area": "templates"
     }
   },
   "The template carries no saved scenarios.": {
@@ -92899,7 +93031,7 @@
   },
   "The template's own changes since": {
     "context": {
-      "feature_area": "workflow-check"
+      "feature_area": "templates"
     }
   },
   "The template's own sizing.": {},
@@ -93233,6 +93365,11 @@
   "The workflow must have exactly one enabled allocation decision to activate the call": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "The workflow was not replaced.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "The working calendar changed after these steps started. Their deadlines stay as they are until they are applied.": {
@@ -94173,6 +94310,11 @@
       "feature_area": "configuration"
     }
   },
+  "This call has proposals, so its workflow can only be changed step by step.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "This call has proposals: formats can be added but not removed.": {
     "context": {
       "feature_area": "configuration"
@@ -94193,6 +94335,11 @@
   "This call lists offerings, but none of them has a plan, so none can be requested. Ask the call manager to set one.": {
     "context": {
       "feature_area": "resource-requests-step"
+    }
+  },
+  "This call matches the template.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "This call only accepts its resource templates. Tick the templates you need and save: the other requests are removed.": {
@@ -94242,6 +94389,11 @@
   "This call was not created from a template, so it has no saved scenarios to check.": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "This call was not started from a template.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "This call words the mail itself. Last changed by {who}.": {
@@ -102600,7 +102752,7 @@
   "Unable to save the call as a template.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "transfer"
+      "feature_area": "templates"
     }
   },
   "Unable to save the call template.": {
@@ -111050,6 +111202,16 @@
       "feature_area": "offering-merges"
     }
   },
+  "Which template the call {call} started from, and what it has changed since.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
   "While a month runs, each license gets one \"{prefix}\" item on that month's invoice, updated on every consumption sync (Estimate).": {
     "context": {
       "variables": {
@@ -111905,6 +112067,11 @@
   "Workflow progress": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Workflow replaced": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Workflow step added.": {

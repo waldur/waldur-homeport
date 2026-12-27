@@ -9,7 +9,7 @@ import {
   proposalRoleAssignmentsList,
 } from 'waldur-js-client';
 
-const callProposalRolesKey = (callUuid: string) =>
+export const callProposalRolesKey = (callUuid: string) =>
   ['callProposalRoles', callUuid] as const;
 
 /**

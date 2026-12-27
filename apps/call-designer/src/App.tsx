@@ -6,6 +6,7 @@ import {
   IdentificationCardIcon,
   ListChecksIcon,
   LockIcon,
+  StackIcon,
   TreeStructureIcon,
   UserListIcon,
 } from '@phosphor-icons/react';
@@ -25,6 +26,7 @@ import {
 
 import { callManageUrl, portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
+import { CallTemplatePage } from './pages/CallTemplatePage';
 import { ChecksPage } from './pages/ChecksPage';
 import { EvaluatorRolesPage } from './pages/EvaluatorRolesPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
@@ -42,6 +44,7 @@ import {
 } from './queries';
 import {
   appCrumb,
+  callTemplateHref,
   checksHref,
   evaluatorRolesHref,
   formHref,
@@ -169,6 +172,7 @@ const PAGE_TITLES = {
   'workflow-steps': () => translate('Steps'),
   'evaluator-roles': () => translate('Evaluator roles'),
   schedule: () => translate('Schedule'),
+  'call-template': () => translate('Call template'),
   checks: () => translate('Checks'),
   templates: () => translate('Form templates'),
 };
@@ -209,11 +213,15 @@ export const App = () => {
         ? checksHref
         : route.page === 'workflow-steps'
           ? workflowStepsHref
-          : route.page === 'schedule'
-            ? scheduleHref
-            : onTemplates
-              ? templatesHref
-              : formHref;
+          : route.page === 'evaluator-roles'
+            ? evaluatorRolesHref
+            : route.page === 'schedule'
+              ? scheduleHref
+              : route.page === 'call-template'
+                ? callTemplateHref
+                : onTemplates
+                  ? templatesHref
+                  : formHref;
   /** Opens a page of the sidebar: the one open already adds no history
    * entry for Back to stop at. */
   const openPage = (href: string, open: boolean) =>
@@ -318,6 +326,17 @@ export const App = () => {
                   openPage(scheduleHref(callUuid), route.page === 'schedule')
                 }
               />
+              <SidebarNavItem
+                icon={<StackIcon size={20} weight="bold" />}
+                label={translate('Call template')}
+                active={route.page === 'call-template'}
+                onClick={() =>
+                  openPage(
+                    callTemplateHref(callUuid),
+                    route.page === 'call-template',
+                  )
+                }
+              />
             </SidebarSection>
             {call && (
               // The checks read the forms and the workflow alike.
@@ -407,6 +426,8 @@ export const App = () => {
                 <EvaluatorRolesPage key={call.uuid} call={call} />
               ) : route.page === 'schedule' ? (
                 <SchedulePage key={call.uuid} call={call} />
+              ) : route.page === 'call-template' ? (
+                <CallTemplatePage key={call.uuid} call={call} />
               ) : route.page === 'checks' ? (
                 <ChecksPage key={call.uuid} call={call} />
               ) : (

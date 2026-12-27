@@ -1,10 +1,7 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { CallTemplateOrigin as Origin } from 'waldur-js-client';
-
-import { BaseButton, Tooltip } from 'waldur-ui';
-
-import { ExternalLink } from '@/core/ExternalLink';
-import { translate } from '@/i18n';
+import { BaseButton, ExternalLink, Tooltip } from 'waldur-ui';
 
 /** Who a process belongs to: its programme, else its organisation. */
 export const originOwner = (origin: Origin) =>

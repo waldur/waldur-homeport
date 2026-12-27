@@ -8,5 +8,4 @@ export {
   fetchProposalWorkflowStates,
   latestInstanceOfEachStep,
   proposalWorkflowStatesKey,
-  useWorkflowStepKinds,
 } from 'waldur-proposals';
