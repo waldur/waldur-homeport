@@ -111,6 +111,49 @@ describe('ResourceRequestWizardFormFirstPage', () => {
     expect(values().attributes).toEqual({});
   });
 
+  it('drops the purchase order when another offering is chosen', async () => {
+    const values = renderPage({
+      initialValues: {
+        offering: premium,
+        purchase_order_reference: 'PO-1',
+        attachment: new File(['po'], 'po.pdf'),
+      },
+    });
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('combobox', { name: 'Offering' }));
+    await user.click(await screen.findByText('SLURM HPC Allocation'));
+
+    await waitFor(() => expect(values().offering.uuid).toBe(slurm.uuid));
+    expect(values().purchase_order_reference).toBeFalsy();
+    expect(values().attachment).toBeFalsy();
+  });
+
+  // Left empty, the save would wipe the stored reference and amounts.
+  it('brings the saved values back when the saved offering is chosen again', async () => {
+    const saved = {
+      plan: { uuid: 'plan-premium' },
+      limits: { cpu_hours: 15000 },
+      attributes: { partition: 'gpu' },
+      purchase_order_reference: 'PO-1',
+    };
+    const values = renderPage({
+      initialValues: { offering: premium, ...saved },
+    });
+
+    const user = userEvent.setup();
+    const picker = await screen.findByRole('combobox', { name: 'Offering' });
+    await user.click(picker);
+    await user.click(await screen.findByText('SLURM HPC Allocation'));
+    await waitFor(() => expect(values().offering.uuid).toBe(slurm.uuid));
+    expect(values().limits).toEqual({});
+
+    await user.click(picker);
+    await user.click(await screen.findByText('HPC Premium Allocation'));
+    await waitFor(() => expect(values().offering.uuid).toBe(premium.uuid));
+    expect(values()).toMatchObject(saved);
+  });
+
   it("asks for the offerings of the proposal's round", async () => {
     renderPage({ data: { call: { uuid: 'call-1' }, roundUuid: 'round-1' } });
     await screen.findByRole('combobox', { name: 'Offering' });

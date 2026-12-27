@@ -142,4 +142,17 @@ describe('ResourceRequestWizardFormSecondPage', () => {
     expect(state.values.mainOffering.marker).toBe('stored');
     expect(state.values.plan).toEqual(plan);
   });
+
+  // Without a plan object the step shows no amounts at all.
+  it('resolves the plan when the offering was left and chosen again', async () => {
+    const { state, resolveOffering } = renderPage({
+      offering: callOffering,
+      plan: 'https://example.org/api/marketplace-plans/plan-1/',
+      mainOffering: retrieved,
+    });
+
+    resolveOffering({ ...retrieved });
+
+    await waitFor(() => expect(state.values.plan).toEqual(plan));
+  });
 });

@@ -141,19 +141,21 @@ export const ResourceRequestWizardFormSecondPage: FunctionComponent<
         (isFallback(mainOffering) && !isFallback(offeringDetails)))
     ) {
       form.change('mainOffering', offeringDetails);
-      // On edit mode, the plan field is an url, so we need to get the plan object from the main offering
-      if (offeringDetails.plans) {
-        if (typeof plan === 'string') {
-          const planUuid = getUUID(plan);
-          const planObject = offeringDetails.plans.find(
-            (p) => p.uuid === planUuid,
-          );
-          if (planObject) {
-            form.change('plan', planObject);
-          }
-        } else if (typeof plan !== 'object') {
-          form.change('plan', null);
+    }
+    // A chosen offering brings its plan as an url, so get the plan object from
+    // the main offering. Also when that is stored already: choosing another
+    // offering and then this one again leaves it as it was, but not the plan.
+    if (offeringDetails?.plans) {
+      if (typeof plan === 'string') {
+        const planUuid = getUUID(plan);
+        const planObject = offeringDetails.plans.find(
+          (p) => p.uuid === planUuid,
+        );
+        if (planObject) {
+          form.change('plan', planObject);
         }
+      } else if (typeof plan !== 'object') {
+        form.change('plan', null);
       }
     }
   }, [offeringDetails, mainOffering, plan, form]);

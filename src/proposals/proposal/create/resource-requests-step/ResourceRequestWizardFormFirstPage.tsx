@@ -61,7 +61,7 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
   const {
     values: { offering },
   } = useFormState({ subscription: { values: true } });
-  const { change } = useForm();
+  const { change, getState } = useForm();
 
   const isEdit = Boolean(props.data?.editingRequestUuid);
   const roundUuid = props.data.roundUuid;
@@ -224,13 +224,27 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
                   onChange={(value) => {
                     input.onChange(value);
                     if (value?.uuid !== offering?.uuid) {
-                      change('plan', value?.plan);
                       // Amounts and options belong to the offering they were
                       // entered for: carried over, they name components and
                       // options the new offering does not have, and the
-                      // backend refuses the lot.
-                      change('limits', {});
-                      change('attributes', {});
+                      // backend refuses the lot. So does a purchase order: it
+                      // is made out to one provider, and another must not
+                      // receive it. Back on the offering the request is saved
+                      // on, its own values return: left empty, they would be
+                      // saved over the stored ones.
+                      const { initialValues } = getState();
+                      const saved =
+                        value && value.uuid === initialValues?.offering?.uuid
+                          ? initialValues
+                          : undefined;
+                      change('plan', saved?.plan ?? value?.plan);
+                      change('limits', saved?.limits ?? {});
+                      change('attributes', saved?.attributes ?? {});
+                      change(
+                        'purchase_order_reference',
+                        saved?.purchase_order_reference ?? '',
+                      );
+                      change('attachment', null);
                     }
                   }}
                 />
