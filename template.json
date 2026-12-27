@@ -24638,6 +24638,7 @@
       "feature_area": "openstack"
     }
   },
+  "Default late-data window, in days, for metric definitions that set none of their own: how far back a reported point may be timestamped.": {},
   "Default logo for offering": {},
   "Default logout URL used as fallback when IdentityProvider does not have a logout_url set. This allows configuring a global logout endpoint for OIDC providers that don't expose end_session_endpoint in their discovery document.": {},
   "Default marketplace layout mode.": {},
@@ -38258,7 +38259,6 @@
     }
   },
   "How many days ahead a deadline counts as due soon: for reviews on the call manager dashboard, where past-due reviews are always included, and for the tasks in My tasks, where past-due tasks count as overdue instead.": {},
-  "How many days back a reported metric point may be timestamped.": {},
   "How many days before an assignment batch expires its reviewer is reminded to answer.": {
     "context": {
       "feature_area": "matching"

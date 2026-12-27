@@ -2233,7 +2233,7 @@ export const SettingsDescription = [
     items: [
       {
         key: 'METRICS_LATE_DATA_DAYS',
-        description: translate('How many days back a reported metric point may be timestamped.'),
+        description: translate('Default late-data window, in days, for metric definitions that set none of their own: how far back a reported point may be timestamped.'),
         default: 7,
         type: 'integer',
       },
