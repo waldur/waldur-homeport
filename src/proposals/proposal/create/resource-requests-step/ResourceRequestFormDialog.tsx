@@ -313,8 +313,12 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
         roundUuid: proposal.round?.uuid,
         // The picker cannot hold the stored document — it is a URL, not a File
         // — so hand it to the purchase order block separately, or an editor
-        // sees an empty field where their attachment should be.
-        existingAttachment: editedRequest?.attachment,
+        // sees an empty field where their attachment should be. Moving the
+        // request to another offering drops the document.
+        existingAttachment:
+          requestedOffering?.uuid === editedRequest?.requested_offering.uuid
+            ? editedRequest?.attachment
+            : undefined,
         // For the first page's "already requested" notice; the request being
         // edited is not counted against itself.
         proposalUuid: proposal.uuid,
