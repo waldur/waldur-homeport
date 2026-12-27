@@ -1,5 +1,7 @@
 import { FC } from 'react';
 
+import { tracksGoingFirst } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { outcomeLabel } from '@/proposals/workflow/constants';
 
@@ -45,6 +47,8 @@ export interface DiagramStepText {
   lane: string;
   disabled: boolean;
   outcomes: string;
+  /** On the allocation decision: the evaluation tracks that go first. */
+  goingFirst: string;
   /** Where the step leads, one sentence per edge out of it. */
   transitions: string[];
 }
@@ -63,6 +67,7 @@ export const describeDiagram = (layout: DiagramLayout): DiagramStepText[] => {
   const ordered = [...layout.boxes].sort(
     (a, b) => a.column - b.column || a.step.order - b.step.order,
   );
+  const goingFirst = tracksGoingFirst(ordered.map((box) => box.step));
   return ordered.map((box: DiagramBox) => {
     const transitions = layout.edges
       .filter((edge) => edge.from === box.step.key)
@@ -103,6 +108,13 @@ export const describeDiagram = (layout: DiagramLayout): DiagramStepText[] => {
       outcomes: box.step.outcomes
         .map((outcome) => outcomeLabel(outcome.value))
         .join(', '),
+      goingFirst:
+        box.step.is_allocation_decision && goingFirst
+          ? translate(
+              'Proposals on {tracks} come first in the ranking and in submission-order allocation',
+              { tracks: goingFirst },
+            )
+          : '',
       transitions,
     };
   });
@@ -117,6 +129,7 @@ export const stepBoxLabel = (text: DiagramStepText) =>
     text.outcomes
       ? translate('outcomes: {outcomes}', { outcomes: text.outcomes })
       : null,
+    text.goingFirst || null,
     text.disabled ? translate('disabled') : null,
   ]
     .filter(Boolean)
@@ -148,6 +161,7 @@ export const DiagramTextList: FC<{
         ) : (
           '.'
         )}
+        {step.goingFirst ? ` ${step.goingFirst}.` : null}
         {step.transitions.map((transition) => (
           <span key={transition}> {transition}</span>
         ))}

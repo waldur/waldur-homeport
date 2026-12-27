@@ -7,7 +7,7 @@ import {
 } from 'waldur-js-client';
 
 import { outcomeLabel } from '../workflow/constants';
-import { trackNames } from '../workflow/evaluationTracks';
+import { trackNames, tracksGoingFirst } from '../workflow/evaluationTracks';
 import { applicantLabelsApply } from '../workflow/statusLabels';
 
 /**
@@ -35,6 +35,8 @@ export interface SummaryStep {
   /** The automatic decision needs no rejecting step before it: someone at
    * the provider acts on every order the award places. */
   reliesOnProviderFulfilment?: boolean;
+  /** On the allocation decision: the evaluation tracks that go first. */
+  tracksGoingFirst?: string;
   assignsRoleNames: string[];
   inputStepNames: string[];
   runCondition?: {
@@ -246,6 +248,14 @@ const stepSummaryParts = (step: SummaryStep): string[] => {
   } else if (completer) {
     parts.push(translate('completed by {who}', { who: completer }));
   }
+  if (step.isAllocationDecision && step.tracksGoingFirst) {
+    parts.push(
+      translate(
+        'proposals on {tracks} come first in the ranking and in submission-order allocation',
+        { tracks: step.tracksGoingFirst },
+      ),
+    );
+  }
   if (step.assignsRoleNames.length) {
     parts.push(
       translate('assigns {roles}', { roles: list(step.assignsRoleNames) }),
@@ -437,6 +447,7 @@ export const fromDescription = (
     reliesOnProviderFulfilment:
       step.decides_automatically &&
       step.automatic_decision_guard === 'provider_fulfilment',
+    tracksGoingFirst: tracksGoingFirst(description.steps),
     assignsRoleNames: step.assigns_roles.map(
       (key) => roleName(description, key) ?? key,
     ),

@@ -12,6 +12,7 @@ import {
   proposalRankingsPartialUpdate,
 } from 'waldur-js-client';
 
+import { trackLabel } from 'waldur-proposals';
 import { BaseButton, Code } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -139,12 +140,8 @@ const getColumnWidths = (hasTracks: boolean, hasStepScores: boolean) => {
 };
 
 const describeTrack = (row: ProposalRanking) =>
-  row.evaluation_track_name && row.evaluation_track_priority
-    ? translate('{name} (priority {priority})', {
-        name: row.evaluation_track_name,
-        priority: row.evaluation_track_priority,
-      })
-    : row.evaluation_track_name;
+  row.evaluation_track_name &&
+  trackLabel(row.evaluation_track_name, row.evaluation_track_priority);
 
 const RankingRowActions: FC<{
   row: ProposalRanking;
