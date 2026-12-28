@@ -86,6 +86,7 @@ import { DeleteDraftAction } from './DeleteDraftAction';
 import {
   getFieldStates,
   isFieldVisible,
+  getMinimumDocuments,
   isProposalFieldFilled,
 } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
@@ -1080,7 +1081,12 @@ export const ProposalSubmissionStep: FC<{
           }
           if (step.required && step.requiredFields?.length) {
             return step.requiredFields.every((fieldName) =>
-              isProposalFieldFilled(fieldName, values, proposal),
+              isProposalFieldFilled(
+                fieldName,
+                values,
+                proposal,
+                getMinimumDocuments(call?.proposal_field_config),
+              ),
             );
           }
           return true;

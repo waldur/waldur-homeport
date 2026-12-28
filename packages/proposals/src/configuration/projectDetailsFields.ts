@@ -110,6 +110,18 @@ export const getRequiredFields = (
 export const DURATION_FIELD = 'requested_duration_months';
 
 /**
+ * How many supporting documents an application needs before it can be
+ * submitted; 0 while the call does not require any. Mirrors
+ * CallProposalFieldConfig.minimum_supporting_documents_for_call.
+ */
+export const getMinimumDocuments = (
+  config: CallProposalFieldConfig | undefined,
+): number =>
+  config?.field_supporting_documentation === 'required'
+    ? (config.minimum_supporting_documents ?? 1)
+    : 0;
+
+/**
  * Whether a Project details field counts as filled, for the step's
  * "{filled}/{total}" counter and for whether a required field still blocks
  * submission, so the two cannot disagree.
@@ -118,19 +130,22 @@ export const DURATION_FIELD = 'requested_duration_months';
  * uploaded: Save as draft sends them and clears it, after which they live on
  * the proposal. Counting the form alone leaves the step short of its total,
  * and a call that requires documents never completes after a save.
+ *
+ * Supporting documentation is filled once it holds `minimumDocuments` (see
+ * getMinimumDocuments), chosen and uploaded ones together.
  */
 export const isProposalFieldFilled = (
   field: string,
   values: Record<string, any> | undefined,
   proposal?: { supporting_documentation?: unknown[] | null } | null,
+  minimumDocuments = 0,
 ): boolean => {
-  if (
-    field === 'supporting_documentation' &&
-    proposal?.supporting_documentation?.length
-  ) {
-    return true;
-  }
   const value = values?.[field];
+  if (field === 'supporting_documentation') {
+    const count =
+      (proposal?.supporting_documentation?.length ?? 0) + (value?.length ?? 0);
+    return count >= Math.max(minimumDocuments, 1);
+  }
   // A science field row not yet finished is not a field.
   if (field === 'science_fields') {
     return Array.isArray(value) && value.some(isCompleteScienceField);

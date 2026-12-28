@@ -354,4 +354,14 @@ describe('ProposalSidebar', () => {
     );
     expect(submitReasons()).toBe(refusal.error);
   });
+
+  it("adds the backend's reason to an incomplete section", () => {
+    const error = 'At least 3 supporting documents are required, 1 attached.';
+    renderSidebar(true, {
+      steps,
+      completedSteps: [false, true, true, true],
+      canSubmit: { ...refusal, error },
+    });
+    expect(submitReasons()).toContain(error);
+  });
 });

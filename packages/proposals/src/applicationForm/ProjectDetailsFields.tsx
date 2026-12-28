@@ -20,6 +20,7 @@ import {
   asksForDuration,
   DURATION_FIELD,
   formatPrepaidMonths,
+  getMinimumDocuments,
   isFieldRequired,
   isFieldVisible,
   PROPOSAL_FIELD_MAX_LENGTH,
@@ -229,6 +230,7 @@ export const ProjectDetailsFields = ({
                       input={input}
                       formats={config?.supporting_documentation_types}
                       maxPdfPages={config?.supporting_documents_max_pdf_pages}
+                      minimum={getMinimumDocuments(config)}
                     />
                   )
                 }

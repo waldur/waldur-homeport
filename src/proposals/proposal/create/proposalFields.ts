@@ -13,6 +13,7 @@ import {
 
 export {
   asksForDuration,
+  getMinimumDocuments,
   getRequiredFields,
   getTrackedFields,
   isFieldRequired,
