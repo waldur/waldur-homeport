@@ -380,6 +380,7 @@ export const QuestionGeneralForm = ({
             min={1}
             label={translate('Minimum length')}
             help={translate('In characters. Leave empty for no minimum.')}
+            helpEnd
             space={4}
           />
           <NumberGroup
@@ -387,6 +388,7 @@ export const QuestionGeneralForm = ({
             min={1}
             label={translate('Maximum length')}
             help={translate('In characters. Leave empty for no limit.')}
+            helpEnd
             validate={notBelowMinLength}
             space={4}
           />
