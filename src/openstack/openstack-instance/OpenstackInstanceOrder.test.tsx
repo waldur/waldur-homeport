@@ -282,7 +282,6 @@ describe.skip('OpenstackInstanceOrder Integration Flow', () => {
           offering: 'offering-url',
           project: 'project-url',
           plan: undefined,
-          accepting_terms_of_service: true,
         }),
       }),
     );

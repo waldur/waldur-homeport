@@ -130,7 +130,6 @@ const RequestForm = ({
           plan: plan.url,
           attributes: { name: name.trim() },
           spending_limits: limitsPayload(amounts),
-          accepting_terms_of_service: true,
         },
       }),
     closeModal: false,

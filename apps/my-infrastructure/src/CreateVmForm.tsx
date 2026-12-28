@@ -161,7 +161,6 @@ export const CreateVmForm = ({
           project: project.url,
           plan: ownPlanUrl(offering.data),
           attributes,
-          accepting_terms_of_service: true,
         },
       });
     },

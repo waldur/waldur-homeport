@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { marketplaceResourcesTerminate } from 'waldur-js-client';
 
 import { inActionsMenu, renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
@@ -83,6 +84,19 @@ describe('TerminateAction confirmation', () => {
         'Unlink the VMs from their Kubernetes nodes first if you want to keep them.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('terminates without recording terms of service consent', async () => {
+    renderConfirmation('OpenStackTenant.Instance');
+    vi.mocked(marketplaceResourcesTerminate).mockResolvedValue({
+      data: { order_uuid: 'order-uuid' },
+    } as any);
+
+    await captured.value.mutationFn();
+
+    expect(marketplaceResourcesTerminate).toHaveBeenCalledWith({
+      path: { uuid: 'marketplace-uuid' },
+    });
   });
 
   it('adds no warning for other resources', () => {

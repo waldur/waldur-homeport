@@ -66191,6 +66191,16 @@
     }
   },
   "Project members": {},
+  "Project members accept the provider’s <tos>terms of service</tos> before they get access.": {
+    "context": {
+      "feature_area": "deploy"
+    }
+  },
+  "Project members accept the provider’s <tos>terms of service</tos> before they get access. See the provider’s <pp>privacy policy</pp>.": {
+    "context": {
+      "feature_area": "deploy"
+    }
+  },
   "Project members have been synchronized successfully.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -78475,6 +78485,11 @@
   "See the proposals open to you": {
     "context": {
       "feature_area": "expert-workspace"
+    }
+  },
+  "See the provider’s <pp>privacy policy</pp>.": {
+    "context": {
+      "feature_area": "deploy"
     }
   },
   "Seems you don't have any resources yet": {
@@ -112834,21 +112849,6 @@
         }
       },
       "feature_area": "resource-requests-step"
-    }
-  },
-  "You also agree to the service provider’s <pp>privacy policy</pp>.": {
-    "context": {
-      "feature_area": "deploy"
-    }
-  },
-  "You also agree to the service provider’s <tos>terms of service</tos> and provider’s <pp>privacy policy</pp>.": {
-    "context": {
-      "feature_area": "deploy"
-    }
-  },
-  "You also agree to the service provider’s <tos>terms of service</tos>.": {
-    "context": {
-      "feature_area": "deploy"
     }
   },
   "You answer for the applicant": {

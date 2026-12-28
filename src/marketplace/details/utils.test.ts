@@ -10,6 +10,17 @@ const makeOffering = (options): any => ({
   options,
 });
 
+describe('formatOrderForCreate terms of service', () => {
+  it('does not record the orderer as accepting the offering terms', () => {
+    const body = formatOrderForCreate(makeOffering({}), {
+      project: { url: 'https://example.com/api/projects/1/' },
+      attributes: { name: 'x' },
+    } as any);
+
+    expect(body).not.toHaveProperty('accepting_terms_of_service');
+  });
+});
+
 describe('formatOrderForCreate attributes normalization', () => {
   it('extracts backend_id from a single openstack tenant option object', () => {
     const offering = makeOffering({
