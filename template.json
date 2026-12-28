@@ -27986,6 +27986,11 @@
       "feature_area": "manage"
     }
   },
+  "Each mail links to the reviewer’s own review. That you sent it is recorded for the call team, with the subject.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Each mount point should be used once at most.": {
     "context": {
       "feature_area": "create"
@@ -32034,6 +32039,11 @@
     }
   },
   "Everyone on the proposal team now.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Everyone whose review of the proposal is in progress or submitted. Each gets a mail of their own, naming no other reviewer.": {
     "context": {
       "feature_area": "manage"
     }
@@ -48041,6 +48051,11 @@
       "feature_area": "chat"
     }
   },
+  "Message applicants or reviewers": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Message counts": {
     "context": {
       "feature_area": "pubsub"
@@ -48077,17 +48092,31 @@
       "feature_area": "pubsub"
     }
   },
-  "Message the applicants": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
-  "Message the applicants of 1 proposal": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
+  "Message the applicants of 1 proposal": {},
   "Message the applicants of {count} proposals": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "Message the applicants of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "Message the reviewers of 1 proposal": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Message the reviewers of {count} proposals": {
     "context": {
       "variables": {
         "count": {
@@ -48097,7 +48126,7 @@
       "feature_area": "manage"
     }
   },
-  "Message the applicants of {name}": {
+  "Message the reviewers of {name}": {
     "context": {
       "variables": {
         "name": {
@@ -87730,6 +87759,11 @@
   },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
+  "The applicants do not see a message to the reviewers.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "The application form cannot be changed once proposals exist for this call.": {
     "context": {
       "feature_area": "configuration"
@@ -90384,9 +90418,13 @@
       "feature_area": "email"
     }
   },
-  "The message is being sent to the applicants of {count} proposals.": {
+  "The message is being sent for 1 other proposal.": {
     "context": {
-      "primary_ui_type": "success_message",
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent for {count} other proposals.": {
+    "context": {
       "variables": {
         "count": {
           "type": "number"
@@ -90395,9 +90433,42 @@
       "feature_area": "manage"
     }
   },
+  "The message is being sent to the applicants of 1 proposal.": {},
+  "The message is being sent to the applicants of {count} proposals.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "The message is being sent to the applicants of {name}.": {
     "context": {
-      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "The message is being sent to the reviewers of 1 proposal.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent to the reviewers of {count} proposals.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent to the reviewers of {name}.": {
+    "context": {
       "variables": {
         "name": {
           "type": "string"
@@ -92148,6 +92219,12 @@
   "The reviewer will be permanently removed from this proposal.": {
     "context": {
       "feature_area": "coi-review"
+    }
+  },
+  "The reviewers": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "manage"
     }
   },
   "The reviewers who accepted to join the call's pool.": {
