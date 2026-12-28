@@ -137,6 +137,29 @@ const AnswerError: FC<{
   />
 );
 
+/** The range a number takes, under its field, until an error under the
+ * field takes its place (see AnswerError). */
+const RangeHint: FC<{
+  name: string;
+  hint: string;
+  showValidation: boolean;
+}> = ({ name, hint, showValidation }) => (
+  <Field
+    name={name}
+    isEqual={sameAnswer}
+    subscription={{ error: true, active: true, touched: true }}
+    render={({ meta }) =>
+      showValidation &&
+      typeof meta.error === 'string' &&
+      (meta.touched || !meta.active) ? null : (
+        <FormText as="div" variant="muted" data-testid="question-range">
+          {hint}
+        </FormText>
+      )
+    }
+  />
+);
+
 /** Where the answer came from, until it is changed or saved. */
 const PrefilledNote: FC<{
   name: string;
@@ -281,9 +304,7 @@ export const ChecklistQuestionInput: FC<{
           <PrefilledNote name={name} prefill={question.prefill} />
         )}
         {rangeHint && !isSumQuestion(question) && (
-          <FormText as="div" variant="muted" data-testid="question-range">
-            {rangeHint}
-          </FormText>
+          <RangeHint name={name} hint={rangeHint} showValidation={!disabled} />
         )}
         {question.user_guidance && (
           <FormText as="div" variant="muted">
