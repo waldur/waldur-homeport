@@ -24,6 +24,7 @@ import {
 } from './QuestionGroupFields';
 import { QuestionLikertFields } from './QuestionLikertFields';
 import { QuestionPrefillField } from './QuestionPrefillField';
+import { QuestionRequiredWhenFields } from './QuestionRequiredWhenFields';
 import { QuestionRichTextFields } from './QuestionRichTextFields';
 import {
   QuestionSelectionFields,
@@ -41,6 +42,7 @@ import {
   getQuestionTypeOptions,
   RANGE_QUESTION_TYPES,
   REPEATING_GROUP_CHILD_TYPES,
+  TEXT_LENGTH_QUESTION_TYPES,
 } from './questionTypes';
 import { AtLeast, ChecklistQuestionForm } from './types';
 
@@ -57,6 +59,13 @@ const notBelowMin = (value, allValues) =>
   !isBlank(allValues.min_value) &&
   Number(value) < Number(allValues.min_value)
     ? translate('Maximum value cannot be less than the minimum value.')
+    : undefined;
+
+const notBelowMinLength = (value, allValues) =>
+  !isBlank(value) &&
+  !isBlank(allValues.min_length) &&
+  Number(value) < Number(allValues.min_length)
+    ? translate('Maximum length cannot be less than the minimum length.')
     : undefined;
 
 // As the server takes an export alias: a slug.
@@ -130,7 +139,10 @@ export const QuestionGeneralForm = ({
   });
   // On a form people have answered, a question stays optional: answers
   // given before would be missing it.
-  const requiredLocked = lock.required && !initialValues?.required;
+  const requiredLocked =
+    lock.required &&
+    !initialValues?.required &&
+    !initialValues?.required_when_question;
   // Answers given while hidden stay hidden: only staff can show them.
   const hiddenLocked =
     Boolean(lock.hidden) && Boolean(initialValues?.hidden_from_applicant);
@@ -271,6 +283,33 @@ export const QuestionGeneralForm = ({
           space={4}
         />
       )}
+      {!displayOnly && !local && !isSum && !values.required && (
+        <BooleanGroup
+          name="required_when"
+          label={
+            values.parent
+              ? translate('Required only in rows where…')
+              : translate('Required only when…')
+          }
+          description={translate(
+            'The question is shown either way; it must be answered only while another answer meets a condition.',
+          )}
+          disabled={requiredLocked}
+          space={4}
+        />
+      )}
+      {!displayOnly &&
+        !local &&
+        !isSum &&
+        !values.required &&
+        values.required_when && (
+          <QuestionRequiredWhenFields
+            values={values}
+            checklistUuid={checklist?.uuid}
+            questionUuid={questionUuid}
+            disabled={requiredLocked}
+          />
+        )}
       {hidingOffered && (
         <BooleanGroup
           name="hidden_from_applicant"
@@ -319,6 +358,13 @@ export const QuestionGeneralForm = ({
               validate={notBelowMin}
               space={4}
             />
+            {values.question_type === 'number' && (
+              <BooleanGroup
+                name="integer_only"
+                label={translate('Whole numbers only')}
+                space={4}
+              />
+            )}
           </AnsweredFields>
           {sumOffered && (
             <QuestionSumFields
@@ -327,6 +373,24 @@ export const QuestionGeneralForm = ({
             />
           )}
         </>
+      ) : TEXT_LENGTH_QUESTION_TYPES.includes(values.question_type) ? (
+        <AnsweredFields>
+          <NumberGroup
+            name="min_length"
+            min={1}
+            label={translate('Minimum length')}
+            help={translate('In characters. Leave empty for no minimum.')}
+            space={4}
+          />
+          <NumberGroup
+            name="max_length"
+            min={1}
+            label={translate('Maximum length')}
+            help={translate('In characters. Leave empty for no limit.')}
+            validate={notBelowMinLength}
+            space={4}
+          />
+        </AnsweredFields>
       ) : values.question_type === 'likert' ? (
         <>
           <QuestionLikertFields />

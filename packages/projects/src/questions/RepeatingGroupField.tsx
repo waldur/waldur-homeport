@@ -43,6 +43,7 @@ import {
   DependencyCondition,
   DependencyInfo,
   evaluateCondition,
+  requiredWhenCondition,
 } from './questionDependencies';
 import { isAnswerCountMet } from './questionTypes';
 
@@ -145,6 +146,41 @@ export const getRowShownChildren = (
   meetsDependencies: DependencyCheck = ALWAYS_SHOWN,
 ): RepeatingGroupChild[] => getShownIn(question, meetsDependencies, row ?? {});
 
+/**
+ * The questions of a group that `row` must answer: of those it shows, the
+ * ones required always, and the ones whose condition the shown answer it
+ * names meets: the row's own for a question of the group, the form's for a
+ * top-level one (`meetsDependencies`; without it such a condition is never
+ * met).
+ */
+export const getRowRequiredChildren = (
+  question: RepeatingGroupQuestion,
+  row: unknown,
+  meetsDependencies?: DependencyCheck,
+): RepeatingGroupChild[] => {
+  const shown = getRowShownChildren(question, row, meetsDependencies);
+  const cells = row && typeof row === 'object' ? (row as Row) : {};
+  return shown.filter((child) => {
+    if (child.required) return true;
+    const condition = requiredWhenCondition(child);
+    if (!condition) return false;
+    const sibling = (question.children || []).find(
+      (other) =>
+        (toHexUuid(other.uuid) ?? other.uuid) ===
+        (toHexUuid(condition.question_uuid) ?? condition.question_uuid),
+    );
+    if (!sibling) {
+      return Boolean(
+        meetsDependencies?.({ logic: 'and', conditions: [condition] }),
+      );
+    }
+    return (
+      shown.includes(sibling) &&
+      evaluateCondition(condition, cells[sibling.uuid])
+    );
+  });
+};
+
 /** Whether `key` names a question of the group. */
 const isGroupQuestion = (question: RepeatingGroupQuestion, key: string) =>
   (question.children || []).some(
@@ -193,6 +229,9 @@ interface GroupRow {
   /** The questions the row shows, by UUID: its own answers may hide some
    * the form's top-level answers show. */
   shown: Set<string>;
+  /** The questions the row must answer, by UUID: some only for an answer
+   * of the row or of the form. */
+  required: Set<string>;
 }
 
 const isBlank = (value: unknown) =>
@@ -262,13 +301,11 @@ export const isGroupAnswerComplete = (
     (row) =>
       row &&
       typeof row === 'object' &&
-      getRowShownChildren(question, row, meetsDependencies)
-        .filter((child) => child.required)
-        .every(
-          (child) =>
-            !isBlank((row as Row)[child.uuid]) &&
-            isAnswerCountMet(child, (row as Row)[child.uuid]),
-        ),
+      getRowRequiredChildren(question, row, meetsDependencies).every(
+        (child) =>
+          !isBlank((row as Row)[child.uuid]) &&
+          isAnswerCountMet(child, (row as Row)[child.uuid]),
+      ),
   );
 };
 
@@ -368,7 +405,21 @@ const RowCell: FC<{
   /** The earlier row this cell's answer repeats, in a column that must
    * differ from row to row. */
   duplicateOf?: number;
-}> = ({ child, rowName, disabled, strictPhoneNumbers, duplicateOf }) => {
+  /** Whether the row must answer it, always or for the answers given. */
+  required: boolean;
+}> = ({
+  child,
+  rowName,
+  disabled,
+  strictPhoneNumbers,
+  duplicateOf,
+  required,
+}) => {
+  const asked = useMemo(
+    () =>
+      required === Boolean(child.required) ? child : { ...child, required },
+    [child, required],
+  );
   const strictPhoneNumber =
     strictPhoneNumbers && child.question_type === 'phone_number';
   const duplicate = duplicateOf !== undefined && !disabled;
@@ -377,7 +428,7 @@ const RowCell: FC<{
   return (
     <>
       <QuestionAnswerField
-        question={child as any}
+        question={asked as any}
         name={`${rowName}.${child.uuid}`}
         disabled={disabled}
         isEqual={sameCell}
@@ -459,6 +510,7 @@ const getColumns = (
               disabled={disabled}
               strictPhoneNumbers={strictPhoneNumbers}
               duplicateOf={row.duplicates[child.uuid]}
+              required={row.required.has(child.uuid)}
             />
           </FieldScope>
         </div>
@@ -501,7 +553,15 @@ const CardCell: FC<{
   disabled: boolean;
   strictPhoneNumbers: boolean;
   duplicateOf?: number;
-}> = ({ child, rowName, disabled, strictPhoneNumbers, duplicateOf }) => {
+  required: boolean;
+}> = ({
+  child,
+  rowName,
+  disabled,
+  strictPhoneNumbers,
+  duplicateOf,
+  required,
+}) => {
   const labelId = useId();
   const grouped = SELF_LABELLED_TYPES.has(child.question_type);
   return (
@@ -510,7 +570,7 @@ const CardCell: FC<{
       {...(grouped ? { role: 'group', 'aria-labelledby': labelId } : {})}
     >
       <FieldScope>
-        <FormLabel id={labelId} required={child.required}>
+        <FormLabel id={labelId} required={required}>
           {child.description}
         </FormLabel>
         <RowCell
@@ -519,6 +579,7 @@ const CardCell: FC<{
           disabled={disabled}
           strictPhoneNumbers={strictPhoneNumbers}
           duplicateOf={duplicateOf}
+          required={required}
         />
       </FieldScope>
     </div>
@@ -567,6 +628,7 @@ const RowCard: FC<{
                 disabled={disabled}
                 strictPhoneNumbers={strictPhoneNumbers}
                 duplicateOf={row.duplicates[child.uuid]}
+                required={row.required.has(child.uuid)}
               />
             ))}
         </div>
@@ -678,6 +740,14 @@ const GroupRows: FC<
         ),
       ),
   );
+  const rowRequired = values.map(
+    (row) =>
+      new Set(
+        getRowRequiredChildren(question, row, meetsDependencies).map(
+          (child) => child.uuid,
+        ),
+      ),
+  );
   const judged = shownCells(question, values, meetsDependencies);
   // A column no row shows is left out of the table. Whether the rows are a
   // table goes by every question that may be shown, so that it does not
@@ -726,6 +796,7 @@ const GroupRows: FC<
     key: keys.current[index],
     name,
     shown: rowShown[index] ?? new Set(),
+    required: rowRequired[index] ?? new Set(),
     remove: () => {
       keys.current.splice(index, 1);
       fields.remove(index);

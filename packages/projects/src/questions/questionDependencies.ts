@@ -149,6 +149,46 @@ export const evaluateQuestionVisibility = (
     : results.every(Boolean);
 };
 
+/** What makes a question required, always or only under a condition. */
+export interface ConditionallyRequired {
+  required?: boolean;
+  /** The question whose answer makes this one required, by UUID. */
+  required_when_question?: string | null;
+  required_when_operator?: string | null;
+  required_when_value?: unknown;
+}
+
+/** The condition that makes a question required, as a dependency condition;
+ * null for a question required always or never. */
+export const requiredWhenCondition = (
+  question: ConditionallyRequired | null | undefined,
+): DependencyCondition | null =>
+  question?.required_when_question
+    ? {
+        question_uuid: question.required_when_question,
+        question_description: '',
+        operator: question.required_when_operator || '',
+        required_value: question.required_when_value,
+      }
+    : null;
+
+/**
+ * Whether a question must be answered for the form's current answers: it is
+ * required always, or the answer its condition names meets it while that
+ * question is itself shown, as the backend decides it. Without
+ * `meetsDependencies` a condition is never met.
+ */
+export const isRequiredNow = (
+  question: ConditionallyRequired | null | undefined,
+  meetsDependencies?: DependencyCheck,
+): boolean => {
+  if (question?.required) return true;
+  const condition = requiredWhenCondition(question);
+  return Boolean(
+    condition && meetsDependencies?.({ logic: 'and', conditions: [condition] }),
+  );
+};
+
 interface QuestionWithDependencies {
   uuid: string;
   description?: string | null;

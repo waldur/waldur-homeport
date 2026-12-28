@@ -83,6 +83,12 @@ export const RANGE_QUESTION_TYPES: QuestionTypeEnum[] = [
   'rating',
 ];
 
+// The types whose answer may be held to a minimum and maximum length.
+export const TEXT_LENGTH_QUESTION_TYPES: QuestionTypeEnum[] = [
+  'text_input',
+  'text_area',
+];
+
 // The types a question inside a repeating group may take: a plain value per
 // row, as the server allows.
 export const REPEATING_GROUP_CHILD_TYPES: QuestionTypeEnum[] = [
@@ -504,6 +510,85 @@ export const getCharacterLimitError = (
   const limit = getCharacterLimit(question);
   if (limit === null || countCharacters(value) <= limit) return undefined;
   return translate('At most {limit} characters.', { limit });
+};
+
+/** A text answer's length limits, null where it has none. */
+const getTextLengthLimits = (question) =>
+  TEXT_LENGTH_QUESTION_TYPES.includes(question?.question_type)
+    ? {
+        min: countLimit(question.min_length),
+        max: countLimit(question.max_length),
+      }
+    : { min: null, max: null };
+
+/** A text answer's length against its limits, as "12 / 500 characters" or
+ * "12 characters, at least 50"; undefined for a question without limits. */
+export const getTextLengthHint = (
+  question,
+  value: unknown,
+): string | undefined => {
+  const { min, max } = getTextLengthLimits(question);
+  const count = countCharacters(value);
+  if (min !== null && max !== null) {
+    return translate('{count} characters, {min} to {max}', {
+      count,
+      min,
+      max,
+    });
+  }
+  if (max !== null) {
+    return translate('{count} / {limit} characters', { count, limit: max });
+  }
+  if (min !== null) {
+    return translate('{count} characters, at least {min}', { count, min });
+  }
+  return undefined;
+};
+
+/** Why a text answer is too short or too long, as the server refuses it on
+ * save; undefined when it is not. A blank answer is no answer, so it is not
+ * held to the minimum. */
+export const getTextLengthError = (
+  question,
+  value: unknown,
+): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const { min, max } = getTextLengthLimits(question);
+  const length = countCharacters(value);
+  if (min !== null && length < min && value.trim() !== '') {
+    return translate(
+      'Write at least {limit} characters; the answer has {length}.',
+      { limit: min, length },
+    );
+  }
+  if (max !== null && length > max) {
+    return translate(
+      'Write at most {limit} characters; the answer has {length}.',
+      { limit: max, length },
+    );
+  }
+  return undefined;
+};
+
+/** Why a number answer is refused by a question that takes whole numbers
+ * only, as the server says it; undefined when it is not. */
+export const getWholeNumberError = (
+  question,
+  value: unknown,
+): string | undefined => {
+  if (
+    question?.question_type !== 'number' ||
+    !question.integer_only ||
+    value === null ||
+    value === undefined ||
+    value === ''
+  ) {
+    return undefined;
+  }
+  const number = Number(value);
+  // What is no number is refused as such, by the range check.
+  if (!Number.isFinite(number) || Number.isInteger(number)) return undefined;
+  return translate('Enter a whole number.');
 };
 
 /** The fewest files a multiple-files answer needs, as "Upload at least 2

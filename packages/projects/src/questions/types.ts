@@ -34,9 +34,18 @@ export interface ChecklistQuestionForm {
   user_guidance?: string;
   question_type: QuestionTypeEnum;
   required?: boolean;
+  // Required only while another answer meets a condition; never with required
+  required_when?: boolean;
+  required_when_question?: string | null;
+  required_when_operator?: ChecklistOperators | '';
+  required_when_value?: unknown;
   order?: number;
   min_value?: string; // Number question type
   max_value?: string; // Number question type
+  integer_only?: boolean; // Number question type
+  // Text input / text area question type
+  min_length?: string;
+  max_length?: string;
   options?: string[]; // Select question type
   // Multi-select: how many options an answer chooses
   min_selections?: string;

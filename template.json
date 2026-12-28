@@ -17498,6 +17498,11 @@
       "feature_area": "schedule"
     }
   },
+  "Comma separated values that make this question required": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Comma separated values that trigger this question": {
     "context": {
       "feature_area": "questions"
@@ -39823,6 +39828,16 @@
       "feature_area": "features"
     }
   },
+  "In characters. Leave empty for no limit.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "In characters. Leave empty for no minimum.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "In draft": {
     "context": {
       "primary_ui_type": "label",
@@ -47444,6 +47459,12 @@
       "feature_area": "roles"
     }
   },
+  "Maximum length": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Maximum length cannot be less than the minimum length.": {},
   "Maximum length of auto-generated resource slugs derived from the resource name, overriding the default of 10 characters (up to 40). Ignored when a resource slug template is set.": {
     "context": {
       "feature_area": "integration"
@@ -48662,6 +48683,11 @@
   "Minimum image size of 250x250 pixels": {
     "context": {
       "feature_area": "quick-shortcuts"
+    }
+  },
+  "Minimum length": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Minimum match score (%)": {
@@ -72836,6 +72862,16 @@
     }
   },
   "Required once its block is set": {},
+  "Required only in rows where…": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Required only when…": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Required only while visible.": {
     "context": {
       "feature_area": "options"
@@ -91957,6 +91993,11 @@
       "feature_area": "questions"
     }
   },
+  "The question is shown either way; it must be answered only while another answer meets a condition.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The questions applicants answer when they apply to {call}, between the parts every application has.": {
     "context": {
       "variables": {
@@ -109090,6 +109131,11 @@
       "feature_area": "options"
     }
   },
+  "Values that make this question required": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Values that offerings already hold are not converted when the type changes.": {
     "context": {
       "feature_area": "structure"
@@ -112004,6 +112050,11 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Whole numbers only": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Whole order": {
     "context": {
       "primary_ui_type": "label",
@@ -112772,6 +112823,30 @@
   "Write": {
     "context": {
       "feature_area": "tos"
+    }
+  },
+  "Write at least {limit} characters; the answer has {length}.": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        },
+        "length": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "Write at most {limit} characters; the answer has {length}.": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        },
+        "length": {
+          "type": "number"
+        }
+      }
     }
   },
   "Write in the portal": {
@@ -120671,6 +120746,33 @@
         }
       },
       "feature_area": "form"
+    }
+  },
+  "{count} characters, at least {min}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "min": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{count} characters, {min} to {max}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{count} claims of {target} are declared but not yet verified by a validation run.": {

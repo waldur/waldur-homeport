@@ -33,6 +33,9 @@ import {
   getMaxSelections,
   getSelectionCountError,
   getSelectionCountHint,
+  getTextLengthError,
+  getTextLengthHint,
+  getWholeNumberError,
   isDisplayOnlyQuestionType,
   isQuestionFileType,
   isQuestionLikertType,
@@ -82,12 +85,13 @@ const TEXT_QUESTION_TYPES: string[] = [
   'number',
 ];
 
-/** A rich text answer's length against its limit, under the field, kept up
- * to date while the respondent types. */
-const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
-  name,
-  question,
-}) => {
+/** A text answer's length against its limits, under the field, kept up to
+ * date while the respondent types. */
+const CharacterCount: FC<{
+  name: string;
+  question: QuestionAdmin;
+  hint: (question: QuestionAdmin, value: unknown) => string | undefined;
+}> = ({ name, question, hint }) => {
   const { input } = useField(name, { subscription: { value: true } });
   return (
     <FormText
@@ -96,7 +100,7 @@ const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
       className="mt-1"
       data-testid="question-character-count"
     >
-      {getCharacterLimitHint(question, input.value)}
+      {hint(question, input.value)}
     </FormText>
   );
 };
@@ -149,6 +153,14 @@ export const QuestionAnswerField = ({
     getCharacterLimitHint(question, undefined) !== undefined;
   if (hasCharacterLimit) {
     validators.push((value) => getCharacterLimitError(question, value));
+  }
+  const hasTextLength = getTextLengthHint(question, undefined) !== undefined;
+  if (hasTextLength) {
+    validators.push((value) => getTextLengthError(question, value));
+  }
+  const integerOnly = type === 'number' && Boolean(question.integer_only);
+  if (integerOnly) {
+    validators.push((value) => getWholeNumberError(question, value));
   }
   if (extraValidate) validators.push(extraValidate);
   const validate =
@@ -237,12 +249,13 @@ export const QuestionAnswerField = ({
         (components?.[type] || formComponents[type]) === undefined)
         ? { question }
         : {})}
-      {...(type === 'number' && ratingScale(question).step !== null
+      {...(type === 'number' &&
+      (ratingScale(question).step !== null || integerOnly)
         ? // The box's carets move by the question's step, counted from its
           // minimum as the backend counts it: the browser counts a step
-          // from `min`, else from 0.
+          // from `min`, else from 0. Whole numbers go by 1.
           {
-            step: ratingScale(question).step,
+            step: ratingScale(question).step ?? 1,
             min: ratingScale(question).min ?? undefined,
             max: ratingScale(question).max ?? undefined,
           }
@@ -288,8 +301,12 @@ export const QuestionAnswerField = ({
     />
   );
   const characterCount =
-    hasCharacterLimit && !props.disabled ? (
-      <CharacterCount name={name} question={question} />
+    (hasCharacterLimit || hasTextLength) && !props.disabled ? (
+      <CharacterCount
+        name={name}
+        question={question}
+        hint={hasCharacterLimit ? getCharacterLimitHint : getTextLengthHint}
+      />
     ) : null;
   if (!countHint) {
     return characterCount ? (

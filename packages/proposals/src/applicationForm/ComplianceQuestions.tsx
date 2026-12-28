@@ -6,6 +6,7 @@ import {
   ChecklistQuestionList,
   DependencyCheck,
   isDisplayOnlyQuestionType,
+  isRequiredNow,
 } from 'waldur-projects';
 
 import {
@@ -75,7 +76,9 @@ export const ComplianceHeaderContent: FC<
     const answerable = questions.filter(
       (question) => !isDisplayOnlyQuestionType(question.question_type),
     );
-    const required = answerable.filter((question) => question.required);
+    const required = answerable.filter((question) =>
+      isRequiredNow(question, meetsDependencies),
+    );
     const counted = required.length ? required : answerable;
     return {
       answered: counted.filter((question) => {

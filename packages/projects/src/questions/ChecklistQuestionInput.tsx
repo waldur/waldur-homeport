@@ -19,7 +19,7 @@ import {
 } from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { QuestionAnswerField } from './QuestionAnswerField';
-import { DependencyCheck } from './questionDependencies';
+import { DependencyCheck, isRequiredNow } from './questionDependencies';
 import { QuestionDependencyHint } from './QuestionDependencyHint';
 import {
   answerErrorId,
@@ -187,12 +187,19 @@ export const ChecklistQuestionInput: FC<{
    */
   meetsDependencies?: DependencyCheck;
 }> = ({
-  question,
+  question: stored,
   name,
   disabled = false,
   strictPhoneNumbers = false,
   meetsDependencies,
 }) => {
+  // Required always, or for the form's current answers (see isRequiredNow).
+  const required = isRequiredNow(stored, meetsDependencies);
+  const question = useMemo(
+    () =>
+      required === Boolean(stored.required) ? stored : { ...stored, required },
+    [stored, required],
+  );
   const type = question.question_type;
   const strictPhoneNumber = strictPhoneNumbers && type === 'phone_number';
   const numberValidator = useQuestionNumberValidator(question);

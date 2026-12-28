@@ -60,11 +60,11 @@ interface FieldValue {
 // the options to match. A single-select question takes one option as its
 // answer, but a condition on it ("is one of", "is not one of") may name
 // several.
-const isSelectQuestionType = (questionType: QuestionTypeEnum) =>
+export const isSelectQuestionType = (questionType: QuestionTypeEnum) =>
   questionType === 'single_select' || questionType === 'multi_select';
 
 // A confirmation is only ever asked whether it is ticked.
-const getConditionOptions = (questionType: QuestionTypeEnum) =>
+export const getConditionOptions = (questionType: QuestionTypeEnum) =>
   questionType === 'confirmation'
     ? [{ label: translate('Is ticked'), value: 'equals' }]
     : getConditionOperatorOptions().filter(
@@ -74,7 +74,7 @@ const getConditionOptions = (questionType: QuestionTypeEnum) =>
           opt.compatible.includes(questionType),
       );
 
-const questionGroupComponent: Record<
+export const questionGroupComponent: Record<
   Exclude<QuestionTypeEnum, 'file'>,
   ComponentType<any>
 > = {
