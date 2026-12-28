@@ -27,7 +27,10 @@ export const FileUploadField = ({
   input,
   iconNode = <UploadSimpleIcon weight="bold" />,
 }: FileUploadFieldProps) => {
-  const [fileName, setFileName] = useState<string | undefined>(undefined);
+  // A form shown again may hold the file chosen before.
+  const [fileName, setFileName] = useState<string | undefined>(
+    () => (input.value as File | undefined)?.name,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const openFileDialog = () => {

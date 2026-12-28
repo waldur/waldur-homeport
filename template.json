@@ -10161,6 +10161,11 @@
       "feature_area": "manage"
     }
   },
+  "Assign above reviewers' workload limit": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Assign anyway": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -10353,6 +10358,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "review"
+    }
+  },
+  "Assignments imported": {
+    "context": {
+      "feature_area": "assignments"
     }
   },
   "Assigns": {},
@@ -12778,6 +12788,11 @@
       "feature_area": "policies"
     }
   },
+  "Blocked by a conflict of interest": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Blocked counts only when the target is known to listen.": {
     "context": {
       "feature_area": "dr"
@@ -13692,7 +13707,7 @@
   },
   "CSV file": {
     "context": {
-      "feature_area": "ranking"
+      "feature_area": "assignments"
     }
   },
   "CSV should include headers: {headers}": {
@@ -15723,6 +15738,11 @@
       "feature_area": "oauth"
     }
   },
+  "Check the assignments": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Check the configuration again with your values and choices first.": {
     "context": {
       "feature_area": "agent-import"
@@ -15731,6 +15751,13 @@
   "Check the data of an offering for its provider: prices, units, billing types and site that make it bill other than intended.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Check the file": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "assignments",
+      "action_type": "create"
     }
   },
   "Check the image for personal or secret data before sending.": {
@@ -21428,6 +21455,11 @@
       "primary_ui_type": "submit_button",
       "feature_area": "assignments",
       "action_type": "create"
+    }
+  },
+  "Create batches": {
+    "context": {
+      "feature_area": "assignments"
     }
   },
   "Create bucket": {
@@ -27318,6 +27350,11 @@
       "feature_area": "site-agent"
     }
   },
+  "Download a sample file": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Download document": {
     "context": {
       "primary_ui_type": "text_content",
@@ -27437,6 +27474,12 @@
     }
   },
   "Draft a support ticket from the conversation; send it as a reply or in a thread": {},
+  "Draft batches have been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "assignments"
+    }
+  },
   "Draft carried over to the next round": {
     "context": {
       "feature_area": "workflow-description"
@@ -39390,6 +39433,11 @@
       "feature_area": "agent-import"
     }
   },
+  "Import assignments from CSV": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Import backend resources": {
     "context": {
       "feature_area": "integration"
@@ -39437,6 +39485,11 @@
   "Import files": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Import from CSV": {
+    "context": {
+      "feature_area": "assignments"
     }
   },
   "Import from ORCID": {
@@ -44301,7 +44354,7 @@
   },
   "Line": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "reports"
     }
   },
@@ -53477,6 +53530,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "No row can be assigned.": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "No rule admits it": {
     "context": {
       "feature_area": "topology"
@@ -55375,6 +55433,11 @@
   "Nothing has been created or billed for it.": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Nothing has been created yet. Rows that are skipped or not assigned are left out.": {
+    "context": {
+      "feature_area": "assignments"
     }
   },
   "Nothing has been decided yet. This is what deciding the step would do now; confirm to decide.": {
@@ -57544,6 +57607,11 @@
       "feature_area": "create"
     }
   },
+  "One row per proposal and reviewer, with a header row: reviewer_email, and proposal_slug or proposal_uuid. UTF-8, at most 1 MB.": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "One template": {
     "context": {
       "primary_ui_type": "label"
@@ -59151,11 +59219,6 @@
       "feature_area": "resource-requests-step"
     }
   },
-  "Optional notes about this assignment (visible to managers only).": {
-    "context": {
-      "feature_area": "assignments"
-    }
-  },
   "Optional override": {
     "context": {
       "feature_area": "common"
@@ -59268,6 +59331,11 @@
   "Optional. The new user also manages these, and the same token works for all of them, so one site agent can serve them together. Optional features must be available on each of them.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Optional. The reviewer sees the notes once the batch is sent, in the email too.": {
+    "context": {
+      "feature_area": "assignments"
     }
   },
   "Optional. Used by browser clients when the homeserver URL above is Docker-internal or otherwise unreachable from the browser.": {
@@ -75129,6 +75197,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Reviewers may get more open assignments than their limit. The override is recorded as an event.": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "Reviewers of the call": {
     "context": {
       "feature_area": "roles"
@@ -87860,6 +87933,16 @@
       "feature_area": "policies"
     }
   },
+  "The batches are being created.": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
+  "The batches are drafts: send them from the batch list when they are ready.": {
+    "context": {
+      "feature_area": "assignments"
+    }
+  },
   "The billing action failed": {
     "context": {
       "feature_area": "billing"
@@ -98975,6 +99058,12 @@
       "feature_area": "agent-import"
     }
   },
+  "Unable to check the file.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "assignments"
+    }
+  },
   "Unable to check the offering.": {
     "context": {
       "feature_area": "from-template"
@@ -99580,6 +99669,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "affiliates"
+    }
+  },
+  "Unable to create the batches.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "assignments"
     }
   },
   "Unable to create the bucket.": {

@@ -1,6 +1,7 @@
 import {
   CalculatorIcon,
   SparkleIcon,
+  UploadSimpleIcon,
   UserPlusIcon,
 } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +27,12 @@ const CreateManualAssignmentDialog = lazyComponent(() =>
   })),
 );
 
+const ImportAssignmentsDialog = lazyComponent(() =>
+  import('./ImportAssignmentsDialog').then((module) => ({
+    default: module.ImportAssignmentsDialog,
+  })),
+);
+
 interface CreateAssignmentDropdownProps {
   call: Call;
   refetch: () => void;
@@ -46,6 +53,13 @@ export const CreateAssignmentDropdown: FC<CreateAssignmentDropdownProps> = ({
   const handleManualAssignment = useCallback(() => {
     openDialog(CreateManualAssignmentDialog, {
       resolve: { call, refetch },
+    });
+  }, [call, refetch, openDialog]);
+
+  const handleImport = useCallback(() => {
+    openDialog(ImportAssignmentsDialog, {
+      resolve: { call, refetch },
+      size: 'lg',
     });
   }, [call, refetch, openDialog]);
 
@@ -139,6 +153,12 @@ export const CreateAssignmentDropdown: FC<CreateAssignmentDropdownProps> = ({
           onSelect={handleManualAssignment}
         >
           {translate('Manual assignment')}
+        </Menu.Item>
+        <Menu.Item
+          icon={<UploadSimpleIcon weight="bold" />}
+          onSelect={handleImport}
+        >
+          {translate('Import from CSV')}
         </Menu.Item>
         {automatedMatchingEnabled() && (
           <Menu.Item

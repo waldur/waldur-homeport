@@ -477,7 +477,7 @@ export const CreateManualAssignmentDialog: FC<
                 placeholder={translate('e.g., Assigned due to expertise in...')}
                 label={translate('Notes')}
                 description={translate(
-                  'Optional notes about this assignment (visible to managers only).',
+                  'Optional. The reviewer sees the notes once the batch is sent, in the email too.',
                 )}
               />
 

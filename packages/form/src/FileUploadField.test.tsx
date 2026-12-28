@@ -33,6 +33,14 @@ describe('FileUploadField', () => {
     expect(screen.getByText('None')).toBeInTheDocument();
   });
 
+  it('names the file the form already holds', () => {
+    renderComponent({
+      showFileName: true,
+      input: { ...mockInput, value: new File(['x'], 'kept.csv') } as any,
+    });
+    expect(screen.getByText('kept.csv')).toBeInTheDocument();
+  });
+
   it('accepts files that match the specified MIME type', async () => {
     const user = userEvent.setup();
     renderComponent({ accept: 'image/png', showFileName: true });
