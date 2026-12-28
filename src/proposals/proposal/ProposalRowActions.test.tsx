@@ -51,7 +51,9 @@ describe('ProposalRowActions', () => {
     } as any);
     await open();
     expect(
-      await screen.findByRole('menuitem', { name: /Message the applicants/ }),
+      await screen.findByRole('menuitem', {
+        name: /Message applicants or reviewers/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -125,7 +127,9 @@ describe('ProposalRowActions', () => {
     } as any);
     await open();
     expect(
-      screen.queryByRole('menuitem', { name: /Message the applicants/ }),
+      screen.queryByRole('menuitem', {
+        name: /Message applicants or reviewers/,
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -154,7 +158,9 @@ describe('ProposalRowActions', () => {
     it('is not offered on a proposal without a track', async () => {
       as(true);
       await open({ evaluation_track: null });
-      await screen.findByRole('menuitem', { name: /Message the applicants/ });
+      await screen.findByRole('menuitem', {
+        name: /Message applicants or reviewers/,
+      });
       expect(screen.queryByTestId('change-track')).not.toBeInTheDocument();
     });
 

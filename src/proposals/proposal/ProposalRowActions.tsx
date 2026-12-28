@@ -86,7 +86,7 @@ export const ProposalRowActions = ({ row, refetch }) => {
       )}
       {canManageCall && (
         <ActionItem
-          title={translate('Message the applicants')}
+          title={translate('Message applicants or reviewers')}
           action={() =>
             openDialog(NotifyProposalsDialog, {
               resolve: {

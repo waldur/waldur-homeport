@@ -147,7 +147,7 @@ export const makeProposalsBulkActions =
               })
             }
           >
-            {translate('Message the applicants')}
+            {translate('Message applicants or reviewers')}
           </Menu.Item>
           {canExport && (
             <>

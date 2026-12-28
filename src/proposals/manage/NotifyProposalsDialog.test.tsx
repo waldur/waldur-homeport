@@ -1,21 +1,30 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProtectedCallsNotifyProposals } from 'waldur-js-client';
 
+import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
 
 import { NotifyProposalsDialog } from './NotifyProposalsDialog';
 
-const render = () =>
+const render = (resolve = {}) =>
   renderWithProviders(
     <NotifyProposalsDialog
-      resolve={{ callUuid: 'call-1', proposalUuids: ['p1', 'p2'] }}
+      resolve={{
+        callUuid: 'call-1',
+        proposalUuids: ['p1', 'p2'],
+        ...resolve,
+      }}
     />,
   );
 
 describe('NotifyProposalsDialog', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('sends the message to the chosen recipients of the selected proposals', async () => {
     vi.mocked(proposalProtectedCallsNotifyProposals).mockResolvedValue({
       data: { proposals_notified: 2, skipped_proposals: [] },
@@ -66,15 +75,60 @@ describe('NotifyProposalsDialog', () => {
     await user.type(screen.getByLabelText(/Message/), 'Upload it.');
     await user.click(screen.getByRole('button', { name: 'Send' }));
 
+    expect(
+      await screen.findByText('Not sent for 1 proposal'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Lattice QCD')).toBeInTheDocument();
+    expect(
+      screen.getByText('Nobody it is addressed to receives mail.'),
+    ).toBeInTheDocument();
+    expect(useNotify().showSuccess).toHaveBeenCalledWith(
+      'The message is being sent to the applicants of 1 proposal.',
+    );
+    // Stays open for the list to be read.
+    expect(useModal().closeDialog).not.toHaveBeenCalled();
+  });
+
+  it('writes to the reviewers when they are chosen, and says so', async () => {
+    vi.mocked(proposalProtectedCallsNotifyProposals).mockResolvedValue({
+      data: { proposals_notified: 2, skipped_proposals: [] },
+    } as any);
+    render();
+    const user = userEvent.setup();
+    expect(
+      screen.getByText('Message the applicants of 2 proposals'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(/The reviewers/));
+    expect(
+      screen.getByText('Message the reviewers of 2 proposals'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('The applicants do not see a message to the reviewers.'),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Subject/), 'Deadline moved');
+    await user.type(screen.getByLabelText(/^Message/), 'A week later.');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
     await waitFor(() =>
-      expect(useNotify().showRedirectMessage).toHaveBeenCalledWith(
-        'Not sent for 1 proposal',
-        'Lattice QCD: Nobody it is addressed to receives mail.',
+      expect(useNotify().showSuccess).toHaveBeenCalledWith(
+        'The message is being sent to the reviewers of 2 proposals.',
       ),
     );
-    expect(useNotify().showSuccess).toHaveBeenCalledWith(
-      'The message is being sent to the applicants of 1 proposals.',
+    expect(proposalProtectedCallsNotifyProposals).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ recipients: 'reviewers' }),
+      }),
     );
+    expect(useModal().closeDialog).toHaveBeenCalled();
+  });
+
+  it('names a single proposal', async () => {
+    render({ proposalUuids: ['p1'], proposalName: 'Lattice QCD' });
+    await userEvent.click(screen.getByLabelText(/The reviewers/));
+    expect(
+      screen.getByText('Message the reviewers of Lattice QCD'),
+    ).toBeInTheDocument();
   });
 
   it('says why a refused message was not sent, without the status line', async () => {
