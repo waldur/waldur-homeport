@@ -1,14 +1,38 @@
 const HEIGHT_VARIATION = [1, 0.72, 0.9, 0.62, 1.12, 0.8, 0.68];
 
-const plantRow = (count: number, y: number, scale: number) =>
-  Array.from({ length: count }, (_, i) => ({
-    x: ((i + 0.5) * 1440) / count + ((i * 37) % 23) - 11,
-    y: y + ((i * 13) % 11),
-    scale: scale * HEIGHT_VARIATION[i % HEIGHT_VARIATION.length],
-  }));
+interface Hill {
+  left: number;
+  control: number;
+  middle: number;
+  right: number;
+}
 
-const BACK_ROW = plantRow(26, 178, 0.6);
-const FRONT_ROW = plantRow(15, 226, 0.95);
+const BACK_HILL: Hill = { left: 184, control: 160, middle: 186, right: 178 };
+const FRONT_HILL: Hill = { left: 224, control: 204, middle: 230, right: 220 };
+
+const hillPath = ({ left, control, middle, right }: Hill) =>
+  `M0 ${left} Q360 ${control} 720 ${middle} T1440 ${right} V260 H0 Z`;
+
+/** The control points are evenly spaced, so x maps linearly to the curve's t. */
+const groundAt = ({ left, control, middle, right }: Hill, x: number) => {
+  const [from, bend, to] =
+    x < 720 ? [left, control, middle] : [middle, 2 * middle - control, right];
+  const t = (x % 720) / 720;
+  return (1 - t) ** 2 * from + 2 * t * (1 - t) * bend + t ** 2 * to;
+};
+
+const plantRow = (count: number, hill: Hill, scale: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const x = ((i + 0.5) * 1440) / count + ((i * 37) % 23) - 11;
+    return {
+      x,
+      y: groundAt(hill, x),
+      scale: scale * HEIGHT_VARIATION[i % HEIGHT_VARIATION.length],
+    };
+  });
+
+const BACK_ROW = plantRow(26, BACK_HILL, 0.6);
+const FRONT_ROW = plantRow(15, FRONT_HILL, 0.95);
 
 const Tree = ({
   x,
@@ -93,10 +117,7 @@ export const SnowyForest = () => (
       {BACK_ROW.map((tree) => (
         <Tree key={tree.x} {...tree} className="christmas-tree-back" />
       ))}
-      <path
-        d="M0 184 Q360 160 720 186 T1440 178 V260 H0 Z"
-        className="christmas-snow-back"
-      />
+      <path d={hillPath(BACK_HILL)} className="christmas-snow-back" />
       {FRONT_ROW.map((tree) => (
         <Tree key={tree.x} {...tree} className="christmas-tree-front" />
       ))}
@@ -109,10 +130,7 @@ export const SnowyForest = () => (
       {FRONT_ROW.filter(({ scale }) => scale >= 0.95).map((tree) => (
         <TreeStar key={tree.x} {...tree} />
       ))}
-      <path
-        d="M0 224 Q400 204 760 230 T1440 220 V260 H0 Z"
-        className="christmas-snow-front"
-      />
+      <path d={hillPath(FRONT_HILL)} className="christmas-snow-front" />
     </svg>
     <TreeLights turn={0} />
     <TreeLights turn={1} />
