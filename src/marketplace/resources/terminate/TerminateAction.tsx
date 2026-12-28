@@ -52,11 +52,6 @@ export const TerminateAction: FC<TerminateActionProps> = ({
     mutationFn: () =>
       marketplaceResourcesTerminate({
         path: { uuid: resource.marketplace_resource_uuid },
-        body: {
-          attributes: {
-            accepting_terms_of_service: true,
-          },
-        },
       }),
     successMessage: translate(
       'Resource termination request has been submitted.',

@@ -168,6 +168,8 @@ export const formatOrderForCreate = (
   ),
   limits: formatLimits(offering, formData),
   ...formatOrderSpendingLimits(offering, formData),
-  accepting_terms_of_service: true,
+  // Offering terms are accepted by the project team before they get access,
+  // not by whoever places the order. Sending accepting_terms_of_service
+  // would record the orderer as consenting.
   start_date: formData.start_date,
 });

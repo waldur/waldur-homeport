@@ -48,7 +48,7 @@ export const OfferingTosNotification: FC<OfferingTosNotificationProps> = ({
     return (
       <p className="text-center text-quinary text-sm mb-0">
         {translate(
-          'You also agree to the service provider’s <tos>terms of service</tos> and provider’s <pp>privacy policy</pp>.',
+          'Project members accept the provider’s <tos>terms of service</tos> before they get access. See the provider’s <pp>privacy policy</pp>.',
           {
             tos: (s: string) => (
               <ProviderTermsOfService
@@ -75,7 +75,7 @@ export const OfferingTosNotification: FC<OfferingTosNotificationProps> = ({
     return (
       <p className="text-center text-quinary text-sm mb-0">
         {translate(
-          'You also agree to the service provider’s <tos>terms of service</tos>.',
+          'Project members accept the provider’s <tos>terms of service</tos> before they get access.',
           {
             tos: (s: string) => (
               <ProviderTermsOfService
@@ -95,7 +95,7 @@ export const OfferingTosNotification: FC<OfferingTosNotificationProps> = ({
     return (
       <p className="text-center text-quinary text-sm mb-0">
         {translate(
-          'You also agree to the service provider’s <pp>privacy policy</pp>.',
+          'See the provider’s <pp>privacy policy</pp>.',
           {
             pp: (s: string) => (
               <ExternalLink
