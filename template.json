@@ -49324,6 +49324,16 @@
       "feature_area": "dry-run"
     }
   },
+  "Move the proposal on to {step}?": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
   "Move the recovered infosystem back to where it ran before.": {},
   "Move the running deadline to the date the schedule now gives it? Its reminders are sent again.": {
     "context": {
@@ -50894,6 +50904,16 @@
         }
       },
       "feature_area": "schedule"
+    }
+  },
+  "Next: {step}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "No": {

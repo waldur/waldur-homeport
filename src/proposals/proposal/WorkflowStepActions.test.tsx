@@ -101,6 +101,24 @@ describe('WorkflowStepActions reopen decision', () => {
     expect(reopenButton()).toBeInTheDocument();
   });
 
+  it('names the step a manual advance starts', async () => {
+    vi.mocked(useUser).mockReturnValue(callManager as any);
+    vi.mocked(proposalProposalsWorkflowStatesList).mockResolvedValue({
+      data: [
+        { uuid: 'a', order: 1, status: 'completed', step_name: 'Assignment' },
+        { uuid: 'b', order: 2, status: 'skipped', step_name: 'Disabled' },
+        { uuid: 'c', order: 3, status: 'pending', step_name: 'Questions' },
+        { uuid: 'd', order: 4, status: 'pending', step_name: 'Review' },
+      ],
+    } as any);
+    renderActions({
+      uuid: 'parked-uuid',
+      awaiting_manual_advance: true,
+      decision_held: false,
+    });
+    expect(await screen.findByText('Next: Questions')).toBeInTheDocument();
+  });
+
   it('is not offered when no decision is held', () => {
     vi.mocked(useUser).mockReturnValue(callManager as any);
     renderActions({ decision_held: false });
