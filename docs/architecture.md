@@ -256,7 +256,7 @@ BaseButton (from 'waldur-ui' — Tailwind/shadcn, general purpose actions, size=
 | Use Case                                | Component                                                     |
 | --------------------------------------- | ------------------------------------------------------------- |
 | Form submit                             | `SubmitButton` (`size="lg"` default, `size="sm"` for compact) |
-| Table row action                        | `BaseButton` (size="lg")                                      |
+| Table row action                        | `ActionsDropdown` + `ActionItem` (3-dots menu)                |
 | Inline action (small)                   | `BaseButton` (size="sm")                                      |
 | Modal cancel/close                      | `CloseDialogButton`                                           |
 | Icon-only button with tooltip           | `BaseButton` (`iconNode`, `tooltip`)                          |

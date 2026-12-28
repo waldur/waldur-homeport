@@ -2,6 +2,8 @@
 
 This document provides comprehensive guidelines for maintaining UI/UX consistency across Waldur HomePort. Following these patterns ensures a predictable, accessible, and professional user experience.
 
+For how to approach a screen (finding a reference screen, comparing, reviewing) and the layout decisions behind these rules, see the [ui-design skill](../.claude/skills/ui-design/SKILL.md).
+
 ## Table of Contents
 
 1. [Empty States](#1-empty-states)
@@ -463,8 +465,8 @@ import { PAGE_SIZE_COMPACT, PAGE_SIZE_FULL } from '@/table/constants';
 // PAGE_SIZE_COMPACT = 5 (for embedded/secondary tables)
 // PAGE_SIZE_FULL = 10 (for primary tables)
 
-// TablePagination hides itself when items ≤ PAGE_SIZE_COMPACT, and shows
-// the item count ("11-20 of 42 items"). <Table> renders it for you; render
+// TablePagination hides itself when one page holds every row and there are at
+// most 10, and otherwise shows the item count ("11-20 of 42 items"). <Table> renders it for you; render
 // it yourself only for a paged list that is not a <Table>, such as a list
 // of form fields — there, drop the table's top border:
 <TablePagination

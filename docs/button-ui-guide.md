@@ -160,7 +160,7 @@ ButtonVariant =
 | `tertiary-ghost` | Low-emphasis action with no idle border              | Transparent background, tertiary text                                                                                          | Light gray fill (`gray-100`), shadow cleared    |
 | `danger`         | Destructive actions (Delete, Terminate, Revoke)      | Error tint (`error-50`), red border & text                                                                                     | Vivid red fill (`error-500`), white text        |
 | `warning`        | Cautionary actions requiring warning                 | Warning tint (`warning-50`), amber border & text                                                                               | Vivid amber fill (`warning-600`), white text    |
-| `success`        | Confirmation / affirmative actions (Approve, Accept) | Success tint (`success-50`), green border & text                                                                               | Vivid green fill (`success-500`), white text    |
+| `success`        | Approve / Accept, only beside its Reject / Decline   | Success tint (`success-50`), green border & text                                                                               | Vivid green fill (`success-500`), white text    |
 
 ### Text Variants
 
@@ -690,8 +690,7 @@ Used in forms that track dirty/unsaved state.
 | **Modal Submission**             | `SubmitButton`      | `primary`                      | `lg` (44px)                | Rightmost button in modal footer         |
 | **Modal Cancel / Dismiss**       | `CloseDialogButton` | `tertiary`                     | `lg` (44px)                | Leftmost button in modal footer          |
 | **Destructive Action**           | `BaseButton`        | `danger`                       | Contextual                 | Use `disabledReason` if deletion blocked |
-| **Table Row Action (Text)**      | `BaseButton`        | `tertiary` or `text-secondary` | `sm` (28px)                | Fits within 36px table row height        |
-| **Table Row Action (Icon)**      | `BaseButton`        | `tertiary` or `text-secondary` | `sm` (28px)                | Provide `tooltip`                        |
+| **Table Row Action**             | `ActionsDropdown`   | Built in (`text-secondary`)    | Default                    | 3-dots menu, even for one action; see [row-actions.md](./table/row-actions.md) |
 | **Table Actions Dropdown**       | `ActionsDropdown`   | `tertiary`                     | `lg` (44px)                | Uses `TableDropdownToggle` trigger       |
 | **Table Toolbar Filter/Refresh** | `BaseButton`        | `tertiary`                     | `lg` (44px)                | Standard table control height            |
 | **Inline Form / Popover Submit** | `SubmitButton`      | `primary`                      | `sm` (28px)                | Compact form contexts                    |
