@@ -17,8 +17,11 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useNotify } from '@/store/notify';
 
+import { ScienceDomainPresetConflictsDialog } from './ScienceDomainPresetConflictsDialog';
+
 const LoadPresetDialog = ({ resolve }) => {
   const { showSuccess } = useNotify();
+  const { openDialog, closeDialog } = useModal();
 
   const [presets, setPresets] = useState<ScienceDomainPreset[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,24 +43,48 @@ const LoadPresetDialog = ({ resolve }) => {
       }),
     errorMessage: translate('Unable to load science domain preset.'),
     refetch: resolve.refetch,
+    // The conflicts replace this dialog while it is still open: opened after
+    // it closed, they could not return the focus to the button behind it.
+    closeModal: false,
     onSuccess: (response) => {
-      showSuccess(
-        translate(
-          'Created {domains} domains and {subdomains} sub-domains, skipped {skippedDomains} domains and {skippedSubdomains} sub-domains.',
-          {
-            domains: response.data.created_domains,
-            subdomains: response.data.created_subdomains,
-            skippedDomains: response.data.skipped_domains,
-            skippedSubdomains: response.data.skipped_subdomains,
-          },
-        ),
+      const summary = translate(
+        'Created {domains} domains and {subdomains} sub-domains, skipped {skippedDomains} domains and {skippedSubdomains} sub-domains.',
+        {
+          domains: response.data.created_domains,
+          subdomains: response.data.created_subdomains,
+          skippedDomains: response.data.skipped_domains,
+          skippedSubdomains: response.data.skipped_subdomains,
+        },
       );
+      if (response.data.conflicts.length) {
+        openDialog(ScienceDomainPresetConflictsDialog, {
+          resolve: {
+            summary,
+            alreadyLoaded: response.data.already_loaded,
+            conflicts: response.data.conflicts,
+          },
+          size: 'lg',
+        });
+      } else {
+        closeDialog();
+        showSuccess(
+          response.data.created_domains || response.data.created_subdomains
+            ? summary
+            : translate(
+                'This preset is already loaded, no new domains were added.',
+              ),
+        );
+      }
     },
   });
 
   return (
     <Form<{ preset: ScienceDomainPreset }>
-      onSubmit={(values) => loadPresetMutation.mutateAsync(values)}
+      onSubmit={(values) =>
+        loadPresetMutation.mutateAsync(values).catch(() => {
+          // Error is handled by useManagedMutation
+        })
+      }
       render={({ handleSubmit, submitting, invalid, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
