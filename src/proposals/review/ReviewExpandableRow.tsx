@@ -33,6 +33,26 @@ const COMMENT_FIELDS: {
   { key: 'comment_team', label: translate('Team') },
 ];
 
+/** Why a rejected review was closed; undefined where it was not recorded. */
+const rejectionCauseLabel = (
+  cause: ProposalReview['rejection_cause'],
+): string | undefined => {
+  switch (cause) {
+    case 'declined':
+      return translate('Declined by the reviewer');
+    case 'expired':
+      return translate('Not submitted before its deadline');
+    case 'withdrawn':
+      return translate('The reviewer joined the proposal team');
+    case 'proposal_decided':
+      return translate('The proposal was decided');
+    case 'step_completed':
+      return translate('The step was completed');
+    default:
+      return undefined;
+  }
+};
+
 // Shared expandable content for a proposal review: fetches the full review on
 // expand (list endpoints trim heavy fields) and shows the reviewer's score,
 // public/private summary comments, timestamps, and per-section comments. Reused
@@ -80,8 +100,25 @@ export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
 
   const scale = reviewScaleOf(review);
 
+  // Only for whom the API returns the reason, the call team: the applicant
+  // never gets it.
+  const showsRejection =
+    review.state === 'rejected' && 'decline_reason' in review;
+
   const summaryItems = (
     <>
+      {showsRejection && (
+        <>
+          <PropertyItem
+            label={translate('Why it was closed')}
+            value={rejectionCauseLabel(review.rejection_cause)}
+          />
+          <PropertyItem
+            label={translate("Reviewer's reason")}
+            value={review.decline_reason}
+          />
+        </>
+      )}
       <PropertyItem
         label={translate('Score')}
         value={

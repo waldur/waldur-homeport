@@ -17,9 +17,6 @@ vi.mock('@/proposals/useProposalResourceRows', () => ({
 vi.mock('@/proposals/callQueries', () => ({
   useCallFixedDuration: () => undefined,
 }));
-vi.mock('@/modal/useManagedMutation', () => ({
-  useManagedMutation: () => ({ mutate: vi.fn(), isPending: false }),
-}));
 
 const review = {
   uuid: 'review-1',

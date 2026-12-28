@@ -24370,8 +24370,9 @@
   },
   "Decline review": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "create-review"
+      "primary_ui_type": "submit_button",
+      "feature_area": "create-review",
+      "action_type": "create"
     }
   },
   "Decline the award for \"{name}\"? The proposal will be canceled.": {
@@ -24429,6 +24430,11 @@
   "Declined by applicant": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Declined by the reviewer": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "Declined the invitation; not invited again.": {
@@ -55159,6 +55165,11 @@
       "feature_area": "create"
     }
   },
+  "Not submitted before its deadline": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
       "feature_area": "create"
@@ -59155,6 +59166,11 @@
   "Optional, for example a conflict of interest": {
     "context": {
       "feature_area": "review"
+    }
+  },
+  "Optional, for example a conflict of interest. The call's managers see it; the applicants do not.": {
+    "context": {
+      "feature_area": "create-review"
     }
   },
   "Optional, for the call's managers: how many proposals you can take, or when you are away.": {
@@ -75023,6 +75039,11 @@
   "Reviewer workload limit exceeded": {
     "context": {
       "feature_area": "assignments"
+    }
+  },
+  "Reviewer's reason": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "Reviewer-Proposal Matching": {
@@ -91443,6 +91464,11 @@
   },
   "The proposal scores below the quality threshold: it can only be declined.": {},
   "The proposal was canceled.": {},
+  "The proposal was decided": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "The proposal's applicant submits the response.": {
     "context": {
       "feature_area": "inputs"
@@ -91981,6 +92007,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer-suggestions"
+    }
+  },
+  "The reviewer joined the proposal team": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "The reviewer revises the review and submits it again. Its scores and comments are kept to start from; its score counts again once resubmitted.": {
@@ -92776,6 +92807,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "workflow-steps"
+    }
+  },
+  "The step was completed": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "The step's discussion is closed.": {
@@ -111537,6 +111573,11 @@
   "Why is this user being deactivated?": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Why it was closed": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "Why it was completed": {
