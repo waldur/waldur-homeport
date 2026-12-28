@@ -41,6 +41,7 @@ proposal domain built from them.
 | `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
 | `draft/formAnswers.ts`                          | What a draft's save leaves out or refuses, and a refused save or submit as errors on the form's fields       |
 | `draft/changeRequests.ts`                       | The changes asked of an applicant, and which parts of the proposal they may edit now (`isPartEditable`)      |
+| `draft/saveDraft.ts`                            | What saving a draft sends, one part at a time, and what the backend refused of each part                     |
 | `draft/useProposalCanSubmit`                    | The backend's verdict on submitting, reloaded apart from the proposal                                        |
 | `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
 | `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
