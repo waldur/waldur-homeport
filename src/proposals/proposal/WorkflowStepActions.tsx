@@ -33,7 +33,7 @@ import {
 import { ReopenDecisionDialog } from '../workflow/ReopenDecisionDialog';
 import { RequestChangesDialog } from '../workflow/RequestChangesDialog';
 import { ScoreGateAlert } from '../workflow/ScoreGate';
-import { activeStepsOf } from '../workflow/stages';
+import { activeStepsOf, groupByStage } from '../workflow/stages';
 import { PassingLineAlert } from '../workflow/StepScore';
 
 import { changeRequestPartLabel, getStepChangeRequest } from './changeRequests';
@@ -80,6 +80,16 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
   });
 
   const activeSteps = useMemo(() => activeStepsOf(data), [data]);
+  // Parked for a manual advance, the next stage still to start: advancing
+  // starts it, and the card says so.
+  const nextSteps = useMemo(
+    () =>
+      groupByStage(
+        (data ?? []).filter((step) => step.status !== 'skipped'),
+      ).find((stage) => stage.every((step) => step.status === 'pending')) ?? [],
+    [data],
+  );
+  const nextStepName = nextSteps.map((step) => step.step_name).join(', ');
   const completes = (step: ProposalWorkflowStepInstance) =>
     typeof completesActiveStep === 'function'
       ? completesActiveStep(step)
@@ -93,6 +103,7 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
         proposal={proposal}
         refetch={refetch}
         steps={data}
+        nextStepName={nextStepName}
         first
       />
     );
@@ -107,6 +118,7 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
           activeStep={step}
           steps={data}
           completesActiveStep={completes(step)}
+          nextStepName={nextStepName}
           first={index === 0}
         />
       ))}
@@ -121,6 +133,8 @@ interface StepActionsCardProps {
   /** All the proposal's steps, for the passing lines it is below. */
   steps?: ProposalWorkflowStepInstance[];
   completesActiveStep?: boolean;
+  /** The step(s) a manual advance starts, named under the card's title. */
+  nextStepName?: string;
   /** The first card carries the proposal's own actions and the section id. */
   first: boolean;
 }
@@ -131,6 +145,7 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
   activeStep,
   steps,
   completesActiveStep,
+  nextStepName,
   first,
 }) => {
   const user = useUser();
@@ -167,7 +182,9 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
     refetch,
     confirmation: {
       title: translate('Confirmation'),
-      body: translate('Advance the proposal to the next workflow step?'),
+      body: nextStepName
+        ? translate('Move the proposal on to {step}?', { step: nextStepName })
+        : translate('Advance the proposal to the next workflow step?'),
     },
     successMessage: translate('Workflow advanced.'),
     errorMessage: translate('Unable to advance the workflow.'),
@@ -299,7 +316,12 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
     <Panel
       id={first ? STEP_ACTIONS_SECTION_ID : undefined}
       title={translate('Current step')}
-      subtitle={activeStep?.step_name}
+      subtitle={
+        activeStep?.step_name ??
+        (canManage && awaitingManualAdvance && nextStepName
+          ? translate('Next: {step}', { step: nextStepName })
+          : undefined)
+      }
       cardBordered
       className="mb-4"
     >
