@@ -71,12 +71,38 @@ interface DocumentsUploadProps {
   /** The formats the call accepts; every one when it sets none. */
   formats?: DocumentFormat[] | null;
   maxPdfPages?: number | null;
+  /** How many documents the application needs; 0 when none are required. */
+  minimum?: number;
   /** The documents already on the proposal: a copy of one is refused. */
   attached?: AttachedDocument[];
   refused?: RefusedDocument[];
   /** The attached documents as list items, after the chosen files. */
   attachedItems?: ReactNode;
 }
+
+/** How many documents the call asks for, and how many are still to be added. */
+const MinimumHint = ({
+  minimum,
+  count,
+}: {
+  minimum: number;
+  count: number;
+}) => {
+  const missing = minimum - count;
+  return (
+    <FormText as="div" className="mb-2" role="status">
+      {minimum === 1
+        ? translate('Upload at least 1 document.')
+        : translate('Upload at least {count} documents.', {
+            count: minimum,
+          })}{' '}
+      {missing > 0 &&
+        (missing === 1
+          ? translate('1 more is needed.')
+          : translate('{count} more are needed.', { count: missing }))}
+    </FormText>
+  );
+};
 
 /**
  * Where an applicant adds supporting documents. Choosing a file only lists it:
@@ -86,6 +112,7 @@ export const DocumentsUpload = ({
   input,
   formats,
   maxPdfPages,
+  minimum = 0,
   attached = [],
   refused,
   attachedItems,
@@ -129,6 +156,12 @@ export const DocumentsUpload = ({
 
   return (
     <>
+      {minimum > 0 && (
+        <MinimumHint
+          minimum={minimum}
+          count={attached.length + pendingFiles.length}
+        />
+      )}
       <UploadContainer
         onDrop={handleDrop}
         // A file the picker refuses would otherwise vanish without a word.

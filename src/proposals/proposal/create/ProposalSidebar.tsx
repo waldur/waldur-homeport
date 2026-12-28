@@ -204,6 +204,11 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
       );
       if (refusalIsStale) {
         reasons.push(translate('Save your draft to check it again.'));
+      } else if (serverRefusal && !props.missingAnswers?.length) {
+        // A section says only that it is incomplete; the backend says what
+        // it lacks, such as how many documents. Unanswered questions are
+        // listed one by one already.
+        reasons.push(serverRefusal);
       }
       return reasons;
     }
@@ -232,6 +237,7 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
     return reasons.length ? reasons : undefined;
   }, [
     listsStillNeeded,
+    props.missingAnswers,
     hasIncompleteSteps,
     incompleteRequiredSteps,
     props.hasValidationErrors,

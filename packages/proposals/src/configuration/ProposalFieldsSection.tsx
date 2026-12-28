@@ -1,5 +1,5 @@
 import { WarningIcon } from '@phosphor-icons/react';
-import { FC, useMemo } from 'react';
+import { FC, Fragment, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
 import { getFieldErrorMessages } from 'waldur-auth-core';
 import {
@@ -146,6 +146,14 @@ const pageLimit = (value: unknown): string | undefined => {
     : translate('Enter a whole number of pages, at least 1.');
 };
 
+/** The backend takes no less than one document while they are required. */
+const minimumDocuments = (value: unknown): string | undefined => {
+  const count = Number(value);
+  return Number.isInteger(count) && count > 0
+    ? undefined
+    : translate('Enter a whole number of documents, at least 1.');
+};
+
 export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
   call,
   refetch,
@@ -166,6 +174,8 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
         call.proposal_field_config?.supporting_documentation_types ?? [],
       supporting_documents_max_pdf_pages:
         call.proposal_field_config?.supporting_documents_max_pdf_pages ?? null,
+      minimum_supporting_documents:
+        call.proposal_field_config?.minimum_supporting_documents ?? 1,
     }),
     [metadata, call],
   );
@@ -239,30 +249,54 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
           readOnlyReason={isReadOnly ? getCallReadOnlyReason(call) : undefined}
         >
           {metadata.map((row) => (
-            <SelectEditField
-              key={row.field}
-              name={`field_${row.field}`}
-              label={getFieldLabel(row.field)}
-              description={<UsageList usage={row.usage} state={row.state} />}
-              descriptionTooltip={false}
-              dialogDescription={<DialogUsageList usage={row.usage} />}
-              dialogSize="sm"
-              options={row.allowed_states.map((state) => ({
-                value: state,
-                label: getStateLabel(state),
-              }))}
-              simpleValue
-              isClearable={false}
-              isSearchable={false}
-              disabled={isReadOnly}
-              warnTooltip={row.locked_reason || undefined}
-              labelTooltip={row.usage.map(getUsageTooltip).find(Boolean)}
-              renderValue={(state: ProposalFieldState) => (
-                <Badge variant="neutral" tone="outline">
-                  {getStateLabel(state)}
-                </Badge>
-              )}
-            />
+            <Fragment key={row.field}>
+              <SelectEditField
+                name={`field_${row.field}`}
+                label={getFieldLabel(row.field)}
+                description={<UsageList usage={row.usage} state={row.state} />}
+                descriptionTooltip={false}
+                dialogDescription={<DialogUsageList usage={row.usage} />}
+                dialogSize="sm"
+                options={row.allowed_states.map((state) => ({
+                  value: state,
+                  label: getStateLabel(state),
+                }))}
+                simpleValue
+                isClearable={false}
+                isSearchable={false}
+                disabled={isReadOnly}
+                warnTooltip={row.locked_reason || undefined}
+                labelTooltip={row.usage.map(getUsageTooltip).find(Boolean)}
+                renderValue={(state: ProposalFieldState) => (
+                  <Badge variant="neutral" tone="outline">
+                    {getStateLabel(state)}
+                  </Badge>
+                )}
+              />
+              {row.field === 'supporting_documentation' &&
+                row.state === 'required' && (
+                  <NumberEditField
+                    name="minimum_supporting_documents"
+                    label={translate('Minimum number of documents')}
+                    description={
+                      call.has_proposals
+                        ? translate(
+                            'How many supporting documents a proposal needs before it can be submitted. It can be lowered but not raised, as the call has proposals.',
+                          )
+                        : translate(
+                            'How many supporting documents a proposal needs before it can be submitted. It cannot be raised once the call has proposals.',
+                          )
+                    }
+                    descriptionTooltip={false}
+                    dialogSize="sm"
+                    // No `min`, as for the page limit below.
+                    step={1}
+                    required
+                    validate={minimumDocuments}
+                    disabled={isReadOnly}
+                  />
+                )}
+            </Fragment>
           ))}
           <DocumentFormatsEditField
             name="supporting_documentation_types"

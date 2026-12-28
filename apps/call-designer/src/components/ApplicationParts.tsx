@@ -5,6 +5,7 @@ import { CallResourceTemplate } from 'waldur-js-client';
 import {
   asksForDuration,
   getFieldStates,
+  getMinimumDocuments,
   getRequiredFields,
   getTrackedFields,
   isProposalFieldFilled,
@@ -80,7 +81,13 @@ export const ProjectDetailsCard = ({
   const states = getFieldStates(call.proposal_field_config, scienceDomains);
   const asksDuration = asksForDuration(call);
   const tracked = getTrackedFields(states, asksDuration);
-  const isFilled = (field: string) => isProposalFieldFilled(field, values);
+  const isFilled = (field: string) =>
+    isProposalFieldFilled(
+      field,
+      values,
+      undefined,
+      getMinimumDocuments(call.proposal_field_config),
+    );
   return (
     <PartCard
       title={translate('Project details')}

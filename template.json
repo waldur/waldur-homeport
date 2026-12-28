@@ -787,6 +787,11 @@
   },
   "1 more approval needed": {},
   "1 more confirmation needed": {},
+  "1 more is needed.": {
+    "context": {
+      "feature_area": "applicationForm"
+    }
+  },
   "1 new connection is suggested.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -30478,6 +30483,7 @@
   },
   "Enter a whole number of days, from 1 to 3650.": {},
   "Enter a whole number of days.": {},
+  "Enter a whole number of documents, at least 1.": {},
   "Enter a whole number of pages, at least 1.": {},
   "Enter a whole number of seconds, 1 or more.": {
     "context": {
@@ -38333,6 +38339,16 @@
   "How many proposals will I need to review?": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "How many supporting documents a proposal needs before it can be submitted. It can be lowered but not raised, as the call has proposals.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "How many supporting documents a proposal needs before it can be submitted. It cannot be raised once the call has proposals.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "How many times a user is prompted at most.": {
@@ -48474,6 +48490,11 @@
   "Minimum nodes per job": {
     "context": {
       "feature_area": "partitions"
+    }
+  },
+  "Minimum number of documents": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Minimum number of files": {
@@ -106218,7 +106239,22 @@
       "feature_area": "overview"
     }
   },
+  "Upload at least 1 document.": {
+    "context": {
+      "feature_area": "applicationForm"
+    }
+  },
   "Upload at least one file.": {},
+  "Upload at least {count} documents.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "applicationForm"
+    }
+  },
   "Upload at least {count} files.": {
     "context": {
       "variables": {
@@ -120955,6 +120991,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} more are needed.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "applicationForm"
     }
   },
   "{count} more confirmations needed": {

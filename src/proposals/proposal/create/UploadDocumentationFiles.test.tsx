@@ -48,6 +48,44 @@ describe('UploadDocumentationFiles', () => {
     ).toBeInTheDocument();
   });
 
+  it('says how many documents the call needs and how many are missing', () => {
+    const renderWith = (attached: number, pending: number, minimum?: number) =>
+      renderWithProviders(
+        <UploadDocumentationFiles
+          input={{
+            value: Array.from({ length: pending }, (_, i) => pdf(`p${i}.pdf`)),
+            onChange: vi.fn(),
+          }}
+          proposal={
+            {
+              ...PROPOSAL,
+              supporting_documentation: Array.from(
+                { length: attached },
+                (_, i) => ({ uuid: `d${i}`, file_name: `d${i}.pdf` }),
+              ),
+            } as any
+          }
+          minimum={minimum}
+        />,
+      ).unmount;
+
+    let unmount = renderWith(0, 0, 3);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Upload at least 3 documents. 3 more are needed.',
+    );
+    unmount();
+    unmount = renderWith(1, 1, 3);
+    expect(screen.getByRole('status')).toHaveTextContent('1 more is needed.');
+    unmount();
+    unmount = renderWith(3, 0, 3);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /^Upload at least 3 documents\.$/,
+    );
+    unmount();
+    renderWith(0, 0);
+    expect(screen.queryByText(/Upload at least/)).not.toBeInTheDocument();
+  });
+
   it('offers only the formats the call accepts', async () => {
     const onChange = vi.fn();
     renderWithProviders(

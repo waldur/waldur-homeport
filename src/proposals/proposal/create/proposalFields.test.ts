@@ -5,6 +5,7 @@ import { ENV } from '@/core/config';
 import {
   asksForDuration,
   getFieldStates,
+  getMinimumDocuments,
   getRequiredFields,
   getTrackedFields,
   isFieldRequired,
@@ -139,6 +140,35 @@ describe('proposal field states', () => {
         supporting_documentation: [{ name: 'cv.pdf' }],
       }),
     ).toBe(true);
+  });
+
+  it('counts chosen and uploaded documents against the minimum', () => {
+    const filled = (uploaded: number, chosen: number) =>
+      isProposalFieldFilled(
+        'supporting_documentation',
+        { supporting_documentation: Array(chosen).fill({ name: 'a.pdf' }) },
+        { supporting_documentation: Array(uploaded).fill({ uuid: 'd' }) },
+        3,
+      );
+    expect(filled(2, 0)).toBe(false);
+    expect(filled(1, 1)).toBe(false);
+    expect(filled(2, 1)).toBe(true);
+    expect(filled(3, 0)).toBe(true);
+  });
+
+  it('asks for a minimum of documents only while they are required', () => {
+    const minimum = (state) =>
+      getMinimumDocuments({
+        field_supporting_documentation: state,
+        minimum_supporting_documents: 3,
+      });
+    expect(minimum('required')).toBe(3);
+    expect(minimum('optional')).toBe(0);
+    expect(minimum('hidden')).toBe(0);
+    expect(getMinimumDocuments(undefined)).toBe(0);
+    expect(
+      getMinimumDocuments({ field_supporting_documentation: 'required' }),
+    ).toBe(1);
   });
 
   it('judges the other fields by their form value', () => {

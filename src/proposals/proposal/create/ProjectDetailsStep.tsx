@@ -15,6 +15,7 @@ import { FieldReviewComments } from '../create-review/FieldReviewComments';
 import {
   asksForDuration,
   getFieldStates,
+  getMinimumDocuments,
   getTrackedFields,
   isProposalFieldFilled,
 } from './proposalFields';
@@ -55,15 +56,19 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
     () => getTrackedFields(fieldStates, asksDuration),
     [fieldStates, asksDuration],
   );
+  const minimumDocuments = getMinimumDocuments(call?.proposal_field_config);
   const storedDocuments = proposal?.supporting_documentation;
   const filledFieldsCount = useMemo(
     () =>
       trackedFields.filter((fieldName) =>
-        isProposalFieldFilled(fieldName, values, {
-          supporting_documentation: storedDocuments,
-        }),
+        isProposalFieldFilled(
+          fieldName,
+          values,
+          { supporting_documentation: storedDocuments },
+          minimumDocuments,
+        ),
       ).length,
-    [values, trackedFields, storedDocuments],
+    [values, trackedFields, storedDocuments, minimumDocuments],
   );
 
   return (
@@ -115,6 +120,7 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
                   formats={
                     call?.proposal_field_config?.supporting_documentation_types
                   }
+                  minimum={minimumDocuments}
                   maxPdfPages={
                     call?.proposal_field_config
                       ?.supporting_documents_max_pdf_pages

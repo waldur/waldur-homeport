@@ -28,6 +28,7 @@ interface UploadDocumentationFilesProps {
   refused?: RefusedDocument[];
   formats?: DocumentFormat[];
   maxPdfPages?: number | null;
+  minimum?: number;
 }
 
 /** The upload of a proposal, which also lists what it holds and removes it. */

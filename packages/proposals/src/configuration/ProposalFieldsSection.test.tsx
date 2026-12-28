@@ -263,6 +263,84 @@ describe('ProposalFieldsSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
 
+  describe('the minimum number of supporting documents', () => {
+    const EDIT = 'edit-minimum_supporting_documents';
+    const callAsking = (state: string, overrides = {}) =>
+      ({
+        ...callWith('optional'),
+        proposal_field_metadata: [
+          { ...row(state), field: 'supporting_documentation' },
+        ],
+        proposal_field_config: { minimum_supporting_documents: 2 },
+        ...overrides,
+      }) as any;
+    const renderCall = (call) =>
+      renderWithProviders(
+        <ProposalFieldsSection call={call} refetch={vi.fn()} />,
+      );
+    const setMinimum = async (user, value: string) => {
+      await user.click(screen.getByTestId(EDIT));
+      const [, dialogProps] = vi.mocked(useModal().openDialog).mock
+        .lastCall as any;
+      renderWithProviders(<EditFieldDialog {...dialogProps} />);
+      const input = screen.getByRole('spinbutton');
+      await user.clear(input);
+      await user.type(input, value);
+    };
+
+    it('is offered only while documents are required', () => {
+      for (const state of ['optional', 'hidden']) {
+        const { unmount } = renderCall(callAsking(state));
+        expect(screen.queryByTestId(EDIT)).not.toBeInTheDocument();
+        unmount();
+      }
+      renderCall(callAsking('required'));
+      expect(screen.getByTestId(EDIT)).toBeInTheDocument();
+      expect(screen.getByText('2')).toBeInTheDocument();
+    });
+
+    it('saves the number', async () => {
+      const user = userEvent.setup();
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+        data: {},
+      } as any);
+      renderCall(callAsking('required'));
+      await setMinimum(user, '3');
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      await waitFor(() =>
+        expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalled(),
+      );
+      const { body } = vi.mocked(proposalProtectedCallsPartialUpdate).mock
+        .lastCall[0];
+      expect(
+        Number(body.proposal_field_config.minimum_supporting_documents),
+      ).toBe(3);
+    });
+
+    it('refuses less than one document', async () => {
+      const user = userEvent.setup();
+      renderCall(callAsking('required'));
+      await setMinimum(user, '0');
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    });
+
+    it("shows the server's refusal to raise it on a call with proposals", async () => {
+      const user = userEvent.setup();
+      const message =
+        'Cannot raise the minimum number of supporting documents from 2 to 3.';
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockRejectedValue({
+        status: 400,
+        proposal_field_config: [message],
+      });
+      renderCall(callAsking('required', { has_proposals: true }));
+      await setMinimum(user, '3');
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    });
+  });
+
   describe('the page limit of supporting documents', () => {
     const callWithLimit = (limit: number | null, overrides = {}) => ({
       ...callWith('optional'),
