@@ -26072,6 +26072,7 @@
     }
   },
   "Description of the Waldur deployment.": {},
+  "Description of the project an accepted proposal creates. Leave empty for no description. Applies to proposals allocated after the change.": {},
   "Description repeats the code": {
     "context": {
       "feature_area": "hygiene"
@@ -31766,6 +31767,18 @@
       "feature_area": "metrics"
     }
   },
+  "Every project member, the organization owners, the service providers of the project’s resources and connected external portals see the project description. Use {description} only when the full text may be shared; {summary} is meant for this.": {
+    "context": {
+      "variables": {
+        "description": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Every project of the organization without its own rule. A project's rule, enabled or not, replaces this one.": {
     "context": {
       "feature_area": "details"
@@ -35894,6 +35907,7 @@
       "feature_area": "overview"
     }
   },
+  "Full description of the proposal": {},
   "Full name": {
     "context": {
       "primary_ui_type": "title",
@@ -49045,6 +49059,7 @@
       "feature_area": "chat"
     }
   },
+  "More people see this than the proposal": {},
   "More resources are bound than the expected maximum.": {},
   "More suggestions": {
     "context": {
@@ -65699,6 +65714,7 @@
       "feature_area": "join-organization"
     }
   },
+  "Project description template": {},
   "Project detached": {
     "context": {
       "primary_ui_type": "label"
@@ -66209,6 +66225,7 @@
       "feature_area": "review"
     }
   },
+  "Project summary of the proposal": {},
   "Project supporting documentation": {
     "context": {
       "feature_area": "proposals"

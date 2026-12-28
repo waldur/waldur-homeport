@@ -1,22 +1,31 @@
 import { FC } from 'react';
 
-import { Code, FormText, PropertyCard, PropertyList } from 'waldur-ui';
+import {
+  AlertItem,
+  Code,
+  FormText,
+  PropertyCard,
+  PropertyList,
+} from 'waldur-ui';
 
 import { SafeMarkdown } from '@/core/SafeMarkdown';
+import { validateMaxLength } from '@/core/validators';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import {
   EditFieldProvider,
   MarkdownEditField,
   StringEditField,
+  TextEditField,
 } from '@/form/editFields';
 import { SlugTemplateHelpText } from '@/form/SlugTemplateHelpText';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { DEFAULT_PROJECT_NAME_TEMPLATE } from '@/proposals/proposalProjectName';
 import { Call } from '@/proposals/types';
 import { useUpdateCall } from '@/proposals/update/useUpdateCall';
-import { getCallReadOnlyReason } from '@/proposals/utils';
+import { canUpdateCall, getCallReadOnlyReason } from '@/proposals/utils';
 import { renderFieldOrDash } from '@/table/utils';
+import { useUser } from '@/workspace/hooks';
 
 import { CallLogoSection } from './CallLogoSection';
 
@@ -94,8 +103,57 @@ const getProjectNamePlaceholders = () => [
   },
 ];
 
+// Mirrors PROJECT_DESCRIPTION_PLACEHOLDERS in proposal/enums.py.
+const getProjectDescriptionPlaceholders = () => [
+  {
+    name: 'proposal_summary',
+    description: translate('Project summary of the proposal'),
+    example: 'Trains clinicians to read genomic data.',
+  },
+  {
+    name: 'proposal_description',
+    description: translate('Full description of the proposal'),
+    example: 'We will sequence 200 samples.',
+  },
+  ...getProjectNamePlaceholders(),
+];
+
+/** Longest the template may be; mirrors DESCRIPTION_LENGTH in core/models.py. */
+const DESCRIPTION_TEMPLATE_MAX_LENGTH = 4096;
+
+const validateDescriptionTemplate = validateMaxLength(
+  DESCRIPTION_TEMPLATE_MAX_LENGTH,
+);
+
+/** Shown in the edit dialog: what the template does, who reads its result,
+ * and what it may hold. */
+const ProjectDescriptionTemplateHelp = () => (
+  <>
+    <FormText as="div" variant="muted" className="mb-3">
+      {translate(
+        'Description of the project an accepted proposal creates. Leave empty for no description. Applies to proposals allocated after the change.',
+      )}
+    </FormText>
+    <AlertItem
+      type="floating"
+      variant="warning"
+      title={translate('More people see this than the proposal')}
+      body={translate(
+        'Every project member, the organization owners, the service providers of the project’s resources and connected external portals see the project description. Use {description} only when the full text may be shared; {summary} is meant for this.',
+        {
+          description: <Code>{'{proposal_description}'}</Code>,
+          summary: <Code>{'{proposal_summary}'}</Code>,
+        },
+        formatJsxTemplate,
+      )}
+    />
+    <SlugTemplateHelpText placeholders={getProjectDescriptionPlaceholders()} />
+  </>
+);
+
 export const CallGeneralSection: FC<CallGeneralSectionProps> = (props) => {
   const updateCall = useUpdateCall(props.call, props.refetch);
+  const managesCall = canUpdateCall(useUser(), props.call);
 
   return (
     <>
@@ -184,6 +242,23 @@ export const CallGeneralSection: FC<CallGeneralSectionProps> = (props) => {
               disabled={props.isReadOnly}
               renderValue={(value) => renderFieldOrDash(value)}
             />
+            {managesCall && (
+              <TextEditField
+                name="project_description_template"
+                label={translate('Project description template')}
+                dialogDescription={<ProjectDescriptionTemplateHelp />}
+                validate={validateDescriptionTemplate}
+                maxCharacters={DESCRIPTION_TEMPLATE_MAX_LENGTH}
+                disabled={props.isReadOnly}
+                renderValue={(value) =>
+                  value ? (
+                    <span className="whitespace-pre-wrap">{value}</span>
+                  ) : (
+                    renderFieldOrDash(null)
+                  )
+                }
+              />
+            )}
             {isFeatureVisible(MarketplaceFeatures.call_only) && (
               <StringEditField
                 name="external_url"
