@@ -1,13 +1,11 @@
 import { FC, useMemo } from 'react';
-import { proposalReviewsReject } from 'waldur-js-client';
 
 import { BaseButton } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
 import { Panel } from '@/core/Panel';
-import { formatJsxTemplate, translate } from '@/i18n';
+import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ScrollSpyNav } from '@/navigation/ScrollSpyNav';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useCallFixedDuration } from '@/proposals/callQueries';
@@ -20,6 +18,7 @@ import {
 } from '@/proposals/utils';
 import { useUser } from '@/workspace/hooks';
 
+import { DeclineReviewDialog } from './DeclineReviewDialog';
 import { SubmitReviewDialog } from './SubmitReviewDialog';
 
 interface CreatePageSidebarProps {
@@ -55,24 +54,6 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
   const { data: resourceRows } = useProposalResourceRows(proposal?.uuid);
   const fixedDurationDays = useCallFixedDuration(proposal?.call_uuid);
 
-  const rejectMutation = useManagedMutation<any, any, void>({
-    mutationFn: () => proposalReviewsReject({ path: { uuid: review.uuid } }),
-    successMessage: translate('Review has been declined.'),
-    errorMessage: translate('Unable to decline review.'),
-    refetch,
-    confirmation: {
-      title: translate('Decline review'),
-      body: review
-        ? translate(
-            'Are you sure you want to decline the review of {name}?',
-            {
-              name: <b>{review.proposal_name}</b>,
-            },
-            formatJsxTemplate,
-          )
-        : undefined,
-    },
-  });
   return (
     <>
       <Panel title={translate('Progress')} cardBordered className="mb-4">
@@ -98,13 +79,14 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
             size="lg"
           />
           <BaseButton
-            onClick={() => rejectMutation.mutate()}
+            onClick={() =>
+              openDialog(DeclineReviewDialog, { resolve: { review, refetch } })
+            }
             disabled={!!lockedReason}
             disabledReason={lockedReason}
             label={translate('Decline review')}
             variant="danger"
             className="w-full mt-1.5"
-            pending={rejectMutation.isPending}
             size="lg"
           />
         </>

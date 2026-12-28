@@ -30,6 +30,52 @@ describe('ReviewDetails', () => {
     expect(screen.queryByText(/Private comment/)).not.toBeInTheDocument();
   });
 
+  it('tells the call team why a review was sent back', () => {
+    renderWithProviders(
+      <ReviewDetails
+        review={{
+          ...review,
+          state: 'rejected',
+          rejection_cause: 'declined',
+          decline_reason: 'I work with the PI.',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Declined by the reviewer')).toBeInTheDocument();
+    expect(screen.getByText('I work with the PI.')).toBeInTheDocument();
+  });
+
+  it('leaves the reason out when the reviewer gave none', () => {
+    renderWithProviders(
+      <ReviewDetails
+        review={{
+          ...review,
+          state: 'rejected',
+          rejection_cause: 'expired',
+          decline_reason: '',
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText('Not submitted before its deadline'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Reviewer's reason/)).not.toBeInTheDocument();
+  });
+
+  it('does not tell the applicant, who never gets the reason', () => {
+    renderWithProviders(
+      <ReviewDetails
+        review={{ ...review, state: 'rejected', rejection_cause: 'declined' }}
+      />,
+    );
+
+    expect(
+      screen.queryByText('Declined by the reviewer'),
+    ).not.toBeInTheDocument();
+  });
+
   it('lists each criterion with its score', () => {
     renderWithProviders(
       <ReviewDetails
