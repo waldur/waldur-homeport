@@ -91,8 +91,14 @@ const CharacterCount: FC<{
   name: string;
   question: QuestionAdmin;
   hint: (question: QuestionAdmin, value: unknown) => string | undefined;
-}> = ({ name, question, hint }) => {
-  const { input } = useField(name, { subscription: { value: true } });
+  /** Why the length is refused: once it shows under the field, it takes the
+   * count's place, as it says the count itself. */
+  error?: (question: QuestionAdmin, value: unknown) => string | undefined;
+}> = ({ name, question, hint, error }) => {
+  const { input, meta } = useField(name, {
+    subscription: { value: true, touched: true },
+  });
+  if (meta.touched && error?.(question, input.value)) return null;
   return (
     <FormText
       as="div"
@@ -306,6 +312,7 @@ export const QuestionAnswerField = ({
         name={name}
         question={question}
         hint={hasCharacterLimit ? getCharacterLimitHint : getTextLengthHint}
+        error={hasCharacterLimit ? undefined : getTextLengthError}
       />
     ) : null;
   if (!countHint) {

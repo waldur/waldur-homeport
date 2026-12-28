@@ -48,6 +48,18 @@ describe('a text answer with length limits', () => {
     );
   });
 
+  it('puts the error in place of the count once the field is left', async () => {
+    renderField({ question_type: 'text_area', min_length: 5 });
+
+    await userEvent.type(screen.getByRole('textbox'), 'abc');
+    expect(screen.getByText('3 characters, at least 5')).toBeInTheDocument();
+    await userEvent.tab();
+
+    expect(screen.queryByText('3 characters, at least 5')).toBeNull();
+    await userEvent.type(screen.getByRole('textbox'), 'de');
+    expect(screen.getByText('5 characters, at least 5')).toBeInTheDocument();
+  });
+
   it('holds no blank answer to the minimum', () => {
     renderField({ question_type: 'text_input', min_length: 5 }, '');
     expect(screen.getByRole('status')).toHaveTextContent('');
