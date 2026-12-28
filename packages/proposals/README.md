@@ -14,7 +14,8 @@ proposal domain built from them.
 | `outcomes.ts`                                   | Wording of step and contribution outcomes and statuses                                                       |
 | `CoiDeclaration`                                | The conflict-of-interest declaration a contributor confirms                                                  |
 | `conflicts/ConflictCheckCard`                   | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
-| `conflicts/ReportConflictDialog`                | Report a conflict of interest with a proposal one holds a role on                                            |
+| `conflicts/ReportConflictDialog`                | Report a conflict of interest with a proposal one holds a role on, or is asked to review                     |
+| `conflicts/AcceptAssignmentDialog`              | Accept a review assignment with the conflict-of-interest declaration, or report a conflict instead           |
 | `conflicts/coiTypes`                            | The types of conflict of interest, for a call's settings and a report                                        |
 | `contributions/ContributionOutcomeBadge`        | An outcome as a badge                                                                                        |
 | `contributions/SubmitContributionDialog`        | Submit a contribution with its outcome, conditions and comment                                               |

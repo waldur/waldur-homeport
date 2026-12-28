@@ -74,7 +74,9 @@ export const TwoStageWorkflowCard: FC = () => (
         items={[
           translate('You will receive an email with your assigned proposals'),
           translate('You can accept or decline each proposal individually'),
-          translate('You can decline any proposal you have a conflict with'),
+          translate(
+            'You can report a conflict of interest, or decline a proposal you have one with',
+          ),
         ]}
       />
     </div>

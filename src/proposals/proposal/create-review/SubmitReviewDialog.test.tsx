@@ -187,7 +187,7 @@ describe('SubmitReviewDialog', () => {
     await waitFor(() =>
       expect(proposalReviewsSubmit).toHaveBeenCalledWith({
         path: { uuid: 'review-1' },
-        body: { coi_confirmed: false },
+        body: {},
       }),
     );
     expect(proposalReviewsPartialUpdate).toHaveBeenCalledWith({
@@ -225,6 +225,29 @@ describe('SubmitReviewDialog', () => {
       expect(proposalReviewsSubmit).toHaveBeenCalledWith({
         path: { uuid: 'review-1' },
         body: { coi_confirmed: true },
+      }),
+    );
+  });
+
+  it('does not ask again for a confirmation given when accepting', async () => {
+    render(
+      makeReview({
+        coi_confirmation_required: true,
+        coi_confirmed: true,
+        coi_declaration_text: 'No ties to the applicants.',
+        summary_score: 3,
+      }),
+    );
+    const user = userEvent.setup();
+
+    expect(screen.queryByText('No ties to the applicants.')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
+    await user.click(submitButton());
+
+    await waitFor(() =>
+      expect(proposalReviewsSubmit).toHaveBeenCalledWith({
+        path: { uuid: 'review-1' },
+        body: {},
       }),
     );
   });

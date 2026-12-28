@@ -1,10 +1,15 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { describe, expect, it } from 'vitest';
 import { MyAssignmentItem } from 'waldur-js-client';
 
+import { createTablesStore } from '@/table/store';
 import { renderWithProviders } from '@/test/harness';
 
-import { AssignmentItemActions } from './MyAssignmentsPage';
+import {
+  AssignmentItemActions,
+  AssignmentItemsTable,
+} from './MyAssignmentsPage';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -25,9 +30,7 @@ const item = (overrides: Partial<MyAssignmentItem>): MyAssignmentItem =>
   }) as MyAssignmentItem;
 
 const renderActions = (overrides: Partial<MyAssignmentItem>) =>
-  renderWithProviders(
-    <AssignmentItemActions item={item(overrides)} batchUuid="batch-uuid" />,
-  );
+  renderWithProviders(<AssignmentItemActions item={item(overrides)} />);
 
 describe('My assignments item actions', () => {
   it('offers Accept and Decline with the time left on a pending item', () => {
@@ -83,4 +86,31 @@ describe('My assignments item actions', () => {
       expect(container).toBeEmptyDOMElement();
     },
   );
+});
+
+describe('My assignments of a batch', () => {
+  it('takes Accept and Decline off an answered item, the batch still open', async () => {
+    const store = createTablesStore();
+    const table = (first: Partial<MyAssignmentItem>) => (
+      <Provider store={store}>
+        <AssignmentItemsTable
+          batchUuid="batch-uuid"
+          items={[
+            item({ uuid: 'item-1', proposal_name: 'Answered', ...first }),
+            item({ uuid: 'item-2', proposal_name: 'Still open' }),
+          ]}
+        />
+      </Provider>
+    );
+    const { rerender } = renderWithProviders(table({}));
+    await waitFor(() => expect(screen.getAllByText('Accept')).toHaveLength(2));
+
+    rerender(
+      table({ status: 'coi_blocked', status_display: 'Blocked by COI' }),
+    );
+
+    expect(await screen.findByText('Blocked by COI')).toBeInTheDocument();
+    expect(screen.getAllByText('Accept')).toHaveLength(1);
+    expect(screen.getAllByText('Decline')).toHaveLength(1);
+  });
 });

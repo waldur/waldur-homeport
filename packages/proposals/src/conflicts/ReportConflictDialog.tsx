@@ -11,8 +11,10 @@ import {
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import {
+  assignmentItemsReportConflict,
   CoiSeverityLevel,
   CoiTypeEnum,
+  MyAssignmentItem,
   ProposalRoleAssignment,
   proposalRoleAssignmentsReportConflict,
 } from 'waldur-js-client';
@@ -45,11 +47,23 @@ export const reportConflictBody = (values: ReportConflictFormValues) => ({
 });
 
 interface ReportConflictDialogProps {
-  resolve: {
-    assignment: ProposalRoleAssignment;
+  resolve: (
+    | {
+        /** The evaluator role held on the proposal. */
+        assignment: ProposalRoleAssignment;
+        item?: undefined;
+      }
+    | {
+        /** The review of the proposal offered to the reviewer. */
+        item: MyAssignmentItem;
+        assignment?: undefined;
+      }
+  ) & {
     refetch?(): void;
-    /** The app's own queries that list the role, to read again. */
+    /** The app's own queries that list the role or offer, to read again. */
     invalidateQueries?: InvalidateQueryFilters[];
+    /** Where Cancel leads, when not just closing the dialog. */
+    onCancel?(): void;
   };
 }
 
@@ -57,21 +71,32 @@ interface ReportConflictDialogProps {
  * An evaluator reports a conflict of interest with the proposal they hold a
  * role on -- before confirming having none, or after, when it comes to
  * light later. The role stops giving access at once, until the call's
- * managers settle the conflict.
+ * managers settle the conflict. A reviewer reports one with a proposal they
+ * are asked to review instead of accepting; the assignment then waits for the
+ * managers.
  */
 export const ReportConflictDialog: FC<ReportConflictDialogProps> = ({
-  resolve: { assignment, refetch, invalidateQueries },
+  resolve: { assignment, item, refetch, invalidateQueries, onCancel },
 }) => {
   const typeOptions = useMemo(getCoiTypeOptions, []);
   const mutation = useManagedMutation<any, any, ReportConflictFormValues>({
     mutationFn: (values) =>
-      proposalRoleAssignmentsReportConflict({
-        path: { uuid: assignment.uuid },
-        body: reportConflictBody(values),
-      }),
-    successMessage: translate(
-      "The conflict of interest has been reported. The proposal is closed to you until the call's managers settle it.",
-    ),
+      item
+        ? assignmentItemsReportConflict({
+            path: { uuid: item.uuid },
+            body: reportConflictBody(values),
+          })
+        : proposalRoleAssignmentsReportConflict({
+            path: { uuid: assignment.uuid },
+            body: reportConflictBody(values),
+          }),
+    successMessage: item
+      ? translate(
+          "The conflict of interest has been reported. The assignment is blocked until the call's managers settle it.",
+        )
+      : translate(
+          "The conflict of interest has been reported. The proposal is closed to you until the call's managers settle it.",
+        ),
     errorMessage: translate('Unable to report the conflict of interest.'),
     refetch,
     invalidateQueries,
@@ -84,15 +109,22 @@ export const ReportConflictDialog: FC<ReportConflictDialogProps> = ({
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Report a conflict of interest')}
-            subtitle={translate(
-              "With the proposal {proposal}. Your role on it gives no access from now on, until the call's managers settle the conflict.",
-              { proposal: assignment.proposal_name },
-            )}
+            subtitle={
+              item
+                ? translate(
+                    "With the proposal {proposal}. You cannot accept its review from now on, until the call's managers settle the conflict.",
+                    { proposal: item.proposal_name },
+                  )
+                : translate(
+                    "With the proposal {proposal}. Your role on it gives no access from now on, until the call's managers settle the conflict.",
+                    { proposal: assignment.proposal_name },
+                  )
+            }
             iconNode={<WarningOctagonIcon weight="bold" />}
             iconColor="danger"
             footer={
               <>
-                <CloseDialogButton />
+                <CloseDialogButton onClick={onCancel} />
                 <SubmitButton
                   submitting={submitting}
                   disabled={invalid}

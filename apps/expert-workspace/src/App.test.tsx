@@ -16,7 +16,7 @@ import {
   rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
-import { ReportConflictDialog } from 'waldur-proposals';
+import { AcceptAssignmentDialog, ReportConflictDialog } from 'waldur-proposals';
 import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
@@ -397,6 +397,39 @@ describe('Expert workspace: Tasks', () => {
     renderApp();
     expect(await screen.findByText('Review Ocean mixing')).toBeTruthy();
     expect(screen.queryByText('Review Already accepted')).toBeNull();
+  });
+
+  it('asks for the declaration before accepting where the call requires it', async () => {
+    const item = {
+      uuid: 'i1',
+      proposal_name: 'Ocean mixing',
+      status: 'pending',
+      is_expired: false,
+      expires_at: null,
+      coi_confirmation_required: true,
+    };
+    vi.mocked(myAssignmentBatchesList).mockResolvedValue({
+      data: [{ uuid: 'batch-1' }],
+    } as any);
+    vi.mocked(myAssignmentBatchesRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'batch-1',
+        call_uuid: 'regular',
+        call_name: 'Call regular',
+        items: [item],
+      },
+    } as any);
+    renderApp();
+    await screen.findByText('Review Ocean mixing');
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(useModal().openDialog).toHaveBeenCalledWith(AcceptAssignmentDialog, {
+      resolve: {
+        item,
+        invalidateQueries: [{ queryKey: ['expert-workspace'] }],
+      },
+      size: 'lg',
+    });
   });
 
   it('counts no assignment past its deadline, as the page shows none', async () => {

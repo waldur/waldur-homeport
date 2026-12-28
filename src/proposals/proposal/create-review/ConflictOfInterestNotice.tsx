@@ -13,14 +13,14 @@ interface ConflictOfInterestNoticeProps {
 }
 
 /**
- * Says up front that this call expects a conflict-of-interest declaration.
+ * Says up front that a review still needs its conflict-of-interest
+ * declaration.
  *
- * The attestation itself lives in the submit dialog because the backend only
- * accepts `coi_confirmed` through the submit action — which means a reviewer
- * met the question after reading the applicant's summary, team and budget,
- * i.e. after seeing everything the declaration exists to protect. Stating the
- * expectation before the proposal body at least lets a conflicted reviewer
- * stop and decline instead of reading on.
+ * A reviewer gives it when accepting the assignment, before the proposal
+ * opens. A review without one -- accepted before the call asked for it, say --
+ * is asked for it in the submit dialog, after the proposal has been read.
+ * Stating the expectation before the proposal body at least lets a conflicted
+ * reviewer stop and decline instead of reading on.
  */
 export const ConflictOfInterestNotice: FC<ConflictOfInterestNoticeProps> = ({
   review,

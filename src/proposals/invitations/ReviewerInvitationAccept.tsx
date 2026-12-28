@@ -281,7 +281,7 @@ export const ReviewerInvitationAccept: FC = () => {
           hasCOIPolicy(invitation.coi_configuration) ? (
             <div className="hidden md:block">
               {translate(
-                'When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.',
+                'When you are assigned specific proposals to review, do not accept any you have a conflict of interest with: report the conflict if Accept offers it, or decline and give it as the reason. Conflicts the platform detects are marked on your assignments.',
               )}
             </div>
           ) : null

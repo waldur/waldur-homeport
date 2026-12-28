@@ -8,18 +8,20 @@ import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 
+import { ASSIGNMENT_ANSWERED_QUERIES } from './assignmentQueries';
+
 interface DeclineAssignmentActionProps {
   item: MyAssignmentItem;
-  batchUuid: string;
 }
 
 export const DeclineAssignmentAction: FC<DeclineAssignmentActionProps> = ({
   item,
-  batchUuid,
 }) => {
   const archived = useArchivedCallReason();
   // The confirmation resolves with the reason typed into it, which the call
-  // manager reads on the batch: a conflict of interest is reported this way.
+  // manager reads on the batch. A conflict of interest is reported this way
+  // only where the call does not ask for a declaration: elsewhere the dialog
+  // Accept opens reports it.
   const { mutate, isPending } = useManagedMutation<
     any,
     any,
@@ -35,10 +37,7 @@ export const DeclineAssignmentAction: FC<DeclineAssignmentActionProps> = ({
       }),
     successMessage: translate('Assignment declined.'),
     errorMessage: translate('Unable to decline.'),
-    invalidateQueries: [
-      { queryKey: ['myAssignmentBatchDetail', batchUuid] },
-      { queryKey: ['table', 'MyAssignmentBatchesTable'] },
-    ],
+    invalidateQueries: ASSIGNMENT_ANSWERED_QUERIES,
     confirmation: {
       title: translate('Decline assignment'),
       body: translate(
@@ -50,9 +49,9 @@ export const DeclineAssignmentAction: FC<DeclineAssignmentActionProps> = ({
         positiveButtonVariant: 'danger',
         showInput: true,
         inputLabel: translate('Reason'),
-        inputPlaceholder: translate(
-          'Optional, for example a conflict of interest',
-        ),
+        inputPlaceholder: item.coi_confirmation_required
+          ? translate('Optional')
+          : translate('Optional, for example a conflict of interest'),
         inputRequired: false,
       },
     },
