@@ -25,6 +25,9 @@ const PendingMembershipReviewDialog = lazyComponent(() =>
 /** A review still pending a month after it opened is overdue. */
 const OVERDUE_AFTER_DAYS = 30;
 
+export const isReviewOverdue = (created: string) =>
+  (Date.now() - new Date(created).getTime()) / 86400000 > OVERDUE_AFTER_DAYS;
+
 export const MembershipReviewWarningBar: FC = () => {
   const project = useProject();
   const user = useUser();
@@ -56,9 +59,7 @@ export const MembershipReviewWarningBar: FC = () => {
     return null;
   }
 
-  const openedDaysAgo =
-    (Date.now() - new Date(review.created).getTime()) / 86400000;
-  const isOverdue = openedDaysAgo > OVERDUE_AFTER_DAYS;
+  const isOverdue = isReviewOverdue(review.created);
   const openReview = () =>
     openDialog(PendingMembershipReviewDialog, {
       resolve: { reviewId: review.uuid, scope: 'project' },

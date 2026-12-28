@@ -2,6 +2,7 @@ import { FunctionComponent } from 'react';
 import {
   customerPermissionsReviewsClose,
   projectPermissionsReviewsClose,
+  projectPermissionsReviewsRetrieve,
 } from 'waldur-js-client';
 
 import { BaseButton } from 'waldur-ui';
@@ -13,6 +14,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { getMembershipReviewColumns } from '@/project/team/membershipReviewColumns';
 import { ProjectUsersList } from '@/project/team/ProjectUsersList';
+import { useNotify } from '@/store/notify';
 import { useProject } from '@/workspace/hooks';
 
 interface PendingMembershipReviewDialogProps {
@@ -23,18 +25,32 @@ export const PendingMembershipReviewDialog: FunctionComponent<
   PendingMembershipReviewDialogProps
 > = ({ resolve: { reviewId, scope } }) => {
   const project = useProject();
+  const { showSuccess, showInfo } = useNotify();
 
   const closeReviewMutation = useManagedMutation<any, any, void>({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (scope === 'customer') {
         return customerPermissionsReviewsClose({ path: { uuid: reviewId } });
-      } else if (scope === 'project') {
-        return projectPermissionsReviewsClose({ path: { uuid: reviewId } });
       }
-      return Promise.reject(new Error('Invalid scope'));
+      // #892 mockup: a PI or deputy may have completed it while this was open.
+      const { data: review } = await projectPermissionsReviewsRetrieve({
+        path: { uuid: reviewId },
+      });
+      if (!review.is_pending) {
+        return { completedBy: review.reviewer_full_name };
+      }
+      return projectPermissionsReviewsClose({ path: { uuid: reviewId } });
     },
-    successMessage: translate('Membership review has been completed.'),
+    onSuccess: (result) =>
+      result?.completedBy
+        ? showInfo(
+            translate('{name} has already completed this review.', {
+              name: result.completedBy,
+            }),
+          )
+        : showSuccess(translate('Membership review has been completed.')),
     errorMessage: translate('Unable to complete review.'),
+    invalidateQueries: [{ queryKey: ['MembershipReviewWarningBar'] }],
   });
 
   const title = translate('Membership review');

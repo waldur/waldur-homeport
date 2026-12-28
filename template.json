@@ -17930,7 +17930,7 @@
   "Completed": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "maintenance"
+      "feature_area": "core"
     }
   },
   "Completed by": {
@@ -27612,7 +27612,7 @@
   "Due": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discussions"
+      "feature_area": "confirmation-drawer"
     }
   },
   "Due after the round's decision date.": {
@@ -58990,7 +58990,7 @@
   "Opened": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discussions"
+      "feature_area": "core"
     }
   },
   "Opened in {opened} of {count} rounds": {
@@ -62412,16 +62412,10 @@
       "feature_area": "hpc"
     }
   },
-  "Performed": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "core"
-    }
-  },
   "Performed by": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "core"
+      "feature_area": "managed-projects"
     }
   },
   "Period": {
@@ -124846,6 +124840,16 @@
         }
       },
       "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} has already completed this review.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "core"
     }
   },
   "{name} has been copied": {
