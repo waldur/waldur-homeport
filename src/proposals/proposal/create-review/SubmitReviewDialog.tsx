@@ -213,7 +213,9 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
 
   // The call requires each reviewer to attest absence of conflict of interest
   // before their review can be submitted (a configured workflow-step flag).
-  const coiRequired = Boolean(review.coi_confirmation_required);
+  // One given when accepting the assignment stands: it is not asked again.
+  const coiRequired =
+    Boolean(review.coi_confirmation_required) && !review.coi_confirmed;
 
   // A step with criteria is rated per criterion, and the backend derives the
   // summary score from them; otherwise the review has a single rating.
@@ -229,7 +231,6 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
     summary_score: review.summary_score ?? undefined,
     summary_public_comment: review.summary_public_comment,
     summary_private_comment: review.summary_private_comment,
-    coi_confirmed: review.coi_confirmed,
     scores: Object.fromEntries(
       criteria
         .filter((criterion) => review.criteria_scores?.[criterion.uuid] != null)
@@ -272,7 +273,7 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
       });
       return proposalReviewsSubmit({
         path: { uuid: review.uuid },
-        body: { coi_confirmed: values.coi_confirmed },
+        body: coiRequired ? { coi_confirmed: values.coi_confirmed } : {},
       });
     },
     successMessage: translate('Proposal review submitted successfully.'),

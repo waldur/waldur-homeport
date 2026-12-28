@@ -18,6 +18,7 @@ export * from './offering-requests/offeringManagers';
 export * from './offering-requests/OfferingRequestCommitments';
 export * from './offering-requests/AcceptOfferingRequestDialog';
 export * from './CoiDeclaration';
+export * from './conflicts/AcceptAssignmentDialog';
 export * from './conflicts/coiTypes';
 export * from './conflicts/ConflictCheckCard';
 export * from './conflicts/ReportConflictDialog';

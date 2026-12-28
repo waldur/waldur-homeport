@@ -7,7 +7,7 @@ import {
 import { useUser } from '@/workspace/hooks';
 
 // Kept as the key's prefix: invalidating it refreshes every count of tasks.
-const MY_TASKS_COUNT_QUERY_KEY = 'my-tasks-count';
+export const MY_TASKS_COUNT_QUERY_KEY = 'my-tasks-count';
 
 /**
  * How many workflow tasks wait for the current user, and how many of them

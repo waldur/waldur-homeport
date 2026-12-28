@@ -1267,6 +1267,11 @@
     }
   },
   "A conflict is a person who has different usernames on different offerings of this service provider, for example because the offerings generate usernames differently.": {},
+  "A conflict of interest is on record": {
+    "context": {
+      "feature_area": "conflicts"
+    }
+  },
   "A conflict of interest is recorded with this proposal.": {},
   "A connection from another component to {name}.": {
     "context": {
@@ -2283,6 +2288,11 @@
   "Accept all": {
     "context": {
       "feature_area": "cookies"
+    }
+  },
+  "Accept assignment": {
+    "context": {
+      "feature_area": "conflicts"
     }
   },
   "Accept at least one item. To decline everything, decline the award instead.": {
@@ -10270,6 +10280,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "review"
+    }
+  },
+  "Assignment accepted. The proposal is now open to you.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "conflicts"
     }
   },
   "Assignment algorithm": {
@@ -18726,6 +18742,11 @@
   "Confirm rate": {
     "context": {
       "feature_area": "rabbitmq"
+    }
+  },
+  "Confirm that you have no conflict of interest to accept.": {
+    "context": {
+      "feature_area": "conflicts"
     }
   },
   "Confirm the deletion first": {
@@ -41721,6 +41742,16 @@
   "It helps us find what you saw. Remove anything you would rather not share.": {
     "context": {
       "feature_area": "feedback"
+    }
+  },
+  "It is between you and the proposal {proposal}. You can accept once the call's managers have dismissed or waived it.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "conflicts"
     }
   },
   "It is billed as part of its compute quota. Usage & billing shows what the project pays.": {
@@ -71575,7 +71606,7 @@
   },
   "Report a conflict": {
     "context": {
-      "feature_area": "expert-workspace"
+      "feature_area": "conflicts"
     }
   },
   "Report a conflict of interest": {
@@ -88093,6 +88124,11 @@
       "feature_area": "profile"
     }
   },
+  "The call's managers have to settle the conflict first.": {
+    "context": {
+      "feature_area": "conflicts"
+    }
+  },
   "The call's managers, managed in its Team tab.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -88379,6 +88415,12 @@
   "The configuration the site agent loads for this offering. Secrets are not part of it: the agent takes them from its own configuration file.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "The conflict of interest has been reported. The assignment is blocked until the call's managers settle it.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "conflicts"
     }
   },
   "The conflict of interest has been reported. The proposal is closed to you until the call's managers settle it.": {
@@ -111002,12 +111044,12 @@
       "feature_area": "chat"
     }
   },
-  "When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.": {
+  "When you are assigned specific proposals to review, do not accept any you have a conflict of interest with: report the conflict if Accept offers it, or decline and give it as the reason. Conflicts the platform detects are marked on your assignments.": {
     "context": {
       "feature_area": "invitations"
     }
   },
-  "When you receive specific proposal assignments (Step 2), decline any proposal you have a conflict with and give the conflict as the reason. The system may also automatically detect some conflicts based on institutional affiliations or co-authorship.": {
+  "When you receive specific proposal assignments (Step 2), do not accept a proposal you have a conflict with: report the conflict if Accept offers it, or decline and give it as the reason. The system may also automatically detect some conflicts based on institutional affiliations or co-authorship.": {
     "context": {
       "feature_area": "invitations"
     }
@@ -111692,6 +111734,16 @@
   "With several sites, each combination of sites up and down is weighed by its probability, and counts the components that still have a copy in a site that is up.": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "With the proposal {proposal}. You cannot accept its review from now on, until the call's managers settle the conflict.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "conflicts"
     }
   },
   "With the proposal {proposal}. Your role on it gives no access from now on, until the call's managers settle the conflict.": {
@@ -112876,11 +112928,6 @@
       "feature_area": "assignments"
     }
   },
-  "You can decline any proposal you have a conflict with": {
-    "context": {
-      "feature_area": "invitations"
-    }
-  },
   "You can disconnect it any time under <Link>Connected apps</Link>.": {
     "context": {
       "feature_area": "oauth"
@@ -112922,6 +112969,11 @@
   "You can remove this project by pressing the button above.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "You can report a conflict of interest, or decline a proposal you have one with": {
+    "context": {
+      "feature_area": "invitations"
     }
   },
   "You can reveal it again whenever you need it": {

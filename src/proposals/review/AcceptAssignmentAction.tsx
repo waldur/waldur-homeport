@@ -2,23 +2,30 @@ import { CheckIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { assignmentItemsAccept, MyAssignmentItem } from 'waldur-js-client';
 
+import { AcceptAssignmentDialog } from 'waldur-proposals';
 import { BaseButton } from 'waldur-ui';
 
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 
+import { ASSIGNMENT_ANSWERED_QUERIES } from './assignmentQueries';
+
 interface AcceptAssignmentActionProps {
   item: MyAssignmentItem;
-  batchUuid: string;
 }
 
+/**
+ * Accepts at once, unless the call asks reviewers to declare having no
+ * conflict of interest: then a dialog takes the declaration first.
+ */
 export const AcceptAssignmentAction: FC<AcceptAssignmentActionProps> = ({
   item,
-  batchUuid,
 }) => {
   // No review is taken on for an archived call.
   const archived = useArchivedCallReason();
+  const { openDialog } = useModal();
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       assignmentItemsAccept({
@@ -26,15 +33,22 @@ export const AcceptAssignmentAction: FC<AcceptAssignmentActionProps> = ({
       }),
     successMessage: translate('Assignment accepted.'),
     errorMessage: translate('Unable to accept.'),
-    invalidateQueries: [
-      { queryKey: ['myAssignmentBatchDetail', batchUuid] },
-      { queryKey: ['table', 'MyAssignmentBatchesTable'] },
-    ],
+    invalidateQueries: ASSIGNMENT_ANSWERED_QUERIES,
   });
 
   return (
     <BaseButton
-      onClick={mutate}
+      onClick={() =>
+        item.coi_confirmation_required
+          ? openDialog(AcceptAssignmentDialog, {
+              resolve: {
+                item,
+                invalidateQueries: ASSIGNMENT_ANSWERED_QUERIES,
+              },
+              size: 'lg',
+            })
+          : mutate()
+      }
       label={translate('Accept')}
       iconNode={<CheckIcon weight="bold" />}
       variant="success"

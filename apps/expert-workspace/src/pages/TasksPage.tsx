@@ -29,6 +29,7 @@ import {
 } from 'waldur-js-client';
 import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
 import {
+  AcceptAssignmentDialog,
   CallGroup,
   CoiDeclaration,
   ConflictCheckCard,
@@ -389,12 +390,14 @@ const ConflictsSection = ({
 );
 
 /** Declining asks why, optionally: the call team reads it. */
-const declineReasonOptions = () => ({
+const declineReasonOptions = (
+  inputPlaceholder = translate('Optional, for example a conflict of interest'),
+) => ({
   positiveButton: translate('Decline'),
   positiveButtonVariant: 'danger' as const,
   showInput: true,
   inputLabel: translate('Reason'),
-  inputPlaceholder: translate('Optional, for example a conflict of interest'),
+  inputPlaceholder,
   inputRequired: false,
 });
 
@@ -466,7 +469,14 @@ const PoolInvitationActions = ({
   );
 };
 
+/**
+ * Accept takes the assignment at once, unless the call asks reviewers to
+ * declare having no conflict of interest: then a dialog takes the
+ * declaration, or a conflict instead, so Decline no longer suggests giving
+ * one as the reason.
+ */
 const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
+  const { openDialog } = useModal();
   const accept = useManagedMutation<unknown, unknown, void>({
     mutationFn: () => assignmentItemsAccept({ path: { uuid: item.uuid } }),
     successMessage: translate('Assignment accepted.'),
@@ -488,7 +498,9 @@ const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
         'Are you sure you want to decline reviewing this proposal: {proposal}?',
         { proposal: item.proposal_name },
       ),
-      options: declineReasonOptions(),
+      options: item.coi_confirmation_required
+        ? declineReasonOptions(translate('Optional'))
+        : declineReasonOptions(),
     },
     successMessage: translate('Assignment declined.'),
     errorMessage: translate('Unable to decline.'),
@@ -509,7 +521,19 @@ const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
         variant="primary"
         size="sm"
         pending={accept.isPending}
-        onClick={() => accept.mutate()}
+        onClick={() =>
+          item.coi_confirmation_required
+            ? openDialog(AcceptAssignmentDialog, {
+                resolve: {
+                  item,
+                  invalidateQueries: [
+                    { queryKey: [EXPERT_WORKSPACE_QUERY_KEY] },
+                  ],
+                },
+                size: 'lg',
+              })
+            : accept.mutate()
+        }
       />
     </>
   );

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC, useEffect, useMemo } from 'react';
 import {
   myAssignmentBatchesRetrieve,
   MyAssignmentBatch,
@@ -30,7 +30,6 @@ import { useMyReviewsTabs } from './tabs';
 
 interface AssignmentItemActionsProps {
   item: MyAssignmentItem;
-  batchUuid: string;
 }
 
 // The API reports an item past its deadline as expired even before the
@@ -38,7 +37,6 @@ interface AssignmentItemActionsProps {
 // while the response can still be given.
 export const AssignmentItemActions: FC<AssignmentItemActionsProps> = ({
   item,
-  batchUuid,
 }) => {
   if (item.is_expired || item.status === 'expired') {
     return <ExpiredResponseNotice expiresAt={item.expires_at} />;
@@ -50,15 +48,15 @@ export const AssignmentItemActions: FC<AssignmentItemActionsProps> = ({
   return (
     <div className="flex flex-col gap-1 items-start">
       <div className="flex gap-1.5">
-        <AcceptAssignmentAction item={item} batchUuid={batchUuid} />
-        <DeclineAssignmentAction item={item} batchUuid={batchUuid} />
+        <AcceptAssignmentAction item={item} />
+        <DeclineAssignmentAction item={item} />
       </div>
       <ResponseTimeLeft expiresAt={item.expires_at} />
     </div>
   );
 };
 
-const AssignmentItemsTable: FC<{
+export const AssignmentItemsTable: FC<{
   items: MyAssignmentItem[];
   batchUuid: string;
 }> = ({ items, batchUuid }) => {
@@ -67,6 +65,12 @@ const AssignmentItemsTable: FC<{
     fetchData: () =>
       Promise.resolve({ rows: items, resultCount: items.length }),
   });
+  // The fetcher closes over the items: without fetching again, an answered
+  // one would keep its Accept and Decline.
+  const { fetch } = tableProps;
+  useEffect(() => {
+    fetch();
+  }, [items, fetch]);
 
   return (
     <Table<MyAssignmentItem>
@@ -124,9 +128,7 @@ const AssignmentItemsTable: FC<{
         },
         {
           title: translate('Actions'),
-          render: ({ row: item }) => (
-            <AssignmentItemActions item={item} batchUuid={batchUuid} />
-          ),
+          render: ({ row: item }) => <AssignmentItemActions item={item} />,
         },
       ]}
       verboseName={translate('proposals')}
