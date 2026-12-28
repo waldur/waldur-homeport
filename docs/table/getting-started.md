@@ -34,7 +34,7 @@ To maintain UI/UX consistency and code quality across the application, always fo
 
 4. **Generated Table Filters**: Never write manual filter components. Always define and generate filters based on the OpenAPI schema.
 
-5. **3-Dots Row Actions**: Use the standard `ActionsDropdown` + `ActionItem` pattern for all row actions. Standalone inline buttons are discouraged.
+5. **3-Dots Row Actions**: Use the standard `ActionsDropdown` + `ActionItem` pattern for all row actions. A visible button is only for a list that exists for it (Retry); picking rows is a checkbox in the first column; see [row-actions.md](./row-actions.md).
 
 ---
 

@@ -44,7 +44,7 @@ without `page`/`page_size` silently shows only the backend's first page.
 That is the clearest case for `Table` with `createFetcher`: the server pages,
 and the table shows every page.
 
-A single button that is the purpose of each row (Link, Select, Retry) is a
+A single button that is the purpose of each row (Link, Retry) is a
 column, not a row action, and can stay in `SimpleTable`. Use `Table`'s 3-dots
 menu when a row has several actions or ones that are secondary to reading it.
 

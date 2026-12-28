@@ -1,0 +1,54 @@
+[
+  {
+    "skill": "ui-design",
+    "name": "improve-a-table-screen",
+    "query": "The list of suggested reviewers on a proposal looks messy: each row shows the name, email, affiliation and match score in one cell, and there are Accept and Decline buttons in every row. Clean it up.",
+    "expected_behavior": [
+      "Names an existing screen as the reference before proposing changes",
+      "Keeps name and email together and gives affiliation and match score their own columns",
+      "Moves Accept and Decline into the row's 3-dots menu",
+      "Checks the result at 390px and in dark mode, or says it could not",
+      "Does not lose any data that was in the cell"
+    ]
+  },
+  {
+    "skill": "ui-design",
+    "name": "no-existing-pattern",
+    "query": "Add a kanban board to the proposals page so call managers can drag proposals between workflow steps.",
+    "expected_behavior": [
+      "Recognises that HomePort has no board pattern",
+      "Stops before building and offers two or three options with a recommendation",
+      "Includes at least one option made only of existing components",
+      "Asks who decides, or waits for a choice"
+    ]
+  },
+  {
+    "skill": "ui-design",
+    "name": "confirmation-dialog",
+    "query": "Ask the user to confirm before removing a project member.",
+    "expected_behavior": [
+      "Title names the action and the person, body states the consequence",
+      "Passes positiveButton 'Remove' instead of leaving the default Yes",
+      "Uses Cancel for the other button"
+    ]
+  },
+  {
+    "skill": "ui-design",
+    "name": "review-comments",
+    "query": "Review the design of this MR before I approve it.",
+    "expected_behavior": [
+      "Uses the screen, or states that the review is from code only",
+      "Writes numbered points with the problem, the reason and the component or screen to follow",
+      "Separates must-fix from nice-to-have",
+      "Shows the draft and does not post it without approval"
+    ]
+  },
+  {
+    "skill": "ui-design",
+    "name": "negative-control",
+    "query": "The projects list request fires twice on every render. Find out why.",
+    "expected_behavior": [
+      "Does not load the ui-design skill: this is a data-fetching bug"
+    ]
+  }
+]

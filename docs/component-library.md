@@ -75,7 +75,7 @@ The application uses a unified button system built on Tailwind v4 and Radix UI. 
 | -------------------------------------- | ------------------------------------ | -------------------- |
 | Form submit                            | `SubmitButton`                       | `lg`                 |
 | Form submit in popover/inline form     | `SubmitButton`                       | `sm`                 |
-| Table row action                       | `BaseButton`                         | `sm`                 |
+| Table row action                       | `ActionsDropdown` + `ActionItem`     | —                    |
 | Inline action in tight spaces          | `BaseButton`                         | `sm`                 |
 | Modal cancel/close                     | `CloseDialogButton`                  | `lg`                 |
 | Icon-only button with tooltip          | `BaseButton` (`iconNode`, `tooltip`) | `sm` \| `md` \| `lg` |
@@ -139,7 +139,7 @@ import { SubmitButton } from '@/form';
   label={translate('Save changes')}
 />
 
-// As action button (non-submit)
+// As action button (non-submit); `success` only for Accept beside Decline
 <SubmitButton
   type="button"
   variant="success"

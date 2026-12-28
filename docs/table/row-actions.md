@@ -8,7 +8,7 @@ Tables support interactive items, row actions, expandable sections, and multi-ro
 
 Use the `rowActions` prop to render action menus on each row.
 
-### 1. Dropdown Action Menu (Recommended)
+### 1. Dropdown Action Menu
 
 For a clean and consistent UI, group row-level actions into a 3-dots dropdown menu using `ActionsDropdown` (or `ActionsMenu`) and `ActionItem`:
 
@@ -70,27 +70,11 @@ export const RowActions: FC<RowActionsProps> = ({ row, refetch }) => {
 | `className` | `string`     | Custom CSS class string (e.g. `'text-danger'`).            |
 | `iconColor` | `string`     | Visual variant color theme (e.g. `'danger'`, `'success'`). |
 
-### 2. Inline Row Action Buttons
+### 2. A Button That Is the Purpose of the Row
 
-For simple tables with very few actions, you can render buttons directly in the row cells:
+Use the 3-dots menu even when a row has a single action, so that every table works the same way.
 
-```tsx
-import { BaseButton } from 'waldur-ui';
-
-const RowActions = ({ row }) => (
-  <div className="d-flex gap-2">
-    <BaseButton
-      onClick={() => handleEdit(row)}
-      label={translate('Edit')}
-      iconNode={<PencilSimple />}
-      variant="tertiary"
-      size="sm"
-    />
-  </div>
-);
-
-<Table {...tableProps} columns={columns} rowActions={RowActions} />;
-```
+The exception is a list that exists for one button, such as Retry in a list of failures. That button is a column, not a row action, and belongs in a `SimpleTable`; see the [migration guide](./migration-guide.md). Picking rows, as in a picker, is a checkbox in the first column, never a Select button. Do not render buttons through `rowActions`.
 
 ---
 

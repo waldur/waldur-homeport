@@ -232,6 +232,8 @@ variant="summary">` (or `ExpandableContainer asTable`, which renders
   2. Run `node generate-filters.cjs`
   3. Import from `@/table/generated/` — never write manual filter components
 
+- Before you design, change or review a screen, use the `ui-design` skill (`.claude/skills/ui-design/`): find the screen that already does the job and match it
+
 - Follow UI/UX consistency patterns (see `docs/ui-consistency-guidelines.md`):
   - Use `renderFieldOrDash()` for null/undefined values (never `|| 'N/A'` or `|| ''`)
   - Disabled buttons MUST have tooltip explaining why
