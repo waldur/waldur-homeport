@@ -1,16 +1,11 @@
 import { FC, useEffect } from 'react';
-import {
-  projectPermissionsReviewsList,
-  customerPermissionsReviewsList,
-} from 'waldur-js-client';
+import { customerPermissionsReviewsList } from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { isFeatureVisible } from '@/features/connect';
 import { CustomerFeatures } from '@/FeaturesEnums';
 import { useModal } from '@/modal/actions';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
-import { useCustomer, useProject, useUser } from '@/workspace/hooks';
+import { useCustomer, useUser } from '@/workspace/hooks';
 import { checkIsOwner } from '@/workspace/selectors';
 
 const PendingReviewDialog = lazyComponent(() =>
@@ -22,65 +17,10 @@ const PendingReviewDialog = lazyComponent(() =>
 export const useReviewCheck = () => {
   const { openDialog } = useModal();
   const customer = useCustomer();
-  const project = useProject();
   const user = useUser();
 
-  // 1. Project Review Check Effect
-  useEffect(() => {
-    if (
-      !project ||
-      !user ||
-      !isFeatureVisible(CustomerFeatures.show_permission_reviews)
-    ) {
-      return;
-    }
-
-    if (
-      !hasPermission(user, {
-        permission: PermissionEnum.REVIEW_PROJECT_MEMBERSHIP,
-        projectId: project.uuid,
-      }) ||
-      user.is_staff
-    ) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const checkProject = async () => {
-      try {
-        const response = await projectPermissionsReviewsList({
-          query: {
-            project_uuid: project.uuid,
-            is_pending: true,
-          },
-          signal: controller.signal,
-        });
-
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        const review = response.data[0];
-        if (review) {
-          openDialog(PendingReviewDialog, {
-            resolve: { reviewId: review.uuid, scope: 'project' },
-            size: 'xl',
-          });
-        }
-      } catch {
-        // Silently swallow fetch and abort errors
-      }
-    };
-
-    checkProject();
-
-    return () => {
-      controller.abort();
-    };
-  }, [project?.uuid, user?.uuid]);
-
-  // 2. Customer Review Check Effect
+  // A project's review is announced by its bar and Pending tasks, not a
+  // pop-up (#892).
   useEffect(() => {
     if (
       !customer ||

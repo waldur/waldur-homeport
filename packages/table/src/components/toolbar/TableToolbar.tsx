@@ -300,6 +300,9 @@ export function TableToolbar() {
       className={classNames(
         'border-b border-b-secondary min-h-[77px]',
         hasActions && 'page-max-sm:pb-6',
+        // No title row on a phone: the first row starts as far from the top
+        // as the rows are from each other and from the bottom.
+        hasActions && phoneLayout && !showTitle && 'page-max-sm:pt-6',
         display.headerClassName,
       )}
       data-testid="table-toolbar"
@@ -308,6 +311,7 @@ export function TableToolbar() {
         className={classNames(
           'my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full',
           hasActions && 'page-max-sm:mb-0',
+          hasActions && phoneLayout && !showTitle && 'page-max-sm:mt-0',
         )}
       >
         <TableToolbarTitle

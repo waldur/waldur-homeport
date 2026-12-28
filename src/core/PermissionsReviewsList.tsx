@@ -1,8 +1,8 @@
 import { FunctionComponent } from 'react';
 
-import { PropertyItem } from 'waldur-ui';
+import { Badge, PropertyItem } from 'waldur-ui';
 
-import { formatDateTime } from '@/core/dateUtils';
+import { formatDate } from '@/core/dateUtils';
 import { ReviewCloseAction } from '@/customer/team/ReviewCloseButton';
 import { useTeamTableTabs } from '@/customer/team/tabs';
 import { translate } from '@/i18n';
@@ -48,32 +48,37 @@ export const PermissionsReviewsList: FunctionComponent<
       tabs={tableTabs}
       columns={[
         {
-          title: translate('Created'),
-          render: ({ row }) => <>{formatDateTime(row.created)}</>,
+          title: translate('Opened'),
+          render: ({ row }) => <>{formatDate(row.created)}</>,
           orderField: 'created',
-          export: (row) => formatDateTime(row.created),
+          export: (row) => formatDate(row.created),
         },
         {
-          title: translate('Performed'),
-          render: ({ row }) => (
-            <>{row.closed ? formatDateTime(row.closed) : 'N/A'}</>
-          ),
-          export: (row) => (row.closed ? formatDateTime(row.closed) : 'N/A'),
+          title: translate('Completed'),
+          render: ({ row }) =>
+            renderFieldOrDash(row.closed && formatDate(row.closed)),
+          export: (row) =>
+            renderFieldOrDash(row.closed && formatDate(row.closed)),
         },
         {
-          title: translate('Performed by'),
+          title: translate('Reviewer'),
           render: ({ row }) => <>{renderFieldOrDash(row.reviewer_full_name)}</>,
           export: (row) => renderFieldOrDash(row.reviewer_full_name),
         },
         {
           title: translate('State'),
-          render: ({ row }) => (
-            <>
-              {row.is_pending ? translate('Pending') : translate('Performed')}
-            </>
-          ),
+          render: ({ row }) =>
+            row.is_pending ? (
+              <Badge variant="warning" tone="outline">
+                {translate('Pending')}
+              </Badge>
+            ) : (
+              <Badge variant="success" tone="outline">
+                {translate('Completed')}
+              </Badge>
+            ),
           export: (row) =>
-            row.is_pending ? translate('Pending') : translate('Performed'),
+            row.is_pending ? translate('Pending') : translate('Completed'),
         },
       ]}
       verboseName={translate('membership reviews')}
