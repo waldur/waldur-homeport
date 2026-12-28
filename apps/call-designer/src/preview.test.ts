@@ -281,4 +281,33 @@ describe('previewScope', () => {
   it('shows a question nothing depends on alone', () => {
     expect(scope('other')).toEqual(['other']);
   });
+
+  it('shows the answer that makes a question or a column required', () => {
+    const required = buildPreviewQuestions(
+      QUESTIONS.map((item) =>
+        ['later', 'cell'].includes(item.uuid)
+          ? { ...item, required_when_question: 'other' }
+          : item,
+      ),
+      CONDITIONS,
+    );
+    expect([...previewScope(required, 'cell')].sort()).toEqual([
+      'other',
+      'table',
+    ]);
+    expect([...previewScope(required, 'later')]).toContain('other');
+  });
+
+  it('leaves out a condition the editor switched off', () => {
+    const [draft] = buildPreviewQuestions([], [], {
+      values: {
+        description: 'Draft',
+        question_type: 'text_input',
+        required_when: false,
+        required_when_question: 'other',
+        dependency_logic_operator: 'and',
+      },
+    });
+    expect(draft.required_when_question).toBeNull();
+  });
 });

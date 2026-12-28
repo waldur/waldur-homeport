@@ -195,6 +195,10 @@ export const buildPreviewQuestions = (
       ...draft.question,
       ...settings,
       ...values,
+      // A condition switched off, or under Required, is not saved.
+      ...(values.required || !values.required_when
+        ? { required_when_question: null }
+        : {}),
       uuid: draftUuid,
       url: draftUrl,
       description: values.description ?? '',
@@ -232,7 +236,8 @@ export const buildPreviewQuestions = (
  * What the preview of a question shows (as UUIDs of `questions`): the
  * question, a whole section or repeating group when one is chosen (the
  * group, when one of its columns is), the questions whose answers show it
- * and the section it is in, and the questions its answers show in turn.
+ * or make it required and the section it is in, and the questions its
+ * answers show in turn.
  * So an answer tried in the preview shows and hides what depends on it.
  */
 export const previewScope = (
@@ -270,6 +275,14 @@ export const previewScope = (
   // the section it is in, with what shows those.
   const shown = [...scope];
   const leadsTo = new Set<string>();
+  // The answer that makes the chosen part required, to be tried too.
+  for (const question of [root, ...(root.children ?? [])]) {
+    const uuid = question.required_when_question;
+    if (uuid && byUuid.has(uuid) && !scope.has(uuid) && !leadsTo.has(uuid)) {
+      leadsTo.add(uuid);
+      shown.push(uuid);
+    }
+  }
   while (shown.length) {
     const question = byUuid.get(shown.pop());
     if (!question) continue;
