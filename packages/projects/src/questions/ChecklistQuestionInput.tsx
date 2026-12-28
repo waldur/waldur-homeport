@@ -1,6 +1,6 @@
 import { isEqual } from 'es-toolkit';
 import { FC, useContext, useMemo } from 'react';
-import { Field } from 'react-final-form';
+import { Field, FieldMetaState } from 'react-final-form';
 import {
   FieldError,
   FieldWarning,
@@ -81,6 +81,21 @@ const sameAnswer = (a: unknown, b: unknown) =>
  * run: without its own, an answer loaded out of range would show no error
  * until it was edited.
  */
+/** The error AnswerError shows under the field, if any: the field's own
+ * check once the respondent has left it (at once for an answer loaded that
+ * way), or the server's on the last save until the answer is edited. */
+const shownAnswerError = (
+  meta: FieldMetaState<unknown>,
+  showValidation: boolean,
+): string | undefined =>
+  showValidation &&
+  typeof meta.error === 'string' &&
+  (meta.touched || !meta.active)
+    ? meta.error
+    : !meta.dirtySinceLastSubmit
+      ? meta.submitError
+      : undefined;
+
 const AnswerError: FC<{
   name: string;
   validate?: (value: unknown) => string | undefined;
@@ -112,14 +127,7 @@ const AnswerError: FC<{
       ) {
         return <FieldWarning error={legacyPhoneNumberHint()} />;
       }
-      const error =
-        showValidation &&
-        typeof meta.error === 'string' &&
-        (meta.touched || !meta.active)
-          ? meta.error
-          : !meta.dirtySinceLastSubmit
-            ? meta.submitError
-            : undefined;
+      const error = shownAnswerError(meta, showValidation);
       if (!error) return null;
       return (
         <>
@@ -147,11 +155,15 @@ const RangeHint: FC<{
   <Field
     name={name}
     isEqual={sameAnswer}
-    subscription={{ error: true, active: true, touched: true }}
+    subscription={{
+      error: true,
+      active: true,
+      touched: true,
+      submitError: true,
+      dirtySinceLastSubmit: true,
+    }}
     render={({ meta }) =>
-      showValidation &&
-      typeof meta.error === 'string' &&
-      (meta.touched || !meta.active) ? null : (
+      shownAnswerError(meta, showValidation) ? null : (
         <FormText as="div" variant="muted" data-testid="question-range">
           {hint}
         </FormText>

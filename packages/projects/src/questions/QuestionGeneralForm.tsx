@@ -61,12 +61,19 @@ const notBelowMin = (value, allValues) =>
     ? translate('Maximum value cannot be less than the minimum value.')
     : undefined;
 
+// The server keeps a length as a whole number of at least 1.
+const wholeAtLeastOne = (value) =>
+  !isBlank(value) && !(Number.isInteger(Number(value)) && Number(value) >= 1)
+    ? translate('Enter a whole number of at least 1.')
+    : undefined;
+
 const notBelowMinLength = (value, allValues) =>
-  !isBlank(value) &&
+  wholeAtLeastOne(value) ||
+  (!isBlank(value) &&
   !isBlank(allValues.min_length) &&
   Number(value) < Number(allValues.min_length)
     ? translate('Maximum length cannot be less than the minimum length.')
-    : undefined;
+    : undefined);
 
 // As the server takes an export alias: a slug.
 const slug = (value) =>
@@ -195,6 +202,9 @@ export const QuestionGeneralForm = ({
     !local &&
     !values.parent;
   const isSum = sumOffered && Boolean(values.sum_of?.length);
+  // Required always or only under a condition, never both.
+  const requiredWhenOffered =
+    !displayOnly && !local && !isSum && !values.required;
   const form = useForm();
   // The switch reads as the save will leave it.
   useEffect(() => {
@@ -283,7 +293,7 @@ export const QuestionGeneralForm = ({
           space={4}
         />
       )}
-      {!displayOnly && !local && !isSum && !values.required && (
+      {requiredWhenOffered && (
         <BooleanGroup
           name="required_when"
           label={
@@ -298,18 +308,14 @@ export const QuestionGeneralForm = ({
           space={4}
         />
       )}
-      {!displayOnly &&
-        !local &&
-        !isSum &&
-        !values.required &&
-        values.required_when && (
-          <QuestionRequiredWhenFields
-            values={values}
-            checklistUuid={checklist?.uuid}
-            questionUuid={questionUuid}
-            disabled={requiredLocked}
-          />
-        )}
+      {requiredWhenOffered && values.required_when && (
+        <QuestionRequiredWhenFields
+          values={values}
+          checklistUuid={checklist?.uuid}
+          questionUuid={questionUuid}
+          disabled={requiredLocked}
+        />
+      )}
       {hidingOffered && (
         <BooleanGroup
           name="hidden_from_applicant"
@@ -378,6 +384,7 @@ export const QuestionGeneralForm = ({
           <NumberGroup
             name="min_length"
             min={1}
+            validate={wholeAtLeastOne}
             label={translate('Minimum length')}
             help={translate('In characters. Leave empty for no minimum.')}
             helpEnd

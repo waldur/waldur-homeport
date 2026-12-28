@@ -556,16 +556,24 @@ export const getTextLengthError = (
   const { min, max } = getTextLengthLimits(question);
   const length = countCharacters(value);
   if (min !== null && length < min && value.trim() !== '') {
-    return translate(
-      'Write at least {limit} characters; the answer has {length}.',
-      { limit: min, length },
-    );
+    return min === 1
+      ? translate('Write at least one character; the answer has {length}.', {
+          length,
+        })
+      : translate(
+          'Write at least {limit} characters; the answer has {length}.',
+          { limit: min, length },
+        );
   }
   if (max !== null && length > max) {
-    return translate(
-      'Write at most {limit} characters; the answer has {length}.',
-      { limit: max, length },
-    );
+    return max === 1
+      ? translate('Write at most one character; the answer has {length}.', {
+          length,
+        })
+      : translate(
+          'Write at most {limit} characters; the answer has {length}.',
+          { limit: max, length },
+        );
   }
   return undefined;
 };

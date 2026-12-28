@@ -104,6 +104,19 @@ describe('the rules of a question in the editor', () => {
     expect(checklistsAdminQuestionsCreate).not.toHaveBeenCalled();
   });
 
+  it('refuses a length that is not a whole number of at least 1', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<QuestionFormDialog resolve={{ checklist }} />);
+    await typeQuestion(user, 'Abstract', 'Text input');
+    await user.type(screen.getByLabelText('Minimum length'), '2.5');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(
+      await screen.findByText('Enter a whole number of at least 1.'),
+    ).toBeInTheDocument();
+    expect(checklistsAdminQuestionsCreate).not.toHaveBeenCalled();
+  });
+
   it('sends whole numbers only on a number question', async () => {
     const user = userEvent.setup();
     renderWithProviders(<QuestionFormDialog resolve={{ checklist }} />);

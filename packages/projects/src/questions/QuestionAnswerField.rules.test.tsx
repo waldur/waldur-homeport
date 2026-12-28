@@ -60,6 +60,16 @@ describe('a text answer with length limits', () => {
     expect(screen.getByText('5 characters, at least 5')).toBeInTheDocument();
   });
 
+  it('says one character in the singular', async () => {
+    renderField({ question_type: 'text_input', max_length: 1 });
+
+    await userEvent.type(screen.getByRole('textbox'), 'ab');
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Write at most one character; the answer has 2.',
+    );
+  });
+
   it('holds no blank answer to the minimum', () => {
     renderField({ question_type: 'text_input', min_length: 5 }, '');
     expect(screen.getByRole('status')).toHaveTextContent('');

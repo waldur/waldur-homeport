@@ -30626,6 +30626,7 @@
   "Enter a valid phone number: 8 to 15 digits including the country code.": {},
   "Enter a value besides the prefix and suffix.": {},
   "Enter a whole number from 1 to 32767, or leave it empty.": {},
+  "Enter a whole number of at least 1.": {},
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
   "Enter a whole number of days, from 0.": {
@@ -112825,6 +112826,16 @@
       "feature_area": "tos"
     }
   },
+  "Write at least one character; the answer has {length}.": {
+    "context": {
+      "variables": {
+        "length": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "Write at least {limit} characters; the answer has {length}.": {
     "context": {
       "variables": {
@@ -112834,7 +112845,18 @@
         "length": {
           "type": "number"
         }
-      }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "Write at most one character; the answer has {length}.": {
+    "context": {
+      "variables": {
+        "length": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
     }
   },
   "Write at most {limit} characters; the answer has {length}.": {
@@ -112846,7 +112868,8 @@
         "length": {
           "type": "number"
         }
-      }
+      },
+      "feature_area": "questions"
     }
   },
   "Write in the portal": {
