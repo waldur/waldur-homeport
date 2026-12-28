@@ -46,6 +46,15 @@ export const invitationSendTooltip = (
   }
 };
 
+export const invitationSendQuestion = (state: string, email: string) =>
+  state === 'project'
+    ? translate('Are you sure you want to send the invitation to {email}?', {
+        email,
+      })
+    : translate('Are you sure you want to resend the invitation to {email}?', {
+        email,
+      });
+
 export const invitationSendSuccessMessage = (state: string) =>
   state === 'project'
     ? translate('Invitation has been sent.')

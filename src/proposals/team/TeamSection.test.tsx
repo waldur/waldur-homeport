@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,7 +34,9 @@ vi.mock('./UsersList', () => ({
     return null;
   },
 }));
-vi.mock('./InvitationsList', () => ({ InvitationsList: () => null }));
+vi.mock('./InvitationsList', () => ({
+  InvitationsList: (props) => <div>canManage: {String(props.canManage)}</div>,
+}));
 vi.mock('./TeamDropdownActions', () => ({
   TeamDropdownActions: (props) => {
     dropdownProps.value = props;
@@ -157,6 +160,40 @@ describe('TeamSection', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Invitations')).not.toBeInTheDocument();
     expect(screen.queryByText('Team changes')).not.toBeInTheDocument();
+  });
+
+  it('lets a call manager manage the invitations of a submitted proposal', async () => {
+    const roles = ENV.roles;
+    vi.spyOn(ENV, 'roles', 'get').mockReturnValue([
+      ...roles,
+      {
+        name: RoleEnum.CALL_MANAGER,
+        content_type: 'call',
+        is_active: true,
+        permissions: [PermissionEnum.UPDATE_CALL],
+      },
+    ] as any);
+    renderSection(
+      {
+        uuid: 'viewer',
+        permissions: [
+          {
+            role_name: RoleEnum.CALL_MANAGER,
+            scope_type: 'call',
+            scope_uuid: 'call-1',
+          },
+        ],
+      },
+      { scope: proposal('in_review') },
+    );
+    await userEvent.click(screen.getByText('Invitations'));
+    expect(screen.getByText('canManage: true')).toBeInTheDocument();
+  });
+
+  it('leaves the invitations of other scopes to their team permission', async () => {
+    renderSection(holder(RoleEnum.PROPOSAL_MANAGER), callTeam);
+    await userEvent.click(screen.getByText('Invitations'));
+    expect(screen.getByText('canManage: undefined')).toBeInTheDocument();
   });
 
   const callTeam = {

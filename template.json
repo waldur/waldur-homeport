@@ -8193,6 +8193,16 @@
       "feature_area": "plans"
     }
   },
+  "Are you sure you want to cancel the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      },
+      "feature_area": "actions"
+    }
+  },
   "Are you sure you want to cancel the request?": {
     "context": {
       "feature_area": "project"
@@ -9328,6 +9338,15 @@
       "feature_area": "offerings"
     }
   },
+  "Are you sure you want to resend the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      }
+    }
+  },
   "Are you sure you want to restore {name}? The resource will be re-provisioned and moved back to an active state.": {
     "context": {
       "variables": {
@@ -9399,6 +9418,15 @@
   "Are you sure you want to select template? Note this will reset the node plan.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Are you sure you want to send the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      }
     }
   },
   "Are you sure you want to set {count} resources to erred?": {

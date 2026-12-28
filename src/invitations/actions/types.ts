@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+
 import { Role } from '@/permissions/types';
 import { Customer, Project, User } from '@/workspace/types';
 
@@ -27,3 +29,14 @@ export interface GroupInvitationFormData {
 }
 
 export type GroupInvitationType = 'private' | 'public';
+
+export interface InvitationActionProps {
+  row;
+  refetch;
+  /** Whether the viewer manages the scope's invitations, when the scope has
+   * rules of its own for it. */
+  canManage?: boolean;
+  /** Given, the action is confirmed first and the dialog says this below the
+   * question, e.g. that the change is made for the applicant. */
+  confirmationNote?: ReactNode;
+}
