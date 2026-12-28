@@ -40355,6 +40355,11 @@
       "feature_area": "settings"
     }
   },
+  "Initiated by": {
+    "context": {
+      "feature_area": "events"
+    }
+  },
   "Injection: {categories}": {
     "context": {
       "variables": {

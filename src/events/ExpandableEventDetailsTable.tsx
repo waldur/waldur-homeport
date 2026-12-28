@@ -43,6 +43,14 @@ export const ExpandableEventDetailsTable: FunctionComponent<
         value={event.context.user_full_name || event.context.user_username}
       />
     )}
+    {/* Set when a deployment, a command or a sync made the change, so there is
+        no user to name. */}
+    {event.context.change_source && !event.context.user_uuid && (
+      <ExpandableEventField
+        label={translate('Initiated by')}
+        value={event.context.initiated_by}
+      />
+    )}
     <ExpandableEventField
       label={translate('IP address')}
       value={event.context.ip_address}
