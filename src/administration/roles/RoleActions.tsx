@@ -4,6 +4,7 @@ import { RoleCompareButton } from './RoleCompareButton';
 import { RoleDeleteButton } from './RoleDeleteButton';
 import { RoleDescriptionEditButton } from './RoleDescriptionEditButton';
 import { RoleEditButton } from './RoleEditButton';
+import { RoleHistoryButton } from './RoleHistoryButton';
 import { RoleToggleButton } from './RoleToggleButton';
 
 export const RoleActions = ({ row, refetch }) => (
@@ -12,6 +13,7 @@ export const RoleActions = ({ row, refetch }) => (
     refetch={refetch}
     actions={[
       RoleCompareButton,
+      RoleHistoryButton,
       RoleEditButton,
       RoleDescriptionEditButton,
       RoleToggleButton,

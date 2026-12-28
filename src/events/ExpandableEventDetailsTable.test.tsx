@@ -46,3 +46,28 @@ describe('Role definition row', () => {
     ).not.toBeNull();
   });
 });
+
+describe('Initiated by row', () => {
+  const change = {
+    change_source: 'deployment',
+    initiated_by: 'System (deployment)',
+  };
+
+  const renderEvent = (context) =>
+    render(
+      <ExpandableEventDetailsTable
+        event={event('role_definition_updated', context)}
+        isStaffOrSupport={false}
+      />,
+    );
+
+  it('says what made a change that no user made', () => {
+    renderEvent(change);
+    expect(screen.getByText('System (deployment)')).toBeInTheDocument();
+  });
+
+  it('is absent when a user made the change', () => {
+    renderEvent({ ...change, user_uuid: 'u1', user_full_name: 'Alice' });
+    expect(screen.queryByText('System (deployment)')).toBeNull();
+  });
+});

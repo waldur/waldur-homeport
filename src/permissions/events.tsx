@@ -274,9 +274,11 @@ export interface RoleDefinitionChangeContext {
   new_content_type?: string;
   old_descriptions?: Record<string, string>;
   new_descriptions?: Record<string, string>;
+  old_template?: string;
+  new_template?: string;
 }
 
-interface DescriptionChange {
+interface TextChange {
   label: string;
   from?: string;
   to?: string;
@@ -290,7 +292,7 @@ interface RoleDefinitionDetails {
   renamedTo?: string;
   scopeFrom?: string;
   scopeTo?: string;
-  descriptions: DescriptionChange[];
+  textChanges: TextChange[];
 }
 
 const DEFINITION_EVENTS: string[] = [
@@ -310,7 +312,7 @@ const getDescriptionLabel = (field: string) =>
 const getDescriptionChanges = (
   before: Record<string, string> = {},
   after: Record<string, string> = {},
-): DescriptionChange[] =>
+): TextChange[] =>
   [...new Set([...Object.keys(before), ...Object.keys(after)])]
     .filter((field) => (before[field] || '') !== (after[field] || ''))
     .sort()
@@ -338,11 +340,18 @@ export const getRoleDefinitionDetails = (
     added: context.added_permissions || [],
     removed: context.removed_permissions || [],
     permissions: context.permissions || [],
-    descriptions: getDescriptionChanges(
+    textChanges: getDescriptionChanges(
       context.old_descriptions,
       context.new_descriptions,
     ),
   };
+  if ((context.old_template || '') !== (context.new_template || '')) {
+    details.textChanges.push({
+      label: translate('Template'),
+      from: context.old_template,
+      to: context.new_template,
+    });
+  }
   if (context.old_name && context.old_name !== context.role_name) {
     details.renamedFrom = context.old_name;
     details.renamedTo = context.role_name;
@@ -358,7 +367,7 @@ export const getRoleDefinitionDetails = (
     !details.added.length &&
     !details.removed.length &&
     !details.permissions.length &&
-    !details.descriptions.length &&
+    !details.textChanges.length &&
     !details.renamedFrom &&
     !details.scopeFrom;
   return empty ? null : details;
@@ -378,9 +387,7 @@ const PermissionList: FC<{ codes: string[]; sign?: string }> = ({
   </ul>
 );
 
-const DescriptionChangeLine: FC<{ change: DescriptionChange }> = ({
-  change,
-}) => {
+const TextChangeLine: FC<{ change: TextChange }> = ({ change }) => {
   const { label, from, to } = change;
   if (!from) {
     return <>{translate('{label} set to "{to}".', { label, to })}</>;
@@ -415,7 +422,7 @@ export const RoleDefinitionChanges: FC<{
     renamedTo,
     scopeFrom,
     scopeTo,
-    descriptions,
+    textChanges,
   } = details;
   return (
     <div className="mt-2.5">
@@ -445,9 +452,9 @@ export const RoleDefinitionChanges: FC<{
           <PermissionList codes={permissions} />
         </div>
       )}
-      {descriptions.map((change) => (
+      {textChanges.map((change) => (
         <div className="mb-2.5" key={change.label}>
-          <DescriptionChangeLine change={change} />
+          <TextChangeLine change={change} />
         </div>
       ))}
       {renamedFrom && (

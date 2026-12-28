@@ -180,6 +180,12 @@ describe('Role definition change details', () => {
     expect(text).toContain('Description (en) set to "Added".');
   });
 
+  it('shows a template-only change', () => {
+    expect(
+      renderChanges({ old_template: 'CUSTOMER.OWNER', new_template: '' }),
+    ).toContain('Template cleared (was "CUSTOMER.OWNER").');
+  });
+
   it('reports a cleared description', () => {
     expect(
       renderChanges({
