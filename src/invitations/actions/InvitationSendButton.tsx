@@ -1,5 +1,5 @@
 import { ShareIcon } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import { userInvitationsSend } from 'waldur-js-client';
 
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -9,28 +9,45 @@ import { useUser, useCustomer, useProject } from '@/workspace/hooks';
 import {
   invitationCanBeSent,
   invitationSendErrorMessage,
+  invitationSendQuestion,
   invitationSendSuccessMessage,
   invitationSendTitle,
   invitationSendTooltip,
 } from '../invitationSend';
 
+import { invitationConfirmation } from './invitationConfirmation';
 import { InvitationPolicyService } from './InvitationPolicyService';
+import { InvitationActionProps } from './types';
 
-export const InvitationSendButton = ({ row, refetch }) => {
+export const InvitationSendButton: FC<InvitationActionProps> = ({
+  row,
+  refetch,
+  canManage: canManageScope,
+  confirmationNote,
+}) => {
   const user = useUser();
   const customer = useCustomer();
   const project = useProject();
 
-  const canManage = InvitationPolicyService.canManageInvitation(
-    { user, customer, project },
-    row,
-  );
+  const canManage =
+    canManageScope ??
+    InvitationPolicyService.canManageInvitation(
+      { user, customer, project },
+      row,
+    );
 
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () => userInvitationsSend({ path: { uuid: row.uuid } }),
     successMessage: invitationSendSuccessMessage(row.state),
     errorMessage: invitationSendErrorMessage(row.state),
     refetch,
+    confirmation: confirmationNote
+      ? invitationConfirmation(
+          invitationSendQuestion(row.state, row.email),
+          confirmationNote,
+          invitationSendTitle(row.state),
+        )
+      : undefined,
   });
 
   const isDisabled = useMemo(() => {

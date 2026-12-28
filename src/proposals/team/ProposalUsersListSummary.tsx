@@ -1,5 +1,8 @@
-import { FC, useCallback } from 'react';
-import { proposalProposalsListUsersList } from 'waldur-js-client';
+import { FC, useCallback, useMemo } from 'react';
+import {
+  proposalProposalsListUsersList,
+  userInvitationsList,
+} from 'waldur-js-client';
 
 import { AccordionCard, LinkButton } from 'waldur-ui';
 
@@ -8,6 +11,7 @@ import { PROPOSAL_ACTIVITY_SECTION_ID } from '@/proposals/activity/ProposalActiv
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal } from '@/proposals/types';
 import { createFetcher } from '@/table/api';
+import { EmbeddedTabs } from '@/table/EmbeddedTabs';
 import { useTable } from '@/table/useTable';
 
 import {
@@ -18,6 +22,7 @@ import {
 import { FieldReviewComments } from '../proposal/create-review/FieldReviewComments';
 import { useSectionOpenState } from '../proposal/sectionOpen';
 
+import { InvitationsList } from './InvitationsList';
 import { isAccessDenied } from './teamApi';
 import { TeamDropdownActions } from './TeamDropdownActions';
 import { useProposalTeamRules } from './useProposalTeamRules';
@@ -65,6 +70,22 @@ export const ProposalUsersListSummary: FC<{
     onTeamChange();
   }, [fetchUsers, onTeamChange]);
 
+  // Whoever may still change the team also sees who was invited to it, and
+  // resends or cancels those invitations. The applicant team does neither
+  // after submission.
+  const showInvitations =
+    rules.canManageTeam && rules.canOversee && Boolean(rules.dropdown);
+  const invitationsFilter = useMemo(
+    () => ({ scope: props.scope.url }),
+    [props.scope.url],
+  );
+  const invitationsTable = useTable({
+    table: `ProposalInvitations-${props.scope.uuid}`,
+    fetchData: createFetcher(userInvitationsList),
+    queryField: 'email',
+    filter: invitationsFilter,
+  });
+
   // Who changed the team, and when, is part of the proposal's activity.
   const openState = useSectionOpenState();
   const showActivity = useCallback(() => {
@@ -94,10 +115,35 @@ export const ProposalUsersListSummary: FC<{
       roleTypes={['proposal']}
       {...rules.dropdown}
       refetchUsers={refetchUsers}
+      refetchInvitations={invitationsTable.fetch}
       variant={actingForApplicant ? 'tertiary' : undefined}
       beforeOpen={actingForApplicant ? confirmAdd : undefined}
     />
   ) : null;
+
+  const changeNote = actingForApplicant
+    ? applicantChangeNote(false)
+    : undefined;
+
+  const usersTab = (
+    <UsersList
+      table={usersTable}
+      scope={props.scope}
+      scopeType="proposal"
+      hideRole={false}
+      hideExpiration={props.hideExpiration}
+      readOnly={rules.readOnly}
+      canRemoveRow={rules.canRemoveRow}
+      getRemoveDisabledReason={rules.getRemoveDisabledReason}
+      removeConfirmationNote={changeNote}
+      refetch={refetchUsers}
+      // A frame only to set it apart from the comments below it.
+      cardBordered={Boolean(
+        props.reviews?.some((review) => review?.comment_team),
+      )}
+      hasActionBar={false}
+    />
+  );
 
   const usersList = (
     <>
@@ -107,25 +153,31 @@ export const ProposalUsersListSummary: FC<{
       {rules.teamNote ? (
         <p className="text-quaternary py-2.5 mb-0">{rules.teamNote}</p>
       ) : null}
-      <UsersList
-        table={usersTable}
-        scope={props.scope}
-        scopeType="proposal"
-        hideRole={false}
-        hideExpiration={props.hideExpiration}
-        readOnly={rules.readOnly}
-        canRemoveRow={rules.canRemoveRow}
-        getRemoveDisabledReason={rules.getRemoveDisabledReason}
-        removeConfirmationNote={
-          actingForApplicant ? applicantChangeNote(false) : undefined
-        }
-        refetch={refetchUsers}
-        // A frame only to set it apart from the comments below it.
-        cardBordered={Boolean(
-          props.reviews?.some((review) => review?.comment_team),
-        )}
-        hasActionBar={false}
-      />
+      {showInvitations ? (
+        <EmbeddedTabs
+          defaultValue="users"
+          tabs={[
+            { key: 'users', title: translate('Users'), content: usersTab },
+            {
+              key: 'invitations',
+              title: translate('Invitations'),
+              content: (
+                <InvitationsList
+                  table={invitationsTable}
+                  canManage
+                  confirmationNote={changeNote}
+                  hideRole={false}
+                  cardBordered={false}
+                  hasActionBar={false}
+                  fullWidth
+                />
+              ),
+            },
+          ]}
+        />
+      ) : (
+        usersTab
+      )}
       {/* About the whole team, not a row of it: below the table. */}
       <FieldReviewComments
         reviews={props.reviews}

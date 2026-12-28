@@ -277,6 +277,9 @@ export const TeamSection: FC<
               content: (
                 <InvitationsList
                   table={invitationsTable}
+                  // A call manager oversees the proposal's team without
+                  // holding a role on the proposal.
+                  canManage={rules?.canManageTeam}
                   hideRole={hideRole}
                   cardBordered={false}
                   hasActionBar={false}
