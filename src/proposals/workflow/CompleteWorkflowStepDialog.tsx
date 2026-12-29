@@ -323,26 +323,6 @@ export const CompleteWorkflowStepDialog: FC<
               validate={required}
               placeholder={translate('Select an outcome...')}
             />
-            {(step.on_negative === 'reject' ||
-              step.on_negative === 'cancel') && (
-              // Shown from the start, not on picking an outcome: the dialog
-              // keeps its size.
-              <AlertItem
-                variant="warning"
-                type="floating"
-                className="mb-4"
-                title={
-                  step.on_negative === 'reject'
-                    ? translate(
-                        'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
-                      )
-                    : translate(
-                        'A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.',
-                      )
-                }
-                data-testid="negative-outcome-ends-proposal"
-              />
-            )}
             {picksTrack(values.outcome) && (
               <EvaluationTrackGroup
                 tracks={tracks}
@@ -454,6 +434,25 @@ export const CompleteWorkflowStepDialog: FC<
                 maxLength={1000}
                 label={translate('Comment')}
                 placeholder={translate('Optional explanation for the outcome')}
+              />
+            )}
+            {(step.on_negative === 'reject' ||
+              step.on_negative === 'cancel') && (
+              // Shown from the start and below every field, so neither
+              // picking an outcome nor the fields it adds move it.
+              <AlertItem
+                variant="warning"
+                type="floating"
+                title={
+                  step.on_negative === 'reject'
+                    ? translate(
+                        'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                    : translate(
+                        'A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                }
+                data-testid="negative-outcome-ends-proposal"
               />
             )}
           </ModalDialog>
