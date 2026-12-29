@@ -77,15 +77,10 @@ export {
 } from './options/ipNetworks';
 export { flattenErrors } from './options/flattenErrors';
 export { CidrListEditor } from './options/components/CidrListEditor';
-export { CidrOptionField } from './options/components/CidrOptionField';
-export { ComponentMultiplierField } from './options/components/ComponentMultiplierField';
-export { ConditionalCascadeField } from './options/components/ConditionalCascadeField';
-export {
-  ComponentFormulaField,
-  componentFormulaParams,
-  ComponentSumField,
-} from './options/components/DerivedLimitFields';
-export { ModelSelectionField } from './options/components/ModelSelectionField';
+export { getOptionField } from './options/components/optionFields';
+export type { OptionFieldRegistry } from './options/components/optionFields';
+export { OptionsForm } from './options/components/OptionsForm';
+export { buildOptionValidator } from './options/optionValidators';
 export { OptionTransformPreview } from './options/components/OptionTransformPreview';
 export {
   isUniqueOptionFieldType,

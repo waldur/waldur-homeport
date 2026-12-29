@@ -1,1 +1,1 @@
-export { FormGroup, type FormGroupProps } from 'waldur-form';
+export { FormGroup } from 'waldur-form';

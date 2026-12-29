@@ -5,6 +5,5 @@ export {
   formatNetworkListErrors,
   getCidrPlaceholder,
   validateCidrPolicy,
-  validateCidrValue,
   validateNetworkList,
 } from 'waldur-marketplace';
