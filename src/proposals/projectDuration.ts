@@ -2,9 +2,14 @@ import { DateTime } from 'luxon';
 
 import { formatISODate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
-import { getMonthsUntil } from '@/marketplace/details/plan/prepaidConstraints';
+import {
+  formatPrepaidMonthsCap,
+  getMonthsUntil,
+} from '@/marketplace/details/plan/prepaidConstraints';
 
 import { formatPrepaidMonths } from './prepaidDuration';
+
+export { formatPrepaidMonthsCap };
 
 /**
  * How long the awarded project will run, as the backend decides it.
@@ -75,12 +80,6 @@ export const getPrepaidMonthsCap = (
     getMonthsUntil(DateTime.now().plus({ days: fixedDays }).toISODate(), today),
   );
 };
-
-/** "up to 2 months", for the surfaces that state the cap beside the duration. */
-export const formatPrepaidMonthsCap = (cap: number): string =>
-  cap === 1
-    ? translate('up to 1 month')
-    : translate('up to {count} months', { count: cap });
 
 /**
  * The cap as the backend states it, when the call payload carries it — the

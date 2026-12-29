@@ -16,12 +16,12 @@
   },
   " /quarter": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "change-limits"
     }
   },
   " /year": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "change-limits"
     }
   },
   " for 1 month": {
@@ -782,7 +782,7 @@
   "1 month": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "plan"
+      "feature_area": "type-based"
     }
   },
   "1 more approval needed": {},
@@ -7053,7 +7053,11 @@
     }
   },
   "Annual billing period designed for research grants. Generous 30% grace ratio with carryover enabled. Up to 75% of unused allocation carries over.": {},
-  "Annual cost": {},
+  "Annual cost": {
+    "context": {
+      "feature_area": "plan"
+    }
+  },
   "Annual total": {
     "context": {
       "feature_area": "change-limits"
@@ -20473,7 +20477,8 @@
         "cost": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "plan"
     }
   },
   "Cost: {price}": {
@@ -65203,7 +65208,7 @@
   },
   "Price is estimated.": {
     "context": {
-      "feature_area": "price"
+      "feature_area": "plan"
     }
   },
   "Price of {component}": {
@@ -108601,7 +108606,7 @@
   },
   "VAT is not included.": {
     "context": {
-      "feature_area": "price"
+      "feature_area": "plan"
     }
   },
   "VCPU": {
@@ -109725,7 +109730,7 @@
   },
   "Volume discount applied on your invoice": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "type-based"
     }
   },
   "Volume discount savings": {
@@ -116980,7 +116985,7 @@
   "minutes": {},
   "mo": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "renew-allocation"
     }
   },
   "mode achieved: {mode}": {
@@ -121292,7 +121297,7 @@
           "type": "number"
         }
       },
-      "feature_area": "plan"
+      "feature_area": "type-based"
     }
   },
   "{count} months: {from} to {to}.": {
@@ -126548,7 +126553,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "plan"
+      "feature_area": "type-based"
     }
   },
   "{plan} (current): {price}": {

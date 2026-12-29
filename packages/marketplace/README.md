@@ -26,6 +26,13 @@ micro-apps (`apps/*`): the deploy form, and a proposal's resource request.
 | `plan/prepaidTotalDisplay` | Prepaid components shown as one total; the months a subscription runs                   |
 | `plan/discountFormula`     | Volume discount tiers, to and from the formula stored                                   |
 | `plan/componentQuantity`   | An amount of a component as text                                                        |
+| `plan/orderPrices`         | The prices of the plan and limits an order form holds                                   |
+| `plan/prepaidCost`         | What a prepaid component costs, and how that is worked out                              |
+| `plan/prepaidConstraints`  | The subscription lengths a prepaid offering allows                                      |
+| `plan/prepaidDurationMode` | Asking for a length in months where no start date is known, as in a proposal            |
+| `plan/readOnlyComponents`  | Components whose amount is decided outside the order form                               |
+| `plan/billingMode`         | How a plan bills, and what that is called                                               |
+| `plan/components`          | The plan's amounts and prices as an order form shows them: `TabbedPlanComponents`       |
 
 Except for `options/optionErrors`, the option rules mirror rules the backend checks as
 well: change both together. In waldur-mastermind, under `src/waldur_mastermind`:
@@ -43,8 +50,11 @@ well: change both together. In waldur-mastermind, under `src/waldur_mastermind`:
   props or arguments.
 - **No provider plugins.** Fields only one provider's offerings use
   (Kubernetes, IPsec, OpenStack pickers) stay in the portal.
-- **Amounts have no currency.** Prices come out as numbers; whoever shows them
-  adds the deployment's currency (`formatAmount` in `waldur-i18n-runtime`).
+- **The currency is given.** Calculated prices come out as numbers, and
+  `TabbedPlanComponents` takes the deployment's currency as a prop. So does
+  what else a deployment decides: whether prices exclude VAT, whether they are
+  hidden, and the row asking for a start date. The portal's
+  `src/marketplace/details/plan/TabbedPlanComponents.tsx` fills these in.
 - **The SDK is not a dependency here.** `waldur-js-client` resolves through
   workspace hoisting, as in `waldur-proposals`.
 

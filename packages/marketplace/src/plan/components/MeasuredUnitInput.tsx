@@ -1,17 +1,15 @@
 import { FieldMetaState } from 'react-final-form';
+import { BaseInputField, FieldError } from 'waldur-form';
 import { PublicOfferingDetails, Offering } from 'waldur-js-client';
 
-import { FieldError } from '@/form';
-import { BaseInputField } from '@/form/InputField';
-import { getLimitStep } from '@/marketplace/common/utils';
-
-import { Component } from './types';
+import { getLimitStep } from '../amounts';
+import { Component } from '../types';
 
 // Shown on first change, not only on blur: the form disables Next as you type.
 export const getLimitFieldError = (meta?: FieldMetaState<any>) =>
   meta && (meta.modified || meta.touched) ? meta.error : undefined;
 
-export const getLimitErrorId = (component: Pick<Component, 'type'>) =>
+const getLimitErrorId = (component: Pick<Component, 'type'>) =>
   `limit-${component.type}-error`;
 
 export const MeasuredUnitInput = ({

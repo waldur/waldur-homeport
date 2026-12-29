@@ -2,25 +2,25 @@ import { get } from 'es-toolkit/compat';
 import { DateTime } from 'luxon';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
-
+import { SelectField } from 'waldur-form';
+import { formatDate, formatISODate, translate } from 'waldur-i18n-runtime';
 import { NativeSelect, PropertyItem } from 'waldur-ui';
 
-import { formatDate, formatISODate } from '@/core/dateUtils';
-import { SelectField } from '@/form/select/SelectField';
-import { translate } from '@/i18n';
-import { useOrderFormData } from '@/marketplace/deploy/selectors';
-import { formatPrepaidMonthsCap } from '@/proposals/projectDuration';
-
+import { useOrderFormValues } from '../orderPrices';
 import {
   PREPAID_DURATION_MONTHS,
   calculateMonthsDifference,
+  formatPrepaidMonthsCap,
   getMonthOptions,
   getMonthsUntil,
   PrepaidConstraints,
   snapToOfferedMonths,
-} from './prepaidConstraints';
-import { PrepaidMonthsMode, usePrepaidMonthsMode } from './prepaidDurationMode';
-import { Component } from './types';
+} from '../prepaidConstraints';
+import {
+  PrepaidMonthsMode,
+  usePrepaidMonthsMode,
+} from '../prepaidDurationMode';
+import { Component } from '../types';
 
 const SelectFieldInline = ({ input, options }) => (
   <NativeSelect
@@ -41,7 +41,7 @@ const PrepaidEndDateSelector = ({
   constraints: PrepaidConstraints;
 }) => {
   const form = useForm();
-  const formData = useOrderFormData();
+  const formData = useOrderFormValues();
   const endDate = formData.attributes?.end_date;
   const startDate = formData.start_date;
   const project = formData.project;

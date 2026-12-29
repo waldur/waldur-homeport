@@ -1,14 +1,12 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactNode } from 'react';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
+import { PropertyList } from 'waldur-ui';
 
-import { PropertyList, Table, TableBody } from 'waldur-ui';
-
-import { renderWithProviders } from '@/test/harness';
-
-import { ComponentEditRow, ComponentEditRow2 } from './ComponentEditRow';
+import { ComponentEditRow2 } from './ComponentEditRow';
 
 const component = {
   type: 'cpu_hours',
@@ -18,17 +16,6 @@ const component = {
   max_value: 500000,
   prices: [],
 } as any;
-
-const renderTableRow = (row: ReactNode) =>
-  renderWithProviders(
-    <Form onSubmit={vi.fn()}>
-      {() => (
-        <Table>
-          <TableBody>{row}</TableBody>
-        </Table>
-      )}
-    </Form>,
-  );
 
 const renderPropertyRow = (row: ReactNode) =>
   renderWithProviders(
@@ -50,14 +37,11 @@ describe('ComponentEditRow2', () => {
       'hours Value should not be lesser than 1000.',
     );
   });
-});
 
-describe('ComponentEditRow', () => {
-  it('marks an out-of-range amount invalid and describes it', async () => {
-    renderTableRow(<ComponentEditRow component={component} hidePrices />);
-    const input = screen.getByRole('spinbutton');
+  it('marks an amount above the maximum invalid and describes it', async () => {
+    renderPropertyRow(<ComponentEditRow2 component={component} hidePrices />);
+    const input = screen.getByLabelText('CPU Core Hours');
     expect(input).toHaveAttribute('aria-invalid', 'false');
-    expect(input).not.toHaveAttribute('aria-describedby');
 
     await userEvent.type(input, '600000');
     expect(input).toHaveAttribute('aria-invalid', 'true');

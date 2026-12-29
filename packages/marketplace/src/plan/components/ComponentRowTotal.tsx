@@ -1,10 +1,8 @@
+import { translate } from 'waldur-i18n-runtime';
 import { Switch } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { translate } from '@/i18n';
-import { DASH_ESCAPE_CODE } from '@/table/constants';
-
-import { PlanPeriod } from './types';
+import { useFormatPlanPrice } from '../planCurrency';
+import { PlanPeriod } from '../types';
 
 export const ComponentRowTotal = (props: {
   amount: number;
@@ -21,8 +19,9 @@ export const ComponentRowTotal = (props: {
    */
   hasUsage?: boolean;
 }) => {
+  const formatPrice = useFormatPlanPrice();
   const amount =
-    defaultCurrency(props.amount ?? 0) +
+    formatPrice(props.amount ?? 0) +
     (props.period === 'annual'
       ? ' /year'
       : props.period === 'quarterly'
@@ -60,7 +59,7 @@ export const ComponentRowTotal = (props: {
                 // floor to quote either — "From 0.00" would read as free.
                 props.amount
                 ? translate('From {amount}', { amount })
-                : DASH_ESCAPE_CODE}
+                : '—'}
         </span>
       </div>
     </div>

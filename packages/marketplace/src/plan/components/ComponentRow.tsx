@@ -1,69 +1,27 @@
 import React, { PropsWithChildren } from 'react';
+import { formatCurrency, translate } from 'waldur-i18n-runtime';
 import { LimitPeriodEnum } from 'waldur-js-client';
+import { PropertyItem } from 'waldur-ui';
 
-import { HelpIcon, PropertyItem } from 'waldur-ui';
-
-import { ENV } from '@/core/config';
-import { formatCurrency } from '@/core/formatCurrency';
-import { translate } from '@/i18n';
-import { getActiveFixedPricePaymentProfile } from '@/invoices/details/utils';
-import { DASH_ESCAPE_CODE } from '@/table/constants';
-import { renderFieldOrDash } from '@/table/utils';
-import { useCustomer } from '@/workspace/hooks';
+import { usePlanCurrency } from '../planCurrency';
+import { getPlanPeriodSuffix } from '../prices';
+import { Component, PlanPeriod } from '../types';
 
 import { ComponentCost } from './ComponentCost';
-import { Component, PlanPeriod } from './types';
-import { getPlanPeriodSuffix } from './utils';
 
 interface ComponentRowProps {
   offeringComponent: Component;
   period?: PlanPeriod;
   activePriceIndex?: number;
   hidePrices?: boolean;
-  className?: string;
   /** Set when the quantity is unknown, so no total can be stated yet. */
   hideTotal?: boolean;
 }
 
-export const ComponentRow: React.FC<PropsWithChildren<ComponentRowProps>> = (
-  props,
-) => {
-  const customer = useCustomer();
-  const activeFixedPriceProfile =
-    customer && getActiveFixedPricePaymentProfile(customer.payment_profiles);
-
-  return (
-    <tr data-testid={`row-${props.offeringComponent.type}`}>
-      <td>
-        <p>
-          {props.offeringComponent.name}{' '}
-          <HelpIcon label={props.offeringComponent.type} />
-        </p>
-      </td>
-      <td className={props.className}>{props.children}</td>
-      <td>
-        <p>{renderFieldOrDash(props.offeringComponent.measured_unit)}</p>
-      </td>
-      {!activeFixedPriceProfile && !props.hidePrices
-        ? props.offeringComponent.prices.map((price, innerIndex) => (
-            <td key={innerIndex}>
-              <p>
-                {formatCurrency(
-                  price,
-                  ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
-                  3,
-                )}
-              </p>
-            </td>
-          ))
-        : null}
-    </tr>
-  );
-};
-
 export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
   props,
 ) => {
+  const currency = usePlanCurrency();
   const componentTotalPrice =
     props.offeringComponent.prices[props.activePriceIndex];
 
@@ -90,7 +48,7 @@ export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
       actions={
         !props.hidePrices &&
         (props.hideTotal ? (
-          <span className="block">{DASH_ESCAPE_CODE}</span>
+          <span className="block">—</span>
         ) : (
           <>
             <span className="block">
@@ -101,18 +59,14 @@ export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
                   ? (props.offeringComponent.limitPeriodPrice ??
                       props.offeringComponent.subTotal)
                   : componentTotalPrice,
-                ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
+                currency,
                 4,
               )}
               {perLimitPeriod || perPeriod}
             </span>
             {perLimitPeriod ? (
               <span className="text-xs">
-                {formatCurrency(
-                  componentTotalPrice,
-                  ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
-                  4,
-                )}
+                {formatCurrency(componentTotalPrice, currency, 4)}
                 {perPeriod}
               </span>
             ) : null}

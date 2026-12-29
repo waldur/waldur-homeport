@@ -6,10 +6,14 @@
   "type": "module",
   "main": "src/index.ts",
   "dependencies": {
+    "es-toolkit": "^1.53.1",
     "luxon": "^3.7.2"
   },
   "peerDependencies": {
+    "@phosphor-icons/react": "^2.1.7",
     "react": "^18.3.0",
+    "react-final-form": "^6.5.9",
+    "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-ui": "workspace:*"
   },

@@ -1,13 +1,11 @@
 import { render, renderHook, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BasePublicPlan, PublicOfferingDetails } from 'waldur-js-client';
 
-import { PeriodicTab } from './PeriodicTab';
-import { combinePrices, useComponentsDetailPrices } from './utils';
+import { PlanCurrencyProvider } from '../planCurrency';
+import { combinePrices, useComponentsDetailPrices } from '../prices';
 
-vi.mock('@/features/connect', () => ({
-  isFeatureVisible: vi.fn(() => false),
-}));
+import { PeriodicTab } from './PeriodicTab';
 
 const renderTab = (
   plan: Partial<BasePublicPlan>,
@@ -24,16 +22,17 @@ const renderTab = (
   const { periodic } = renderHook(() => useComponentsDetailPrices(prices))
     .result.current;
   return render(
-    <PeriodicTab
-      periodic={periodic}
-      limitPeriod={limitPeriod}
-      customer={null}
-      periodKeys={prices.periodKeys}
-      periods={prices.periods}
-      unit={prices.unit}
-      offering={offering}
-      viewMode
-    />,
+    <PlanCurrencyProvider value="EUR">
+      <PeriodicTab
+        periodic={periodic}
+        limitPeriod={limitPeriod}
+        periodKeys={prices.periodKeys}
+        periods={prices.periods}
+        unit={prices.unit}
+        offering={offering}
+        viewMode
+      />
+    </PlanCurrencyProvider>,
   );
 };
 
