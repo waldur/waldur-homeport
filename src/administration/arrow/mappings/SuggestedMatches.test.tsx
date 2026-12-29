@@ -62,7 +62,7 @@ describe('SuggestedMatches', () => {
     );
   });
 
-  it('calls adminArrowCustomerMappingsLinkResource when Link button is clicked', async () => {
+  it('calls adminArrowCustomerMappingsLinkResource when Link is picked from the row menu', async () => {
     const user = userEvent.setup();
     vi.mocked(adminArrowCustomerMappingsLinkResource).mockResolvedValue({
       data: {},
@@ -70,8 +70,9 @@ describe('SuggestedMatches', () => {
 
     renderComponent({ mappingUuid, suggestions: mockSuggestions });
 
-    const linkButtons = screen.getAllByRole('button', { name: /Link/i });
-    await user.click(linkButtons[0]); // Click first one (High confidence)
+    // First row (high confidence): open its row menu, then pick Link.
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0]);
+    await user.click(await screen.findByRole('menuitem', { name: /Link/ }));
 
     await waitFor(() => {
       expect(adminArrowCustomerMappingsLinkResource).toHaveBeenCalledWith({

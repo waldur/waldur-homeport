@@ -61,7 +61,7 @@ describe('TemplateDetail', () => {
     );
 
     renderComponent();
-    await screen.findByText(/Configuration/);
+    await screen.findByText('Application configuration');
   });
 
   it('submits form with correct data', async () => {
@@ -101,7 +101,7 @@ describe('TemplateDetail', () => {
     } as any);
 
     renderComponent();
-    await screen.findByText(/^Configuration$/);
+    await screen.findByText('Application configuration');
 
     const user = userEvent.setup();
     // Fill Application name
