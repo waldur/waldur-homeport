@@ -26,7 +26,7 @@
   },
   " for 1 month": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   " for remaining {count} months": {
@@ -46,7 +46,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   " for {count} months, to {date}": {
@@ -6752,7 +6752,7 @@
   },
   "Amounts": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "proposal"
     }
   },
   "An IPv4 or IPv6 network with its prefix length, for example 192.168.42.0/24 or 2001:db8::/64.": {
@@ -10785,7 +10785,7 @@
   },
   "Attach file": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "form"
     }
   },
   "Attach floating IP": {
@@ -10835,7 +10835,7 @@
   "Attaching": {},
   "Attaching a new file replaces it.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Attachment": {
@@ -22990,7 +22990,7 @@
   },
   "Currently attached document": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Currently confirmed": {
@@ -59404,7 +59404,7 @@
   },
   "Optional. Attach a purchase order if your organization needs one to authorize this spend.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Optional. If left empty, the call's handling of the type decides it.": {
@@ -68110,7 +68110,7 @@
   },
   "Purchase order reference": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Purchase order required": {
@@ -69483,7 +69483,7 @@
   "Recommended for Atlassian Cloud. Uses the client ID and secret of a service account OAuth 2.0 credential; Waldur renews the access tokens itself.": {},
   "Recommended for this offering": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Recommended on {offering}: {amounts}": {
@@ -72451,7 +72451,7 @@
   "Requested": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposals"
+      "feature_area": "proposal"
     }
   },
   "Requested amount": {
@@ -72564,7 +72564,7 @@
   },
   "Requested on this offering": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Requested pausing": {
@@ -95636,22 +95636,22 @@
   },
   "This offering requires a purchase order. Give its reference, attach the document, or both. You can save the request now and add it before submitting the access request.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "This offering requires a purchase order. Give its reference, attach the document, or both. You can save the request now and add it before submitting the proposal.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "This offering requires a purchase order. The proposal cannot be submitted until one is attached.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "This offering requires a purchase order. The request cannot be submitted until one is attached.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "This offering requires a start date.": {
@@ -106558,7 +106558,7 @@
   },
   "Upload PDF file": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "form"
     }
   },
   "Upload a background image for the offering.": {
@@ -115889,7 +115889,7 @@
   },
   "e.g. PO-4711": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "e.g. Pilot group": {

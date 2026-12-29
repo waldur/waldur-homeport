@@ -129,6 +129,11 @@ export {
   getLongestPrepaidMonths,
   getRequestedPrepaidMonths,
 } from './requests/prepaidDuration';
+export { AmountsComparison } from './requests/AmountsComparison';
+export { PurchaseOrderCell } from './requests/PurchaseOrderCell';
+export { PurchaseOrderFields } from './requests/PurchaseOrderFields';
+export { RequestedResourceCostLabel } from './requests/RequestedResourceCostLabel';
+export { RequestPresentationProvider } from './requests/requestPresentation';
 export { getPurchaseOrderRequirement } from './requests/purchaseOrderRequirement';
 export {
   computeRequestedCost,

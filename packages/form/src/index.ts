@@ -49,6 +49,7 @@ export * from './InternationalPhoneNumberField';
 export * from './YearField';
 export * from './CommaSeparatedListField';
 export * from './FileUploadField';
+export * from './AttachmentRow';
 export * from './upload/AttachmentCard';
 export * from './upload/AttachmentItemPending';
 export * from './upload/UploadContainer';
