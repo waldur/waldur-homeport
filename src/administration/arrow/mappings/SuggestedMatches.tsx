@@ -66,7 +66,7 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
   }
 
   return (
-    <Card>
+    <Card variant="table" bordered>
       <CardHeader>
         <h5 className="mb-0">
           {translate('Suggested Matches')}
@@ -75,7 +75,7 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
           </Badge>
         </h5>
       </CardHeader>
-      <CardContent className="p-0 [&_:is(td,th):first-child]:ps-6 [&_:is(td,th):last-child]:pe-6">
+      <CardContent>
         <SimpleTable<LicenseSuggestion>
           columns={[
             {
