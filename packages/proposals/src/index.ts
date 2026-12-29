@@ -73,6 +73,7 @@ export * from './applicationForm/DocumentsUpload';
 export * from './applicationForm/ProjectDetailsFields';
 export * from './draft/changeRequests';
 export * from './draft/formAnswers';
+export * from './draft/saveDraft';
 export * from './draft/useProposalCanSubmit';
 export * from './reviewer/OrcidLogo';
 export * from './reviewer/useReviewerProfile';

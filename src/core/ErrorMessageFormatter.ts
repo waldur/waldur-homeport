@@ -1,4 +1,4 @@
-import { getErrorBody, getFieldErrorMessages } from 'waldur-auth-core';
+import { getErrorBody } from 'waldur-auth-core';
 
 import { ENV } from '@/core/config';
 import { translate } from '@/i18n';
@@ -16,9 +16,9 @@ export const formatErrorObject = (error) =>
     .join(', ');
 
 // The response body as the API sent it, without the envelope waldur-auth-core's
-// error interceptor spreads it into, and the messages it holds for one field.
-// Re-exported so the app's many readers keep importing them from here.
-export { getErrorBody, getFieldErrorMessages };
+// error interceptor spreads it into. Re-exported so the app's many readers keep
+// importing it from here.
+export { getErrorBody };
 
 export const format = (error, parseResponse?) => {
   /*
