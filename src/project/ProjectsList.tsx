@@ -1,4 +1,6 @@
 import { FC, useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { projectsList } from 'waldur-js-client';
 
 import { usePageBreakpointDown } from 'waldur-ui';
 
@@ -6,62 +8,53 @@ import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures, ProjectFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { RoleEnum } from '@/permissions/enums';
+import { getProjectRoles } from '@/permissions/utils';
 import { CUSTOMER_PROJECTS_LIST } from '@/project/constants';
 import { ProjectEndDateField } from '@/project/ProjectEndDateField';
 import { ProjectsListActions } from '@/project/ProjectsListActions';
+import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import {
   ProjectsFilter,
   ProjectsFilterFormId,
   selectProjectsFilter,
 } from '@/table/generated/ProjectsFilter';
+import {
+  ProjectsStaffNotesFilter,
+  selectProjectsStaffNotesFilter,
+} from '@/table/generated/ProjectsStaffNotesFilter';
+import {
+  ProjectsTeamFilter,
+  selectProjectsTeamFilter,
+} from '@/table/generated/ProjectsTeamFilter';
 import Table from '@/table/Table';
 import { Column, TableProps } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
-import { formatLongText, renderFieldOrDash } from '@/table/utils';
+import { formatLongText } from '@/table/utils';
 import { useCustomer } from '@/workspace/hooks';
+import { isStaffOrSupport } from '@/workspace/selectors';
 import { Customer } from '@/workspace/types';
 
 import { BatchProjectActions } from './BatchProjectActions';
 import { ProjectCreateButton } from './create/ProjectCreateButton';
-import {
-  ADMINISTRATORS_FIELD,
-  fetchProjectsWithAdministrators,
-} from './fetchProjectsWithAdministrators';
 import { ProjectImportButton } from './import/ProjectImportButton';
 import { ProjectCostField } from './ProjectCostField';
 import { ProjectKindField } from './ProjectKindField';
 import { ProjectLink } from './ProjectLink';
 import { ProjectResourcesExpandableRow } from './ProjectResourcesExpandableRow';
 import { ProjectsTableActions } from './ProjectsTableActions';
-
-const getAdministratorName = (admin) =>
-  admin.user_full_name || admin.user_email || admin.user_username;
+import { exportProjectTeam, ProjectMembersCount } from './projectTeam';
 
 // Only ProjectsList fetches what these need; the provider tables built on
 // ProjectsListTable get their rows from endpoints of their own.
 const getOrganizationProjectColumns = (): Column[] => [
   {
-    title: translate('Administrators'),
-    render: ({ row }) => (
-      <>
-        {renderFieldOrDash(
-          row.administrators?.map(getAdministratorName).join(', '),
-        )}
-      </>
-    ),
-    export: (row) =>
-      row.administrators
-        ?.map((admin) =>
-          admin.user_full_name && admin.user_email
-            ? `${admin.user_full_name} <${admin.user_email}>`
-            : getAdministratorName(admin),
-        )
-        .join('; '),
-    id: 'administrators',
-    keys: ['uuid', ADMINISTRATORS_FIELD],
+    title: translate('Members'),
+    render: ({ row }) => <ProjectMembersCount team={row.team} />,
+    export: (row) => exportProjectTeam(row.team),
+    id: 'team',
+    keys: ['uuid', 'team'],
   },
   {
     visible: false,
@@ -235,20 +228,20 @@ export const ProjectsList: FC<ProjectsListProps> = ({
   const currentCustomer = useCustomer();
   const table = props.table || CUSTOMER_PROJECTS_LIST;
   const filterValues = useFilterValues(table);
+  const showStaffNotes = useSelector(isStaffOrSupport);
   const filter = useMemo(
     () => ({
       customer: customer ? customer.uuid : currentCustomer?.uuid,
       o: 'name',
       ...selectProjectsFilter(filterValues),
-      ...(filterValues?.administrator && {
-        user_role: RoleEnum.PROJECT_ADMIN,
-      }),
+      ...selectProjectsTeamFilter(filterValues),
+      ...(showStaffNotes && selectProjectsStaffNotesFilter(filterValues)),
     }),
-    [currentCustomer, customer, filterValues],
+    [currentCustomer, customer, filterValues, showStaffNotes],
   );
   const tableProps = useTable({
     table,
-    fetchData: fetchProjectsWithAdministrators,
+    fetchData: createFetcher(projectsList),
     queryField: 'query',
     filter,
     mandatoryFields,
@@ -257,7 +250,13 @@ export const ProjectsList: FC<ProjectsListProps> = ({
   return (
     <ProjectsListTable
       {...tableProps}
-      filters={<ProjectsFilter />}
+      filters={
+        <>
+          <ProjectsTeamFilter projectRoles={getProjectRoles()} />
+          {showStaffNotes && <ProjectsStaffNotesFilter />}
+          <ProjectsFilter />
+        </>
+      }
       expandableRow={ProjectResourcesExpandableRow}
       isRowExpandable={(row) => !row.is_removed}
       formId={ProjectsFilterFormId}
