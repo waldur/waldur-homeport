@@ -15,20 +15,22 @@ export const QuestionGroup: React.FC<{
   const groups = React.useMemo(() => groupByN(2, questions), [questions]);
   return (
     <GroupSection title={title || translate('Configuration options')}>
-      {groups.map((group, groupIndex) => (
-        <div
-          key={groupIndex}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-x-5"
-        >
-          {group.map((question) => (
-            <QuestionItem
-              key={question.variable}
-              question={question}
-              parentName={parentName}
-            />
-          ))}
-        </div>
-      ))}
+      <div className="flex flex-col gap-4">
+        {groups.map((group, groupIndex) => (
+          <div
+            key={groupIndex}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4"
+          >
+            {group.map((question) => (
+              <QuestionItem
+                key={question.variable}
+                question={question}
+                parentName={parentName}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
     </GroupSection>
   );
 };
