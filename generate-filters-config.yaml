@@ -1591,17 +1591,9 @@ overrides:
 
   projects:
     filters:
-      - user_uuid_with_active_role
       - conceal_finished_projects
       - include_terminated
       - is_removed
-    user_uuid_with_active_role:
-      label: Project administrator
-      name: administrator
-      operationId: users_list
-      searchParam: full_name
-      extraQuery:
-        o: ['full_name']
     conceal_finished_projects:
       label: Conceal finished projects
       badgeLabels:
@@ -1619,6 +1611,39 @@ overrides:
         'undefined': All projects
         'false': Not removed
         'true': Removed
+
+  # Who is in a project and what is written about it, on both project lists.
+  projects_team:
+    componentName: ProjectsTeamFilter
+    operationId: projects_list
+    filters:
+      - user_uuid_with_active_role
+      - user_role
+      - description
+    user_uuid_with_active_role:
+      label: User
+      name: member
+      operationId: users_list
+      searchParam: full_name
+      extraQuery:
+        o: ['full_name']
+    user_role:
+      label: Role
+      options: props.projectRoles
+      valueField: name
+      labelField: description
+    description:
+      label: Description
+
+  # Staff notes are visible only to staff and support, so their filter is
+  # rendered apart from ProjectsFilter, for those users only.
+  projects_staff_notes:
+    componentName: ProjectsStaffNotesFilter
+    operationId: projects_list
+    filters:
+      - staff_notes
+    staff_notes:
+      label: Staff notes
 
   marketplace_service_providers_projects:
     # is_removed is deliberately omitted: the backend viewset queries

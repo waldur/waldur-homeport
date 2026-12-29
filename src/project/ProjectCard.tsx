@@ -18,6 +18,7 @@ import { useUser } from '@/workspace/hooks';
 import { ChangeEndDateCardButton } from './ChangeEndDateCardButton';
 import { ProjectLifecycleBadge } from './ProjectLifecycleBadge';
 import { ProjectLink } from './ProjectLink';
+import { countProjectMembers } from './projectTeam';
 import { canEditProject } from './utils';
 
 interface ProjectCardProps {
@@ -81,6 +82,13 @@ export const ProjectCard: FunctionComponent<ProjectCardProps> = ({
               label={translate('Resources')}
               value={propVal.number(project.resources_count)}
             />
+
+            {project.team !== undefined && (
+              <PropertyItem
+                label={translate('Members')}
+                value={propVal.number(countProjectMembers(project.team))}
+              />
+            )}
 
             <PropertyItem
               label={

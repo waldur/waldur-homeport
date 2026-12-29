@@ -27,13 +27,17 @@ import { NON_TERMINATED_STATES } from '@/marketplace/resources/list/constants';
 import { ResourceNameField } from '@/marketplace/resources/list/ResourceNameField';
 import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
 import { resourcesListRequiredFields } from '@/marketplace/resources/list/utils';
+import { canViewTeam } from '@/permissions/teamVisibility';
 import { getOfferingComponentsKey } from '@/project/dashboard/offeringComponentsKey';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
+import { EmbeddedTabs } from '@/table/EmbeddedTabs';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
+import { SummaryTeamTable } from '@/user/affiliations/SummaryTeamTable';
+import { useUser } from '@/workspace/hooks';
 
 const mandatoryFields = resourcesListRequiredFields(false).concat([
   'offering_uuid',
@@ -260,8 +264,32 @@ const ProjectResourcesTable: FC<{ projectUuid: string }> = ({
 
 export const ProjectResourcesExpandableRow: FC<{ row: Project }> = ({
   row,
-}) => (
-  <ExpandableContainer>
-    <ProjectResourcesTable projectUuid={row.uuid} />
-  </ExpandableContainer>
-);
+}) => {
+  const user = useUser();
+  const showTeam = canViewTeam(user, {
+    customerId: row.customer_uuid,
+    projectId: row.uuid,
+  });
+  return (
+    <ExpandableContainer>
+      <EmbeddedTabs
+        framed
+        defaultValue="resources"
+        keepTallest
+        tabs={[
+          {
+            key: 'resources',
+            title: translate('Resources'),
+            content: <ProjectResourcesTable projectUuid={row.uuid} />,
+          },
+          {
+            key: 'team',
+            title: translate('Team'),
+            hidden: !showTeam,
+            content: <SummaryTeamTable scope={row} context="project" />,
+          },
+        ]}
+      />
+    </ExpandableContainer>
+  );
+};
