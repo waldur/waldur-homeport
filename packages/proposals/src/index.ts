@@ -75,6 +75,8 @@ export * from './draft/changeRequests';
 export * from './draft/formAnswers';
 export * from './draft/saveDraft';
 export * from './draft/useProposalCanSubmit';
+export * from './draft/useProposalDraft';
+export * from './draft/useSaveProposalDraft';
 export * from './reviewer/OrcidLogo';
 export * from './reviewer/useReviewerProfile';
 export * from './reviewer/useUpdateReviewerProfile';

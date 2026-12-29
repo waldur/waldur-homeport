@@ -8,12 +8,6 @@ export {
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
-  phoneNumbersLeftOut,
   proposalChecklistKey,
   proposalHasCompliance,
-  submitRefusals,
-  unansweredQuestionErrors,
-  unsentChangesMessage,
-  withAutofillValues,
-  withoutRefusedPhoneNumbers,
 } from 'waldur-proposals';
