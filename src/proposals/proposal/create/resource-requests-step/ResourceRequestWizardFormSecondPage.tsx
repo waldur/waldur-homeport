@@ -4,7 +4,7 @@ import { FunctionComponent, useEffect, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
 import { marketplacePublicOfferingsRetrieve } from 'waldur-js-client';
 
-import { offeringRequestedTotals } from 'waldur-proposals';
+import { fixedRuleComponents, offeringRequestedTotals } from 'waldur-proposals';
 import { FormField, FormLabel } from 'waldur-ui';
 import { WizardForm, WizardFormStepProps } from 'waldur-wizard';
 
@@ -19,7 +19,6 @@ import { PrepaidMonthsModeProvider } from '@/marketplace/details/plan/prepaidDur
 import { ReadOnlyComponentsProvider } from '@/marketplace/details/plan/readOnlyComponents';
 import { TabbedPlanComponents } from '@/marketplace/details/plan/TabbedPlanComponents';
 import { AmountsComparison } from '@/proposals/AmountsComparison';
-import { fixedRuleComponents } from '@/proposals/budgets';
 import { usePublicCall } from '@/proposals/callQueries';
 import { PREPAID_DURATION_MONTHS } from '@/proposals/prepaidDuration';
 import {

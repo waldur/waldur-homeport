@@ -1,11 +1,10 @@
+import { renderHookWithProviders } from '@/test/harness';
 import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   proposalProposalsResourceCompletionStatusRetrieve,
   proposalPublicCallsOfferingRequestChecklistRetrieve,
 } from 'waldur-js-client';
-
-import { renderHookWithProviders } from '@/test/harness';
 
 import {
   areRequestAnswersComplete,

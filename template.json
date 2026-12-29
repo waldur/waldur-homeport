@@ -87684,7 +87684,7 @@
   },
   "The amount cannot be changed.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "The amount on Arrow's final billing for the month. Empty until the month has ended and been reconciled.": {
@@ -110942,7 +110942,7 @@
   },
   "What the call allows": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "What the call asks of the offering changed": {

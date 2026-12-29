@@ -78,7 +78,7 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
   const editedRequest = props.resolve.resourceRequest;
   // A request this dialog created whose answers were refused: the next
   // attempt edits it rather than creating another.
-  const [createdRequest, setCreatedRequest] = useState<ProposalResource>();
+  const [createdRequest, setCreatedRequest] = useState<{ uuid?: string }>();
   const savedRequestUuid = editedRequest?.uuid ?? createdRequest?.uuid;
   const isEdit = Boolean(savedRequestUuid);
 

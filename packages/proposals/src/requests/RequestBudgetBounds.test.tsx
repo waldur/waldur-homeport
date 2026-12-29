@@ -1,11 +1,9 @@
+import { renderWithProviders } from '@/test/harness';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
-
 import { ComponentEditRow2 } from 'waldur-marketplace';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { RequestBudgetBounds } from './RequestBudgetBounds';
 
