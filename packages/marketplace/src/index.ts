@@ -80,6 +80,7 @@ export { CidrListEditor } from './options/components/CidrListEditor';
 export { getOptionField } from './options/components/optionFields';
 export type { OptionFieldRegistry } from './options/components/optionFields';
 export { OptionsForm } from './options/components/OptionsForm';
+export { getOfferingForOrderForm } from './options/orderFormOffering';
 export { buildOptionValidator } from './options/optionValidators';
 export { OptionTransformPreview } from './options/components/OptionTransformPreview';
 export {
@@ -190,6 +191,7 @@ export { ReadOnlyComponentsProvider } from './plan/readOnlyComponents';
 export { useOrderPrices } from './plan/orderPrices';
 export { ComponentEditRow2 } from './plan/components/ComponentEditRow';
 export { getLimitFieldError } from './plan/components/MeasuredUnitInput';
+export { PlanDescriptionButton } from './plan/components/PlanDescriptionButton';
 export { PriceTooltip } from './plan/components/PriceTooltip';
 export type { PriceTooltipProps } from './plan/components/PriceTooltip';
 export { TabbedPlanComponents } from './plan/components/TabbedPlanComponents';

@@ -1,6 +1,5 @@
 import {
   CallProposalFieldConfig,
-  RequestedOffering,
   ProviderOfferingDetails as Offering,
   ProviderPlanDetails as Plan,
   CallStates,
@@ -8,7 +7,6 @@ import {
   RequestedOfferingStates,
 } from 'waldur-js-client';
 
-import { Limits } from '@/marketplace/details/types';
 import { AttributesType } from '@/marketplace/types';
 
 export {
@@ -86,14 +84,4 @@ export interface ProposalResource {
   /** Resolved server-side from the call entry, so the form need not re-derive it. */
   purchase_order_required?: boolean;
   has_purchase_order?: boolean;
-}
-
-export interface ProposalResourceFormData {
-  offering: RequestedOffering;
-  attributes: AttributesType;
-  plan: Plan;
-  limits?: Limits;
-  purchase_order_reference?: string;
-  /** Newly picked document; null means keep whatever is already stored. */
-  attachment?: File | null;
 }

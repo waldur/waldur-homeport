@@ -1,5 +1,4 @@
 export {
-  computeRequestedCost,
   getRequestableComponents,
   getRequestedResourceCost,
   getRowLimits,

@@ -1,6 +1,5 @@
 export {
   answerErrors,
-  complianceErrorsByField,
   complianceFieldName,
   complianceQuestionAnchorId,
   extractComplianceAnswers,
