@@ -55,4 +55,4 @@ export interface OptionFormData {
   };
 }
 
-export type OfferingLimits = Record<string, { min: number; max: number }>;
+export type { OfferingLimits } from 'waldur-marketplace';

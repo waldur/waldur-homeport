@@ -2,13 +2,13 @@ import { renderHook } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { BasePublicPlan, PublicOfferingDetails } from 'waldur-js-client';
 
-import { Component, PricesData } from './types';
 import {
   combinePrices,
   getBasePlanPeriod,
   getOrderTotals,
   useComponentsDetailPrices,
-} from './utils';
+} from './prices';
+import { Component, PricesData } from './types';
 
 describe('combinePrices', () => {
   const createOffering = (

@@ -1,5 +1,3 @@
-import { PublicOfferingDetails, OfferingComponent } from 'waldur-js-client';
-
 import { BookingOffering } from '@/booking/marketplace';
 import { RemoteOffering } from '@/marketplace-remote/marketplace';
 import { ScriptOffering } from '@/marketplace-script/marketplace';
@@ -18,6 +16,12 @@ import { BasicOffering, SupportOffering } from '@/support/marketplace';
 import { vmWareOffering } from '@/vmware/marketplace';
 
 import { OfferingConfiguration } from './types';
+
+export {
+  filterOfferingComponents,
+  getFormLimitParser,
+  getFormLimitSerializer,
+} from 'waldur-marketplace';
 
 const REGISTRY: { [key: string]: Omit<OfferingConfiguration, 'type'> } = {};
 
@@ -49,22 +53,6 @@ export function getFormSerializer(offeringType: string) {
   return (
     (Object.prototype.hasOwnProperty.call(REGISTRY, offeringType) &&
       REGISTRY[offeringType].serializer) ||
-    ((x) => x)
-  );
-}
-
-export function getFormLimitSerializer(offeringType: string) {
-  return (
-    (Object.prototype.hasOwnProperty.call(REGISTRY, offeringType) &&
-      REGISTRY[offeringType].limitSerializer) ||
-    ((x) => x)
-  );
-}
-
-export function getFormLimitParser(offeringType: string) {
-  return (
-    (Object.prototype.hasOwnProperty.call(REGISTRY, offeringType) &&
-      REGISTRY[offeringType].limitParser) ||
     ((x) => x)
   );
 }
@@ -153,24 +141,6 @@ export function getLabel(offeringType: string) {
     offeringType
   );
 }
-
-function getOfferingComponentsFilter(offeringType: string) {
-  return (
-    Object.prototype.hasOwnProperty.call(REGISTRY, offeringType) &&
-    REGISTRY[offeringType].offeringComponentsFilter
-  );
-}
-
-export const filterOfferingComponents = (
-  offering: Pick<PublicOfferingDetails, 'type' | 'components'>,
-): OfferingComponent[] => {
-  let offeringComponents: OfferingComponent[] = offering.components;
-  const offeringComponentsFilter = getOfferingComponentsFilter(offering.type);
-  if (offeringComponentsFilter) {
-    offeringComponents = offeringComponentsFilter(offering, offeringComponents);
-  }
-  return offeringComponents;
-};
 
 registerOfferingType(RemoteOffering);
 registerOfferingType(BookingOffering);

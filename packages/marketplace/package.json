@@ -2,11 +2,21 @@
   "name": "waldur-marketplace",
   "version": "1.0.0",
   "private": true,
-  "description": "Ordering pieces of the marketplace (the rules of an offering's options) shared by Waldur HomePort and its micro-apps",
+  "description": "Ordering pieces of the marketplace (the rules of an offering's options, what a plan costs) shared by Waldur HomePort and its micro-apps",
   "type": "module",
   "main": "src/index.ts",
+  "dependencies": {
+    "luxon": "^3.7.2"
+  },
   "peerDependencies": {
-    "waldur-i18n-runtime": "workspace:*"
+    "react": "^18.3.0",
+    "waldur-i18n-runtime": "workspace:*",
+    "waldur-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.2",
+    "@types/react": "^18.3.0",
+    "react": "^18.3.0"
   },
   "license": "MIT"
 }
