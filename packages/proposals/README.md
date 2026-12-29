@@ -43,6 +43,8 @@ proposal domain built from them.
 | `draft/changeRequests.ts`                       | The changes asked of an applicant, and which parts of the proposal they may edit now (`isPartEditable`)      |
 | `draft/saveDraft.ts`                            | What saving a draft sends, one part at a time, and what the backend refused of each part                     |
 | `draft/useProposalCanSubmit`                    | The backend's verdict on submitting, reloaded apart from the proposal                                        |
+| `draft/useProposalDraft`                        | A proposal as its applicant edits it: the form's answers, its starting values, the parts open for editing    |
+| `draft/useSaveProposalDraft`                    | Saving and submitting it, with each refusal reported and marked on its field                                 |
 | `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
 | `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
 | `workflow-steps/WorkflowStepsSection`           | A call's workflow steps: phases, stages, row actions, expanded rows, Add/Configure dialogs, sequence         |

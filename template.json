@@ -2562,20 +2562,20 @@
   },
   "Access request saved, except:": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Access request state": {},
   "Access request submitted successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Access request updated successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Access requests": {},
@@ -7208,7 +7208,7 @@
   "Answer this question to submit.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Answered": {
@@ -15517,7 +15517,7 @@
   "Changes submitted successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Changes take effect on": {},
@@ -55352,7 +55352,7 @@
   },
   "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Not submitted: {reasons}": {
@@ -55363,7 +55363,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Not synced": {
@@ -66847,7 +66847,7 @@
   },
   "Proposal saved, except:": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Proposal settings": {
@@ -66881,13 +66881,13 @@
   "Proposal submitted successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Proposal updated successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Proposal withdrawn": {
@@ -87695,13 +87695,13 @@
   "The answers to the application form were not saved": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "The answers to the application form were not saved. Correct the answers marked as invalid.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "The answers were not saved: correct the answers marked.": {
@@ -91587,7 +91587,7 @@
   "The project details were not saved.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "The project falls back to the offering's default goal.": {
@@ -92181,7 +92181,7 @@
   },
   "The rest of your changes were saved.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "The rest: {breakdown}.": {
@@ -120994,7 +120994,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{count} functions": {
@@ -123533,7 +123533,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{file} has the same content as {other}, which is already attached. To replace it, remove {other} first.": {
@@ -123619,7 +123619,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not attached. {reason}": {
@@ -123632,7 +123632,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not attached: the proposal already has a document with the same content.": {
@@ -123643,7 +123643,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{filled}/{total} fields filled": {
@@ -126959,7 +126959,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{questions} (not valid numbers).": {
@@ -126969,7 +126969,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{question} (each of its options must be a number)": {
