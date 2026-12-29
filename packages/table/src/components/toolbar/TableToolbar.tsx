@@ -224,9 +224,19 @@ export function TableToolbarTitle({
   exportInMenu?: boolean;
   hasRow?: boolean;
 }) {
-  const { config, actions, display, showTitle, portal, loading } =
-    useTableContext();
+  const {
+    config,
+    actions,
+    display,
+    showTitle,
+    portal,
+    loading,
+    slots,
+    selectedRows,
+  } = useTableContext();
   const hasActions = useToolbarHasActions() && hasRow;
+  const hasSelectionBar =
+    selectedRows?.length > 0 && Boolean(slots.multiSelectActions);
 
   if (!showTitle) {
     return null;
@@ -238,7 +248,9 @@ export function TableToolbarTitle({
         'grow order-0',
         // On a phone the actions wrap below the title; a divider separates them.
         hasActions &&
-          'page-max-sm:basis-full page-max-sm:border-b page-max-sm:border-secondary page-max-sm:pb-3 page-max-sm:mb-3',
+          'page-max-sm:basis-full page-max-sm:border-b page-max-sm:border-secondary page-max-sm:pb-3',
+        // The selection bar sits as close to the divider as to the row below.
+        hasActions && !hasSelectionBar && 'page-max-sm:mb-3',
       )}
       data-testid="table-toolbar-title-container"
     >

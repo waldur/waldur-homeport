@@ -7716,6 +7716,11 @@
       "feature_area": "generated"
     }
   },
+  "Applies to the selected proposals only.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Applies to this deployment": {
     "context": {
       "primary_ui_type": "label"
@@ -17914,6 +17919,17 @@
       "feature_area": "user"
     }
   },
+  "Complete {review} for the selected proposals and ask their applicants to respond by the deadline. Proposals at another step are not changed.": {
+    "context": {
+      "variables": {
+        "review": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage",
+      "action_type": "read"
+    }
+  },
   "Complete {step} for {count} proposal(s)?": {
     "context": {
       "variables": {
@@ -24092,7 +24108,7 @@
   },
   "Deadline": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "manage"
     }
   },
   "Deadline approaching": {
@@ -54949,7 +54965,7 @@
   },
   "Not opened": {
     "context": {
-      "feature_area": "steps"
+      "feature_area": "manage"
     }
   },
   "Not opened: {count} proposal(s) waiting": {
@@ -58663,7 +58679,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "scenarios"
+      "feature_area": "manage"
     }
   },
   "Open {step} for {round}": {
@@ -101920,6 +101936,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "proposal"
+    }
+  },
+  "Unable to open the response.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "manage"
     }
   },
   "Unable to open the step.": {

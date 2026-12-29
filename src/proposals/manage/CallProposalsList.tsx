@@ -127,17 +127,20 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
       callOrganizerId: call.manager_uuid,
     }),
   );
-  const canExtendDeadlines = Boolean(
+  // As on the proposal's page (stepActions).
+  const canCompleteSteps = Boolean(
     hasPermission(user, {
       permission: PermissionEnum.APPROVE_AND_REJECT_PROPOSALS,
       scopeId: call.uuid,
       callOrganizerId: call.manager_uuid,
     }),
   );
+  const canExtendDeadlines = canCompleteSteps;
   const bulkActions = useMemo(
     () =>
       canActOnSelection
         ? makeProposalsBulkActions(call, {
+            canCompleteSteps,
             canAssignReviewers,
             canExtendDeadlines,
             canExport,
@@ -147,6 +150,7 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
     [
       canActOnSelection,
       call,
+      canCompleteSteps,
       canAssignReviewers,
       canExtendDeadlines,
       canExport,
