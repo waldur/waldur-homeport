@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   marketplaceOrdersApproveByProvider,
   marketplaceOrdersOfferingRetrieve,
@@ -207,5 +207,105 @@ describe('ApproveByProviderDialog transform', () => {
     expect(
       screen.queryByTestId('option-transform-preview'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('ApproveByProviderDialog checks', () => {
+  beforeEach(() => vi.mocked(marketplaceOrdersApproveByProvider).mockClear());
+
+  const approve = () =>
+    userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+
+  it.each([
+    [
+      'formula',
+      {
+        type: 'component_formula',
+        component_formula_config: { targets: [] },
+      },
+      3,
+    ],
+    [
+      'multiplier',
+      {
+        type: 'component_multiplier',
+        component_multiplier_config: { component_type: 'cpu', factor: 2 },
+      },
+      3,
+    ],
+    ['network', { type: 'cidr' }, '10.0.0.0/16'],
+  ])(
+    'does not approve a required %s left empty',
+    async (_name, option, value) => {
+      renderDialog(
+        { old_options: { size: value }, new_options: { size: value } },
+        {
+          order: ['size'],
+          options: { size: { ...option, label: 'Size', required: true } },
+        },
+      );
+      const input = await screen.findByDisplayValue(String(value));
+      await userEvent.clear(input);
+      await approve();
+
+      expect(marketplaceOrdersApproveByProvider).not.toHaveBeenCalled();
+      expect(screen.getAllByText('This field is required.')).toHaveLength(1);
+    },
+  );
+
+  it('checks a formula against another option', async () => {
+    renderDialog(
+      { old_options: {}, new_options: { low: 5, size: 6 } },
+      {
+        order: ['low', 'size'],
+        options: {
+          low: { type: 'integer', label: 'Low' },
+          size: {
+            type: 'component_formula',
+            label: 'Size',
+            component_formula_config: { targets: [] },
+            validators: [{ type: 'gt', target_field: 'low' }],
+          },
+        },
+      },
+    );
+    const input = await screen.findByDisplayValue('6');
+    await userEvent.clear(input);
+    await userEvent.type(input, '4');
+    await approve();
+
+    expect(marketplaceOrdersApproveByProvider).not.toHaveBeenCalled();
+    expect(screen.getByText('Must be greater than Low.')).toBeInTheDocument();
+  });
+
+  it("keeps the option's own check", async () => {
+    renderDialog(
+      { old_options: { size: 3 }, new_options: { size: 3 } },
+      {
+        order: ['size'],
+        options: {
+          size: {
+            type: 'component_formula',
+            label: 'Size',
+            component_formula_config: { targets: [] },
+          },
+        },
+      },
+    );
+    const input = await screen.findByDisplayValue('3');
+    await userEvent.clear(input);
+    await userEvent.type(input, '4.5');
+    await approve();
+    expect(marketplaceOrdersApproveByProvider).not.toHaveBeenCalled();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '4');
+    await approve();
+    await waitFor(() =>
+      expect(marketplaceOrdersApproveByProvider).toHaveBeenCalledWith({
+        path: { uuid: 'order-1' },
+        body: { attributes: { new_options: { size: 4 } } },
+      }),
+    );
   });
 });
