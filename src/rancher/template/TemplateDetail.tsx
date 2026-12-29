@@ -4,6 +4,8 @@ import { FunctionComponent } from 'react';
 import { Form } from 'react-final-form';
 import { rancherAppsCreate } from 'waldur-js-client';
 
+import { StepCard } from 'waldur-ui';
+
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { translate } from '@/i18n';
@@ -71,58 +73,32 @@ export const TemplateDetail: FunctionComponent = () => {
         <form onSubmit={handleSubmit}>
           <TemplateHeader {...state.data!} />
 
-          {/* Always-expanded sections in one bordered box, split by a rule. */}
-          <div
-            id="application-template-form"
-            className="border border-secondary rounded-lg bg-primary"
-          >
+          <div className="flex flex-col gap-4">
             {state.data!.version.readme && (
-              <div>
-                <div className="border-b border-secondary px-[var(--card-spacer)] py-[var(--card-header-py)]">
-                  <div className="mb-[var(--card-title-spacer-y)]">
-                    {translate('Summary')}
-                  </div>
-                </div>
-                <div className="p-[var(--card-spacer)]">
-                  <SafeMarkdown text={state.data!.version.readme} />
-                </div>
-              </div>
+              <StepCard title={translate('Summary')}>
+                <SafeMarkdown text={state.data!.version.readme} />
+              </StepCard>
             )}
-            <div
-              className={
-                state.data!.version.readme
-                  ? 'border-t border-t-secondary'
-                  : undefined
-              }
-            >
-              <div className="border-b border-secondary px-[var(--card-spacer)] py-[var(--card-header-py)]">
-                <div className="mb-[var(--card-title-spacer-y)]">
-                  {translate('Configuration')}
-                </div>
-              </div>
-              <div className="p-[var(--card-spacer)]">
-                {(() => {
-                  const project = values.project;
-                  const answers = values.answers;
-                  const namespaces = project?.namespaces || [];
-                  const visibleQuestions = parseVisibleQuestions(
-                    state.data!.questions,
-                    answers,
-                  );
-                  return (
-                    <TemplateQuestions
-                      questions={visibleQuestions}
-                      versions={state.data!.template.versions}
-                      projects={state.data!.projects}
-                      namespaces={namespaces}
-                      submitting={submitting}
-                      invalid={invalid}
-                      createApplication={createApplication}
-                    />
-                  );
-                })()}
-              </div>
-            </div>
+            {(() => {
+              const project = values.project;
+              const answers = values.answers;
+              const namespaces = project?.namespaces || [];
+              const visibleQuestions = parseVisibleQuestions(
+                state.data!.questions,
+                answers,
+              );
+              return (
+                <TemplateQuestions
+                  questions={visibleQuestions}
+                  versions={state.data!.template.versions}
+                  projects={state.data!.projects}
+                  namespaces={namespaces}
+                  submitting={submitting}
+                  invalid={invalid}
+                  createApplication={createApplication}
+                />
+              );
+            })()}
           </div>
         </form>
       )}

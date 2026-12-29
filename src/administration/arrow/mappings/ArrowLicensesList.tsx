@@ -42,7 +42,7 @@ const ArrowLicensesTable: FC<ArrowLicensesListProps> = ({ licenses }) => (
 );
 
 export const ArrowLicensesList: FC<ArrowLicensesListProps> = ({ licenses }) => (
-  <Card>
+  <Card variant="table" bordered>
     <CardHeader>
       <h5 className="mb-0">
         {translate('Arrow Licenses')}
@@ -51,7 +51,7 @@ export const ArrowLicensesList: FC<ArrowLicensesListProps> = ({ licenses }) => (
         </Badge>
       </h5>
     </CardHeader>
-    <CardContent className="p-0">
+    <CardContent>
       {!licenses || licenses.length === 0 ? (
         <div className="text-center text-quaternary py-5">
           {translate('No licenses found in Arrow billing export')}

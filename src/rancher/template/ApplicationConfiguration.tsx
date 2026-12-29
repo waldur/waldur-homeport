@@ -1,12 +1,13 @@
 import React from 'react';
 
+import { StepCard } from 'waldur-ui';
+
 import { required } from '@/core/validators';
 import { translate } from '@/i18n';
 
 import { RancherProject, Namespace } from '../types';
 
 import { EnumField } from './EnumField';
-import { GroupHeader } from './GroupHeader';
 import { NamespaceField } from './NamespaceField';
 import { StringField } from './StringField';
 
@@ -28,9 +29,8 @@ const validateName = (value) =>
 export const ApplicationConfiguration: React.FC<
   ApplicationConfigurationProps
 > = (props) => (
-  <>
-    <GroupHeader title={translate('Application configuration')} />
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
+  <StepCard title={translate('Application configuration')}>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
       <StringField
         required={true}
         label={translate('Name')}
@@ -57,5 +57,5 @@ export const ApplicationConfiguration: React.FC<
 
       <NamespaceField options={props.namespaces} />
     </div>
-  </>
+  </StepCard>
 );

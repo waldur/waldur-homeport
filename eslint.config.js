@@ -171,6 +171,24 @@ export default tseslint
         'waldur-custom/no-lone-property-item-in-list': 'error',
         // An AlertItem's close X goes in onDismiss (top right), not actions.
         'waldur-custom/no-close-icon-in-alert-actions': 'error',
+        // Green is only for Approve or Accept beside Reject or Decline: a
+        // brand colour can be pink or red, so a primary Approve would look
+        // like Reject. Confirm beside Dismiss (infosystem) waits for the
+        // designer's call.
+        'waldur-custom/no-success-button': [
+          'error',
+          {
+            allow: [
+              'src/booking/components/AcceptBookingButton.tsx',
+              'src/marketplace/orders/details/OrderReviewDialog.tsx',
+              'src/proposals/manage/reviewer-discovery/ReviewerDiscoverySection.tsx',
+              'src/proposals/review/AcceptAssignmentAction.tsx',
+              'src/user/dashboard/UserPendingActionsList/PendingOrderDetailsDialog.tsx',
+              'src/infosystem/create/TopologyStep.tsx',
+              'src/infosystem/topology/ConnectionsTable.tsx',
+            ],
+          },
+        ],
         // Tailwind's `border` sets only the width: a bare one needs a colour.
         // Autofixes to `border border-secondary`.
         'waldur-custom/require-border-color': 'error',
@@ -343,6 +361,13 @@ export default tseslint
       files: ['**/*.test.{ts,tsx}'],
       rules: {
         'waldur-custom/no-static-inline-style': 'off',
+      },
+    },
+    {
+      // Stories and tests show every variant, the green one included.
+      files: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
+      rules: {
+        'waldur-custom/no-success-button': 'off',
       },
     },
     {

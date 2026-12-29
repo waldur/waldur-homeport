@@ -203,7 +203,7 @@ export const AccountStep: FC<WizardStepProps> = (props) => {
                 </Field>
               </div>
               <BaseButton
-                variant="success"
+                variant="tertiary"
                 size="sm"
                 onClick={handleGeneratePassword}
                 tooltip={translate('Generate password')}

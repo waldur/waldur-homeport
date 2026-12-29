@@ -2,7 +2,6 @@ import { InfoIcon } from '@phosphor-icons/react';
 import { FunctionComponent } from 'react';
 
 import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 
 interface UpgradeNotificationDialogProps {
@@ -17,7 +16,6 @@ export const UpgradeNotificationDialog: FunctionComponent<
   <ModalDialog
     title={translate('Upgrade available')}
     iconNode={<InfoIcon size={28} className="text-success" weight="bold" />}
-    footer={<CloseDialogButton label={translate('Close')} variant="success" />}
   >
     <p>
       {translate('Waldur {version} is now available.', {

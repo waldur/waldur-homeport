@@ -26,7 +26,6 @@ export const AuthSaml2Dialog = () => {
                 <SubmitButton
                   submitting={submitting}
                   disabled={invalid || pristine}
-                  variant="success"
                   label={translate('Login')}
                 />
               </>
