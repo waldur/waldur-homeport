@@ -64,6 +64,29 @@ describe('TableToolbarTitle', () => {
       );
     });
 
+    it('drops the extra gap below it while rows are selected', () => {
+      const context = createMockTableContext();
+      context.slots.multiSelectActions = () => null;
+      const title = {
+        showTitle: true,
+        config: { ...config, hasQuery: true },
+        slots: context.slots,
+      };
+      const { unmount } = renderWithTableContext(<TableToolbarTitle />, title);
+      expect(screen.getByTestId('table-toolbar-title-container')).toHaveClass(
+        'page-max-sm:mb-3',
+      );
+      unmount();
+
+      renderWithTableContext(<TableToolbarTitle />, {
+        ...title,
+        selectedRows: [{ uuid: '1' }],
+      });
+      expect(
+        screen.getByTestId('table-toolbar-title-container'),
+      ).not.toHaveClass('page-max-sm:mb-3');
+    });
+
     it('is absent when nothing sits below the title', () => {
       renderWithTableContext(<TableToolbarTitle />, {
         showTitle: true,

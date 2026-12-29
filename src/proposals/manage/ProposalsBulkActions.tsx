@@ -1,9 +1,11 @@
 import {
+  ArrowBendUpLeftIcon,
   CalendarPlusIcon,
   ChatTextIcon,
   CheckSquareIcon,
-  DownloadSimpleIcon,
   EnvelopeSimpleIcon,
+  FileCsvIcon,
+  FileXlsIcon,
 } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { Proposal } from 'waldur-js-client';
@@ -19,6 +21,7 @@ import { useNotify } from '@/store/notify';
 import { Call } from '../types';
 
 import { buildCallExportUrl } from './callExportUrl';
+import { isAtReview, useResponseSteps } from './openResponse';
 import { ExportFileFormat } from './panelExportUrl';
 
 const NotifyProposalsDialog = lazyComponent(() =>
@@ -39,6 +42,12 @@ const ExtendContributionsDialog = lazyComponent(() =>
   })),
 );
 
+const OpenResponseDialog = lazyComponent(() =>
+  import('./OpenResponseDialog').then((module) => ({
+    default: module.OpenResponseDialog,
+  })),
+);
+
 const CreateManualAssignmentDialog = lazyComponent(() =>
   import('../assignments/CreateManualAssignmentDialog').then((module) => ({
     default: module.CreateManualAssignmentDialog,
@@ -46,6 +55,8 @@ const CreateManualAssignmentDialog = lazyComponent(() =>
 );
 
 interface BulkOptions {
+  /** May complete the steps of the call's proposals. */
+  canCompleteSteps: boolean;
   /** May assign reviewers to the call's proposals. */
   canAssignReviewers: boolean;
   /** May give an evaluator more time on the call's proposals. */
@@ -63,6 +74,7 @@ export const makeProposalsBulkActions =
   (
     call: Pick<Call, 'uuid' | 'url' | 'slug'>,
     {
+      canCompleteSteps,
       canAssignReviewers,
       canExtendDeadlines,
       canExport,
@@ -72,7 +84,9 @@ export const makeProposalsBulkActions =
   ({ rows, refetch, size = 'lg' }) => {
     const { openDialog } = useModal();
     const { showErrorResponse } = useNotify();
+    const responseSteps = useResponseSteps(call.uuid);
     const count = rows.length;
+    const anyAtReview = rows.some(isAtReview);
     const proposalUuids = rows.map((row) => row.uuid);
     const exportSelection = (
       action: 'export-proposals' | 'export-reviews',
@@ -108,6 +122,23 @@ export const makeProposalsBulkActions =
               }
             >
               {translate('Decide a step')}
+            </Menu.Item>
+          )}
+          {canCompleteSteps && responseSteps && anyAtReview && !archived && (
+            <Menu.Item
+              icon={<ArrowBendUpLeftIcon weight="bold" />}
+              onSelect={() =>
+                openDialog(OpenResponseDialog, {
+                  resolve: {
+                    callUuid: call.uuid,
+                    steps: responseSteps,
+                    proposals: rows,
+                    refetch,
+                  },
+                })
+              }
+            >
+              {translate('Open {step}', { step: responseSteps.response.name })}
             </Menu.Item>
           )}
           {canAssignReviewers && !archived && (
@@ -152,7 +183,7 @@ export const makeProposalsBulkActions =
           {canExport && (
             <>
               <Menu.Item
-                icon={<DownloadSimpleIcon weight="bold" />}
+                icon={<FileCsvIcon weight="bold" />}
                 disabled={count === 0}
                 onSelect={() =>
                   exportSelection(
@@ -167,7 +198,7 @@ export const makeProposalsBulkActions =
               {/* The workbook adds the answers to the questions asked of
                   each resource request, which the CSV leaves out. */}
               <Menu.Item
-                icon={<DownloadSimpleIcon weight="bold" />}
+                icon={<FileXlsIcon weight="bold" />}
                 disabled={count === 0}
                 onSelect={() =>
                   exportSelection(
@@ -181,7 +212,7 @@ export const makeProposalsBulkActions =
                 {translate('Export the proposals (Excel)')}
               </Menu.Item>
               <Menu.Item
-                icon={<DownloadSimpleIcon weight="bold" />}
+                icon={<FileCsvIcon weight="bold" />}
                 disabled={count === 0}
                 onSelect={() =>
                   exportSelection(
