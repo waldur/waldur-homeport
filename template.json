@@ -97507,14 +97507,19 @@
     }
   },
   "Total (GB)": {},
-  "Total (h)": {
-    "context": {
-      "feature_area": "reports"
-    }
-  },
+  "Total (h)": {},
   "Total (lifetime)": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Total ({unit})": {
+    "context": {
+      "variables": {
+        "unit": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Total Allocation": {
@@ -97863,6 +97868,15 @@
     }
   },
   "Total usage (h)": {},
+  "Total usage ({unit})": {
+    "context": {
+      "variables": {
+        "unit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Total usage ({year})": {
     "context": {
       "primary_ui_type": "label",
@@ -106760,7 +106774,20 @@
   },
   "Usage (GB)": {},
   "Usage (h)": {},
-  "Usage (hours)": {},
+  "Usage (hours)": {
+    "context": {
+      "feature_area": "reports"
+    }
+  },
+  "Usage ({unit})": {
+    "context": {
+      "variables": {
+        "unit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Usage <70%": {
     "context": {
       "feature_area": "views"
@@ -120036,6 +120063,18 @@
       }
     }
   },
+  "{component} ({unit})": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "unit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{component} admits {cidr} on port {port} from {sources}: connections from it are uncertain.": {
     "context": {
       "variables": {
@@ -123308,31 +123347,6 @@
       "feature_area": "reports"
     }
   },
-  "{destination} · {hours} h across {numUsers} {user} and {numProjects} {project}": {
-    "context": {
-      "variables": {
-        "destination": {
-          "type": "unknown"
-        },
-        "hours": {
-          "type": "unknown"
-        },
-        "numUsers": {
-          "type": "unknown"
-        },
-        "user": {
-          "type": "unknown"
-        },
-        "numProjects": {
-          "type": "unknown"
-        },
-        "project": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "reports"
-    }
-  },
   "{destination} · {numUsers} {user} · {numProjects} {project} · Last generated {date}": {
     "context": {
       "variables": {
@@ -123353,6 +123367,31 @@
         },
         "date": {
           "type": "date"
+        }
+      },
+      "feature_area": "reports"
+    }
+  },
+  "{destination} · {usage} across {numUsers} {user} and {numProjects} {project}": {
+    "context": {
+      "variables": {
+        "destination": {
+          "type": "unknown"
+        },
+        "usage": {
+          "type": "unknown"
+        },
+        "numUsers": {
+          "type": "unknown"
+        },
+        "user": {
+          "type": "unknown"
+        },
+        "numProjects": {
+          "type": "unknown"
+        },
+        "project": {
+          "type": "unknown"
         }
       },
       "feature_area": "reports"
@@ -125509,7 +125548,7 @@
       "feature_area": "workflow-description"
     }
   },
-  "{name}: {value} h ({percent}%)": {
+  "{name}: {value} ({percent}%)": {
     "context": {
       "variables": {
         "name": {
@@ -129646,8 +129685,7 @@
         "value": {
           "type": "unknown"
         }
-      },
-      "feature_area": "reports"
+      }
     }
   },
   "{value} has host bits set. Did you mean {network}?": {

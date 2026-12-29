@@ -13,7 +13,14 @@ import {
 import { translate } from '@/i18n';
 
 import { ProjectUsageReport } from './ProjectUsageReport';
-import { secondsToHours } from './storage';
+import {
+  countsToAmount,
+  formatAmount,
+  getUnitLabel,
+  getUsageAxisLabel,
+  roundAmount,
+  UsageUnit,
+} from './usageUnits';
 
 /** Colour palette */
 /** Series colours: the chart roles' categorical palette (chartColors.ts). */
@@ -379,7 +386,18 @@ function resolveProjectName(projId: string, nameMaps?: NameMaps): string {
   return truncateMiddle(nameMaps?.project?.[projId] ?? projId);
 }
 
-// ─── Usage (hours) ────────────────────────────────────────────────────────────
+const toRounded = (counts: number, unit?: UsageUnit) =>
+  roundAmount(countsToAmount(counts, unit));
+
+/** Tooltip of a usage pie. The unit's name comes from the API. */
+const pieAmountFormatter = (unit?: UsageUnit) =>
+  translate('{name}: {value} ({percent}%)', {
+    name: '{b}',
+    value: escape(formatAmount('{c}', unit)),
+    percent: '{d}',
+  });
+
+// ─── Usage ──────────────────────────────────────────────────────────────────
 
 export function buildTimeseriesOptions(
   report: ProjectUsageReport,
@@ -395,25 +413,25 @@ export function buildTimeseriesOptions(
     resolveUserName(u, report, fullNames, nameMaps),
   );
 
-  const getHoursForDate = (user: string, date: string): number => {
+  const unit = report.unitOf(component);
+
+  const getAmountForDate = (user: string, date: string): number => {
     const daily = report.getReport(date);
     if (!daily) return 0;
     if (component === 'total') {
-      return secondsToHours(daily.usageForUser(user).seconds);
+      return toRounded(daily.usageForUser(user).seconds, unit);
     }
-    return secondsToHours(daily.componentUsageForUser(component, user).seconds);
+    return toRounded(
+      daily.componentUsageForUser(component, user).seconds,
+      unit,
+    );
   };
 
-  const yLabel =
-    component === 'total'
-      ? translate('Usage (hours)')
-      : translate('{component} (hours)', {
-          component: component.charAt(0).toUpperCase() + component.slice(1),
-        });
+  const yLabel = getUsageAxisLabel(component, unit);
 
   const seriesData = users.map((user) =>
     labels.map((label) =>
-      sumOverLabel(dates, label, groupBy, (d) => getHoursForDate(user, d)),
+      sumOverLabel(dates, label, groupBy, (d) => getAmountForDate(user, d)),
     ),
   );
 
@@ -446,7 +464,13 @@ export function buildTimeseriesOptions(
     labels,
     topUsers.map((u) => u.data),
   );
-  const base = baseTimeseriesConfig(labels, groupBy, yLabel, '{value} h', zoom);
+  const base = baseTimeseriesConfig(
+    labels,
+    groupBy,
+    yLabel,
+    `{value} ${getUnitLabel(unit)}`,
+    zoom,
+  );
 
   return {
     color: getPalette(),
@@ -458,9 +482,9 @@ export function buildTimeseriesOptions(
         if (!Array.isArray(params) || params.length === 0) return '';
         const label = params[0].axisValueLabel ?? params[0].name;
         const { rows, total } = buildTooltipRows(params, (v) =>
-          translate('{value} h', { value: v.toFixed(2) }),
+          escape(formatAmount(v.toFixed(2), unit)),
         );
-        return `<b>${escape(label)}</b><br/>${rows}<br/><hr style="margin:4px 0"/>${translate('Total')}: <b>${total.toFixed(2)} h</b>`;
+        return `<b>${escape(label)}</b><br/>${rows}<br/><hr style="margin:4px 0"/>${translate('Total')}: <b>${escape(formatAmount(total.toFixed(2), unit))}</b>`;
       },
     },
     legend: timeseriesLegend(allNames),
@@ -500,18 +524,17 @@ export function buildPieOptions(
   nameMaps?: NameMaps,
 ): EChartsOption {
   const users = report.localUsers();
+  const unit = report.unitOf(component);
 
   const rawData = users
     .map((user, i) => {
-      const hours =
+      const usage =
         component === 'total'
-          ? secondsToHours(report.usageForUser(user).seconds)
-          : secondsToHours(
-              report.componentUsageForUser(component, user).seconds,
-            );
+          ? report.usageForUser(user)
+          : report.componentUsageForUser(component, user);
       return {
         name: resolveUserName(user, report, fullNames, nameMaps),
-        value: hours,
+        value: toRounded(usage.seconds, unit),
         itemStyle: { color: paletteColor(i) },
       };
     })
@@ -527,11 +550,7 @@ export function buildPieOptions(
     tooltip: {
       confine: true,
       trigger: 'item',
-      formatter: translate('{name}: {value} h ({percent}%)', {
-        name: '{b}',
-        value: '{c}',
-        percent: '{d}',
-      }),
+      formatter: pieAmountFormatter(unit),
     },
     legend: pieLegend(data.length),
     series: [
@@ -572,38 +591,42 @@ export function buildProjectTimeseriesOptions(
   const allDates = [...new Set(projectReports.flatMap((r) => r.dates))].sort();
   const labels = computeLabels(allDates, groupBy);
 
-  const getTotalHoursForDate = (
-    r: ProjectUsageReport,
-    date: string,
-  ): number => {
+  // The reports are in one unit: UsageReportVis shows one at a time.
+  const unit = projectReports[0]?.unitOf(component);
+
+  const getTotalForDate = (r: ProjectUsageReport, date: string): number => {
     const daily = r.getReport(date);
     if (!daily) return 0;
     if (component === 'total')
-      return secondsToHours(daily.totalUsage().seconds);
+      return toRounded(daily.totalUsage().seconds, r.unit);
     return r
       .localUsers()
       .reduce(
         (s, user) =>
           s +
-          secondsToHours(daily.componentUsageForUser(component, user).seconds),
+          toRounded(
+            daily.componentUsageForUser(component, user).seconds,
+            r.unitOf(component),
+          ),
         0,
       );
   };
 
-  const yLabel =
-    component === 'total'
-      ? translate('Usage (hours)')
-      : translate('{component} (hours)', {
-          component: component.charAt(0).toUpperCase() + component.slice(1),
-        });
+  const yLabel = getUsageAxisLabel(component, unit);
 
   const seriesData = projectReports.map((r) =>
     labels.map((label) =>
-      sumOverLabel(allDates, label, groupBy, (d) => getTotalHoursForDate(r, d)),
+      sumOverLabel(allDates, label, groupBy, (d) => getTotalForDate(r, d)),
     ),
   );
   const zoom = computeDataZoomRange(labels, seriesData);
-  const base = baseTimeseriesConfig(labels, groupBy, yLabel, '{value} h', zoom);
+  const base = baseTimeseriesConfig(
+    labels,
+    groupBy,
+    yLabel,
+    `{value} ${getUnitLabel(unit)}`,
+    zoom,
+  );
   const projNames = projectReports.map((r) =>
     resolveProjectName(r.project, nameMaps),
   );
@@ -618,9 +641,9 @@ export function buildProjectTimeseriesOptions(
         if (!Array.isArray(params) || params.length === 0) return '';
         const label = params[0].axisValueLabel ?? params[0].name;
         const { rows, total } = buildTooltipRows(params, (v) =>
-          translate('{value} h', { value: v.toFixed(2) }),
+          escape(formatAmount(v.toFixed(2), unit)),
         );
-        return `<b>${escape(label)}</b><br/>${rows}<br/><hr style="margin:4px 0"/>${translate('Total')}: <b>${total.toFixed(2)} h</b>`;
+        return `<b>${escape(label)}</b><br/>${rows}<br/><hr style="margin:4px 0"/>${translate('Total')}: <b>${escape(formatAmount(total.toFixed(2), unit))}</b>`;
       },
     },
     legend: timeseriesLegend(projNames),
@@ -646,7 +669,7 @@ export function buildProjectPieOptions(
   const rawData = projectReports
     .map((r, i) => ({
       name: resolveProjectName(r.project, nameMaps),
-      value: r.totalUsageHours(),
+      value: roundAmount(r.totalAmount()),
       itemStyle: { color: paletteColor(i) },
     }))
     .filter((d) => d.value > 0);
@@ -657,11 +680,7 @@ export function buildProjectPieOptions(
     tooltip: {
       trigger: 'item',
       confine: true,
-      formatter: translate('{name}: {value} h ({percent}%)', {
-        name: '{b}',
-        value: '{c}',
-        percent: '{d}',
-      }),
+      formatter: pieAmountFormatter(projectReports[0]?.unit),
     },
     legend: pieLegend(data.length),
     series: [

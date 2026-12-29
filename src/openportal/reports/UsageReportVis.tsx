@@ -5,7 +5,9 @@
  * calls are made inside this component). Multiple reports are auto-combined.
  *
  * Interactive controls:
- *   - Metric selector:     Usage (h) / Jobs / Avg Wait
+ *   - Unit selector:       h / GBP / …  (shown when reports differ in unit,
+ *                          as those do not add up)
+ *   - Metric selector:     Usage / Jobs / Avg Wait
  *   - Chart type toggle:   Timeseries ↔ Pie
  *   - Group-by toggle:     By user ↔ By project  (shown when multiple projects)
  *   - Day/Month toggle:    Day ↔ Month  (timeseries only)
@@ -50,12 +52,18 @@ import {
   buildProjectTimeseriesOptions,
   buildTimeseriesOptions,
 } from './usageChartOptions';
+import {
+  formatAmount,
+  getUnitLabel,
+  getUsageLabel,
+  UsageUnit,
+} from './usageUnits';
 
 type ChartView = 'timeseries' | 'pie';
 type GroupMode = 'user' | 'project';
 
-const getMetricLabels = () => ({
-  usage: translate('Usage (h)'),
+const getMetricLabels = (unit?: UsageUnit) => ({
+  usage: getUsageLabel(unit),
   jobs: translate('Jobs'),
   avg_wait: translate('Avg Wait'),
 });
@@ -68,10 +76,25 @@ interface Props {
 }
 
 export const UsageReportVis: FC<Props> = ({
-  reports,
+  reports: allReports,
   height = '420px',
   nameMaps,
 }) => {
+  // Hours first; the rest by name.
+  const units = useMemo(
+    () =>
+      [...new Set(allReports.map((r) => getUnitLabel(r.unit)))].sort(
+        (a, b) => Number(b === 'h') - Number(a === 'h') || a.localeCompare(b),
+      ),
+    [allReports],
+  );
+  const [selectedUnit, setSelectedUnit] = useState('');
+  const activeUnit = units.includes(selectedUnit) ? selectedUnit : units[0];
+  const reports = useMemo(
+    () => allReports.filter((r) => getUnitLabel(r.unit) === activeUnit),
+    [allReports, activeUnit],
+  );
+
   const multipleProjects = useMemo(
     () => new Set(reports.map((r) => r.project)).size > 1,
     [reports],
@@ -96,9 +119,8 @@ export const UsageReportVis: FC<Props> = ({
   const [view, setView] = useState<ChartView>('timeseries');
   const [component, setComponent] = useState<UsageComponent>('total');
   const [groupBy, setGroupBy] = useState<GroupBy>('day');
-  const [groupMode, setGroupMode] = useState<GroupMode>(
-    multipleProjects ? 'project' : 'user',
-  );
+  const [selectedGroupMode, setGroupMode] = useState<GroupMode>('project');
+  const groupMode = multipleProjects ? selectedGroupMode : 'user';
   // When nameMaps are available, default to showing mapped names; can be toggled
   const [showMapped, setShowMapped] = useState(true);
 
@@ -213,7 +235,10 @@ export const UsageReportVis: FC<Props> = ({
     );
   }
 
-  const totalHours = report.totalUsageHours();
+  // The pie by project always shows the whole usage.
+  const shownComponent =
+    groupMode === 'project' && view === 'pie' ? 'total' : component;
+  const metricLabels = getMetricLabels(report.unitOf(shownComponent));
   const numUsers = report.localUsers().length;
   const numProjects = new Set(reports.map((r) => r.project)).size;
   const destination = reports[0]?.resource ?? '';
@@ -225,10 +250,10 @@ export const UsageReportVis: FC<Props> = ({
       <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
         <span className="text-quaternary small">
           {translate(
-            '{destination} · {hours} h across {numUsers} {user} and {numProjects} {project}',
+            '{destination} · {usage} across {numUsers} {user} and {numProjects} {project}',
             {
               destination: destinationLabel,
-              hours: totalHours.toFixed(1),
+              usage: formatAmount(report.totalAmount().toFixed(1), report.unit),
               numUsers,
               user: numUsers !== 1 ? translate('users') : translate('user'),
               numProjects,
@@ -253,7 +278,9 @@ export const UsageReportVis: FC<Props> = ({
                 setExcelProgress({ current: 0, total: 1 });
                 await downloadUsageExcel(
                   reports,
-                  'usage_report',
+                  units.length > 1
+                    ? `usage_report_${activeUnit}`
+                    : 'usage_report',
                   nameMaps,
                   (current, total) => setExcelProgress({ current, total }),
                 );
@@ -269,7 +296,7 @@ export const UsageReportVis: FC<Props> = ({
               type="button"
               onClick={() =>
                 downloadJson(
-                  reports.map((r) => r.apiItem),
+                  allReports.map((r) => r.apiItem),
                   'usage_report.json',
                 )
               }
@@ -291,14 +318,30 @@ export const UsageReportVis: FC<Props> = ({
 
       {/* ── Row 2: toggle controls ────────────────────────────────────── */}
       <div className="flex items-center gap-1.5 mb-2.5 flex-wrap">
+        {/* Unit selector — only when the reports differ in unit */}
+        {units.length > 1 && (
+          <SegmentedControl<string>
+            aria-label={translate('Unit')}
+            size="sm"
+            variant="brand"
+            options={units.map((unit) => ({ value: unit, label: unit }))}
+            value={activeUnit}
+            onValueChange={(unit) => {
+              setSelectedUnit(unit);
+              setComponent('total');
+            }}
+          />
+        )}
+
         {/* Metric selector */}
         <SegmentedControl<UsageMetric>
           aria-label={translate('Metric')}
           size="sm"
           variant="brand"
-          options={(Object.keys(getMetricLabels()) as UsageMetric[]).map(
-            (m) => ({ value: m, label: getMetricLabels()[m] }),
-          )}
+          options={(Object.keys(metricLabels) as UsageMetric[]).map((m) => ({
+            value: m,
+            label: metricLabels[m],
+          }))}
           value={metric}
           onValueChange={setMetric}
         />
@@ -392,7 +435,7 @@ export const UsageReportVis: FC<Props> = ({
       <EChart
         options={animationsEnabled ? options : { ...options, animation: false }}
         height={height}
-        exportTitle={`${destinationLabel} ${getMetricLabels()[metric]}`}
+        exportTitle={`${destinationLabel} ${metricLabels[metric]}`}
       />
     </div>
   );
