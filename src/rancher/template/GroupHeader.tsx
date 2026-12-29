@@ -1,7 +1,15 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, ReactNode } from 'react';
 
-export const GroupHeader: FunctionComponent<{ title }> = ({ title }) => (
-  <div className="mt-5 first:mt-0 mb-4 text-base font-semibold text-primary">
-    {title}
+// One titled section of the template form's bordered box, drawn like its
+// Summary section: a header strip, then the fields.
+export const GroupSection: FunctionComponent<{
+  title: ReactNode;
+  children: ReactNode;
+}> = ({ title, children }) => (
+  <div className="border-t border-t-secondary first:border-t-0">
+    <div className="border-b border-secondary px-[var(--card-spacer)] py-[var(--card-header-py)]">
+      <div className="mb-[var(--card-title-spacer-y)]">{title}</div>
+    </div>
+    <div className="p-[var(--card-spacer)]">{children}</div>
   </div>
 );

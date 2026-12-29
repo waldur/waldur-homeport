@@ -42,7 +42,7 @@ export const TemplateQuestions: FC<
   <>
     <ApplicationConfiguration {...props} />
     {props.questions && <AnswersSection questions={props.questions} />}
-    <div className="flex justify-end mt-5">
+    <div className="flex justify-end border-t border-t-secondary p-[var(--card-spacer)]">
       <SubmitButton
         submitting={props.submitting}
         label={translate('Create application')}

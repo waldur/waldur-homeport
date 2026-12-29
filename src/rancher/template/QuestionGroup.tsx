@@ -2,7 +2,7 @@ import React from 'react';
 
 import { translate } from '@/i18n';
 
-import { GroupHeader } from './GroupHeader';
+import { GroupSection } from './GroupHeader';
 import { QuestionItem } from './QuestionItem';
 import { Question } from './types';
 import { groupByN } from './utils';
@@ -14,8 +14,7 @@ export const QuestionGroup: React.FC<{
 }> = ({ title, questions, parentName }) => {
   const groups = React.useMemo(() => groupByN(2, questions), [questions]);
   return (
-    <>
-      <GroupHeader title={title || translate('Configuration options')} />
+    <GroupSection title={title || translate('Configuration options')}>
       {groups.map((group, groupIndex) => (
         <div
           key={groupIndex}
@@ -30,6 +29,6 @@ export const QuestionGroup: React.FC<{
           ))}
         </div>
       ))}
-    </>
+    </GroupSection>
   );
 };

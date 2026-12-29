@@ -6,7 +6,7 @@ import { translate } from '@/i18n';
 import { RancherProject, Namespace } from '../types';
 
 import { EnumField } from './EnumField';
-import { GroupHeader } from './GroupHeader';
+import { GroupSection } from './GroupHeader';
 import { NamespaceField } from './NamespaceField';
 import { StringField } from './StringField';
 
@@ -28,8 +28,7 @@ const validateName = (value) =>
 export const ApplicationConfiguration: React.FC<
   ApplicationConfigurationProps
 > = (props) => (
-  <>
-    <GroupHeader title={translate('Application configuration')} />
+  <GroupSection title={translate('Application configuration')}>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
       <StringField
         required={true}
@@ -57,5 +56,5 @@ export const ApplicationConfiguration: React.FC<
 
       <NamespaceField options={props.namespaces} />
     </div>
-  </>
+  </GroupSection>
 );

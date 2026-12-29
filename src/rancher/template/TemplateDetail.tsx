@@ -95,33 +95,26 @@ export const TemplateDetail: FunctionComponent = () => {
                   : undefined
               }
             >
-              <div className="border-b border-secondary px-[var(--card-spacer)] py-[var(--card-header-py)]">
-                <div className="mb-[var(--card-title-spacer-y)]">
-                  {translate('Configuration')}
-                </div>
-              </div>
-              <div className="p-[var(--card-spacer)]">
-                {(() => {
-                  const project = values.project;
-                  const answers = values.answers;
-                  const namespaces = project?.namespaces || [];
-                  const visibleQuestions = parseVisibleQuestions(
-                    state.data!.questions,
-                    answers,
-                  );
-                  return (
-                    <TemplateQuestions
-                      questions={visibleQuestions}
-                      versions={state.data!.template.versions}
-                      projects={state.data!.projects}
-                      namespaces={namespaces}
-                      submitting={submitting}
-                      invalid={invalid}
-                      createApplication={createApplication}
-                    />
-                  );
-                })()}
-              </div>
+              {(() => {
+                const project = values.project;
+                const answers = values.answers;
+                const namespaces = project?.namespaces || [];
+                const visibleQuestions = parseVisibleQuestions(
+                  state.data!.questions,
+                  answers,
+                );
+                return (
+                  <TemplateQuestions
+                    questions={visibleQuestions}
+                    versions={state.data!.template.versions}
+                    projects={state.data!.projects}
+                    namespaces={namespaces}
+                    submitting={submitting}
+                    invalid={invalid}
+                    createApplication={createApplication}
+                  />
+                );
+              })()}
             </div>
           </div>
         </form>
