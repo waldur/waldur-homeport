@@ -44,6 +44,7 @@
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-layout": "workspace:*",
+    "waldur-marketplace": "workspace:*",
     "waldur-notifications": "workspace:*",
     "waldur-proposals": "workspace:*",
     "waldur-shell": "workspace:*",

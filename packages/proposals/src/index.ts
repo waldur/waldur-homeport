@@ -125,3 +125,17 @@ export * from './schedule/plan';
 export * from './schedule/roundSchedule';
 export * from './schedule/RoundTimeline';
 export * from './schedule/WorkflowGantt';
+export {
+  getLongestPrepaidMonths,
+  getRequestedPrepaidMonths,
+} from './requests/prepaidDuration';
+export { getPurchaseOrderRequirement } from './requests/purchaseOrderRequirement';
+export {
+  computeRequestedCost,
+  getRequestableComponents,
+  getRequestedResourceCost,
+  getRowLimits,
+  hasRequestedAmount,
+  sumRequestedResourceCosts,
+} from './requests/requestedResourceCost';
+export type { RequestedResourceCost } from './requests/requestedResourceCost';

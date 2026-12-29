@@ -24,6 +24,7 @@
     "waldur-design-tokens": "workspace:*",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
+    "waldur-marketplace": "workspace:*",
     "waldur-notifications": "workspace:*",
     "waldur-projects": "workspace:*",
     "waldur-shell": "workspace:*",
