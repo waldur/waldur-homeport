@@ -32,7 +32,13 @@ import {
 } from '../queries';
 
 import { fieldErrors } from './errors';
-import { RECIPIENTS, recipientLabel, TRIGGERS, triggerLabel } from './labels';
+import {
+  isApplicantAudience,
+  RECIPIENTS,
+  recipientLabel,
+  TRIGGERS,
+  triggerLabel,
+} from './labels';
 import { stepRulesKey, useProposalTeamRoles } from './queries';
 
 export interface RuleValues {
@@ -73,10 +79,6 @@ const ruleSubmissionErrors = (error: unknown): Record<string, string> => {
   }
   return errors;
 };
-
-const isApplicantAudience = (recipient: string, step?: CallWorkflowStep) =>
-  recipient === 'applicant' ||
-  (recipient === 'responsible_role' && step?.completer === 'applicant');
 
 /** The keys under which a step's mail is cached, refreshed on a change. */
 const ruleQueryKeys = (callUuid: string, stepKey: string) => [

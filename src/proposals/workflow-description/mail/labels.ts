@@ -1,7 +1,20 @@
-import type { RecipientEnum, TriggerEnum } from 'waldur-js-client';
+import type {
+  CallWorkflowStep,
+  RecipientEnum,
+  TriggerEnum,
+} from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { getProposalStateOptions } from '@/proposals/utils';
+
+/** Whether a rule mails the applicant: directly, or as whoever completes a
+ * step the applicant completes. */
+export const isApplicantAudience = (
+  recipient: string,
+  step?: Pick<CallWorkflowStep, 'completer'>,
+) =>
+  recipient === 'applicant' ||
+  (recipient === 'responsible_role' && step?.completer === 'applicant');
 
 /** Audiences a notification rule may address, in the matrix's order. */
 export const RECIPIENTS = [

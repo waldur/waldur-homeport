@@ -28,6 +28,7 @@ import {
   BaseButton,
   NativeSelect,
   ProgressStep,
+  usePageBreakpointDown,
 } from 'waldur-ui';
 import { WizardStepIndicator } from 'waldur-wizard';
 
@@ -51,7 +52,7 @@ import { useUser } from '@/workspace/hooks';
 
 import { useCallWorkflowDescription } from '../queries';
 
-import { recipientLabel, triggerLabel } from './labels';
+import { isApplicantAudience, recipientLabel, triggerLabel } from './labels';
 import { MailCustomisePane } from './MailCustomisePane';
 import { canEditMailOf, previewErrorText } from './MailDialog';
 import { RuleForm, useDeleteRule } from './MailRuleForm';
@@ -60,6 +61,7 @@ import {
   MailTarget,
   useCallForMail,
   useMailPreview,
+  useProposalTeamRoles,
   useStepRules,
 } from './queries';
 
@@ -126,13 +128,27 @@ const wordingBadge = (
 
 const MailList: FC<{
   callUuid: string;
+  step?: CallWorkflowStep;
   stepKey: string;
   rules: CallWorkflowStepNotificationRule[];
   canEdit: boolean;
   onOpen(rule: CallWorkflowStepNotificationRule, page: StepMailPage): void;
   onAdd(): void;
-}> = ({ callUuid, stepKey, rules, canEdit, onOpen, onAdd }) => {
+}> = ({ callUuid, step, stepKey, rules, canEdit, onOpen, onAdd }) => {
   const { data: description } = useCallWorkflowDescription(callUuid);
+  const { data: teamRoles } = useProposalTeamRoles();
+  const isPhone = usePageBreakpointDown('sm');
+  // An applicant rule's proposal roles, by their current names.
+  const notifiedRoles = (row: CallWorkflowStepNotificationRule) => {
+    const names = row.notified_proposal_roles ?? [];
+    if (!names.length) return translate('All team roles');
+    return names
+      .map((name) => {
+        const role = teamRoles?.find((candidate) => candidate.name === name);
+        return role?.description || name;
+      })
+      .join(', ');
+  };
   const remove = useDeleteRule(callUuid, stepKey);
   const tableProps = useTable<CallWorkflowStepNotificationRule>({
     table: `StepNotifications-${callUuid}-${stepKey}`,
@@ -152,6 +168,9 @@ const MailList: FC<{
           <>
             {recipientLabel(row.recipient)}
             {row.proposal_role_name ? ` (${row.proposal_role_name})` : ''}
+            {isApplicantAudience(row.recipient, step)
+              ? ` (${notifiedRoles(row)})`
+              : ''}
             {extra.length > 0 && (
               <div
                 className="text-quaternary text-sm"
@@ -188,36 +207,35 @@ const MailList: FC<{
     },
   ];
   return (
-    <div className="flex flex-col gap-3" data-testid="step-notifications-list">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-quaternary text-sm mb-0 max-w-prose">
-          {translate(
-            'Who is mailed on which event of this step. Open a mail to see it as it would be sent, change its rule, or word it for this step or the whole call.',
-          )}
-        </p>
-        {canEdit && (
-          <BaseButton
-            variant="primary"
-            size="lg"
-            label={translate('Add rule')}
-            iconNode={<PlusCircleIcon weight="bold" />}
-            onClick={onAdd}
-            data-testid="step-notifications-add"
-          />
-        )}
-      </div>
+    <div data-testid="step-notifications-list">
       <Table<CallWorkflowStepNotificationRule>
         {...tableProps}
         rows={rules}
         columns={columns}
         rowKey="uuid"
-        verboseName={translate('notification rules')}
         hideTitle
-        hasActionBar={false}
-        // The dialog draws the frame; a few rows need no room kept.
-        cardBordered={false}
+        // Above phone width: a 44px band, inset like the cells, Add rule at
+        // its right. A phone keeps the table's own toolbar layout.
+        headerClassName="page-sm:h-11 page-sm:min-h-11 page-sm:py-0 page-sm:mx-0! page-sm:px-4! page-sm:*:my-0 page-sm:[&_.grow]:justify-end"
+        verboseName={translate('notification rules')}
+        hasActionBar={canEdit}
+        tableActions={
+          canEdit && (
+            <BaseButton
+              variant="primary"
+              size={isPhone ? 'lg' : 'sm'}
+              label={translate('Add rule')}
+              iconNode={<PlusCircleIcon weight="bold" />}
+              onClick={onAdd}
+              data-testid="step-notifications-add"
+            />
+          )
+        }
+        // A few rows need no room kept.
         minHeight="auto"
-        bodyClassName="p-0"
+        fullWidth
+        // The card frames header and rows: no second frame round the rows.
+        className="[&_[data-slot=table-responsive]]:border-0!"
         hasPagination={false}
         placeholderHasRetry={false}
         rowActions={({ row }) => (
@@ -457,7 +475,9 @@ export const StepNotificationsDialog: FC<Props> = ({ resolve }) => {
         })
       : view.kind === 'new'
         ? translate('Add a rule')
-        : undefined;
+        : translate(
+            'Who is mailed on which event of this step. Open a mail to see it as it would be sent, change its rule, or word it for this step or the whole call.',
+          );
 
   const body = isLoading ? (
     <LoadingSpinner />
@@ -526,6 +546,7 @@ export const StepNotificationsDialog: FC<Props> = ({ resolve }) => {
   ) : (
     <MailList
       callUuid={callUuid}
+      step={step}
       stepKey={stepKey}
       rules={rules}
       canEdit={canEdit}
