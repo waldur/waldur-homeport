@@ -33,8 +33,13 @@ import { saveFile } from '@/table/exporters/saveFile';
 
 import { ProjectStorageReport } from './ProjectStorageReport';
 import { ProjectUsageReport } from './ProjectUsageReport';
-import { secondsToHours } from './storage';
 import { isDayWaitSpurious, NameMaps } from './usageChartOptions';
+import {
+  countsToAmount,
+  getTotalLabel,
+  getTotalUsageLabel,
+  UsageUnit,
+} from './usageUnits';
 
 // ── XML escaping ─────────────────────────────────────────────────────────────
 
@@ -200,7 +205,7 @@ async function downloadMultiSheetExcel(
 
 // ── Usage report ─────────────────────────────────────────────────────────────
 
-function buildUsageSheets(
+export function buildUsageSheets(
   reports: ProjectUsageReport[],
   nameMaps?: NameMaps,
 ): SheetSpec[] {
@@ -219,25 +224,29 @@ function buildUsageSheets(
   });
 
   const round2 = (n: number) => +n.toFixed(2);
+  const toAmount = (
+    counts: number,
+    unit: UsageUnit | undefined = report.unit,
+  ) => round2(countsToAmount(counts, unit));
 
   // ── Sheet 1: Daily totals ─────────────────────────────────────────────────
   const dailyTotals: any[][] = [
     [
       translate('Date'),
-      translate('Total usage (h)'),
+      getTotalUsageLabel(report.unit),
       translate('Total jobs'),
       translate('Avg wait (min)'),
     ],
     ...dates.map((date) => {
       const daily = report.getReport(date);
       if (!daily) return [date, 0, 0, ''];
-      const totalH = round2(secondsToHours(daily.totalUsage().seconds));
+      const total = toAmount(daily.totalUsage().seconds);
       const totalJobs = daily.numJobs;
       const avgWait =
         totalJobs > 0 && !isDayWaitSpurious(daily.totalWaitSeconds, totalJobs)
           ? Math.round(daily.totalWaitSeconds / totalJobs / 60)
           : '';
-      return [date, totalH, totalJobs, avgWait];
+      return [date, total, totalJobs, avgWait];
     }),
   ];
 
@@ -246,41 +255,39 @@ function buildUsageSheets(
   const monthlyTotals: any[][] = [
     [
       translate('Month'),
-      translate('Total usage (h)'),
+      getTotalUsageLabel(report.unit),
       translate('Total jobs'),
       translate('Avg wait (min)'),
     ],
     ...months.map((month) => {
       const monthDates = dates.filter((d) => d.startsWith(month));
-      let totalSec = 0;
+      let totalCounts = 0;
       let totalJobs = 0;
       let totalWaitSec = 0;
       for (const date of monthDates) {
         const daily = report.getReport(date);
         if (!daily) continue;
-        totalSec += daily.totalUsage().seconds;
+        totalCounts += daily.totalUsage().seconds;
         totalJobs += daily.numJobs;
         if (!isDayWaitSpurious(daily.totalWaitSeconds, daily.numJobs))
           totalWaitSec += daily.totalWaitSeconds;
       }
       return [
         month,
-        round2(secondsToHours(totalSec)),
+        toAmount(totalCounts),
         totalJobs,
         totalJobs > 0 ? Math.round(totalWaitSec / totalJobs / 60) : '',
       ];
     }),
   ];
 
-  // ── Sheet 3: Usage by user (hours) ───────────────────────────────────────
+  // ── Sheet 3: Usage by user ───────────────────────────────────────
   const usageByUser: any[][] = [
-    [translate('Date'), ...userLabels, translate('Total (h)')],
+    [translate('Date'), ...userLabels, getTotalLabel(report.unit)],
     ...dates.map((date) => {
       const daily = report.getReport(date);
       const vals = users.map((u) =>
-        round2(
-          secondsToHours((daily?.usageForUser(u) ?? { seconds: 0 }).seconds),
-        ),
+        toAmount(daily?.usageForUser(u).seconds ?? 0),
       );
       return [date, ...vals, round2(vals.reduce((s, v) => s + v, 0))];
     }),
@@ -341,13 +348,13 @@ function buildUsageSheets(
 
     // Usage by project (daily)
     const usageByProject: any[][] = [
-      [translate('Date'), ...projectLabels, translate('Total (h)')],
+      [translate('Date'), ...projectLabels, getTotalLabel(report.unit)],
       ...allDates.map((date) => {
         const vals = distinctProjects.map((proj) => {
           const pr = byProject.get(proj);
           if (!pr) return 0;
           const daily = pr.getReport(date);
-          return round2(daily ? secondsToHours(daily.totalUsage().seconds) : 0);
+          return toAmount(daily?.totalUsage().seconds ?? 0);
         });
         return [date, ...vals, round2(vals.reduce((s, v) => s + v, 0))];
       }),
@@ -425,14 +432,13 @@ function buildUsageSheets(
   // ── Per-component sheets ──────────────────────────────────────────────────
   for (const comp of components) {
     const compRows: any[][] = [
-      [translate('Date'), ...userLabels, translate('Total (h)')],
+      [translate('Date'), ...userLabels, getTotalLabel(report.unitOf(comp))],
       ...dates.map((date) => {
         const daily = report.getReport(date);
         const vals = users.map((u) =>
-          round2(
-            secondsToHours(
-              (daily?.componentUsageForUser(comp, u) ?? { seconds: 0 }).seconds,
-            ),
+          toAmount(
+            daily?.componentUsageForUser(comp, u).seconds ?? 0,
+            report.unitOf(comp),
           ),
         );
         return [date, ...vals, round2(vals.reduce((s, v) => s + v, 0))];

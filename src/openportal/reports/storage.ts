@@ -44,8 +44,3 @@ export function formatStorageBytes(bytes: number): string {
     unit: FORMAT_UNITS[i],
   });
 }
-
-/** Convert CPU-seconds to hours, rounded to 2 decimal places. */
-export function secondsToHours(seconds: number): number {
-  return Math.round((seconds / 3600) * 100) / 100;
-}

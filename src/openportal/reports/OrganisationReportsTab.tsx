@@ -51,10 +51,7 @@ import {
   TTL,
 } from './localStorageCache';
 import { ProjectStorageReport } from './ProjectStorageReport';
-import {
-  DailyProjectUsageReport,
-  ProjectUsageReport,
-} from './ProjectUsageReport';
+import { ProjectUsageReport } from './ProjectUsageReport';
 import {
   groupByMonth,
   MAX_USER_MAPPINGS,
@@ -524,11 +521,8 @@ export const OrganisationReportsTab: FC = () => {
         const usageByUid: Record<string, number> = {};
         for (const r of usageReports) {
           for (const [uid, localName] of Object.entries(r.users)) {
-            let sec = 0;
-            for (const date of r.dates) {
-              sec += r.getReport(date)?.usageForUser(localName)?.seconds ?? 0;
-            }
-            usageByUid[uid] = (usageByUid[uid] ?? 0) + sec;
+            usageByUid[uid] =
+              (usageByUid[uid] ?? 0) + r.amountForUser(localName);
           }
         }
         const usersWithUsage = allUserIds
@@ -685,14 +679,7 @@ export const OrganisationReportsTab: FC = () => {
   const resourceConsumption = useMemo(() => {
     const totals: Record<string, number> = {};
     for (const r of allUsage) {
-      const sec = r
-        .dailyReports()
-        .reduce(
-          (sum: number, d: DailyProjectUsageReport) =>
-            sum + d.totalUsage().seconds,
-          0,
-        );
-      totals[r.resource] = (totals[r.resource] ?? 0) + sec;
+      totals[r.resource] = (totals[r.resource] ?? 0) + r.totalAmount();
     }
     return totals;
   }, [allUsage]);

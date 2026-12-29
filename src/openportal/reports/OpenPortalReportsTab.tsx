@@ -145,11 +145,7 @@ export const OpenPortalReportsTab: FC = () => {
       const usageByUid: Record<string, number> = {};
       for (const r of usage) {
         for (const [uid, localName] of Object.entries(r.users)) {
-          let sec = 0;
-          for (const date of r.dates) {
-            sec += r.getReport(date)?.usageForUser(localName)?.seconds ?? 0;
-          }
-          usageByUid[uid] = (usageByUid[uid] ?? 0) + sec;
+          usageByUid[uid] = (usageByUid[uid] ?? 0) + r.amountForUser(localName);
         }
       }
       const userIds = allUserIds

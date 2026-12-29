@@ -13,7 +13,14 @@ import {
   CachedProjectUsageReport as UsageReportApiItem,
 } from 'waldur-js-client';
 
-import { secondsToHours } from './storage';
+import { countsToAmount, getUnitLabel, UsageUnit } from './usageUnits';
+
+/** The units are newer than the pinned SDK; drop this once it has them. */
+type ReportJson = ProjectUsageReportJson & {
+  usage_unit?: UsageUnit;
+  /** component_name → its unit; one not listed is in usage_unit. */
+  component_units?: Record<string, UsageUnit>;
+};
 
 // ─── DailyProjectUsageReport ─────────────────────────────────────────────────
 
@@ -79,10 +86,6 @@ export class DailyProjectUsageReport {
     return { seconds };
   }
 
-  totalUsageHours(): number {
-    return secondsToHours(this.totalUsage().seconds);
-  }
-
   /** Usage for a specific local_username on this day. Returns zero if absent. */
   usageForUser(localUser: string): Usage {
     return this.json.reports[localUser] ?? { seconds: 0 };
@@ -113,7 +116,7 @@ export class DailyProjectUsageReport {
  */
 export class ProjectUsageReport {
   constructor(
-    private readonly json: ProjectUsageReportJson,
+    private readonly json: ReportJson,
     readonly apiItem: UsageReportApiItem,
   ) {}
 
@@ -139,6 +142,18 @@ export class ProjectUsageReport {
 
   get isComplete(): boolean {
     return this.apiItem.is_complete;
+  }
+
+  // ─── Units ──────────────────────────────────────────────────────────────────
+
+  /** Unit of the usage figures; absent from a report from before units. */
+  get unit(): UsageUnit | undefined {
+    return this.json.usage_unit;
+  }
+
+  /** Unit of a component's figures, or of the whole usage for "total". */
+  unitOf(component: string): UsageUnit | undefined {
+    return this.json.component_units?.[component] ?? this.unit;
   }
 
   // ─── User identity maps ──────────────────────────────────────────────────────
@@ -219,8 +234,14 @@ export class ProjectUsageReport {
     return { seconds };
   }
 
-  totalUsageHours(): number {
-    return secondsToHours(this.totalUsage().seconds);
+  /** Total usage in the report's unit, not rounded. */
+  totalAmount(): number {
+    return countsToAmount(this.totalUsage().seconds, this.unit);
+  }
+
+  /** One user's usage in the report's unit, not rounded. */
+  amountForUser(localUser: string): number {
+    return countsToAmount(this.usageForUser(localUser).seconds, this.unit);
   }
 
   /** Total usage for a specific local_username summed across all days. */
@@ -292,10 +313,14 @@ export class ProjectUsageReport {
    * - Users maps are merged (union).
    * - Daily reports for the same date are merged by summing seconds.
    * - Daily reports for different dates are preserved as-is.
+   * - Reports in different units do not add up, so combining them throws.
    */
   static combine(reports: ProjectUsageReport[]): ProjectUsageReport {
     if (reports.length === 0) throw new Error('Cannot combine empty array');
     if (reports.length === 1) return reports[0];
+    if (new Set(reports.map((r) => getUnitLabel(r.unit))).size > 1) {
+      throw new Error('Cannot combine reports in different units');
+    }
 
     const users: Record<string, string> = {};
     for (const r of reports) Object.assign(users, r.json.users);
@@ -350,7 +375,16 @@ export class ProjectUsageReport {
 
     const first = reports[0];
     return new ProjectUsageReport(
-      { project: first.project, reports: mergedDays, users },
+      {
+        project: first.project,
+        reports: mergedDays,
+        users,
+        usage_unit: reports.find((r) => r.unit)?.unit,
+        component_units: Object.assign(
+          {},
+          ...reports.map((r) => r.json.component_units),
+        ),
+      },
       {
         ...first.apiItem,
         resource: reports.map((r) => r.resource).join(', '),
