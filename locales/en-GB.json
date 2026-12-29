@@ -751,6 +751,7 @@
   "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.": "The plans' prices as of {date}, net (excluding VAT) and before the organisation's discounts and credit.",
   "The plans' prices, of the offerings every organization may order.": "The plans' prices, of the offerings every organisation may order.",
   "The prepayment received from the organization. A negative amount reverses a prepayment recorded by mistake.": "The prepayment received from the organisation. A negative amount reverses a prepayment recorded by mistake.",
+  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": "The proposal is cancelled and its processing stops. It does not go back to an earlier step.",
   "The proposal was canceled.": "The proposal was cancelled.",
   "The request for changes has been canceled.": "The request for changes has been cancelled.",
   "The request for {name} is canceled.": "The request for {name} is cancelled.",

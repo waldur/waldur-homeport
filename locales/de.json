@@ -10378,5 +10378,11 @@
   "Create VM": "VM erstellen",
   "Create volume": "Volume erstellen",
   "This project has no private cloud in these clouds yet. Order one first:": "Dieses Projekt hat in diesen Clouds noch keine Private Cloud. Bestellen Sie zuerst eine:",
-  "Existing private clouds": "Bestehende Private Clouds"
+  "Existing private clouds": "Bestehende Private Clouds",
+  "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Den Antrag ablehnen? Seine Bearbeitung endet: Er verlässt den Workflow und kehrt nicht zu einem früheren Schritt zurück.",
+  "Reject proposal": "Antrag ablehnen",
+  "Keep the proposal": "Antrag behalten",
+  "This outcome ends the proposal": "Dieses Ergebnis beendet den Antrag",
+  "The proposal is rejected and its processing stops. It does not go back to an earlier step.": "Der Antrag wird abgelehnt und seine Bearbeitung endet. Er kehrt nicht zu einem früheren Schritt zurück.",
+  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": "Der Antrag wird storniert und seine Bearbeitung endet. Er kehrt nicht zu einem früheren Schritt zurück."
 }

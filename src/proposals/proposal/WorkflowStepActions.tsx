@@ -203,8 +203,12 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
     refetch,
     confirmation: {
       title: translate('Confirmation'),
-      body: translate('Reject the proposal at the current step?'),
+      body: translate(
+        'Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.',
+      ),
       options: {
+        positiveButton: translate('Reject proposal'),
+        negativeButton: translate('Keep the proposal'),
         showInput: true,
         inputLabel: translate('Rejection reason'),
         inputPlaceholder: translate('Enter reason for rejection'),

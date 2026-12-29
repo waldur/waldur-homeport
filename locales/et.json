@@ -12667,5 +12667,11 @@
   "Create VM": "Loo VM",
   "Create volume": "Loo ketas",
   "This project has no private cloud in these clouds yet. Order one first:": "Sellel projektil pole nendes teenustes veel privaatpilve. Tellige see kõigepealt:",
-  "Existing private clouds": "Olemasolevad privaatpilved"
+  "Existing private clouds": "Olemasolevad privaatpilved",
+  "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Kas lükata taotlus tagasi? Selle menetlemine lõpeb: taotlus lahkub töövoost ega lähe tagasi varasemale sammule.",
+  "Reject proposal": "Lükka taotlus tagasi",
+  "Keep the proposal": "Jäta taotlus alles",
+  "This outcome ends the proposal": "See tulemus lõpetab taotluse",
+  "The proposal is rejected and its processing stops. It does not go back to an earlier step.": "Taotlus lükatakse tagasi ja selle menetlemine lõpeb. See ei lähe tagasi varasemale sammule.",
+  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": "Taotlus tühistatakse ja selle menetlemine lõpeb. See ei lähe tagasi varasemale sammule."
 }

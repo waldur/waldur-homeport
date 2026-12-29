@@ -10489,5 +10489,11 @@
   "Create VM": "Sukurti VM",
   "Create volume": "Sukurti tomą",
   "This project has no private cloud in these clouds yet. Order one first:": "Šis projektas šiose paslaugose dar neturi privataus debesies. Pirmiausia jį užsakykite:",
-  "Existing private clouds": "Esami privatūs debesys"
+  "Existing private clouds": "Esami privatūs debesys",
+  "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Atmesti paraišką? Jos nagrinėjimas nutraukiamas: ji pašalinama iš darbo eigos ir negrąžinama į ankstesnį žingsnį.",
+  "Reject proposal": "Atmesti paraišką",
+  "Keep the proposal": "Palikti paraišką",
+  "This outcome ends the proposal": "Šis rezultatas užbaigia paraišką",
+  "The proposal is rejected and its processing stops. It does not go back to an earlier step.": "Paraiška atmetama ir jos nagrinėjimas nutraukiamas. Ji negrąžinama į ankstesnį žingsnį.",
+  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": "Paraiška atšaukiama ir jos nagrinėjimas nutraukiamas. Ji negrąžinama į ankstesnį žingsnį."
 }

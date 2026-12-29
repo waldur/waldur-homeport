@@ -42666,6 +42666,11 @@
       "feature_area": "roles"
     }
   },
+  "Keep the proposal": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Keep their home and shell": {
     "context": {
       "feature_area": "accounts"
@@ -70142,6 +70147,11 @@
       "feature_area": "roles"
     }
   },
+  "Reject proposal": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Reject publication": {
     "context": {
       "primary_ui_type": "title",
@@ -70158,7 +70168,7 @@
       "feature_area": "workflow"
     }
   },
-  "Reject the proposal at the current step?": {
+  "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": {
     "context": {
       "feature_area": "proposal"
     }
@@ -91720,12 +91730,22 @@
     }
   },
   "The proposal is already decided.": {},
+  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "The proposal is no longer being evaluated.": {
     "context": {
       "feature_area": "evaluators"
     }
   },
   "The proposal is not submitted yet.": {},
+  "The proposal is rejected and its processing stops. It does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "The proposal opens to you once you confirm, on your Tasks page.": {
     "context": {
       "feature_area": "expert-workspace"
@@ -95690,6 +95710,11 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "This outcome ends the proposal": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "This page is for those who answer call invitations for a service provider. Assessments handed to you are in your Inbox.": {
