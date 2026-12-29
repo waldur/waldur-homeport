@@ -30337,7 +30337,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Ensure this value is less than or equal to {max}.": {
@@ -30347,7 +30347,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter IPv4 address.": {},
@@ -30618,7 +30618,7 @@
   },
   "Enter a whole number.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "from-template"
     }
   },
   "Enter agent name": {

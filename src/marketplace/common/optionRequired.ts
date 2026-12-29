@@ -1,1 +1,1 @@
-export { isProvidedSecret, isRequiredOptionInput } from 'waldur-marketplace';
+export { isRequiredOptionInput } from 'waldur-marketplace';

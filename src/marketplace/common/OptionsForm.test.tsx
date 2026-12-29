@@ -12,15 +12,23 @@ vi.mock('./fetchOpenstackOptions', () => ({
   fetchOpenstackOptions: vi.fn(),
 }));
 
-vi.mock('./ConditionalCascadeField', () => ({
-  ConditionalCascadeField: () => <div data-testid="mock-conditional-cascade" />,
-}));
+vi.mock(
+  'waldur-marketplace/src/options/components/ConditionalCascadeField',
+  () => ({
+    ConditionalCascadeField: () => (
+      <div data-testid="mock-conditional-cascade" />
+    ),
+  }),
+);
 
-vi.mock('./ComponentMultiplierField', () => ({
-  ComponentMultiplierField: () => (
-    <div data-testid="mock-component-multiplier" />
-  ),
-}));
+vi.mock(
+  'waldur-marketplace/src/options/components/ComponentMultiplierField',
+  () => ({
+    ComponentMultiplierField: () => (
+      <div data-testid="mock-component-multiplier" />
+    ),
+  }),
+);
 
 vi.mock('./K8sClusterConfigurationForm', () => ({
   K8sClusterConfigurationForm: ({ field }) => (

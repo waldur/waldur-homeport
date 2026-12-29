@@ -1,1 +1,1 @@
-export { getTimeOptions, TimeSelectField } from 'waldur-form';
+export { getTimeOptions } from 'waldur-form';

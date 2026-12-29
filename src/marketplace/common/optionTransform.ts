@@ -1,5 +1,4 @@
 export {
-  getOptionTransformValidator,
   isTransformFieldType,
   MAX_TRANSFORM_AFFIX_LENGTH,
 } from 'waldur-marketplace';
