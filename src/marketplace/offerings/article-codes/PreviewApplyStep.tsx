@@ -61,7 +61,7 @@ const ApplyAction = ({
   return (
     <BaseButton
       pending={applyMutation.isPending}
-      variant="success"
+      variant="primary"
       onClick={handleApply}
       disabled={rows.length === 0}
       disabledReason={

@@ -123,7 +123,7 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
                     })
                   }
                   label={translate('Link')}
-                  variant="success"
+                  variant="secondary"
                   pending={linkResourceMutation.isPending}
                   size="lg"
                 />

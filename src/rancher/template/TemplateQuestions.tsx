@@ -43,7 +43,6 @@ export const TemplateQuestions: FC<
     <ApplicationConfiguration {...props} />
     {props.questions && <AnswersSection questions={props.questions} />}
     <SubmitButton
-      variant="success"
       size="sm"
       className="mt-1.5"
       submitting={props.submitting}

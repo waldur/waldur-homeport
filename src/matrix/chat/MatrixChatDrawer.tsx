@@ -318,7 +318,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
                   })}
                 </span>
                 <BaseButton
-                  variant="success"
+                  variant="tertiary"
                   size="sm"
                   onClick={requestReturnToCall}
                   label={translate('Return to call')}

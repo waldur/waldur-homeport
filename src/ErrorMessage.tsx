@@ -16,7 +16,7 @@ export const ErrorMessage: FallbackRender = (props) => (
       action={
         <BaseButton
           onClick={() => location.reload()}
-          variant="success"
+          variant="primary"
           label={translate('Reload')}
           iconNode={<ArrowsClockwiseIcon weight="bold" />}
           size="lg"

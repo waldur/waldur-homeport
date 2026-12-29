@@ -33,6 +33,7 @@ import noRawStatusRamp from './rules/no-raw-status-ramp.js';
 import noRedundantViMock from './rules/no-redundant-vi-mock.js';
 import noRemLength from './rules/no-rem-length.js';
 import noStaticInlineStyle from './rules/no-static-inline-style.js';
+import noSuccessButton from './rules/no-success-button.js';
 import noTemplateInTranslate from './rules/no-template-in-translate.js';
 import noTooltipOnBareIcon from './rules/no-tooltip-on-bare-icon.js';
 import noUndefinedInMutationBody from './rules/no-undefined-in-mutation-body.js';
@@ -58,6 +59,7 @@ export default {
     'no-static-inline-style': noStaticInlineStyle,
     'no-lone-property-item-in-list': noLonePropertyItemInList,
     'no-close-icon-in-alert-actions': noCloseIconInAlertActions,
+    'no-success-button': noSuccessButton,
     'no-manual-icon-colors-in-badges': noManualIconColorsInBadges,
     'enforce-badge-right-icon-pattern': enforceBadgeRightIconPattern,
     'enforce-dialog-button-order': enforceDialogButtonOrder,
