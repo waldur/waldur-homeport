@@ -22,10 +22,12 @@ import { MeasuredUnitInput } from './MeasuredUnitInput';
 const PrepaidRow = ({
   component,
   overageComponent,
+  hidePrices,
   viewMode,
 }: {
   component: Component;
   overageComponent?: Component;
+  hidePrices?: boolean;
   /** Read-only surfaces (proposal resource requests, public plan details). */
   viewMode?: boolean;
 }) => {
@@ -56,7 +58,9 @@ const PrepaidRow = ({
       <PropertyItem
         key={component.type}
         label={component.name}
-        description={<ComponentCost component={component} />}
+        description={
+          hidePrices ? null : <ComponentCost component={component} />
+        }
         value={
           // Every other row honours viewMode; this one did not, so a read-only
           // proposal showed an editable box bound to a form nothing submits —
@@ -91,30 +95,34 @@ const PrepaidRow = ({
           )
         }
         actions={
-          <>
-            <span className="block">
-              {translate('Total')}: {cost.total}
-            </span>
-            {cost.details && (
-              <span className="font-normal text-quaternary">
-                {cost.details}
+          hidePrices ? null : (
+            <>
+              <span className="block">
+                {translate('Total')}: {cost.total}
               </span>
-            )}
-          </>
+              {cost.details && (
+                <span className="font-normal text-quaternary">
+                  {cost.details}
+                </span>
+              )}
+            </>
+          )
         }
       />
       {overageComponent && (
         <PropertyItem
           label={overageComponent.name}
           description={
-            overageComponent.measured_unit
-              ? translate('Cost: {price} per {unit}', {
-                  price: formatPrice(overageComponent.price),
-                  unit: overageComponent.measured_unit,
-                })
-              : translate('Cost: {price}', {
-                  price: formatPrice(overageComponent.price),
-                })
+            hidePrices
+              ? null
+              : overageComponent.measured_unit
+                ? translate('Cost: {price} per {unit}', {
+                    price: formatPrice(overageComponent.price),
+                    unit: overageComponent.measured_unit,
+                  })
+                : translate('Cost: {price}', {
+                    price: formatPrice(overageComponent.price),
+                  })
           }
           value={
             <span className="text-quaternary">
@@ -130,6 +138,7 @@ const PrepaidRow = ({
 export const PrepaidRows = (props: {
   components: Component[];
   overageComponents?: Component[];
+  hidePrices?: boolean;
   viewMode?: boolean;
 }) => {
   return (
@@ -138,6 +147,7 @@ export const PrepaidRows = (props: {
         <PrepaidRow
           key={component.type}
           component={component}
+          hidePrices={props.hidePrices}
           viewMode={props.viewMode}
           overageComponent={props.overageComponents?.find(
             (o) => o.type === component.overage_component,

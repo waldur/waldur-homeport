@@ -275,7 +275,7 @@ export interface TabbedPlanComponentsProps {
   inDialog?: boolean;
   /** Render the limit quantities without inputs; see ControlRows. */
   readOnlyLimits?: boolean;
-  /** Leave out the prices. Prepaid rows still show theirs. */
+  /** Leave out the prices. */
   concealBillingInfo?: boolean;
   /** Prepaid subscription length, where it is named in months (see PrepaidMonthsMode). */
   prepaidDurationMonths?: number;
