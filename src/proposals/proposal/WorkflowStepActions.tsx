@@ -208,7 +208,6 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
       ),
       options: {
         positiveButton: translate('Reject proposal'),
-        negativeButton: translate('Keep the proposal'),
         showInput: true,
         inputLabel: translate('Rejection reason'),
         inputPlaceholder: translate('Enter reason for rejection'),

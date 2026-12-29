@@ -1465,6 +1465,11 @@
   },
   "A minimal guaranteed credit reduction per month.": {},
   "A minimum amount deducted monthly, calculated based on the end date. Updated on the start of the month.": {},
+  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "A negative outcome ends it: {end}.": {
     "context": {
       "variables": {
@@ -1478,6 +1483,11 @@
   "A negative outcome ends the proposal": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "A network in CIDR form, such as 10.20.0.0/16, or a list of them. You set the IP version, the prefix lengths and the ranges it must lie inside or keep out of.": {},
@@ -42664,11 +42674,6 @@
   "Keep the current names and edit them yourself.": {
     "context": {
       "feature_area": "roles"
-    }
-  },
-  "Keep the proposal": {
-    "context": {
-      "feature_area": "proposal"
     }
   },
   "Keep their home and shell": {
@@ -91730,22 +91735,12 @@
     }
   },
   "The proposal is already decided.": {},
-  "The proposal is canceled and its processing stops. It does not go back to an earlier step.": {
-    "context": {
-      "feature_area": "workflow"
-    }
-  },
   "The proposal is no longer being evaluated.": {
     "context": {
       "feature_area": "evaluators"
     }
   },
   "The proposal is not submitted yet.": {},
-  "The proposal is rejected and its processing stops. It does not go back to an earlier step.": {
-    "context": {
-      "feature_area": "workflow"
-    }
-  },
   "The proposal opens to you once you confirm, on your Tasks page.": {
     "context": {
       "feature_area": "expert-workspace"
@@ -95710,11 +95705,6 @@
         }
       },
       "feature_area": "details"
-    }
-  },
-  "This outcome ends the proposal": {
-    "context": {
-      "feature_area": "workflow"
     }
   },
   "This page is for those who answer call invitations for a service provider. Assessments handed to you are in your Inbox.": {

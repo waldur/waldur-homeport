@@ -6,11 +6,7 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
-import {
-  isNegativeOutcome,
-  outcomeTakesTrack,
-  UnsavedPrefillWarning,
-} from 'waldur-proposals';
+import { outcomeTakesTrack, UnsavedPrefillWarning } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -326,27 +322,18 @@ export const CompleteWorkflowStepDialog: FC<
               required
               validate={required}
               placeholder={translate('Select an outcome...')}
+              description={
+                step.on_negative === 'reject'
+                  ? translate(
+                      'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
+                    )
+                  : step.on_negative === 'cancel'
+                    ? translate(
+                        'A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                    : undefined
+              }
             />
-            {isNegativeOutcome(values.outcome) &&
-              (step.on_negative === 'reject' ||
-                step.on_negative === 'cancel') && (
-                <AlertItem
-                  variant="warning"
-                  type="floating"
-                  className="mb-4"
-                  title={translate('This outcome ends the proposal')}
-                  body={
-                    step.on_negative === 'reject'
-                      ? translate(
-                          'The proposal is rejected and its processing stops. It does not go back to an earlier step.',
-                        )
-                      : translate(
-                          'The proposal is canceled and its processing stops. It does not go back to an earlier step.',
-                        )
-                  }
-                  data-testid="outcome-ends-proposal"
-                />
-              )}
             {picksTrack(values.outcome) && (
               <EvaluationTrackGroup
                 tracks={tracks}
