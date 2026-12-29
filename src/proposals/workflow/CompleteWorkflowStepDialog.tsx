@@ -6,7 +6,11 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
-import { outcomeTakesTrack, UnsavedPrefillWarning } from 'waldur-proposals';
+import {
+  isNegativeOutcome,
+  outcomeTakesTrack,
+  UnsavedPrefillWarning,
+} from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -214,7 +218,7 @@ export const CompleteWorkflowStepDialog: FC<
                 <CloseDialogButton variant="tertiary" />
                 <SubmitButton
                   submitting={completeStep.isPending}
-                  label={translate('Complete step')}
+                  label={translate('Confirm')}
                 />
               </>
             }
@@ -434,6 +438,29 @@ export const CompleteWorkflowStepDialog: FC<
                 maxLength={1000}
                 label={translate('Comment')}
                 placeholder={translate('Optional explanation for the outcome')}
+              />
+            )}
+            {(step.on_negative === 'reject' ||
+              step.on_negative === 'cancel') && (
+              // Its space is kept from the start, below every field: the
+              // dialog keeps its height whether an outcome is picked or not.
+              <AlertItem
+                variant="warning"
+                type="floating"
+                className={
+                  isNegativeOutcome(values.outcome) ? undefined : 'invisible'
+                }
+                aria-hidden={!isNegativeOutcome(values.outcome)}
+                title={
+                  step.on_negative === 'reject'
+                    ? translate(
+                        'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                    : translate(
+                        'A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                }
+                data-testid="negative-outcome-ends-proposal"
               />
             )}
           </ModalDialog>

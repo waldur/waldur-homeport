@@ -1465,6 +1465,11 @@
   },
   "A minimal guaranteed credit reduction per month.": {},
   "A minimum amount deducted monthly, calculated based on the end date. Updated on the start of the month.": {},
+  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
+    }
+  },
   "A negative outcome ends it: {end}.": {
     "context": {
       "variables": {
@@ -1478,6 +1483,11 @@
   "A negative outcome ends the proposal": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "A network in CIDR form, such as 10.20.0.0/16, or a list of them. You set the IP version, the prefix lengths and the ranges it must lie inside or keep out of.": {},
@@ -17911,9 +17921,7 @@
   },
   "Complete step": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "proposal",
-      "action_type": "create"
+      "feature_area": "proposal"
     }
   },
   "Complete step: {name}": {
@@ -70158,7 +70166,7 @@
       "feature_area": "workflow"
     }
   },
-  "Reject the proposal at the current step?": {
+  "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": {
     "context": {
       "feature_area": "proposal"
     }

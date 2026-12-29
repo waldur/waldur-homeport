@@ -47,12 +47,63 @@ describe('CompleteWorkflowStepDialog', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByText('Approved'));
-    await user.click(screen.getByRole('button', { name: /Complete step/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     expect(await screen.findByText(REFUSAL)).toBeInTheDocument();
     expect(
       screen.getByText('The step cannot be completed yet'),
     ).toBeInTheDocument();
+  });
+
+  // A negative outcome that ends the proposal is said up front, so the
+  // manager does not read it as a step back.
+  it.each([
+    ['reject', /rejects the proposal/],
+    ['cancel', /cancels the proposal/],
+  ])(
+    'warns that a negative outcome on a %s step ends the proposal',
+    async (onNegative, text) => {
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1' } as any,
+            step: {
+              uuid: 'step-1',
+              kind: 'assessment',
+              allowed_outcomes: ['feasible', 'infeasible'],
+              on_negative: onNegative,
+              step_name: 'Technical assessment',
+            } as any,
+          }}
+        />,
+      );
+      const alert = screen.getByTestId('negative-outcome-ends-proposal');
+      expect(alert).toHaveTextContent(text);
+      // Its space is kept, hidden, until a negative outcome is picked.
+      expect(alert).toHaveAttribute('aria-hidden', 'true');
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByText('Infeasible'));
+      expect(alert).toHaveAttribute('aria-hidden', 'false');
+    },
+  );
+
+  it('does not warn on a step that continues after a negative outcome', () => {
+    renderWithProviders(
+      <CompleteWorkflowStepDialog
+        resolve={{
+          proposal: { uuid: 'proposal-1' } as any,
+          step: {
+            uuid: 'step-1',
+            kind: 'assessment',
+            allowed_outcomes: ['feasible', 'infeasible'],
+            on_negative: 'continue',
+            step_name: 'Technical assessment',
+          } as any,
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('negative-outcome-ends-proposal')).toBeNull();
   });
 
   describe('on a check that assigns evaluation tracks', () => {
@@ -98,7 +149,7 @@ describe('CompleteWorkflowStepDialog', () => {
       expect(screen.getByText('Standard')).toBeInTheDocument();
       await pick(user, 0, 'Eligible');
       await pick(user, 1, 'EU priority');
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       await waitFor(() =>
         expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
       );
@@ -121,7 +172,7 @@ describe('CompleteWorkflowStepDialog', () => {
       const user = renderCheck();
       await pick(user, 0, 'Ineligible');
       expect(screen.queryByText('Evaluation track')).toBeNull();
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       await waitFor(() =>
         expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
       );
@@ -158,13 +209,13 @@ describe('CompleteWorkflowStepDialog', () => {
       expect(screen.getByTestId('gate-override')).toHaveTextContent(MISSING);
       await user.click(screen.getByRole('combobox'));
       await user.click(await screen.findByText('Done'));
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
       await user.type(
         screen.getByLabelText(/Why you complete it anyway/),
         'The expert is ill.',
       );
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       await waitFor(() =>
         expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -182,7 +233,7 @@ describe('CompleteWorkflowStepDialog', () => {
       await user.click(screen.getByRole('combobox'));
       await user.click(await screen.findByText('Declined'));
       expect(screen.queryByLabelText(/Why you complete it anyway/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       await waitFor(() =>
         expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
       );
@@ -384,11 +435,11 @@ describe('CompleteWorkflowStepDialog', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByText('Done'));
-    await user.click(screen.getByRole('button', { name: /Complete step/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
 
     await user.click(screen.getByText('Complete it without that work'));
-    await user.click(screen.getByRole('button', { name: /Complete step/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await vi.waitFor(() =>
       expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
     );
@@ -445,11 +496,11 @@ describe('CompleteWorkflowStepDialog', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByText('Done'));
-    await user.click(screen.getByRole('button', { name: /Complete step/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
 
     await user.click(screen.getByText('Complete the step anyway'));
-    await user.click(screen.getByRole('button', { name: /Complete step/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await vi.waitFor(() =>
       expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),
     );
@@ -524,7 +575,7 @@ describe('CompleteWorkflowStepDialog', () => {
       const user = userEvent.setup();
       await user.click(screen.getByRole('combobox'));
       await user.click(await screen.findByText('Accepted'));
-      await user.click(screen.getByRole('button', { name: /Complete step/ }));
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
       expect(
         await screen.findByText('Say why you answer for the applicant.'),
       ).toBeInTheDocument();
