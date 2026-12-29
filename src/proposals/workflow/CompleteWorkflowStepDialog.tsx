@@ -214,7 +214,7 @@ export const CompleteWorkflowStepDialog: FC<
                 <CloseDialogButton variant="tertiary" />
                 <SubmitButton
                   submitting={completeStep.isPending}
-                  label={translate('Complete step')}
+                  label={translate('Confirm')}
                 />
               </>
             }
@@ -322,18 +322,27 @@ export const CompleteWorkflowStepDialog: FC<
               required
               validate={required}
               placeholder={translate('Select an outcome...')}
-              description={
-                step.on_negative === 'reject'
-                  ? translate(
-                      'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
-                    )
-                  : step.on_negative === 'cancel'
+            />
+            {(step.on_negative === 'reject' ||
+              step.on_negative === 'cancel') && (
+              // Shown from the start, not on picking an outcome: the dialog
+              // keeps its size.
+              <AlertItem
+                variant="warning"
+                type="floating"
+                className="mb-4"
+                title={
+                  step.on_negative === 'reject'
                     ? translate(
+                        'A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.',
+                      )
+                    : translate(
                         'A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.',
                       )
-                    : undefined
-              }
-            />
+                }
+                data-testid="negative-outcome-ends-proposal"
+              />
+            )}
             {picksTrack(values.outcome) && (
               <EvaluationTrackGroup
                 tracks={tracks}

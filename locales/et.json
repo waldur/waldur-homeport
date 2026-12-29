@@ -12669,7 +12669,6 @@
   "This project has no private cloud in these clouds yet. Order one first:": "Sellel projektil pole nendes teenustes veel privaatpilve. Tellige see kõigepealt:",
   "Existing private clouds": "Olemasolevad privaatpilved",
   "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Kas lükata taotlus tagasi? Selle menetlemine lõpeb: taotlus lahkub töövoost ega lähe tagasi varasemale sammule.",
-  "Reject proposal": "Lükka taotlus tagasi",
   "A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.": "Negatiivne tulemus lükkab taotluse tagasi: selle menetlemine lõpeb ja see ei lähe tagasi varasemale sammule.",
   "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": "Negatiivne tulemus tühistab taotluse: selle menetlemine lõpeb ja see ei lähe tagasi varasemale sammule."
 }

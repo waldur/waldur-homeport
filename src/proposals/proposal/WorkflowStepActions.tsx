@@ -207,7 +207,7 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
         'Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.',
       ),
       options: {
-        positiveButton: translate('Reject proposal'),
+        positiveButton: translate('Confirm'),
         showInput: true,
         inputLabel: translate('Rejection reason'),
         inputPlaceholder: translate('Enter reason for rejection'),

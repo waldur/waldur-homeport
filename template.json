@@ -17921,9 +17921,7 @@
   },
   "Complete step": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "proposal",
-      "action_type": "create"
+      "feature_area": "proposal"
     }
   },
   "Complete step: {name}": {
@@ -70150,11 +70148,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "roles"
-    }
-  },
-  "Reject proposal": {
-    "context": {
-      "feature_area": "proposal"
     }
   },
   "Reject publication": {
