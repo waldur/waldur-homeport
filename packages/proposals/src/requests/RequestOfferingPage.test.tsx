@@ -1,19 +1,18 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Form, FormSpy } from 'react-final-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
-
 import {
   countRequestsByOffering,
-  ResourceRequestWizardFormFirstPage,
-} from './ResourceRequestWizardFormFirstPage';
+  RequestOfferingPage,
+} from './RequestOfferingPage';
 
 // Every request of the proposal, as the shared query returns them.
 const resourceRows = vi.hoisted(() => ({ current: undefined as any }));
-vi.mock('@/proposals/useProposalResourceRows', () => ({
+vi.mock('../useProposalResourceRows', () => ({
   // Disabled without a proposal, as the real hook is.
   useProposalResourceRows: (uuid?: string) => ({
     data: uuid ? resourceRows.current : undefined,
@@ -44,7 +43,7 @@ const renderPage = ({
     <Form onSubmit={vi.fn()} initialValues={initialValues}>
       {() => (
         <>
-          <ResourceRequestWizardFormFirstPage
+          <RequestOfferingPage
             title="Edit"
             step={0}
             steps={[{ key: 'offering', label: 'Choose', completed: false }]}
@@ -79,7 +78,7 @@ describe('countRequestsByOffering', () => {
   });
 });
 
-describe('ResourceRequestWizardFormFirstPage', () => {
+describe('RequestOfferingPage', () => {
   beforeEach(() => {
     resourceRows.current = undefined;
     vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({

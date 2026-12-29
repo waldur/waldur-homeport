@@ -1,5 +1,5 @@
 import { useCurrentStateAndParams } from '@uirouter/react';
-import { ComponentProps, FC, ReactNode } from 'react';
+import { ComponentProps, FC, PropsWithChildren, ReactNode } from 'react';
 
 import { AnswerComponentsContext } from 'waldur-projects';
 import {
@@ -34,6 +34,13 @@ export type { StepChecklistActions } from 'waldur-proposals';
 /** Rich text with images where the portal's features show them. */
 const PORTAL_COMPONENTS = { rich_text: PortalRichTextAnswer };
 
+/** Gives the shared question fields the portal's rich text answer. */
+export const PortalAnswerComponents: FC<PropsWithChildren> = ({ children }) => (
+  <AnswerComponentsContext.Provider value={PORTAL_COMPONENTS}>
+    {children}
+  </AnswerComponentsContext.Provider>
+);
+
 /**
  * The visible questions of a checklist as form fields, as waldur-proposals
  * draws them, with the portal's rich text answer.
@@ -41,9 +48,9 @@ const PORTAL_COMPONENTS = { rich_text: PortalRichTextAnswer };
 export const ChecklistQuestions: FC<
   ComponentProps<typeof SharedChecklistQuestions>
 > = (props) => (
-  <AnswerComponentsContext.Provider value={PORTAL_COMPONENTS}>
+  <PortalAnswerComponents>
     <SharedChecklistQuestions {...props} />
-  </AnswerComponentsContext.Provider>
+  </PortalAnswerComponents>
 );
 
 const ChecklistFrame: FC<{
