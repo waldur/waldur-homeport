@@ -5,7 +5,7 @@ import { FormField, FormLabel } from 'waldur-ui';
 
 import { FormGroup } from '@/form';
 import { Select } from '@/form/select';
-import { getOptions } from '@/form/TimeSelectField';
+import { getTimeOptions } from '@/form/TimeSelectField';
 import { translate } from '@/i18n';
 
 interface BusinessHoursGroupProps {
@@ -37,8 +37,8 @@ export const BusinessHoursGroup: FunctionComponent<BusinessHoursGroupProps> = ({
         isSearchable={false}
         isClearable={false}
         isMulti={false}
-        options={getOptions(60)}
-        value={getOptions(60).filter(({ value }) => value === startTime)}
+        options={getTimeOptions(60)}
+        value={getTimeOptions(60).filter(({ value }) => value === startTime)}
         onChange={(option: any) => setStartTime(option.value)}
       />
     </FormField>
@@ -51,10 +51,11 @@ export const BusinessHoursGroup: FunctionComponent<BusinessHoursGroupProps> = ({
         isSearchable={false}
         isClearable={false}
         isMulti={false}
-        options={[...getOptions(60), { value: '24:00', label: '24:00' }]}
-        value={[...getOptions(60), { value: '24:00', label: '24:00' }].filter(
-          ({ value }) => value === endTime,
-        )}
+        options={[...getTimeOptions(60), { value: '24:00', label: '24:00' }]}
+        value={[
+          ...getTimeOptions(60),
+          { value: '24:00', label: '24:00' },
+        ].filter(({ value }) => value === endTime)}
         onChange={(option: any) => setEndTime(option.value)}
       />
     </FormField>

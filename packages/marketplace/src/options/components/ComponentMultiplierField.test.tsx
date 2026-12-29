@@ -2,15 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Field, Form } from 'react-final-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FormFieldError } from 'waldur-form';
 
-import { FormFieldError } from '@/form/FormFieldError';
-
-import * as selectors from '../deploy/selectors';
+import * as selectors from '../../plan/orderPrices';
 
 import { ComponentMultiplierField } from './ComponentMultiplierField';
 
-vi.mock('../deploy/selectors', () => ({
-  useOrderFormData: vi.fn(),
+vi.mock('../../plan/orderPrices', () => ({
+  useOrderFormValues: vi.fn(),
 }));
 
 describe('ComponentMultiplierField', () => {
@@ -41,7 +40,7 @@ describe('ComponentMultiplierField', () => {
   };
 
   it('renders correctly and sets initial value', () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     renderComponent('10');
 
     expect(screen.getByText('Test Tooltip')).toBeInTheDocument();
@@ -49,11 +48,11 @@ describe('ComponentMultiplierField', () => {
   });
 
   it('calculates value based on external limits dynamically', () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     const { rerender } = renderComponent();
 
     // Limit changes to 5
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({
       limits: { cores: 5 },
     });
 
@@ -76,10 +75,10 @@ describe('ComponentMultiplierField', () => {
   });
 
   it('allows manual user input and stops auto-updating from limits', async () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     const { rerender } = renderComponent();
 
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({
       limits: { cores: 5 },
     });
 
@@ -105,7 +104,7 @@ describe('ComponentMultiplierField', () => {
     // Let's test the blur behavior.
     await userEvent.tab();
 
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({
       limits: { cores: 10 },
     });
 
@@ -124,7 +123,7 @@ describe('ComponentMultiplierField', () => {
   });
 
   it('lets a value be typed digit by digit, even below min_limit at first', async () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     renderComponent('', { min_limit: 10, max_limit: 50 });
 
     const input = screen.getByRole('spinbutton');
@@ -138,7 +137,7 @@ describe('ComponentMultiplierField', () => {
   });
 
   it('shows an out-of-range value as invalid and clamps it on blur', async () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     renderComponent('', { min_limit: 5, max_limit: 50 });
 
     const input = screen.getByRole('spinbutton');
@@ -158,7 +157,7 @@ describe('ComponentMultiplierField', () => {
     expect(screen.getByText(/Override range: 5 - 50/)).toBeInTheDocument();
   });
   it('marks a value the form rejects, and lets its error show once left', async () => {
-    vi.mocked(selectors.useOrderFormData).mockReturnValue({});
+    vi.mocked(selectors.useOrderFormValues).mockReturnValue({});
     // In range but not whole, so blur has nothing to clamp: only the form's
     // validator can reject it, and that is only shown on a touched field.
     const validate = (value) =>

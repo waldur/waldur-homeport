@@ -17,6 +17,10 @@ micro-apps (`apps/*`): the deploy form, and a proposal's resource request.
 | `options/derivedLimits`    | Limits worked out from options (`component_formula`, `component_sum`) and their bounds  |
 | `options/modelSelection`   | The option that holds a resource's models, and All models                               |
 | `options/secretOptions`    | A secret option's policy and the check of a value                                       |
+| `options/cidrOptions`      | A network option's policy, its description and the check of a value                     |
+| `options/ipNetworks`       | IPv4 and IPv6 networks: parsing, overlaps                                               |
+| `options/flattenErrors`    | Nested errors as lines                                                                  |
+| `options/components`       | The fields for the option types no provider owns, and the preview of a transformed text |
 | `plan/prices`              | What a plan costs: per component, per period, and an order's totals                     |
 | `plan/effectiveComponents` | An offering's components as a plan bills them                                           |
 | `plan/limitUnits`          | Offerings whose limits are stored in MB and shown in GB; which components customers see |
@@ -43,12 +47,13 @@ well: change both together. In waldur-mastermind, under `src/waldur_mastermind`:
 - `common/secrets.py`: secrets
 - `marketplace/catalog/options/derived_limits.py`: derived limits
 - `marketplace/model_lists.py`: model selection
+- `common/cidr.py`: networks
 
 ## Rules
 
 - **No router, no store, no `@/` imports.** What an app knows comes in as
   props or arguments.
-- **No provider plugins.** Fields only one provider's offerings use
+- **No provider plugins.** Option fields only one provider's offerings use
   (Kubernetes, IPsec, OpenStack pickers) stay in the portal.
 - **The currency is given.** Calculated prices come out as numbers, and
   `TabbedPlanComponents` takes the deployment's currency as a prop. So does
