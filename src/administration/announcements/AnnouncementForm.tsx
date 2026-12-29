@@ -6,6 +6,7 @@ import {
   adminAnnouncementsUpdate,
 } from 'waldur-js-client';
 
+import { required } from '@/core/validators';
 import {
   BooleanGroup,
   DateTimeGroup,
@@ -90,6 +91,7 @@ export const AnnouncementForm: FC<AnnouncementFormProps> = ({ resolve }) => {
                 simpleValue
                 label={translate('Type')}
                 required
+                validate={required}
               />
             </div>
 
@@ -97,11 +99,13 @@ export const AnnouncementForm: FC<AnnouncementFormProps> = ({ resolve }) => {
               <DateTimeGroup
                 label={translate('Active from')}
                 required
+                validate={required}
                 name="active_from"
               />
               <DateTimeGroup
                 label={translate('Active to')}
                 required
+                validate={required}
                 name="active_to"
               />
             </div>
@@ -110,6 +114,7 @@ export const AnnouncementForm: FC<AnnouncementFormProps> = ({ resolve }) => {
               name="description"
               label={translate('Announcement')}
               required
+              validate={required}
             />
 
             <BooleanGroup
