@@ -35524,7 +35524,7 @@
   },
   "Form answers": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "draft"
     }
   },
   "Form outline": {
@@ -71567,7 +71567,7 @@
   },
   "Repeating group": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "questions"
     }
   },
   "Repeats": {
@@ -72445,7 +72445,7 @@
   },
   "Requested end date and resources": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "draft"
     }
   },
   "Requested end date must be in the future.": {
@@ -73503,7 +73503,7 @@
   "Resource requests": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "create"
     }
   },
   "Resource requests has been updated.": {
@@ -77803,7 +77803,7 @@
   },
   "Science fields": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "create"
     }
   },
   "Science sub-domain": {
@@ -123921,7 +123921,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "{hours} h": {

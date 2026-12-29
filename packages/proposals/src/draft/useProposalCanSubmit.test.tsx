@@ -1,8 +1,7 @@
+import { renderHookWithProviders } from '@/test/harness';
 import { act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProposalsRetrieve } from 'waldur-js-client';
-
-import { renderHookWithProviders } from '@/test/harness';
 
 import {
   invalidateProposalCanSubmit,
