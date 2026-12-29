@@ -89,6 +89,7 @@ interface CoreConfiguration {
   SIDEBAR_LOGO: string;
   SIDEBAR_LOGO_MOBILE: string;
   SIDEBAR_LOGO_DARK: string;
+  OFFERING_LOGO_PLACEHOLDER?: string;
   SIDEBAR_STYLE: string;
   FONT_FAMILY: string;
   HOMEPORT_SENTRY_DSN: string;

@@ -6,13 +6,12 @@ import { Tooltip, Card, CardContent, CardFooter } from 'waldur-ui';
 import { Image } from '@/core/Image';
 import { ImagePlaceholder } from '@/core/ImagePlaceholder';
 import { getAbbreviation } from '@/core/utils';
-import Placeholder from '@/images/logo_w.svg';
 import { OfferingDetailsLink } from '@/marketplace/links/OfferingDetailsLink';
 import { CardRequestAccessButton } from '@/marketplace/offerings/access/CardRequestAccessButton';
 
-import { getOfferingImage } from '../getOfferingImage';
 import { ViewOfferingButton } from '../ViewOfferingButton';
 
+import { OfferingCardBanner } from './OfferingCardBanner';
 import { OfferingCardVariantProps } from './types';
 import { useOfferingAccessibility } from './useOfferingAccessibility';
 
@@ -24,8 +23,6 @@ export const ImageCard: FC<OfferingCardVariantProps> = ({
 }) => {
   const { isAllowed, isDisabled, tooltipMessage, disabledButtonTooltip } =
     useOfferingAccessibility(offering);
-  const image = getOfferingImage(offering);
-
   const card = (
     <OfferingDetailsLink
       offering_uuid={offering.uuid}
@@ -40,19 +37,7 @@ export const ImageCard: FC<OfferingCardVariantProps> = ({
       >
         {/* Image header */}
         <div className="image-card-header">
-          {image ? (
-            <img
-              alt={offering.name}
-              src={image}
-              className="w-full h-full"
-              style={{
-                objectFit: offering.image ? 'cover' : 'contain',
-                padding: offering.image ? 0 : '10px',
-              }}
-            />
-          ) : (
-            <Placeholder className="size-[75px] text-primary max-h-[70px]" />
-          )}
+          <OfferingCardBanner offering={offering} stubSize="md" />
         </div>
 
         {/* Content: avatar + title */}

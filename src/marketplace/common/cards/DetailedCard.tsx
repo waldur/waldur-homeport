@@ -10,14 +10,13 @@ import { ImagePlaceholder } from '@/core/ImagePlaceholder';
 import { markdownToPlainText } from '@/core/sanitize';
 import { getAbbreviation } from '@/core/utils';
 import { translate } from '@/i18n';
-import Placeholder from '@/images/logo_w.svg';
 import { OfferingDetailsLink } from '@/marketplace/links/OfferingDetailsLink';
 import { CardRequestAccessButton } from '@/marketplace/offerings/access/CardRequestAccessButton';
 import { TagBadges } from '@/marketplace/tags/TagBadges';
 
-import { getOfferingImage } from '../getOfferingImage';
 import { ViewOfferingButton } from '../ViewOfferingButton';
 
+import { OfferingCardBanner } from './OfferingCardBanner';
 import { TenantCountBadge } from './TenantCountBadge';
 import { OfferingCardVariantProps } from './types';
 import { useOfferingAccessibility } from './useOfferingAccessibility';
@@ -38,8 +37,6 @@ export const DetailedCard: FC<OfferingCardVariantProps> = ({
     disabledButtonTooltip,
   } = useOfferingAccessibility(offering);
 
-  const image = getOfferingImage(offering);
-
   const card = (
     <OfferingDetailsLink
       offering_uuid={offering.uuid}
@@ -53,20 +50,8 @@ export const DetailedCard: FC<OfferingCardVariantProps> = ({
         className="h-full overflow-hidden cursor-pointer hover:border-brand"
       >
         {/* Image section */}
-        <div className="h-[120px] flex items-center justify-center border-b border-b-secondary bg-brand-subtle">
-          {image ? (
-            <img
-              alt={offering.name}
-              src={image}
-              className="w-full h-full"
-              style={{
-                objectFit: offering.image ? 'cover' : 'contain',
-                padding: offering.image ? 0 : '10px',
-              }}
-            />
-          ) : (
-            <Placeholder className="size-[75px] text-primary max-h-[120px]" />
-          )}
+        <div className="h-[120px] flex items-center justify-center border-b border-b-secondary">
+          <OfferingCardBanner offering={offering} stubSize="lg" />
         </div>
 
         <CardContent className="p-4 flex flex-col">
