@@ -16547,6 +16547,7 @@ __metadata:
     waldur-i18n-runtime: "workspace:*"
     waldur-infosystem: "workspace:*"
     waldur-js-client: "npm:8.1.5-rc.16.dev.20261228182136.997"
+    waldur-marketplace: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
     waldur-proposals: "workspace:*"
@@ -16689,6 +16690,14 @@ __metadata:
     react-dom: ^18.3.0
     waldur-i18n-runtime: "workspace:*"
     waldur-ui: "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"waldur-marketplace@workspace:*, waldur-marketplace@workspace:packages/marketplace":
+  version: 0.0.0-use.local
+  resolution: "waldur-marketplace@workspace:packages/marketplace"
+  peerDependencies:
+    waldur-i18n-runtime: "workspace:*"
   languageName: unknown
   linkType: soft
 

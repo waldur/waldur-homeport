@@ -2453,7 +2453,7 @@
   },
   "Access configuration": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Access control": {
@@ -4538,7 +4538,7 @@
   },
   "Add-ons": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Added": {
@@ -4916,7 +4916,7 @@
   "Advanced": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "offerings"
     }
   },
   "Advanced (JSON)": {
@@ -12498,7 +12498,7 @@
   },
   "Billing & contract": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Billing Sync": {
@@ -13857,7 +13857,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Calculated {component} ({value}) is below its current limit of {current}, which can only be increased.": {
@@ -13873,7 +13873,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Calculated {component} ({value}) is below its minimum of {min}.": {
@@ -13889,7 +13889,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Calculated {component} is negative.": {
@@ -13899,7 +13899,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Calculation": {
@@ -14681,7 +14681,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Cannot change the network ACL of a revoked token.": {
@@ -17132,7 +17132,7 @@
   },
   "Cluster / Compute": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Cluster IP": {
@@ -19568,7 +19568,7 @@
   },
   "Contacts & support": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Containment or a logical association (floating-IP, RBAC share).": {},
@@ -27075,7 +27075,7 @@
   },
   "Division by zero.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Do not allow a user to hold multiple roles within the same scope (project or organization). Applies to invitations, permission requests and direct role assignment. When enabled, users can still get roles in different scopes but cannot have multiple roles in the same scope.": {},
@@ -35643,12 +35643,12 @@
   },
   "Formula ends unexpectedly.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Formula is empty.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Formula is longer than {max} characters.": {
@@ -35658,17 +35658,17 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Formula is nested too deeply.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Formula must be a string.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Formula: carryover = min(unused, {pct}% × base)": {
@@ -41009,7 +41009,7 @@
   },
   "Invalid number.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Invalid offering": {},
@@ -45564,7 +45564,7 @@
   "Longhorn installed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Longhorn is a lightweight, reliable, and powerful distributed block storage system for Kubernetes.": {
@@ -45766,7 +45766,7 @@
   },
   "Main": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Main summary of the proposed project.": {
@@ -48764,7 +48764,7 @@
   },
   "Missing closing parenthesis.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Missing date": {
@@ -50338,7 +50338,7 @@
   "Networking": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Networks": {
@@ -78381,7 +78381,7 @@
   },
   "Security & compliance": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Security alert": {
@@ -84786,7 +84786,7 @@
   },
   "Storage & backups": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Storage Data Disk (GB)": {
@@ -90219,7 +90219,7 @@
   },
   "The longest length must not be lower than the shortest.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The longest lifetime must not be shorter than the shortest.": {
@@ -92647,7 +92647,7 @@
   },
   "The secret may not hold control characters.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The secret must be a single line, without control characters.": {},
@@ -105254,7 +105254,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Unexpected exception happened during login process.": {
@@ -105270,7 +105270,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common",
+      "feature_area": "options",
       "action_type": "confirm"
     }
   },
@@ -108891,7 +108891,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Value should be positive integer": {},

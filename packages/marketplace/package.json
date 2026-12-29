@@ -1,0 +1,12 @@
+{
+  "name": "waldur-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ordering pieces of the marketplace (the rules of an offering's options) shared by Waldur HomePort and its micro-apps",
+  "type": "module",
+  "main": "src/index.ts",
+  "peerDependencies": {
+    "waldur-i18n-runtime": "workspace:*"
+  },
+  "license": "MIT"
+}
