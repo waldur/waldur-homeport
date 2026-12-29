@@ -6558,7 +6558,7 @@
   },
   "Already requested in this proposal": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Already the lead.": {
@@ -7147,7 +7147,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Answer": {
@@ -52693,7 +52693,7 @@
   },
   "No offerings have been added to this call yet.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "No offerings match your search. To find organizations, projects or resources, use the search in the top bar.": {
@@ -90894,7 +90894,7 @@
   },
   "The offerings here are not priced yet, so none can be requested. Please contact support.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "The offerings to merge away.": {
@@ -91898,7 +91898,7 @@
   "The questions of the application form are edited in Call designer.": {},
   "The questions of the request are not loaded.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "The questions of the section stay in the form, outside any section.": {
@@ -93961,7 +93961,7 @@
   },
   "There are no offerings to request": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "There are no offerings with associated costs to display.": {
@@ -94187,7 +94187,7 @@
   },
   "There is nothing available to request yet.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "There was an error on the server. Please wait, we will fix it soon.": {},
@@ -94642,7 +94642,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call allows one request per proposal for: {offerings}. Keep one template for each.": {
@@ -94684,7 +94684,7 @@
   },
   "This call has no offerings for this round.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
@@ -94726,7 +94726,7 @@
   },
   "This call lists offerings, but none of them has a plan, so none can be requested. Ask the call manager to set one.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call matches the template.": {
@@ -95475,7 +95475,7 @@
   },
   "This offering asks no questions of a request.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This offering cannot be subscribed to for less than {count} months, which is longer than the call allows.": {
@@ -95571,7 +95571,7 @@
   },
   "This offering is already requested.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This offering is not accepting applications right now.": {
@@ -112970,7 +112970,7 @@
           "type": "number"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "You already requested {offering} in this proposal. Add it again only if you need a separate request.": {
@@ -112980,7 +112980,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "You answer for the applicant": {
@@ -126379,7 +126379,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "{offering} / {component}": {
@@ -126402,7 +126402,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "{offering}, site {site}": {

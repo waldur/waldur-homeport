@@ -1,12 +1,11 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { ResourceRequestWizardFormDetailsPage } from './ResourceRequestWizardFormDetailsPage';
+import { RequestQuestionsPage } from './RequestQuestionsPage';
 
 const STEPS = [
   { key: 'offering', label: 'Select offering', completed: false },
@@ -35,7 +34,7 @@ const renderPage = (
       mutators={{ ...arrayMutators }}
     >
       {() => (
-        <ResourceRequestWizardFormDetailsPage
+        <RequestQuestionsPage
           title="Edit resource request"
           step={last ? 2 : 0}
           steps={STEPS}
@@ -48,7 +47,7 @@ const renderPage = (
     </Form>,
   );
 
-describe('ResourceRequestWizardFormDetailsPage', () => {
+describe('RequestQuestionsPage', () => {
   it('asks the questions of the request, its saved answer filled in', () => {
     renderPage(
       { requestChecklist: { questions: [question()] } },
