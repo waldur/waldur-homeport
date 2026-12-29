@@ -61,6 +61,33 @@ export {
 } from './options/secretOptions';
 export type { SecretPolicy } from './options/secretOptions';
 export {
+  checkNetwork,
+  describeCidrPolicy,
+  formatCidrValue,
+  formatNetworkListErrors,
+  getCidrPlaceholder,
+  validateCidrPolicy,
+  validateCidrValue,
+  validateNetworkList,
+} from './options/cidrOptions';
+export {
+  isPublicAddress,
+  networksOverlap,
+  parseIpAddress,
+} from './options/ipNetworks';
+export { flattenErrors } from './options/flattenErrors';
+export { CidrListEditor } from './options/components/CidrListEditor';
+export { CidrOptionField } from './options/components/CidrOptionField';
+export { ComponentMultiplierField } from './options/components/ComponentMultiplierField';
+export { ConditionalCascadeField } from './options/components/ConditionalCascadeField';
+export {
+  ComponentFormulaField,
+  componentFormulaParams,
+  ComponentSumField,
+} from './options/components/DerivedLimitFields';
+export { ModelSelectionField } from './options/components/ModelSelectionField';
+export { OptionTransformPreview } from './options/components/OptionTransformPreview';
+export {
   isUniqueOptionFieldType,
   splitOptionErrors,
 } from './options/optionErrors';

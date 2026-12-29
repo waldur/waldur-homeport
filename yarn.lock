@@ -16708,6 +16708,7 @@ __metadata:
     react-final-form: ^6.5.9
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
+    waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft

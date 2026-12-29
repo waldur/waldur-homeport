@@ -451,7 +451,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "({n} days left)": {
@@ -4354,7 +4354,7 @@
   },
   "Add the networks in CIDR form.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Add the networks or domains the cluster needs to reach.": {
@@ -5708,7 +5708,7 @@
   },
   "All models": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "api-keys"
     }
   },
   "All months": {
@@ -10590,7 +10590,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "At most {count} services can be priced.": {
@@ -13850,7 +13850,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Calculated components": {
@@ -30552,7 +30552,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a reason for declining": {
@@ -30613,7 +30613,7 @@
   },
   "Enter a whole number, 1 or more.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a whole number.": {
@@ -30644,7 +30644,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter an amount of 0 or more.": {},
@@ -30661,7 +30661,7 @@
   "Enter at least one group.": {},
   "Enter at least one network.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter at most {count} networks.": {
@@ -30671,7 +30671,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter at most {count}.": {
@@ -30681,7 +30681,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter claim name (e.g., preferred_username)": {
@@ -30861,7 +30861,7 @@
   },
   "Enter value": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter your Arrow API credentials to connect your ArrowSphere account.": {
@@ -38921,7 +38921,7 @@
   "IPv4": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "common"
+      "feature_area": "cluster"
     }
   },
   "IPv4 only": {
@@ -38938,7 +38938,7 @@
   "IPv6": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "common"
+      "feature_area": "cluster"
     }
   },
   "IPv6 address mode": {
@@ -60850,7 +60850,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Override reason": {
@@ -63984,7 +63984,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Please start instance first.": {},
@@ -71225,7 +71225,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Remove {name}": {
@@ -79890,7 +79890,7 @@
           "type": "string"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Select {label}...": {
@@ -90175,7 +90175,7 @@
   },
   "The largest prefix length must not be lower than the smallest.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The last closed invoice": {
@@ -90676,7 +90676,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The network is too small: the prefix length must be at most /{length}.": {
@@ -90686,7 +90686,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The network must lie inside one of these. Any network when empty.": {
@@ -92172,7 +92172,7 @@
   },
   "The resource's API keys will not be able to call any model.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The resource's usage reached its limit. It resumes on its own once usage is under the limit again: when a limit is raised or a new period begins.": {},
@@ -112038,7 +112038,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Will be set": {
@@ -116645,7 +116645,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "instances": {
@@ -117156,7 +117156,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "not seen yet": {
@@ -117642,7 +117642,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "prefix /{length} or longer": {
@@ -117652,7 +117652,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "prefix /{length} or shorter": {
@@ -117662,7 +117662,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "prefix /{min} to /{max}": {
@@ -117675,7 +117675,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "preparing": {
@@ -118882,7 +118882,7 @@
           "type": "number"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "up to {limit} per bucket": {
@@ -125579,7 +125579,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{network} is not inside the allowed ranges: {ranges}.": {
@@ -125592,7 +125592,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{network} overlaps the excluded range {range}.": {
@@ -125605,7 +125605,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{network} overlaps {other}.": {
@@ -125618,7 +125618,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{now} now, {after} after": {
@@ -129665,7 +129665,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{value} is not allowed. Choose one of: {allowed}.": {

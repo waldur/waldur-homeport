@@ -18,6 +18,8 @@ import {
 import { isPublicAddress, networksOverlap, parseIpAddress } from './ipNetworks';
 import { isValidEgressDomain } from './k8sEgressRules';
 
+export { flattenErrors } from 'waldur-marketplace';
+
 /** The default_configs of an ipsec_vpn_config option. */
 export type IpsecPolicy = Pick<
   OptionDefaultConfigs,
@@ -474,23 +476,6 @@ export const validateIpsecValue = (
   }
 
   return Object.keys(errors).length ? errors : undefined;
-};
-
-/** Nested errors, such as the server's {phase1: {encryption: [...]}}, as lines. */
-export const flattenErrors = (error: unknown): string[] => {
-  if (!error) {
-    return [];
-  }
-  if (typeof error === 'string') {
-    return [error];
-  }
-  if (Array.isArray(error)) {
-    return error.flatMap(flattenErrors);
-  }
-  if (typeof error === 'object') {
-    return Object.values(error).flatMap(flattenErrors);
-  }
-  return [String(error)];
 };
 
 const labelOf = (
