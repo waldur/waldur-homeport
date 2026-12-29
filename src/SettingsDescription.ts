@@ -408,6 +408,12 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
+        key: 'OS_NOTIFICATIONS_ENABLED',
+        description: translate('Let people get OS notifications from Waldur on their computer or phone when no Waldur tab is open, for example when someone mentions them in a project chat. Waldur sends them through the browser makers\' push services, so the server needs outbound HTTPS to fcm.googleapis.com, updates.push.services.mozilla.com, web.push.apple.com and *.notify.windows.com. Notifications carry the sender\'s name and the site name, never message text.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
         key: 'MAINTENANCE_ANNOUNCEMENT_NOTIFY_BEFORE_MINUTES',
         description: translate('How many minutes before scheduled maintenance users should be notified.'),
         default: 60,

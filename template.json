@@ -43943,6 +43943,7 @@
       "feature_area": "dry-run"
     }
   },
+  "Let people get OS notifications from Waldur on their computer or phone when no Waldur tab is open, for example when someone mentions them in a project chat. Waldur sends them through the browser makers' push services, so the server needs outbound HTTPS to fcm.googleapis.com, updates.push.services.mozilla.com, web.push.apple.com and *.notify.windows.com. Notifications carry the sender's name and the site name, never message text.": {},
   "Let usage charts include terminated resources: an organization dashboard switch, and a removed project's own usage. While off, the usage endpoints ignore include_terminated.": {
     "context": {
       "feature_area": "features"
