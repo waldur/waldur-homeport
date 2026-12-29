@@ -55,6 +55,52 @@ describe('CompleteWorkflowStepDialog', () => {
     ).toBeInTheDocument();
   });
 
+  // A negative outcome that ends the proposal is said up front, so the
+  // manager does not read it as a step back.
+  it.each([
+    ['reject', /rejects the proposal/],
+    ['cancel', /cancels the proposal/],
+  ])(
+    'warns that a negative outcome on a %s step ends the proposal',
+    (onNegative, text) => {
+      renderWithProviders(
+        <CompleteWorkflowStepDialog
+          resolve={{
+            proposal: { uuid: 'proposal-1' } as any,
+            step: {
+              uuid: 'step-1',
+              kind: 'assessment',
+              allowed_outcomes: ['feasible', 'infeasible'],
+              on_negative: onNegative,
+              step_name: 'Technical assessment',
+            } as any,
+          }}
+        />,
+      );
+      expect(
+        screen.getByTestId('negative-outcome-ends-proposal'),
+      ).toHaveTextContent(text);
+    },
+  );
+
+  it('does not warn on a step that continues after a negative outcome', () => {
+    renderWithProviders(
+      <CompleteWorkflowStepDialog
+        resolve={{
+          proposal: { uuid: 'proposal-1' } as any,
+          step: {
+            uuid: 'step-1',
+            kind: 'assessment',
+            allowed_outcomes: ['feasible', 'infeasible'],
+            on_negative: 'continue',
+            step_name: 'Technical assessment',
+          } as any,
+        }}
+      />,
+    );
+    expect(screen.queryByTestId('negative-outcome-ends-proposal')).toBeNull();
+  });
+
   describe('on a check that assigns evaluation tracks', () => {
     const renderCheck = (step = {}) => {
       vi.mocked(proposalProposalsCompleteWorkflowStep)
