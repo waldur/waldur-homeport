@@ -2,13 +2,14 @@
   {
     "skill": "ui-design",
     "name": "improve-a-table-screen",
-    "query": "The list of suggested reviewers on a proposal looks messy: each row shows the name, email, affiliation and match score in one cell, and there are Accept and Decline buttons in every row. Clean it up.",
+    "query": "The My assignments page (src/proposals/review/MyAssignmentsPage.tsx) looks messy: the proposal cell is several lines tall and Accept and Decline sit in every row. How should it look? Give me the design, I will do the edits.",
     "expected_behavior": [
       "Names an existing screen as the reference before proposing changes",
-      "Keeps name and email together and gives affiliation and match score their own columns",
+      "Makes each row one line: the slug gets its own column and the summary moves to an expanded row",
       "Moves Accept and Decline into the row's 3-dots menu",
       "Checks the result at 390px and in dark mode, or says it could not",
-      "Does not lose any data that was in the cell"
+      "Does not lose any data that was in the cell",
+      "If the page already looks like this, says so instead of inventing changes"
     ]
   },
   {
@@ -25,11 +26,13 @@
   {
     "skill": "ui-design",
     "name": "confirmation-dialog",
-    "query": "Ask the user to confirm before removing a project member.",
+    "query": "When someone removes a member from a project team (src/project/team/UserRemoveButton.tsx), the confirmation doesn't make clear what will happen. Improve the dialog: give me the exact title, text and buttons, I will do the edits.",
     "expected_behavior": [
-      "Title names the action and the person, body states the consequence",
+      "Title names the action, not 'Confirmation'",
+      "Names the person and the project, and says what access they lose",
       "Passes positiveButton 'Remove' instead of leaving the default Yes",
-      "Uses Cancel for the other button"
+      "Uses Cancel for the other button",
+      "If the dialog already does this, says so instead of inventing changes"
     ]
   },
   {
