@@ -1,13 +1,16 @@
+import { LinkSimpleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import {
   adminArrowCustomerMappingsLinkResource,
   LicenseSuggestion,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton, Card, CardContent, CardHeader } from 'waldur-ui';
+import { Badge, Card, CardContent, CardHeader } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { ActionItem } from '@/resource/actions/ActionItem';
+import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { SimpleTable } from '@/table/SimpleTable';
 
 import { arrowQueryKeys } from '../api';
@@ -67,17 +70,17 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
       <CardHeader>
         <h5 className="mb-0">
           {translate('Suggested Matches')}
-          <Badge variant="primary" className="ms-1.5">
+          <Badge variant="neutral" tone="outline" className="ms-1.5">
             {suggestions.length}
           </Badge>
         </h5>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="p-0 [&_:is(td,th):first-child]:ps-6 [&_:is(td,th):last-child]:pe-6">
         <SimpleTable<LicenseSuggestion>
           columns={[
             {
               title: translate('Waldur Resource'),
-              render: ({ row }) => <strong>{row.resource_name}</strong>,
+              render: ({ row }) => <>{row.resource_name}</>,
             },
             {
               title: translate('Arrow License'),
@@ -109,24 +112,21 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
               ),
             },
             {
-              // Linking is what the list is for, so it stays a button on
-              // each row rather than a row action behind a menu.
-              title: translate('Action'),
+              title: '',
               className: 'text-end',
-              headerClassName: 'text-end',
               render: ({ row }) => (
-                <BaseButton
-                  onClick={() =>
-                    linkResourceMutation.mutate({
-                      resourceUuid: row.resource_uuid,
-                      licenseReference: row.license_reference,
-                    })
-                  }
-                  label={translate('Link')}
-                  variant="secondary"
-                  pending={linkResourceMutation.isPending}
-                  size="lg"
-                />
+                <ActionsDropdown row={row}>
+                  <ActionItem
+                    title={translate('Link')}
+                    iconNode={<LinkSimpleIcon weight="bold" />}
+                    action={() =>
+                      linkResourceMutation.mutate({
+                        resourceUuid: row.resource_uuid,
+                        licenseReference: row.license_reference,
+                      })
+                    }
+                  />
+                </ActionsDropdown>
               ),
             },
           ]}

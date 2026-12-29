@@ -19,7 +19,7 @@ const WaldurResourcesTable: FC<WaldurResourcesListProps> = ({ resources }) => (
       columns={[
         {
           title: translate('Resource'),
-          render: ({ row }) => <strong>{row.name}</strong>,
+          render: ({ row }) => <>{row.name}</>,
         },
         {
           title: translate('Project'),
@@ -72,7 +72,7 @@ export const WaldurResourcesList: FC<WaldurResourcesListProps> = ({
         </Badge>
       </h5>
     </CardHeader>
-    <CardContent className="p-0">
+    <CardContent className="p-0 [&_:is(td,th):first-child]:ps-6 [&_:is(td,th):last-child]:pe-6">
       {!resources || resources.length === 0 ? (
         <div className="text-center text-quaternary py-5">
           {translate('No resources found for this customer')}

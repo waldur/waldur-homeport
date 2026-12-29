@@ -42,12 +42,12 @@ export const TemplateQuestions: FC<
   <>
     <ApplicationConfiguration {...props} />
     {props.questions && <AnswersSection questions={props.questions} />}
-    <SubmitButton
-      size="sm"
-      className="mt-1.5"
-      submitting={props.submitting}
-      label={translate('Create application')}
-      disabled={props.invalid || ENV.plugins.WALDUR_RANCHER.READ_ONLY_MODE}
-    />
+    <div className="flex justify-end mt-5">
+      <SubmitButton
+        submitting={props.submitting}
+        label={translate('Create application')}
+        disabled={props.invalid || ENV.plugins.WALDUR_RANCHER.READ_ONLY_MODE}
+      />
+    </div>
   </>
 );
