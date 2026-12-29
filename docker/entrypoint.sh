@@ -310,7 +310,9 @@ find /usr/share/nginx/html -name index.orig.html | while read -r ORIG; do
     cp "$ORIG" $TEMP_DIR/index.html
 
     if [ -n "${TITLE}" ]; then
-        sed "s/<title>Waldur | Cloud Service Management<\/title>/<title>${TITLE}<\/title>/" $TEMP_DIR/index.html > $TEMP_DIR/index.html.tmp
+        # The last expression is for the sed below, where \, & and / are special.
+        TITLE_HTML=$(printf '%s' "${TITLE}" | tr '\n\r\t' '   ' | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e 's|[\\&/]|\\&|g')
+        sed "s/<title>Waldur | Cloud Service Management<\/title>/<title>${TITLE_HTML}<\/title>/" $TEMP_DIR/index.html > $TEMP_DIR/index.html.tmp
         mv $TEMP_DIR/index.html.tmp $TEMP_DIR/index.html
     fi
 
