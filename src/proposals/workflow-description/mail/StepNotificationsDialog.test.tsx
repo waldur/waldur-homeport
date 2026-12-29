@@ -138,6 +138,32 @@ describe('StepNotificationsDialog', () => {
     } as any);
   });
 
+  it("shows an applicant rule's proposal roles by their current names", async () => {
+    vi.mocked(sdk.callWorkflowStepNotificationRulesList).mockResolvedValue({
+      data: [
+        { ...startRule, notified_proposal_roles: ['PROPOSAL.MANAGER', 'GONE'] },
+        { ...deadlineRule, recipient: 'responsible_role' },
+        {
+          ...startRule,
+          uuid: 'managers-rule',
+          recipient: 'call_managers',
+          trigger: 'step_completed',
+        },
+      ],
+    } as any);
+    vi.mocked(sdk.rolesList).mockResolvedValue({
+      data: [{ name: 'PROPOSAL.MANAGER', description: 'Lead applicant' }],
+    } as any);
+    renderDialog();
+    const list = await screen.findByTestId('step-notifications-list');
+    expect(
+      await within(list).findByText('Applicant (Lead applicant, GONE)'),
+    ).toBeVisible();
+    // Whoever completes a step the applicant completes is the applicant.
+    expect(within(list).getByText(/\(All team roles\)/)).toBeVisible();
+    expect(within(list).getByText('Call managers')).toBeVisible();
+  });
+
   it("lists the step's mails, with their state and whose wording", async () => {
     renderDialog();
     const list = await screen.findByTestId('step-notifications-list');

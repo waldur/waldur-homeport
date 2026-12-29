@@ -5922,6 +5922,11 @@
       "feature_area": "call-designer"
     }
   },
+  "All team roles": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
   "All the user's citizenships": {
     "context": {
       "feature_area": "support"
