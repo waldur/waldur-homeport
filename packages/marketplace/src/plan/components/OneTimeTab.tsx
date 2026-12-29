@@ -45,6 +45,7 @@ export const OneTimeTab = ({
           <PrepaidRows
             components={oneTime.prepaidRows}
             overageComponents={oneTime.overageRows}
+            hidePrices={concealBillingInfo}
             viewMode={viewMode}
           />
         )}
