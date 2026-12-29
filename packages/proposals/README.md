@@ -39,6 +39,9 @@ proposal domain built from them.
 | `offering-requests/OfferingRequestCommitments`  | What a provider commits to by accepting a call's request: plan, per-proposal bounds, pools                   |
 | `offering-requests/AcceptOfferingRequestDialog` | Accept a call's request with those commitments, warning when the offering has no managers                    |
 | `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
+| `draft/formAnswers.ts`                          | What a draft's save leaves out or refuses, and a refused save or submit as errors on the form's fields       |
+| `draft/changeRequests.ts`                       | The changes asked of an applicant, and which parts of the proposal they may edit now (`isPartEditable`)      |
+| `draft/useProposalCanSubmit`                    | The backend's verdict on submitting, reloaded apart from the proposal                                        |
 | `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
 | `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
 | `workflow-steps/WorkflowStepsSection`           | A call's workflow steps: phases, stages, row actions, expanded rows, Add/Configure dialogs, sequence         |

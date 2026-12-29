@@ -2,20 +2,23 @@ import { describe, expect, it } from 'vitest';
 
 import {
   answerErrors,
-  complianceErrorsByField,
-  submitRefusals,
-  unansweredQuestionErrors,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
-  hasValueSaveRefuses,
   isComplianceAnswerFilled,
   isComplianceQuestionAnswered,
   isStoredAnswer,
+  withAutofillValues,
+} from '../stepForm/answers';
+
+import {
+  complianceErrorsByField,
+  submitRefusals,
+  unansweredQuestionErrors,
+  hasValueSaveRefuses,
   phoneNumbersLeftOut,
   unsentChangesMessage,
   withoutRefusedPhoneNumbers,
-  withAutofillValues,
-} from './complianceUtils';
+} from './formAnswers';
 
 describe('isComplianceAnswerFilled', () => {
   it('treats a boolean "No" (false) and 0 as answered', () => {
