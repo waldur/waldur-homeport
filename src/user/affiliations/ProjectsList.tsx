@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { Project, projectsList } from 'waldur-js-client';
 
 import {
@@ -25,14 +26,18 @@ import { ProjectEndDateField } from '@/project/ProjectEndDateField';
 import { ProjectKindField } from '@/project/ProjectKindField';
 import { ProjectLink } from '@/project/ProjectLink';
 import { ProjectsListActions } from '@/project/ProjectsListActions';
+import { exportProjectTeam, ProjectMembersCount } from '@/project/projectTeam';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
+import { selectProjectsStaffNotesFilter } from '@/table/generated/ProjectsStaffNotesFilter';
+import { selectProjectsTeamFilter } from '@/table/generated/ProjectsTeamFilter';
 import { SLUG_COLUMN } from '@/table/slug';
 import Table from '@/table/Table';
 import { Column, DisplayMode } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
+import { isStaffOrSupport } from '@/workspace/selectors';
 
 import { ProjectExpandableRow } from './ProjectExpandableRow';
 import { ProjectsListFilter } from './ProjectsListFilter';
@@ -44,6 +49,7 @@ export const ProjectsList = () => {
 
   const stateFilter = useFilterValues(PROJECTS_LIST);
   const user = useUser();
+  const showStaffNotes = useSelector(isStaffOrSupport);
 
   // Sync filter form values to URL when they change
 
@@ -75,8 +81,12 @@ export const ProjectsList = () => {
     if (user) {
       filterObj.user_uuid = user.uuid;
     }
-    return filterObj;
-  }, [stateFilter, user]);
+    return {
+      ...filterObj,
+      ...selectProjectsTeamFilter(stateFilter),
+      ...(showStaffNotes && selectProjectsStaffNotesFilter(stateFilter)),
+    };
+  }, [stateFilter, user, showStaffNotes]);
 
   const props = useTable({
     table: PROJECTS_LIST,
@@ -209,6 +219,13 @@ export const ProjectsList = () => {
       orderField: 'created',
       id: 'created',
       export: (row) => formatDateTime(row.created),
+    },
+    {
+      title: translate('Members'),
+      render: ({ row }) => <ProjectMembersCount team={row.team} />,
+      export: (row) => exportProjectTeam(row.team),
+      keys: ['uuid', 'team'],
+      id: 'team',
     },
     {
       title: translate('Is removed'),

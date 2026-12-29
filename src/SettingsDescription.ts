@@ -13,6 +13,12 @@ export const SettingsDescription = [
         type: 'string',
       },
       {
+        key: 'HOMEPORT_URL',
+        description: translate('It is used for rendering callback URL in HomePort'),
+        default: 'https://example.com/',
+        type: 'string',
+      },
+      {
         key: 'SHORT_PAGE_TITLE',
         description: translate('It is used as prefix for page title.'),
         default: 'Waldur',
@@ -28,12 +34,6 @@ export const SettingsDescription = [
         key: 'SITE_DESCRIPTION',
         description: translate('Description of the Waldur deployment.'),
         default: 'Your single pane of control for managing projects, teams and resources in a self-service manner.',
-        type: 'string',
-      },
-      {
-        key: 'HOMEPORT_URL',
-        description: translate('It is used for rendering callback URL in HomePort'),
-        default: 'https://example.com/',
         type: 'string',
       },
       {
@@ -66,6 +66,13 @@ export const SettingsDescription = [
         type: 'string',
       },
       {
+        key: 'COUNTRIES',
+        description: translate('It is used in organization creation dialog in order to limit country choices to predefined set.'),
+        default: ['AL', 'AT', 'BA', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'EU', 'FI', 'FR', 'GB', 'GE', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MC', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'UA'],
+        type: 'country_list_field',
+        options: [{ value: 'AW', label: 'Aruba' }, { value: 'AF', label: 'Afghanistan' }, { value: 'AO', label: 'Angola' }, { value: 'AI', label: 'Anguilla' }, { value: 'AX', label: 'Åland Islands' }, { value: 'AL', label: 'Albania' }, { value: 'AD', label: 'Andorra' }, { value: 'AE', label: 'United Arab Emirates' }, { value: 'AR', label: 'Argentina' }, { value: 'AM', label: 'Armenia' }, { value: 'AS', label: 'American Samoa' }, { value: 'AQ', label: 'Antarctica' }, { value: 'TF', label: 'French Southern Territories' }, { value: 'AG', label: 'Antigua and Barbuda' }, { value: 'AU', label: 'Australia' }, { value: 'AT', label: 'Austria' }, { value: 'AZ', label: 'Azerbaijan' }, { value: 'BI', label: 'Burundi' }, { value: 'BE', label: 'Belgium' }, { value: 'BJ', label: 'Benin' }, { value: 'BQ', label: 'Bonaire, Sint Eustatius and Saba' }, { value: 'BF', label: 'Burkina Faso' }, { value: 'BD', label: 'Bangladesh' }, { value: 'BG', label: 'Bulgaria' }, { value: 'BH', label: 'Bahrain' }, { value: 'BS', label: 'Bahamas' }, { value: 'BA', label: 'Bosnia and Herzegovina' }, { value: 'BL', label: 'Saint Barthélemy' }, { value: 'BY', label: 'Belarus' }, { value: 'BZ', label: 'Belize' }, { value: 'BM', label: 'Bermuda' }, { value: 'BO', label: 'Bolivia, Plurinational State of' }, { value: 'BR', label: 'Brazil' }, { value: 'BB', label: 'Barbados' }, { value: 'BN', label: 'Brunei Darussalam' }, { value: 'BT', label: 'Bhutan' }, { value: 'BV', label: 'Bouvet Island' }, { value: 'BW', label: 'Botswana' }, { value: 'CF', label: 'Central African Republic' }, { value: 'CA', label: 'Canada' }, { value: 'CC', label: 'Cocos (Keeling) Islands' }, { value: 'CH', label: 'Switzerland' }, { value: 'CL', label: 'Chile' }, { value: 'CN', label: 'China' }, { value: 'CI', label: 'Côte d\'Ivoire' }, { value: 'CM', label: 'Cameroon' }, { value: 'CD', label: 'Congo, The Democratic Republic of the' }, { value: 'CG', label: 'Congo' }, { value: 'CK', label: 'Cook Islands' }, { value: 'CO', label: 'Colombia' }, { value: 'KM', label: 'Comoros' }, { value: 'CV', label: 'Cabo Verde' }, { value: 'CR', label: 'Costa Rica' }, { value: 'CU', label: 'Cuba' }, { value: 'CW', label: 'Curaçao' }, { value: 'CX', label: 'Christmas Island' }, { value: 'KY', label: 'Cayman Islands' }, { value: 'CY', label: 'Cyprus' }, { value: 'CZ', label: 'Czechia' }, { value: 'DE', label: 'Germany' }, { value: 'DJ', label: 'Djibouti' }, { value: 'DM', label: 'Dominica' }, { value: 'DK', label: 'Denmark' }, { value: 'DO', label: 'Dominican Republic' }, { value: 'DZ', label: 'Algeria' }, { value: 'EC', label: 'Ecuador' }, { value: 'EG', label: 'Egypt' }, { value: 'ER', label: 'Eritrea' }, { value: 'EH', label: 'Western Sahara' }, { value: 'ES', label: 'Spain' }, { value: 'EE', label: 'Estonia' }, { value: 'ET', label: 'Ethiopia' }, { value: 'FI', label: 'Finland' }, { value: 'FJ', label: 'Fiji' }, { value: 'FK', label: 'Falkland Islands (Malvinas)' }, { value: 'FR', label: 'France' }, { value: 'FO', label: 'Faroe Islands' }, { value: 'FM', label: 'Micronesia, Federated States of' }, { value: 'GA', label: 'Gabon' }, { value: 'GB', label: 'United Kingdom' }, { value: 'GE', label: 'Georgia' }, { value: 'GG', label: 'Guernsey' }, { value: 'GH', label: 'Ghana' }, { value: 'GI', label: 'Gibraltar' }, { value: 'GN', label: 'Guinea' }, { value: 'GP', label: 'Guadeloupe' }, { value: 'GM', label: 'Gambia' }, { value: 'GW', label: 'Guinea-Bissau' }, { value: 'GQ', label: 'Equatorial Guinea' }, { value: 'GR', label: 'Greece' }, { value: 'GD', label: 'Grenada' }, { value: 'GL', label: 'Greenland' }, { value: 'GT', label: 'Guatemala' }, { value: 'GF', label: 'French Guiana' }, { value: 'GU', label: 'Guam' }, { value: 'GY', label: 'Guyana' }, { value: 'HK', label: 'Hong Kong' }, { value: 'HM', label: 'Heard Island and McDonald Islands' }, { value: 'HN', label: 'Honduras' }, { value: 'HR', label: 'Croatia' }, { value: 'HT', label: 'Haiti' }, { value: 'HU', label: 'Hungary' }, { value: 'ID', label: 'Indonesia' }, { value: 'IM', label: 'Isle of Man' }, { value: 'IN', label: 'India' }, { value: 'IO', label: 'British Indian Ocean Territory' }, { value: 'IE', label: 'Ireland' }, { value: 'IR', label: 'Iran, Islamic Republic of' }, { value: 'IQ', label: 'Iraq' }, { value: 'IS', label: 'Iceland' }, { value: 'IL', label: 'Israel' }, { value: 'IT', label: 'Italy' }, { value: 'JM', label: 'Jamaica' }, { value: 'JE', label: 'Jersey' }, { value: 'JO', label: 'Jordan' }, { value: 'JP', label: 'Japan' }, { value: 'KZ', label: 'Kazakhstan' }, { value: 'KE', label: 'Kenya' }, { value: 'KG', label: 'Kyrgyzstan' }, { value: 'KH', label: 'Cambodia' }, { value: 'KI', label: 'Kiribati' }, { value: 'KN', label: 'Saint Kitts and Nevis' }, { value: 'KR', label: 'Korea, Republic of' }, { value: 'KW', label: 'Kuwait' }, { value: 'LA', label: 'Lao People\'s Democratic Republic' }, { value: 'LB', label: 'Lebanon' }, { value: 'LR', label: 'Liberia' }, { value: 'LY', label: 'Libya' }, { value: 'LC', label: 'Saint Lucia' }, { value: 'LI', label: 'Liechtenstein' }, { value: 'LK', label: 'Sri Lanka' }, { value: 'LS', label: 'Lesotho' }, { value: 'LT', label: 'Lithuania' }, { value: 'LU', label: 'Luxembourg' }, { value: 'LV', label: 'Latvia' }, { value: 'MO', label: 'Macao' }, { value: 'MF', label: 'Saint Martin (French part)' }, { value: 'MA', label: 'Morocco' }, { value: 'MC', label: 'Monaco' }, { value: 'MD', label: 'Moldova, Republic of' }, { value: 'MG', label: 'Madagascar' }, { value: 'MV', label: 'Maldives' }, { value: 'MX', label: 'Mexico' }, { value: 'MH', label: 'Marshall Islands' }, { value: 'MK', label: 'North Macedonia' }, { value: 'ML', label: 'Mali' }, { value: 'MT', label: 'Malta' }, { value: 'MM', label: 'Myanmar' }, { value: 'ME', label: 'Montenegro' }, { value: 'MN', label: 'Mongolia' }, { value: 'MP', label: 'Northern Mariana Islands' }, { value: 'MZ', label: 'Mozambique' }, { value: 'MR', label: 'Mauritania' }, { value: 'MS', label: 'Montserrat' }, { value: 'MQ', label: 'Martinique' }, { value: 'MU', label: 'Mauritius' }, { value: 'MW', label: 'Malawi' }, { value: 'MY', label: 'Malaysia' }, { value: 'YT', label: 'Mayotte' }, { value: 'NA', label: 'Namibia' }, { value: 'NC', label: 'New Caledonia' }, { value: 'NE', label: 'Niger' }, { value: 'NF', label: 'Norfolk Island' }, { value: 'NG', label: 'Nigeria' }, { value: 'NI', label: 'Nicaragua' }, { value: 'NU', label: 'Niue' }, { value: 'NL', label: 'Netherlands' }, { value: 'NO', label: 'Norway' }, { value: 'NP', label: 'Nepal' }, { value: 'NR', label: 'Nauru' }, { value: 'NZ', label: 'New Zealand' }, { value: 'OM', label: 'Oman' }, { value: 'PK', label: 'Pakistan' }, { value: 'PA', label: 'Panama' }, { value: 'PN', label: 'Pitcairn' }, { value: 'PE', label: 'Peru' }, { value: 'PH', label: 'Philippines' }, { value: 'PW', label: 'Palau' }, { value: 'PG', label: 'Papua New Guinea' }, { value: 'PL', label: 'Poland' }, { value: 'PR', label: 'Puerto Rico' }, { value: 'KP', label: 'Korea, Democratic People\'s Republic of' }, { value: 'PT', label: 'Portugal' }, { value: 'PY', label: 'Paraguay' }, { value: 'PS', label: 'Palestine, State of' }, { value: 'PF', label: 'French Polynesia' }, { value: 'QA', label: 'Qatar' }, { value: 'RE', label: 'Réunion' }, { value: 'RO', label: 'Romania' }, { value: 'RU', label: 'Russian Federation' }, { value: 'RW', label: 'Rwanda' }, { value: 'SA', label: 'Saudi Arabia' }, { value: 'SD', label: 'Sudan' }, { value: 'SN', label: 'Senegal' }, { value: 'SG', label: 'Singapore' }, { value: 'GS', label: 'South Georgia and the South Sandwich Islands' }, { value: 'SH', label: 'Saint Helena, Ascension and Tristan da Cunha' }, { value: 'SJ', label: 'Svalbard and Jan Mayen' }, { value: 'SB', label: 'Solomon Islands' }, { value: 'SL', label: 'Sierra Leone' }, { value: 'SV', label: 'El Salvador' }, { value: 'SM', label: 'San Marino' }, { value: 'SO', label: 'Somalia' }, { value: 'PM', label: 'Saint Pierre and Miquelon' }, { value: 'RS', label: 'Serbia' }, { value: 'SS', label: 'South Sudan' }, { value: 'ST', label: 'Sao Tome and Principe' }, { value: 'SR', label: 'Suriname' }, { value: 'SK', label: 'Slovakia' }, { value: 'SI', label: 'Slovenia' }, { value: 'SE', label: 'Sweden' }, { value: 'SZ', label: 'Eswatini' }, { value: 'SX', label: 'Sint Maarten (Dutch part)' }, { value: 'SC', label: 'Seychelles' }, { value: 'SY', label: 'Syrian Arab Republic' }, { value: 'TC', label: 'Turks and Caicos Islands' }, { value: 'TD', label: 'Chad' }, { value: 'TG', label: 'Togo' }, { value: 'TH', label: 'Thailand' }, { value: 'TJ', label: 'Tajikistan' }, { value: 'TK', label: 'Tokelau' }, { value: 'TM', label: 'Turkmenistan' }, { value: 'TL', label: 'Timor-Leste' }, { value: 'TO', label: 'Tonga' }, { value: 'TT', label: 'Trinidad and Tobago' }, { value: 'TN', label: 'Tunisia' }, { value: 'TR', label: 'Türkiye' }, { value: 'TV', label: 'Tuvalu' }, { value: 'TW', label: 'Taiwan, Province of China' }, { value: 'TZ', label: 'Tanzania, United Republic of' }, { value: 'UG', label: 'Uganda' }, { value: 'UA', label: 'Ukraine' }, { value: 'UM', label: 'United States Minor Outlying Islands' }, { value: 'UY', label: 'Uruguay' }, { value: 'US', label: 'United States' }, { value: 'UZ', label: 'Uzbekistan' }, { value: 'VA', label: 'Holy See (Vatican City State)' }, { value: 'VC', label: 'Saint Vincent and the Grenadines' }, { value: 'VE', label: 'Venezuela, Bolivarian Republic of' }, { value: 'VG', label: 'Virgin Islands, British' }, { value: 'VI', label: 'Virgin Islands, U.S.' }, { value: 'VN', label: 'Viet Nam' }, { value: 'VU', label: 'Vanuatu' }, { value: 'WF', label: 'Wallis and Futuna' }, { value: 'WS', label: 'Samoa' }, { value: 'YE', label: 'Yemen' }, { value: 'ZA', label: 'South Africa' }, { value: 'ZM', label: 'Zambia' }, { value: 'ZW', label: 'Zimbabwe' }, { value: 'EU', label: 'European Union' }],
+      },
+      {
         key: 'CURRENCY_NAME',
         description: translate('It is used in marketplace order details and invoices for currency formatting.'),
         default: 'EUR',
@@ -91,18 +98,18 @@ export const SettingsDescription = [
         type: 'choice_field',
         options: [{ value: 'compact', label: 'Compact' }, { value: 'detailed', label: 'Detailed' }, { value: 'list', label: 'List' }, { value: 'minimal', label: 'Minimal' }],
       },
-      {
-        key: 'COUNTRIES',
-        description: translate('It is used in organization creation dialog in order to limit country choices to predefined set.'),
-        default: ['AL', 'AT', 'BA', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'EU', 'FI', 'FR', 'GB', 'GE', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MC', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'UA'],
-        type: 'country_list_field',
-        options: [{ value: 'AW', label: 'Aruba' }, { value: 'AF', label: 'Afghanistan' }, { value: 'AO', label: 'Angola' }, { value: 'AI', label: 'Anguilla' }, { value: 'AX', label: 'Åland Islands' }, { value: 'AL', label: 'Albania' }, { value: 'AD', label: 'Andorra' }, { value: 'AE', label: 'United Arab Emirates' }, { value: 'AR', label: 'Argentina' }, { value: 'AM', label: 'Armenia' }, { value: 'AS', label: 'American Samoa' }, { value: 'AQ', label: 'Antarctica' }, { value: 'TF', label: 'French Southern Territories' }, { value: 'AG', label: 'Antigua and Barbuda' }, { value: 'AU', label: 'Australia' }, { value: 'AT', label: 'Austria' }, { value: 'AZ', label: 'Azerbaijan' }, { value: 'BI', label: 'Burundi' }, { value: 'BE', label: 'Belgium' }, { value: 'BJ', label: 'Benin' }, { value: 'BQ', label: 'Bonaire, Sint Eustatius and Saba' }, { value: 'BF', label: 'Burkina Faso' }, { value: 'BD', label: 'Bangladesh' }, { value: 'BG', label: 'Bulgaria' }, { value: 'BH', label: 'Bahrain' }, { value: 'BS', label: 'Bahamas' }, { value: 'BA', label: 'Bosnia and Herzegovina' }, { value: 'BL', label: 'Saint Barthélemy' }, { value: 'BY', label: 'Belarus' }, { value: 'BZ', label: 'Belize' }, { value: 'BM', label: 'Bermuda' }, { value: 'BO', label: 'Bolivia, Plurinational State of' }, { value: 'BR', label: 'Brazil' }, { value: 'BB', label: 'Barbados' }, { value: 'BN', label: 'Brunei Darussalam' }, { value: 'BT', label: 'Bhutan' }, { value: 'BV', label: 'Bouvet Island' }, { value: 'BW', label: 'Botswana' }, { value: 'CF', label: 'Central African Republic' }, { value: 'CA', label: 'Canada' }, { value: 'CC', label: 'Cocos (Keeling) Islands' }, { value: 'CH', label: 'Switzerland' }, { value: 'CL', label: 'Chile' }, { value: 'CN', label: 'China' }, { value: 'CI', label: 'Côte d\'Ivoire' }, { value: 'CM', label: 'Cameroon' }, { value: 'CD', label: 'Congo, The Democratic Republic of the' }, { value: 'CG', label: 'Congo' }, { value: 'CK', label: 'Cook Islands' }, { value: 'CO', label: 'Colombia' }, { value: 'KM', label: 'Comoros' }, { value: 'CV', label: 'Cabo Verde' }, { value: 'CR', label: 'Costa Rica' }, { value: 'CU', label: 'Cuba' }, { value: 'CW', label: 'Curaçao' }, { value: 'CX', label: 'Christmas Island' }, { value: 'KY', label: 'Cayman Islands' }, { value: 'CY', label: 'Cyprus' }, { value: 'CZ', label: 'Czechia' }, { value: 'DE', label: 'Germany' }, { value: 'DJ', label: 'Djibouti' }, { value: 'DM', label: 'Dominica' }, { value: 'DK', label: 'Denmark' }, { value: 'DO', label: 'Dominican Republic' }, { value: 'DZ', label: 'Algeria' }, { value: 'EC', label: 'Ecuador' }, { value: 'EG', label: 'Egypt' }, { value: 'ER', label: 'Eritrea' }, { value: 'EH', label: 'Western Sahara' }, { value: 'ES', label: 'Spain' }, { value: 'EE', label: 'Estonia' }, { value: 'ET', label: 'Ethiopia' }, { value: 'FI', label: 'Finland' }, { value: 'FJ', label: 'Fiji' }, { value: 'FK', label: 'Falkland Islands (Malvinas)' }, { value: 'FR', label: 'France' }, { value: 'FO', label: 'Faroe Islands' }, { value: 'FM', label: 'Micronesia, Federated States of' }, { value: 'GA', label: 'Gabon' }, { value: 'GB', label: 'United Kingdom' }, { value: 'GE', label: 'Georgia' }, { value: 'GG', label: 'Guernsey' }, { value: 'GH', label: 'Ghana' }, { value: 'GI', label: 'Gibraltar' }, { value: 'GN', label: 'Guinea' }, { value: 'GP', label: 'Guadeloupe' }, { value: 'GM', label: 'Gambia' }, { value: 'GW', label: 'Guinea-Bissau' }, { value: 'GQ', label: 'Equatorial Guinea' }, { value: 'GR', label: 'Greece' }, { value: 'GD', label: 'Grenada' }, { value: 'GL', label: 'Greenland' }, { value: 'GT', label: 'Guatemala' }, { value: 'GF', label: 'French Guiana' }, { value: 'GU', label: 'Guam' }, { value: 'GY', label: 'Guyana' }, { value: 'HK', label: 'Hong Kong' }, { value: 'HM', label: 'Heard Island and McDonald Islands' }, { value: 'HN', label: 'Honduras' }, { value: 'HR', label: 'Croatia' }, { value: 'HT', label: 'Haiti' }, { value: 'HU', label: 'Hungary' }, { value: 'ID', label: 'Indonesia' }, { value: 'IM', label: 'Isle of Man' }, { value: 'IN', label: 'India' }, { value: 'IO', label: 'British Indian Ocean Territory' }, { value: 'IE', label: 'Ireland' }, { value: 'IR', label: 'Iran, Islamic Republic of' }, { value: 'IQ', label: 'Iraq' }, { value: 'IS', label: 'Iceland' }, { value: 'IL', label: 'Israel' }, { value: 'IT', label: 'Italy' }, { value: 'JM', label: 'Jamaica' }, { value: 'JE', label: 'Jersey' }, { value: 'JO', label: 'Jordan' }, { value: 'JP', label: 'Japan' }, { value: 'KZ', label: 'Kazakhstan' }, { value: 'KE', label: 'Kenya' }, { value: 'KG', label: 'Kyrgyzstan' }, { value: 'KH', label: 'Cambodia' }, { value: 'KI', label: 'Kiribati' }, { value: 'KN', label: 'Saint Kitts and Nevis' }, { value: 'KR', label: 'Korea, Republic of' }, { value: 'KW', label: 'Kuwait' }, { value: 'LA', label: 'Lao People\'s Democratic Republic' }, { value: 'LB', label: 'Lebanon' }, { value: 'LR', label: 'Liberia' }, { value: 'LY', label: 'Libya' }, { value: 'LC', label: 'Saint Lucia' }, { value: 'LI', label: 'Liechtenstein' }, { value: 'LK', label: 'Sri Lanka' }, { value: 'LS', label: 'Lesotho' }, { value: 'LT', label: 'Lithuania' }, { value: 'LU', label: 'Luxembourg' }, { value: 'LV', label: 'Latvia' }, { value: 'MO', label: 'Macao' }, { value: 'MF', label: 'Saint Martin (French part)' }, { value: 'MA', label: 'Morocco' }, { value: 'MC', label: 'Monaco' }, { value: 'MD', label: 'Moldova, Republic of' }, { value: 'MG', label: 'Madagascar' }, { value: 'MV', label: 'Maldives' }, { value: 'MX', label: 'Mexico' }, { value: 'MH', label: 'Marshall Islands' }, { value: 'MK', label: 'North Macedonia' }, { value: 'ML', label: 'Mali' }, { value: 'MT', label: 'Malta' }, { value: 'MM', label: 'Myanmar' }, { value: 'ME', label: 'Montenegro' }, { value: 'MN', label: 'Mongolia' }, { value: 'MP', label: 'Northern Mariana Islands' }, { value: 'MZ', label: 'Mozambique' }, { value: 'MR', label: 'Mauritania' }, { value: 'MS', label: 'Montserrat' }, { value: 'MQ', label: 'Martinique' }, { value: 'MU', label: 'Mauritius' }, { value: 'MW', label: 'Malawi' }, { value: 'MY', label: 'Malaysia' }, { value: 'YT', label: 'Mayotte' }, { value: 'NA', label: 'Namibia' }, { value: 'NC', label: 'New Caledonia' }, { value: 'NE', label: 'Niger' }, { value: 'NF', label: 'Norfolk Island' }, { value: 'NG', label: 'Nigeria' }, { value: 'NI', label: 'Nicaragua' }, { value: 'NU', label: 'Niue' }, { value: 'NL', label: 'Netherlands' }, { value: 'NO', label: 'Norway' }, { value: 'NP', label: 'Nepal' }, { value: 'NR', label: 'Nauru' }, { value: 'NZ', label: 'New Zealand' }, { value: 'OM', label: 'Oman' }, { value: 'PK', label: 'Pakistan' }, { value: 'PA', label: 'Panama' }, { value: 'PN', label: 'Pitcairn' }, { value: 'PE', label: 'Peru' }, { value: 'PH', label: 'Philippines' }, { value: 'PW', label: 'Palau' }, { value: 'PG', label: 'Papua New Guinea' }, { value: 'PL', label: 'Poland' }, { value: 'PR', label: 'Puerto Rico' }, { value: 'KP', label: 'Korea, Democratic People\'s Republic of' }, { value: 'PT', label: 'Portugal' }, { value: 'PY', label: 'Paraguay' }, { value: 'PS', label: 'Palestine, State of' }, { value: 'PF', label: 'French Polynesia' }, { value: 'QA', label: 'Qatar' }, { value: 'RE', label: 'Réunion' }, { value: 'RO', label: 'Romania' }, { value: 'RU', label: 'Russian Federation' }, { value: 'RW', label: 'Rwanda' }, { value: 'SA', label: 'Saudi Arabia' }, { value: 'SD', label: 'Sudan' }, { value: 'SN', label: 'Senegal' }, { value: 'SG', label: 'Singapore' }, { value: 'GS', label: 'South Georgia and the South Sandwich Islands' }, { value: 'SH', label: 'Saint Helena, Ascension and Tristan da Cunha' }, { value: 'SJ', label: 'Svalbard and Jan Mayen' }, { value: 'SB', label: 'Solomon Islands' }, { value: 'SL', label: 'Sierra Leone' }, { value: 'SV', label: 'El Salvador' }, { value: 'SM', label: 'San Marino' }, { value: 'SO', label: 'Somalia' }, { value: 'PM', label: 'Saint Pierre and Miquelon' }, { value: 'RS', label: 'Serbia' }, { value: 'SS', label: 'South Sudan' }, { value: 'ST', label: 'Sao Tome and Principe' }, { value: 'SR', label: 'Suriname' }, { value: 'SK', label: 'Slovakia' }, { value: 'SI', label: 'Slovenia' }, { value: 'SE', label: 'Sweden' }, { value: 'SZ', label: 'Eswatini' }, { value: 'SX', label: 'Sint Maarten (Dutch part)' }, { value: 'SC', label: 'Seychelles' }, { value: 'SY', label: 'Syrian Arab Republic' }, { value: 'TC', label: 'Turks and Caicos Islands' }, { value: 'TD', label: 'Chad' }, { value: 'TG', label: 'Togo' }, { value: 'TH', label: 'Thailand' }, { value: 'TJ', label: 'Tajikistan' }, { value: 'TK', label: 'Tokelau' }, { value: 'TM', label: 'Turkmenistan' }, { value: 'TL', label: 'Timor-Leste' }, { value: 'TO', label: 'Tonga' }, { value: 'TT', label: 'Trinidad and Tobago' }, { value: 'TN', label: 'Tunisia' }, { value: 'TR', label: 'Türkiye' }, { value: 'TV', label: 'Tuvalu' }, { value: 'TW', label: 'Taiwan, Province of China' }, { value: 'TZ', label: 'Tanzania, United Republic of' }, { value: 'UG', label: 'Uganda' }, { value: 'UA', label: 'Ukraine' }, { value: 'UM', label: 'United States Minor Outlying Islands' }, { value: 'UY', label: 'Uruguay' }, { value: 'US', label: 'United States' }, { value: 'UZ', label: 'Uzbekistan' }, { value: 'VA', label: 'Holy See (Vatican City State)' }, { value: 'VC', label: 'Saint Vincent and the Grenadines' }, { value: 'VE', label: 'Venezuela, Bolivarian Republic of' }, { value: 'VG', label: 'Virgin Islands, British' }, { value: 'VI', label: 'Virgin Islands, U.S.' }, { value: 'VN', label: 'Viet Nam' }, { value: 'VU', label: 'Vanuatu' }, { value: 'WF', label: 'Wallis and Futuna' }, { value: 'WS', label: 'Samoa' }, { value: 'YE', label: 'Yemen' }, { value: 'ZA', label: 'South Africa' }, { value: 'ZM', label: 'Zambia' }, { value: 'ZW', label: 'Zimbabwe' }, { value: 'EU', label: 'European Union' }],
-      },
     ],
   },
   {
     description: translate('Marketplace visibility & access'),
     items: [
+      {
+        key: 'SERVICE_ACCESS_MODE',
+        description: translate('How users reach services. \'calls\': only through calls for proposals, no marketplace navigation. \'marketplace\': the marketplace is the single entry point; calls are reached through an offering and proposals are tracked in the user profile. \'both\': marketplace and calls are browsable independently. Navigation only — the API serves the same data in every mode.'),
+        default: 'both',
+        type: 'choice_field',
+        options: [{ value: 'calls', label: 'Calls only' }, { value: 'marketplace', label: 'Marketplace only' }, { value: 'both', label: 'Marketplace and calls' }],
+      },
       {
         key: 'ANONYMOUS_USER_CAN_VIEW_OFFERINGS',
         description: translate('Allow anonymous users to see shared offerings in active, paused and archived states'),
@@ -115,19 +122,6 @@ export const SettingsDescription = [
         default: 'show_all',
         type: 'choice_field',
         options: [{ value: 'show_all', label: 'Show all shared offerings' }, { value: 'show_restricted_disabled', label: 'Show all but mark inaccessible as disabled' }, { value: 'hide_inaccessible', label: 'Hide offerings user cannot access' }, { value: 'require_membership', label: 'Hide all unless user belongs to an organization/project' }],
-      },
-      {
-        key: 'SERVICE_ACCESS_MODE',
-        description: translate('How users reach services. \'calls\': only through calls for proposals, no marketplace navigation. \'marketplace\': the marketplace is the single entry point; calls are reached through an offering and proposals are tracked in the user profile. \'both\': marketplace and calls are browsable independently. Navigation only — the API serves the same data in every mode.'),
-        default: 'both',
-        type: 'choice_field',
-        options: [{ value: 'calls', label: 'Calls only' }, { value: 'marketplace', label: 'Marketplace only' }, { value: 'both', label: 'Marketplace and calls' }],
-      },
-      {
-        key: 'SHOW_OFFERING_COVER_IMAGE',
-        description: translate('Show offering cover image as a banner above the name on the offering page.'),
-        default: false,
-        type: 'boolean',
       },
       {
         key: 'ENFORCE_USER_CONSENT_FOR_OFFERINGS',
@@ -148,6 +142,12 @@ export const SettingsDescription = [
         type: 'integer',
       },
       {
+        key: 'SHOW_OFFERING_COVER_IMAGE',
+        description: translate('Show offering cover image as a banner above the name on the offering page.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
         key: 'ALLOW_SERVICE_PROVIDER_OFFERING_MANAGEMENT',
         description: translate('If true, service provider owners and managers can manage offering lifecycle (activate, pause, unpause, archive, draft, delete) without staff approval.'),
         default: false,
@@ -159,15 +159,21 @@ export const SettingsDescription = [
     description: translate('Marketplace notifications'),
     items: [
       {
-        key: 'NOTIFY_STAFF_ABOUT_APPROVALS',
-        description: translate('If true, users with staff role are notified when request for order approval is generated'),
+        key: 'NOTIFY_ABOUT_RESOURCE_CHANGE',
+        description: translate('If true, notify users about resource changes from Marketplace perspective. Can generate duplicate events if plugins also log'),
+        default: true,
+        type: 'boolean',
+      },
+      {
+        key: 'SEND_INVOICES_ON_FINALIZATION',
+        description: translate('Email each invoice to the organization\'s invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.'),
         default: false,
         type: 'boolean',
       },
       {
-        key: 'NOTIFY_ABOUT_RESOURCE_CHANGE',
-        description: translate('If true, notify users about resource changes from Marketplace perspective. Can generate duplicate events if plugins also log'),
-        default: true,
+        key: 'NOTIFY_STAFF_ABOUT_APPROVALS',
+        description: translate('If true, users with staff role are notified when request for order approval is generated'),
+        default: false,
         type: 'boolean',
       },
       {
@@ -183,12 +189,6 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'SEND_INVOICES_ON_FINALIZATION',
-        description: translate('Email each invoice to the organization\'s invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
         key: 'RESOURCE_ENDING_EMAIL_REMINDERS',
         description: translate('Days before a resource\'s end date on which its project users are emailed that it is ending, for offerings without their own resource_expiration_reminders. An offering\'s own schedule wins over this setting; when both are empty or invalid, the email goes out 7 days and 1 day before the end. Whole days from 1 to 3650, at most 10 of them. The dashboard does not follow this setting: it uses USER_ACTIONS_DEFAULT_EXPIRATION_REMINDERS.'),
         default: [7, 1],
@@ -199,6 +199,13 @@ export const SettingsDescription = [
   {
     description: translate('Offerings & orders'),
     items: [
+      {
+        key: 'DISABLED_OFFERING_TYPES',
+        description: translate('List of offering types disabled for creation and selection.'),
+        default: [],
+        type: 'multiple_choice_field',
+        options: [{ value: 'Support.OfferingTemplate', label: 'Support' }, { value: 'Marketplace.Booking', label: 'Booking' }, { value: 'Marketplace.Basic', label: 'Basic' }, { value: 'OpenStack.Tenant', label: 'OpenStack Tenant' }, { value: 'OpenStack.Instance', label: 'OpenStack Instance' }, { value: 'OpenStack.Volume', label: 'OpenStack Volume' }, { value: 'Marketplace.Rancher', label: 'Rancher' }, { value: 'VMware.VirtualMachine', label: 'VMware Virtual Machine' }, { value: 'Waldur.RemoteOffering', label: 'Remote Offering' }, { value: 'Marketplace.Script', label: 'Script' }, { value: 'Marketplace.SiteAgent', label: 'Site Agent' }, { value: 'Marketplace.OpenPortal', label: 'OpenPortal' }, { value: 'Marketplace.OpenPortalRemote', label: 'OpenPortal Remote' }, { value: 'LEXIS', label: 'LEXIS' }, { value: 'Marketplace.Slurm', label: 'Site Agent (legacy name)' }],
+      },
       {
         key: 'THUMBNAIL_SIZE',
         description: translate('Size of the thumbnail to generate when screenshot is uploaded for an offering.'),
@@ -216,13 +223,6 @@ export const SettingsDescription = [
         description: translate('Maximum size in megabytes for a markdown image upload.'),
         default: 5,
         type: 'integer',
-      },
-      {
-        key: 'DISABLED_OFFERING_TYPES',
-        description: translate('List of offering types disabled for creation and selection.'),
-        default: [],
-        type: 'multiple_choice_field',
-        options: [{ value: 'Support.OfferingTemplate', label: 'Support' }, { value: 'Marketplace.Booking', label: 'Booking' }, { value: 'Marketplace.Basic', label: 'Basic' }, { value: 'OpenStack.Tenant', label: 'OpenStack Tenant' }, { value: 'OpenStack.Instance', label: 'OpenStack Instance' }, { value: 'OpenStack.Volume', label: 'OpenStack Volume' }, { value: 'Marketplace.Rancher', label: 'Rancher' }, { value: 'VMware.VirtualMachine', label: 'VMware Virtual Machine' }, { value: 'Waldur.RemoteOffering', label: 'Remote Offering' }, { value: 'Marketplace.Script', label: 'Script' }, { value: 'Marketplace.SiteAgent', label: 'Site Agent' }, { value: 'Marketplace.OpenPortal', label: 'OpenPortal' }, { value: 'Marketplace.OpenPortalRemote', label: 'OpenPortal Remote' }, { value: 'LEXIS', label: 'LEXIS' }, { value: 'Marketplace.Slurm', label: 'Site Agent (legacy name)' }],
       },
       {
         key: 'ENABLE_ORDER_START_DATE',
@@ -253,18 +253,6 @@ export const SettingsDescription = [
     description: translate('Project'),
     items: [
       {
-        key: 'PROJECT_END_DATE_MANDATORY',
-        description: translate('If true, project end date field becomes mandatory when creating or updating projects.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'AFFILIATION_REQUIRED_AT_PROJECT_CREATION',
-        description: translate('If true, the affiliation field is required when creating or updating projects.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
         key: 'PROJECT_NAME_REGEX',
         description: translate('Regular expression that a project name must fully match when creating or renaming a project. The whole name has to match the pattern. Leave empty to disable the check. Examples: \'^.{1,32}$\' limits the name to at most 32 characters; \'^[A-Za-z0-9 _-]{1,32}$\' also restricts it to letters, digits, spaces, underscores and hyphens; \'^[A-Za-z].{0,31}$\' additionally requires it to start with a letter.'),
         default: '',
@@ -275,6 +263,18 @@ export const SettingsDescription = [
         description: translate('Custom validation error shown when a project name does not match PROJECT_NAME_REGEX. Leave empty to use the default message.'),
         default: '',
         type: 'string',
+      },
+      {
+        key: 'PROJECT_END_DATE_MANDATORY',
+        description: translate('If true, project end date field becomes mandatory when creating or updating projects.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'AFFILIATION_REQUIRED_AT_PROJECT_CREATION',
+        description: translate('If true, the affiliation field is required when creating or updating projects.'),
+        default: false,
+        type: 'boolean',
       },
       {
         key: 'OPENPORTAL_MEMBERSHIP_SYNC_MODE',
@@ -288,6 +288,18 @@ export const SettingsDescription = [
   {
     description: translate('Telemetry'),
     items: [
+      {
+        key: 'CHECK_FOR_UPDATES',
+        description: translate('If true, the version endpoint queries GitHub for the latest released Waldur version. Disable in deployments without outbound internet access to avoid failed requests to api.github.com.'),
+        default: true,
+        type: 'boolean',
+      },
+      {
+        key: 'VERSION_UPDATE_NOTIFICATION_EMAILS',
+        description: translate('Receive email update notifications: comma-separated list of email addresses that are emailed once for every new Waldur release this deployment can be upgraded to. Leave empty to send none. An address added later also receives the current release.'),
+        default: '',
+        type: 'string',
+      },
       {
         key: 'TELEMETRY_URL',
         description: translate('URL for sending telemetry data.'),
@@ -306,18 +318,6 @@ export const SettingsDescription = [
         default: '',
         type: 'string',
       },
-      {
-        key: 'CHECK_FOR_UPDATES',
-        description: translate('If true, the version endpoint queries GitHub for the latest released Waldur version. Disable in deployments without outbound internet access to avoid failed requests to api.github.com.'),
-        default: true,
-        type: 'boolean',
-      },
-      {
-        key: 'VERSION_UPDATE_NOTIFICATION_EMAILS',
-        description: translate('Receive email update notifications: comma-separated list of email addresses that are emailed once for every new Waldur release this deployment can be upgraded to. Leave empty to send none. An address added later also receives the current release.'),
-        default: '',
-        type: 'string',
-      },
     ],
   },
   {
@@ -329,6 +329,12 @@ export const SettingsDescription = [
         default: 'docker',
         type: 'choice_field',
         options: [{ value: 'docker', label: 'Docker' }, { value: 'k8s', label: 'Kubernetes' }],
+      },
+      {
+        key: 'SCRIPT_PULL_MIN_INTERVAL',
+        description: translate('Seconds a user must wait after requesting a pull of a script offering\'s resource before requesting another one. 0 turns the limit off.'),
+        default: 300,
+        type: 'integer',
       },
       {
         key: 'DOCKER_CLIENT',
@@ -378,12 +384,6 @@ export const SettingsDescription = [
         default: '1Gi',
         type: 'string',
       },
-      {
-        key: 'SCRIPT_PULL_MIN_INTERVAL',
-        description: translate('Seconds a user must wait after requesting a pull of a script offering\'s resource before requesting another one. 0 turns the limit off.'),
-        default: 300,
-        type: 'integer',
-      },
     ],
   },
   {
@@ -402,6 +402,12 @@ export const SettingsDescription = [
         type: 'html_field',
       },
       {
+        key: 'NOTIFICATIONS_MATCH_BY_ADDRESS',
+        description: translate('Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
         key: 'MAINTENANCE_ANNOUNCEMENT_NOTIFY_BEFORE_MINUTES',
         description: translate('How many minutes before scheduled maintenance users should be notified.'),
         default: 60,
@@ -412,12 +418,6 @@ export const SettingsDescription = [
         description: translate('Minutes the announcement banner stays visible after maintenance completes'),
         default: 60,
         type: 'integer',
-      },
-      {
-        key: 'NOTIFICATIONS_MATCH_BY_ADDRESS',
-        description: translate('Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.'),
-        default: false,
-        type: 'boolean',
       },
     ],
   },
@@ -753,6 +753,18 @@ export const SettingsDescription = [
         type: 'string',
       },
       {
+        key: 'ATLASSIAN_VERIFY_SSL',
+        description: translate('Toggler for SSL verification'),
+        default: true,
+        type: 'boolean',
+      },
+      {
+        key: 'JIRA_WEBHOOK_SHARED_SECRET',
+        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound JIRA webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior). Configure your JIRA automation/webhook to send the same value to enable authentication.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
         key: 'ATLASSIAN_PROJECT_ID',
         description: translate('Service desk ID or key'),
         default: '',
@@ -873,12 +885,6 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'ATLASSIAN_VERIFY_SSL',
-        description: translate('Toggler for SSL verification'),
-        default: true,
-        type: 'boolean',
-      },
-      {
         key: 'ATLASSIAN_USE_OLD_API',
         description: translate('Toggler for legacy API usage.'),
         default: false,
@@ -889,12 +895,6 @@ export const SettingsDescription = [
         description: translate('Toggler for mapping between waldur user and service desk agents.'),
         default: false,
         type: 'boolean',
-      },
-      {
-        key: 'JIRA_WEBHOOK_SHARED_SECRET',
-        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound JIRA webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior). Configure your JIRA automation/webhook to send the same value to enable authentication.'),
-        default: '',
-        type: 'secret_field',
       },
     ],
   },
@@ -910,6 +910,12 @@ export const SettingsDescription = [
       {
         key: 'ZAMMAD_TOKEN',
         description: translate('Authorization token.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'ZAMMAD_WEBHOOK_SHARED_SECRET',
+        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound Zammad webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).'),
         default: '',
         type: 'secret_field',
       },
@@ -944,12 +950,6 @@ export const SettingsDescription = [
         default: 5,
         type: 'integer',
       },
-      {
-        key: 'ZAMMAD_WEBHOOK_SHARED_SECRET',
-        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound Zammad webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).'),
-        default: '',
-        type: 'secret_field',
-      },
     ],
   },
   {
@@ -976,6 +976,24 @@ export const SettingsDescription = [
       {
         key: 'SMAX_PASSWORD',
         description: translate('Authorization password.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'SMAX_VERIFY_SSL',
+        description: translate('Toggler for SSL verification'),
+        default: true,
+        type: 'boolean',
+      },
+      {
+        key: 'SMAX_CERTIFICATE',
+        description: translate('Custom CA certificate (PEM format) used to verify the TLS connection to the SMAX server. When set, it overrides the default CA bundle. Ignored if SSL verification is disabled.'),
+        default: '',
+        type: 'text_field',
+      },
+      {
+        key: 'SMAX_WEBHOOK_SHARED_SECRET',
+        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound SMAX webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).'),
         default: '',
         type: 'secret_field',
       },
@@ -1020,24 +1038,6 @@ export const SettingsDescription = [
         description: translate('Creation source name.'),
         default: '',
         type: 'string',
-      },
-      {
-        key: 'SMAX_VERIFY_SSL',
-        description: translate('Toggler for SSL verification'),
-        default: true,
-        type: 'boolean',
-      },
-      {
-        key: 'SMAX_CERTIFICATE',
-        description: translate('Custom CA certificate (PEM format) used to verify the TLS connection to the SMAX server. When set, it overrides the default CA bundle. Ignored if SSL verification is disabled.'),
-        default: '',
-        type: 'text_field',
-      },
-      {
-        key: 'SMAX_WEBHOOK_SHARED_SECRET',
-        description: translate('Shared secret expected in the X-Webhook-Secret header of inbound SMAX webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).'),
-        default: '',
-        type: 'secret_field',
       },
     ],
   },
@@ -1106,24 +1106,6 @@ export const SettingsDescription = [
     description: translate('ORCID integration settings'),
     items: [
       {
-        key: 'ORCID_CLIENT_ID',
-        description: translate('ORCID OAuth2 Client ID for reviewer profile integration.'),
-        default: '',
-        type: 'string',
-      },
-      {
-        key: 'ORCID_CLIENT_SECRET',
-        description: translate('ORCID OAuth2 Client Secret.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
-        key: 'ORCID_REDIRECT_URI',
-        description: translate('ORCID OAuth2 Redirect URI. Must be {HOMEPORT_URL}/orcid-callback/, the portal page that completes the connection; register the same URI with ORCID.'),
-        default: '',
-        type: 'url_field',
-      },
-      {
         key: 'ORCID_API_URL',
         description: translate('ORCID API Base URL. Use https://pub.sandbox.orcid.org/v3.0 for testing.'),
         default: 'https://pub.orcid.org/v3.0',
@@ -1141,22 +1123,40 @@ export const SettingsDescription = [
         default: false,
         type: 'boolean',
       },
+      {
+        key: 'ORCID_CLIENT_ID',
+        description: translate('ORCID OAuth2 Client ID for reviewer profile integration.'),
+        default: '',
+        type: 'string',
+      },
+      {
+        key: 'ORCID_CLIENT_SECRET',
+        description: translate('ORCID OAuth2 Client Secret.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'ORCID_REDIRECT_URI',
+        description: translate('ORCID OAuth2 Redirect URI. Must be {HOMEPORT_URL}/orcid-callback/, the portal page that completes the connection; register the same URI with ORCID.'),
+        default: '',
+        type: 'url_field',
+      },
     ],
   },
   {
     description: translate('Publication API settings'),
     items: [
       {
-        key: 'SEMANTIC_SCHOLAR_API_KEY',
-        description: translate('Semantic Scholar API Key for publication imports. Optional but recommended for higher rate limits.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
         key: 'CROSSREF_MAILTO',
         description: translate('Email address for Crossref API polite pool. Provides higher rate limits.'),
         default: '',
         type: 'email_field',
+      },
+      {
+        key: 'SEMANTIC_SCHOLAR_API_KEY',
+        description: translate('Semantic Scholar API Key for publication imports. Optional but recommended for higher rate limits.'),
+        default: '',
+        type: 'secret_field',
       },
     ],
   },
@@ -1209,67 +1209,6 @@ export const SettingsDescription = [
     description: translate('Authentication settings'),
     items: [
       {
-        key: 'AUTO_APPROVE_USER_TOS',
-        description: translate('Mark terms of services as approved for new users.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'DEFAULT_IDP',
-        description: translate('Triggers authentication flow at once.'),
-        default: '',
-        type: 'choice_field',
-        options: [{ value: '', label: 'Not configured' }, { value: 'tara', label: 'TARA' }, { value: 'eduteams', label: 'eduTEAMS' }, { value: 'keycloak', label: 'Keycloak' }],
-      },
-      {
-        key: 'DEACTIVATE_USER_IF_NO_ROLES',
-        description: translate('Deactivate user if all roles are revoked (except staff/support)'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'OIDC_BLOCK_CREATION_OF_UNINVITED_USERS',
-        description: translate('If true, block creation of an account on OIDC login if user email is not provided or provided and is not in the list of one of the active invitations or matching active group invitation email patterns.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'OIDC_BLOCK_CREATION_OF_UNINVITED_USERS_RESPONSE_MESSAGE',
-        description: translate('The message to show when OIDC account creation is blocked for uninvited users. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_uninvited code.'),
-        default: 'Account creation is blocked for uninvited users.',
-        type: 'text_field',
-      },
-      {
-        key: 'OIDC_ALLOWED_USER_EMAIL_PATTERNS',
-        description: translate('Comma-separated list of regular expressions matched against the user email, e.g. \'.*@example\.com\'. Only has an effect when OIDC_BLOCK_CREATION_OF_UNINVITED_USERS is enabled. When non-empty, a user whose email matches any of the patterns may sign up without an invitation, and existing users must keep matching in order to log in - except staff and support users, users holding at least one unexpired role, users with a pending invitation and users matching an autoprovisioning rule, which are always allowed. Only interactive logins are gated; background identity synchronization is not. Patterns must match the whole email and are case-insensitive. Note: values are split on commas, so a pattern cannot contain a comma - \'{n,m}\' quantifiers are not supported, repeat the expression instead.'),
-        default: [],
-        type: 'list_field',
-      },
-      {
-        key: 'OIDC_BLOCKED_LOGIN_RESPONSE_MESSAGE',
-        description: translate('The message to show when an existing account is refused at login because its email no longer matches OIDC_ALLOWED_USER_EMAIL_PATTERNS. Kept separate from the account creation message so a long-standing user is not told their account cannot be created. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_blocked code.'),
-        default: 'Access to this deployment is restricted.',
-        type: 'text_field',
-      },
-      {
-        key: 'OIDC_MATCHMAKING_BY_EMAIL',
-        description: translate('If true, when OIDC login fails to find a user by the primary lookup field, attempt a secondary lookup by email before creating a new user. On successful email match, the user\'s primary lookup field is updated to the OIDC claim value. An email the user set themselves (a self-service email change) is not matched; a login that finds only such an account is refused, and staff setting the email makes it matchable.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'OIDC_ACCESS_TOKEN_ENABLED',
-        description: translate('If true, OIDC complete view returns access token instead of Waldur token'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'REMOTE_EDUTEAMS_REFRESH_TOKEN',
-        description: translate('Rotating OAuth2 refresh token for remote eduTEAMS API access. Automatically updated by the periodic token rotation task. If empty, falls back to REMOTE_EDUTEAMS_REFRESH_TOKEN from Django settings.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
         key: 'API_TOKEN_MAX_LIFETIME_MINUTES',
         description: translate('Maximum API token lifetime, in minutes, that a non-staff user can choose. 0 means no limit, which also allows tokens that never expire. Staff can choose any lifetime. A lifetime chosen before the limit was set is kept until the user changes it.'),
         default: 0,
@@ -1305,20 +1244,87 @@ export const SettingsDescription = [
         default: 10,
         type: 'integer',
       },
+      {
+        key: 'DEACTIVATE_USER_IF_NO_ROLES',
+        description: translate('Deactivate user if all roles are revoked (except staff/support)'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'OIDC_MATCHMAKING_BY_EMAIL',
+        description: translate('If true, when OIDC login fails to find a user by the primary lookup field, attempt a secondary lookup by email before creating a new user. On successful email match, the user\'s primary lookup field is updated to the OIDC claim value. An email the user set themselves (a self-service email change) is not matched; a login that finds only such an account is refused, and staff setting the email makes it matchable.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'DEFAULT_IDP',
+        description: translate('Triggers authentication flow at once.'),
+        default: '',
+        type: 'choice_field',
+        options: [{ value: '', label: 'Not configured' }, { value: 'tara', label: 'TARA' }, { value: 'eduteams', label: 'eduTEAMS' }, { value: 'keycloak', label: 'Keycloak' }],
+      },
+      {
+        key: 'AUTO_APPROVE_USER_TOS',
+        description: translate('Mark terms of services as approved for new users.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'OIDC_BLOCK_CREATION_OF_UNINVITED_USERS',
+        description: translate('If true, block creation of an account on OIDC login if user email is not provided or provided and is not in the list of one of the active invitations or matching active group invitation email patterns.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'OIDC_BLOCK_CREATION_OF_UNINVITED_USERS_RESPONSE_MESSAGE',
+        description: translate('The message to show when OIDC account creation is blocked for uninvited users. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_uninvited code.'),
+        default: 'Account creation is blocked for uninvited users.',
+        type: 'text_field',
+      },
+      {
+        key: 'OIDC_ALLOWED_USER_EMAIL_PATTERNS',
+        description: translate('Comma-separated list of regular expressions matched against the user email, e.g. \'.*@example\.com\'. Only has an effect when OIDC_BLOCK_CREATION_OF_UNINVITED_USERS is enabled. When non-empty, a user whose email matches any of the patterns may sign up without an invitation, and existing users must keep matching in order to log in - except staff and support users, users holding at least one unexpired role, users with a pending invitation and users matching an autoprovisioning rule, which are always allowed. Only interactive logins are gated; background identity synchronization is not. Patterns must match the whole email and are case-insensitive. Note: values are split on commas, so a pattern cannot contain a comma - \'{n,m}\' quantifiers are not supported, repeat the expression instead.'),
+        default: [],
+        type: 'list_field',
+      },
+      {
+        key: 'OIDC_BLOCKED_LOGIN_RESPONSE_MESSAGE',
+        description: translate('The message to show when an existing account is refused at login because its email no longer matches OIDC_ALLOWED_USER_EMAIL_PATTERNS. Kept separate from the account creation message so a long-standing user is not told their account cannot be created. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_blocked code.'),
+        default: 'Access to this deployment is restricted.',
+        type: 'text_field',
+      },
+      {
+        key: 'OIDC_ACCESS_TOKEN_ENABLED',
+        description: translate('If true, OIDC complete view returns access token instead of Waldur token'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'REMOTE_EDUTEAMS_REFRESH_TOKEN',
+        description: translate('Rotating OAuth2 refresh token for remote eduTEAMS API access. Automatically updated by the periodic token rotation task. If empty, falls back to REMOTE_EDUTEAMS_REFRESH_TOKEN from Django settings.'),
+        default: '',
+        type: 'secret_field',
+      },
     ],
   },
   {
     description: translate('Invitation settings'),
     items: [
       {
-        key: 'ENABLE_STRICT_CHECK_ACCEPTING_INVITATION',
-        description: translate('If true, the email of the user accepting an invitation must match the invitation\'s (ignoring case), with no exceptions: staff accepting for a named user cannot bypass it with allow_email_mismatch. If false, users may accept with another address of their own, and staff accepting for a named user with a different address must pass allow_email_mismatch.'),
+        key: 'INVITATION_DISABLE_MULTIPLE_ROLES',
+        description: translate('Do not allow a user to hold multiple roles within the same scope (project or organization). Applies to invitations, permission requests and direct role assignment. When enabled, users can still get roles in different scopes but cannot have multiple roles in the same scope.'),
         default: false,
         type: 'boolean',
       },
       {
-        key: 'INVITATION_DISABLE_MULTIPLE_ROLES',
-        description: translate('Do not allow a user to hold multiple roles within the same scope (project or organization). Applies to invitations, permission requests and direct role assignment. When enabled, users can still get roles in different scopes but cannot have multiple roles in the same scope.'),
+        key: 'ONLY_ONE_PROJECT_MANAGER',
+        description: translate('If true, a project may have at most one active project manager (PROJECT.MANAGER).'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'ENABLE_STRICT_CHECK_ACCEPTING_INVITATION',
+        description: translate('If true, the email of the user accepting an invitation must match the invitation\'s (ignoring case), with no exceptions: staff accepting for a named user cannot bypass it with allow_email_mismatch. If false, users may accept with another address of their own, and staff accepting for a named user with a different address must pass allow_email_mismatch.'),
         default: false,
         type: 'boolean',
       },
@@ -1327,12 +1333,6 @@ export const SettingsDescription = [
         description: translate('How many hours before a pending invitation expires its reminder email is sent. Each invitation gets at most one reminder, and none once it has expired. No reminder is sent if this is not shorter than the invitation lifetime. Set to 0 to disable reminders.'),
         default: 72,
         type: 'integer',
-      },
-      {
-        key: 'ONLY_ONE_PROJECT_MANAGER',
-        description: translate('If true, a project may have at most one active project manager (PROJECT.MANAGER).'),
-        default: false,
-        type: 'boolean',
       },
       {
         key: 'INVITATION_ALLOWED_FIELDS',
@@ -1346,20 +1346,6 @@ export const SettingsDescription = [
   {
     description: translate('User profile settings'),
     items: [
-      {
-        key: 'DEFAULT_OFFERING_USER_ATTRIBUTES',
-        description: translate('Default user attributes exposed to service providers (OfferingUser API) when no explicit config exists.'),
-        default: ['username', 'full_name', 'email'],
-        type: 'multiple_choice_field',
-        options: [{ value: 'username', label: 'Username' }, { value: 'registration_method', label: 'Registration method' }, { value: 'first_name', label: 'First name' }, { value: 'last_name', label: 'Last name' }, { value: 'full_name', label: 'Full name' }, { value: 'email', label: 'Email' }, { value: 'phone_number', label: 'Phone number' }, { value: 'organization', label: 'Organization' }, { value: 'job_title', label: 'Job title' }, { value: 'affiliations', label: 'Affiliations' }, { value: 'gender', label: 'Gender' }, { value: 'personal_title', label: 'Personal title' }, { value: 'birth_date', label: 'Birth date' }, { value: 'place_of_birth', label: 'Place of birth' }, { value: 'address', label: 'Address' }, { value: 'country_of_residence', label: 'Country of residence' }, { value: 'nationality', label: 'Nationality' }, { value: 'nationalities', label: 'Nationalities' }, { value: 'organization_country', label: 'Organization country' }, { value: 'organization_type', label: 'Organization type' }, { value: 'organization_registry_code', label: 'Organization registry code' }, { value: 'organization_vat_code', label: 'Organization VAT code' }, { value: 'organization_address', label: 'Organization address' }, { value: 'eduperson_assurance', label: 'Eduperson assurance' }, { value: 'civil_number', label: 'Civil number' }, { value: 'identity_source', label: 'Identity source' }, { value: 'active_isds', label: 'Active identity sources' }, { value: 'uid_number', label: 'UID number' }, { value: 'primary_gid', label: 'Primary GID' }],
-      },
-      {
-        key: 'DEFAULT_CALL_USER_ATTRIBUTES',
-        description: translate('Default applicant attributes exposed to call reviewers when no explicit CallApplicantVisibilityConfig exists.'),
-        default: ['username', 'full_name', 'email'],
-        type: 'multiple_choice_field',
-        options: [{ value: 'username', label: 'Username' }, { value: 'registration_method', label: 'Registration method' }, { value: 'first_name', label: 'First name' }, { value: 'last_name', label: 'Last name' }, { value: 'full_name', label: 'Full name' }, { value: 'email', label: 'Email' }, { value: 'phone_number', label: 'Phone number' }, { value: 'organization', label: 'Organization' }, { value: 'job_title', label: 'Job title' }, { value: 'affiliations', label: 'Affiliations' }, { value: 'gender', label: 'Gender' }, { value: 'personal_title', label: 'Personal title' }, { value: 'birth_date', label: 'Birth date' }, { value: 'place_of_birth', label: 'Place of birth' }, { value: 'address', label: 'Address' }, { value: 'country_of_residence', label: 'Country of residence' }, { value: 'nationality', label: 'Nationality' }, { value: 'nationalities', label: 'Nationalities' }, { value: 'organization_country', label: 'Organization country' }, { value: 'organization_type', label: 'Organization type' }, { value: 'organization_registry_code', label: 'Organization registry code' }, { value: 'organization_vat_code', label: 'Organization VAT code' }, { value: 'organization_address', label: 'Organization address' }, { value: 'eduperson_assurance', label: 'Eduperson assurance' }, { value: 'civil_number', label: 'Civil number' }, { value: 'identity_source', label: 'Identity source' }, { value: 'active_isds', label: 'Active identity sources' }, { value: 'uid_number', label: 'UID number' }, { value: 'primary_gid', label: 'Primary GID' }],
-      },
       {
         key: 'ENABLED_USER_PROFILE_ATTRIBUTES',
         description: translate('List of enabled user profile attributes. Controls IdP sync and UI display.'),
@@ -1379,6 +1365,20 @@ export const SettingsDescription = [
         description: translate('If True, users with incomplete mandatory attributes will be blocked from most API endpoints until they complete their profile.'),
         default: false,
         type: 'boolean',
+      },
+      {
+        key: 'DEFAULT_OFFERING_USER_ATTRIBUTES',
+        description: translate('Default user attributes exposed to service providers (OfferingUser API) when no explicit config exists.'),
+        default: ['username', 'full_name', 'email'],
+        type: 'multiple_choice_field',
+        options: [{ value: 'username', label: 'Username' }, { value: 'registration_method', label: 'Registration method' }, { value: 'first_name', label: 'First name' }, { value: 'last_name', label: 'Last name' }, { value: 'full_name', label: 'Full name' }, { value: 'email', label: 'Email' }, { value: 'phone_number', label: 'Phone number' }, { value: 'organization', label: 'Organization' }, { value: 'job_title', label: 'Job title' }, { value: 'affiliations', label: 'Affiliations' }, { value: 'gender', label: 'Gender' }, { value: 'personal_title', label: 'Personal title' }, { value: 'birth_date', label: 'Birth date' }, { value: 'place_of_birth', label: 'Place of birth' }, { value: 'address', label: 'Address' }, { value: 'country_of_residence', label: 'Country of residence' }, { value: 'nationality', label: 'Nationality' }, { value: 'nationalities', label: 'Nationalities' }, { value: 'organization_country', label: 'Organization country' }, { value: 'organization_type', label: 'Organization type' }, { value: 'organization_registry_code', label: 'Organization registry code' }, { value: 'organization_vat_code', label: 'Organization VAT code' }, { value: 'organization_address', label: 'Organization address' }, { value: 'eduperson_assurance', label: 'Eduperson assurance' }, { value: 'civil_number', label: 'Civil number' }, { value: 'identity_source', label: 'Identity source' }, { value: 'active_isds', label: 'Active identity sources' }, { value: 'uid_number', label: 'UID number' }, { value: 'primary_gid', label: 'Primary GID' }],
+      },
+      {
+        key: 'DEFAULT_CALL_USER_ATTRIBUTES',
+        description: translate('Default applicant attributes exposed to call reviewers when no explicit CallApplicantVisibilityConfig exists.'),
+        default: ['username', 'full_name', 'email'],
+        type: 'multiple_choice_field',
+        options: [{ value: 'username', label: 'Username' }, { value: 'registration_method', label: 'Registration method' }, { value: 'first_name', label: 'First name' }, { value: 'last_name', label: 'Last name' }, { value: 'full_name', label: 'Full name' }, { value: 'email', label: 'Email' }, { value: 'phone_number', label: 'Phone number' }, { value: 'organization', label: 'Organization' }, { value: 'job_title', label: 'Job title' }, { value: 'affiliations', label: 'Affiliations' }, { value: 'gender', label: 'Gender' }, { value: 'personal_title', label: 'Personal title' }, { value: 'birth_date', label: 'Birth date' }, { value: 'place_of_birth', label: 'Place of birth' }, { value: 'address', label: 'Address' }, { value: 'country_of_residence', label: 'Country of residence' }, { value: 'nationality', label: 'Nationality' }, { value: 'nationalities', label: 'Nationalities' }, { value: 'organization_country', label: 'Organization country' }, { value: 'organization_type', label: 'Organization type' }, { value: 'organization_registry_code', label: 'Organization registry code' }, { value: 'organization_vat_code', label: 'Organization VAT code' }, { value: 'organization_address', label: 'Organization address' }, { value: 'eduperson_assurance', label: 'Eduperson assurance' }, { value: 'civil_number', label: 'Civil number' }, { value: 'identity_source', label: 'Identity source' }, { value: 'active_isds', label: 'Active identity sources' }, { value: 'uid_number', label: 'UID number' }, { value: 'primary_gid', label: 'Primary GID' }],
       },
     ],
   },
@@ -1415,30 +1415,6 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'FREEIPA_HOSTNAME',
-        description: translate('Hostname of FreeIPA server.'),
-        default: 'ipa.example.com',
-        type: 'string',
-      },
-      {
-        key: 'FREEIPA_USERNAME',
-        description: translate('Username of FreeIPA user with administrative privileges.'),
-        default: 'admin',
-        type: 'string',
-      },
-      {
-        key: 'FREEIPA_PASSWORD',
-        description: translate('Password of FreeIPA user with administrative privileges'),
-        default: 'secret',
-        type: 'secret_field',
-      },
-      {
-        key: 'FREEIPA_VERIFY_SSL',
-        description: translate('Validate TLS certificate of FreeIPA web interface / REST API'),
-        default: true,
-        type: 'boolean',
-      },
-      {
         key: 'FREEIPA_USERNAME_PREFIX',
         description: translate('Prefix to be appended to all usernames created in FreeIPA by Waldur. It marks which accounts are managed by Waldur, so it may not be empty.'),
         default: 'waldur_',
@@ -1459,6 +1435,30 @@ export const SettingsDescription = [
       {
         key: 'FREEIPA_GROUP_SYNCHRONIZATION_ENABLED',
         description: translate('Optionally disable creation of user groups in FreeIPA matching Waldur structure'),
+        default: true,
+        type: 'boolean',
+      },
+      {
+        key: 'FREEIPA_HOSTNAME',
+        description: translate('Hostname of FreeIPA server.'),
+        default: 'ipa.example.com',
+        type: 'string',
+      },
+      {
+        key: 'FREEIPA_USERNAME',
+        description: translate('Username of FreeIPA user with administrative privileges.'),
+        default: 'admin',
+        type: 'string',
+      },
+      {
+        key: 'FREEIPA_PASSWORD',
+        description: translate('Password of FreeIPA user with administrative privileges'),
+        default: 'secret',
+        type: 'secret_field',
+      },
+      {
+        key: 'FREEIPA_VERIFY_SSL',
+        description: translate('Validate TLS certificate of FreeIPA web interface / REST API'),
         default: true,
         type: 'boolean',
       },
@@ -1535,18 +1535,6 @@ export const SettingsDescription = [
         type: 'string',
       },
       {
-        key: 'SRAM_INTEGRATION_ENABLED',
-        description: translate('Accept SCIM provisioning from SURF Research Access Management (SRAM) at /scim/v2/sram/. Also requires SCIM_INBOUND_ENABLED and a staff service-account token registered as the service\'s SCIM bearer token in SRAM.'),
-        default: false,
-        type: 'boolean',
-      },
-      {
-        key: 'SRAM_PLACEHOLDER_ROLE_TEMPLATE',
-        description: translate('Name of the organization role whose permissions SRAM placeholder roles copy. Empty gives placeholders no permissions. Placeholders are refreshed on the next push or by \'waldur sram_resync\'.'),
-        default: '',
-        type: 'string',
-      },
-      {
         key: 'SCIM_PULL_API_URL',
         description: translate('Base URL for outbound SCIM pull (fetching user attributes from an external IdP).'),
         default: '',
@@ -1562,6 +1550,18 @@ export const SettingsDescription = [
         key: 'SCIM_PULL_SOURCE_NAME',
         description: translate('Source label written to User.attribute_sources for attributes pulled from a remote SCIM directory.'),
         default: 'scim:pull',
+        type: 'string',
+      },
+      {
+        key: 'SRAM_INTEGRATION_ENABLED',
+        description: translate('Accept SCIM provisioning from SURF Research Access Management (SRAM) at /scim/v2/sram/. Also requires SCIM_INBOUND_ENABLED and a staff service-account token registered as the service\'s SCIM bearer token in SRAM.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
+        key: 'SRAM_PLACEHOLDER_ROLE_TEMPLATE',
+        description: translate('Name of the organization role whose permissions SRAM placeholder roles copy. Empty gives placeholders no permissions. Placeholders are refreshed on the next push or by \'waldur sram_resync\'.'),
+        default: '',
         type: 'string',
       },
     ],
@@ -1803,12 +1803,6 @@ export const SettingsDescription = [
     description: translate('AI assistant model'),
     items: [
       {
-        key: 'AI_ASSISTANT_BACKEND_TYPE',
-        description: translate('Type of AI Assistant backend. For example: vllm, openai, ollama.'),
-        default: 'vllm',
-        type: 'string',
-      },
-      {
         key: 'AI_ASSISTANT_API_URL',
         description: translate('Base URL for AI Assistant service API.'),
         default: '',
@@ -1819,6 +1813,12 @@ export const SettingsDescription = [
         description: translate('API key for authenticating with the AI Assistant service.'),
         default: '',
         type: 'secret_field',
+      },
+      {
+        key: 'AI_ASSISTANT_BACKEND_TYPE',
+        description: translate('Type of AI Assistant backend. For example: vllm, openai, ollama.'),
+        default: 'vllm',
+        type: 'string',
       },
       {
         key: 'AI_ASSISTANT_MODEL',
@@ -1908,18 +1908,6 @@ export const SettingsDescription = [
     description: translate('AI assistant public chat'),
     items: [
       {
-        key: 'ANONYMOUS_CHAT_USER_SLUG_SALT',
-        description: translate('Scrypt salt for per-IP user_slug derivation. Empty disables slug computation (interactions are written without it).'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
-        key: 'ANONYMOUS_CHAT_FEEDBACK_TOKEN_SECRET',
-        description: translate('HMAC-SHA256 secret for /feedback/ anti-replay tokens. Loss of secrecy invalidates all in-flight feedback submissions.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
         key: 'ANONYMOUS_CHAT_CATALOG_MAX_ENTRIES',
         description: translate('Hard cap on the number of offerings injected into the anonymous assistant\'s system prompt catalog summary. Past this, drop the tail.'),
         default: 50,
@@ -1942,6 +1930,18 @@ export const SettingsDescription = [
         description: translate('Days of inactivity after which pseudonymous bookkeeping rows (SessionBinding, AnonymousChatBudget) are purged. Active blocks are always retained until they expire. Set to -1 to disable.'),
         default: 30,
         type: 'integer',
+      },
+      {
+        key: 'ANONYMOUS_CHAT_USER_SLUG_SALT',
+        description: translate('Scrypt salt for per-IP user_slug derivation. Empty disables slug computation (interactions are written without it).'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'ANONYMOUS_CHAT_FEEDBACK_TOKEN_SECRET',
+        description: translate('HMAC-SHA256 secret for /feedback/ anti-replay tokens. Loss of secrecy invalidates all in-flight feedback submissions.'),
+        default: '',
+        type: 'secret_field',
       },
     ],
   },
@@ -2415,42 +2415,6 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'MATRIX_HOMESERVER_URL',
-        description: translate('Matrix homeserver base URL, e.g. https://matrix.example.com'),
-        default: '',
-        type: 'url_field',
-      },
-      {
-        key: 'MATRIX_HOMESERVER_PUBLIC_URL',
-        description: translate('Matrix homeserver URL used by browser clients. Falls back to MATRIX_HOMESERVER_URL when blank. Set this when the homeserver is reachable from servers and browsers at different addresses (e.g. a Docker-internal name vs. a public Caddy-proxied URL).'),
-        default: '',
-        type: 'url_field',
-      },
-      {
-        key: 'MATRIX_HOMESERVER_DOMAIN',
-        description: translate('Matrix homeserver domain name, e.g. matrix.example.com'),
-        default: '',
-        type: 'string',
-      },
-      {
-        key: 'MATRIX_APPSERVICE_AS_TOKEN',
-        description: translate('Application service token for authenticating to the homeserver.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
-        key: 'MATRIX_APPSERVICE_HS_TOKEN',
-        description: translate('Homeserver token for authenticating webhook requests.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
-        key: 'MATRIX_APPSERVICE_SENDER_LOCALPART',
-        description: translate('Localpart for the appservice bot user.'),
-        default: 'waldur-bot',
-        type: 'string',
-      },
-      {
         key: 'MATRIX_TOKENS_MANAGED_BY',
         description: translate('Set to \'deployment\' by the init_matrix_settings management command to record that the appservice tokens come from the deployment\'s own secret and are re-seeded on every sync. While it is set, the Setup wizard refuses to rotate them, because the rotation would be reverted at the next deploy while the homeserver kept the old registration. Blank means the deployment was configured by hand and the wizard owns the tokens. Clear it when the deployment stops seeding Matrix, so the wizard can rotate them again.'),
         default: '',
@@ -2493,12 +2457,6 @@ export const SettingsDescription = [
         type: 'integer',
       },
       {
-        key: 'MATRIX_USER_REGISTRATION_SECRET',
-        description: translate('Registration token the homeserver requires for sign-up (its registration_token). With zero-touch setup it is also the homeserver\'s registration_shared_secret, which can create homeserver admins. Protect it like the appservice tokens.'),
-        default: '',
-        type: 'secret_field',
-      },
-      {
         key: 'MATRIX_USER_ID_FORMAT',
         description: translate('Format for generating Matrix user IDs: username, uuid, or email_local. Applies only to users provisioned afterwards; existing users keep their Matrix ID.'),
         default: 'username',
@@ -2516,6 +2474,48 @@ export const SettingsDescription = [
         description: translate('With MATRIX_EXTERNAL_LOGIN_METHOD \'oidc\': the registration method of the Waldur users who sign in to Waldur through the identity provider the homeserver\'s single sign-on uses, i.e. that identity provider\'s name in Waldur, such as \'keycloak\'. Waldur gives a Matrix account only to those users, because the homeserver signs in any subject of that provider to the account its claim names. While blank, no user is given a Matrix account.'),
         default: '',
         type: 'string',
+      },
+      {
+        key: 'MATRIX_HOMESERVER_URL',
+        description: translate('Matrix homeserver base URL, e.g. https://matrix.example.com'),
+        default: '',
+        type: 'url_field',
+      },
+      {
+        key: 'MATRIX_HOMESERVER_PUBLIC_URL',
+        description: translate('Matrix homeserver URL used by browser clients. Falls back to MATRIX_HOMESERVER_URL when blank. Set this when the homeserver is reachable from servers and browsers at different addresses (e.g. a Docker-internal name vs. a public Caddy-proxied URL).'),
+        default: '',
+        type: 'url_field',
+      },
+      {
+        key: 'MATRIX_HOMESERVER_DOMAIN',
+        description: translate('Matrix homeserver domain name, e.g. matrix.example.com'),
+        default: '',
+        type: 'string',
+      },
+      {
+        key: 'MATRIX_APPSERVICE_SENDER_LOCALPART',
+        description: translate('Localpart for the appservice bot user.'),
+        default: 'waldur-bot',
+        type: 'string',
+      },
+      {
+        key: 'MATRIX_APPSERVICE_AS_TOKEN',
+        description: translate('Application service token for authenticating to the homeserver.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'MATRIX_APPSERVICE_HS_TOKEN',
+        description: translate('Homeserver token for authenticating webhook requests.'),
+        default: '',
+        type: 'secret_field',
+      },
+      {
+        key: 'MATRIX_USER_REGISTRATION_SECRET',
+        description: translate('Registration token the homeserver requires for sign-up (its registration_token). With zero-touch setup it is also the homeserver\'s registration_shared_secret, which can create homeserver admins. Protect it like the appservice tokens.'),
+        default: '',
+        type: 'secret_field',
       },
       {
         key: 'MATRIX_LIVEKIT_KEY',

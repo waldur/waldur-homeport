@@ -4858,11 +4858,6 @@
       "feature_area": "support"
     }
   },
-  "Administrators": {
-    "context": {
-      "primary_ui_type": "title"
-    }
-  },
   "Adopt": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -6536,6 +6531,11 @@
       "feature_area": "wizard"
     }
   },
+  "Already loaded": {
+    "context": {
+      "feature_area": "science-domains"
+    }
+  },
   "Already mapped": {
     "context": {
       "feature_area": "setup"
@@ -8193,6 +8193,16 @@
       "feature_area": "plans"
     }
   },
+  "Are you sure you want to cancel the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      },
+      "feature_area": "actions"
+    }
+  },
   "Are you sure you want to cancel the request?": {
     "context": {
       "feature_area": "project"
@@ -9328,6 +9338,15 @@
       "feature_area": "offerings"
     }
   },
+  "Are you sure you want to resend the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      }
+    }
+  },
   "Are you sure you want to restore {name}? The resource will be re-provisioned and moved back to an active state.": {
     "context": {
       "variables": {
@@ -9399,6 +9418,15 @@
   "Are you sure you want to select template? Note this will reset the node plan.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Are you sure you want to send the invitation to {email}?": {
+    "context": {
+      "variables": {
+        "email": {
+          "type": "email"
+        }
+      }
     }
   },
   "Are you sure you want to set {count} resources to erred?": {
@@ -19037,6 +19065,11 @@
       "feature_area": "coi-review"
     }
   },
+  "Conflicts": {
+    "context": {
+      "feature_area": "science-domains"
+    }
+  },
   "Conflicts of these types are recorded as apparent: a call manager may waive one with a management plan and let the reviewer continue.": {
     "context": {
       "feature_area": "coi-settings"
@@ -22081,7 +22114,6 @@
   "Created when reconciling a validated billing sync finds a line whose price changed since the first sync, or that is gone. Added to current month invoice.": {},
   "Created {domains} domains and {subdomains} sub-domains, skipped {skippedDomains} domains and {skippedSubdomains} sub-domains.": {
     "context": {
-      "primary_ui_type": "success_message",
       "variables": {
         "domains": {
           "type": "unknown"
@@ -39845,6 +39877,11 @@
   "In the portal": {
     "context": {
       "feature_area": "call-designer"
+    }
+  },
+  "In the preset": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "In this portal": {
@@ -64756,6 +64793,11 @@
       "feature_area": "roles"
     }
   },
+  "Preset codes already in use": {
+    "context": {
+      "feature_area": "science-domains"
+    }
+  },
   "Preset questions imported successfully. {count} questions created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -65751,11 +65793,6 @@
   "Project access:": {
     "context": {
       "feature_area": "proposal"
-    }
-  },
-  "Project administrator": {
-    "context": {
-      "feature_area": "generated"
     }
   },
   "Project and organization dashboards": {},
@@ -83383,6 +83420,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Something else in this portal already uses these codes, so the domains and sub-domains with the same codes in the preset were skipped. A domain is skipped with all its sub-domains.": {
+    "context": {
+      "feature_area": "science-domains"
+    }
+  },
   "Something is wrong": {
     "context": {
       "primary_ui_type": "label"
@@ -84920,6 +84962,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "science-domains"
+    }
+  },
+  "Sub-domains already loaded": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Subject": {
@@ -95671,6 +95718,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "This portal already has these domains, with the same codes and names as in the preset.": {
+    "context": {
+      "feature_area": "science-domains"
+    }
+  },
   "This portal does not let apps connect to Waldur accounts. If you need it, contact your Waldur administrator.": {
     "context": {
       "feature_area": "oauth"
@@ -95679,6 +95731,12 @@
   "This portal ships no presets.": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "This preset is already loaded, no new domains were added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "science-domains"
     }
   },
   "This preview has been sent for creation.": {
@@ -105121,6 +105179,12 @@
         }
       },
       "feature_area": "lifecycle"
+    }
+  },
+  "Under domain": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "science-domains"
     }
   },
   "Under usage-based billing, bill the cores, RAM and other compute of instances that are not running (shut off, suspended or shelved). When off, an instance is left out of a billing interval only if it stayed stopped for the whole of it; the interval in which it stops is still billed. Paused instances and instances in error are always billed, and storage is billed either way.": {

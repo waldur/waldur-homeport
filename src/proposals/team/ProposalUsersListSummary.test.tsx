@@ -10,6 +10,7 @@ import * as workspaceHooks from '@/workspace/hooks';
 
 import { SectionOpenProvider } from '../proposal/sectionOpen';
 
+import { ProposalEditLockContext } from './proposalEditLock';
 import { ProposalUsersListSummary } from './ProposalUsersListSummary';
 
 const { usersListProps, dropdownProps, tableError } = vi.hoisted(() => ({
@@ -23,6 +24,15 @@ vi.mock('./UsersList', () => ({
     usersListProps.value = props;
     return null;
   },
+}));
+
+vi.mock('./InvitationsList', () => ({
+  InvitationsList: (props) => (
+    <div>
+      <div>canManage: {String(props.canManage)}</div>
+      <div>{props.confirmationNote}</div>
+    </div>
+  ),
 }));
 
 vi.mock('./TeamDropdownActions', () => ({
@@ -143,6 +153,42 @@ describe('ProposalUsersListSummary', () => {
     };
     expect(props.canRemoveRow(memberRow)).toBe(true);
     expect(screen.queryByText(FIXED_NOTE)).not.toBeInTheDocument();
+  });
+
+  it('lets a call manager manage the invitations after submission', async () => {
+    renderAs(callManager, 'submitted');
+    await userEvent.click(screen.getByRole('tab', { name: 'Invitations' }));
+    expect(screen.getByText('canManage: true')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'You are changing what the applicant submitted. The change is recorded with your name.',
+      ),
+    ).toBeInTheDocument();
+    expect(dropdownProps.value.refetchInvitations).toBeInstanceOf(Function);
+  });
+
+  it.each([
+    ['the applicant after submission', applicant, 'submitted'],
+    ['a call manager once the award is accepted', callManager, 'accepted'],
+  ])('shows no invitations to %s', (_, user, state) => {
+    const props = renderAs(user, state);
+    expect(props).not.toBeNull();
+    expect(
+      screen.queryByRole('tab', { name: 'Invitations' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows no invitations while the page is locked', () => {
+    vi.mocked(workspaceHooks.useUser).mockReturnValue(callManager as any);
+    renderWithProviders(
+      <ProposalEditLockContext.Provider value={{ locked: true }}>
+        <ProposalUsersListSummary scope={proposal('submitted')} />
+      </ProposalEditLockContext.Provider>,
+    );
+    expect(usersListProps.value.readOnly).toBe(true);
+    expect(
+      screen.queryByRole('tab', { name: 'Invitations' }),
+    ).not.toBeInTheDocument();
   });
 
   it('has no team change log of its own: it points to the activity', async () => {
