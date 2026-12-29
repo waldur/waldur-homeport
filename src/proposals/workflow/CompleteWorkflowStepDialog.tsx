@@ -6,7 +6,11 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
-import { outcomeTakesTrack, UnsavedPrefillWarning } from 'waldur-proposals';
+import {
+  isNegativeOutcome,
+  outcomeTakesTrack,
+  UnsavedPrefillWarning,
+} from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -438,11 +442,15 @@ export const CompleteWorkflowStepDialog: FC<
             )}
             {(step.on_negative === 'reject' ||
               step.on_negative === 'cancel') && (
-              // Shown from the start and below every field, so neither
-              // picking an outcome nor the fields it adds move it.
+              // Its space is kept from the start, below every field: the
+              // dialog keeps its height whether an outcome is picked or not.
               <AlertItem
                 variant="warning"
                 type="floating"
+                className={
+                  isNegativeOutcome(values.outcome) ? undefined : 'invisible'
+                }
+                aria-hidden={!isNegativeOutcome(values.outcome)}
                 title={
                   step.on_negative === 'reject'
                     ? translate(

@@ -62,7 +62,7 @@ describe('CompleteWorkflowStepDialog', () => {
     ['cancel', /cancels the proposal/],
   ])(
     'warns that a negative outcome on a %s step ends the proposal',
-    (onNegative, text) => {
+    async (onNegative, text) => {
       renderWithProviders(
         <CompleteWorkflowStepDialog
           resolve={{
@@ -77,9 +77,14 @@ describe('CompleteWorkflowStepDialog', () => {
           }}
         />,
       );
-      expect(
-        screen.getByTestId('negative-outcome-ends-proposal'),
-      ).toHaveTextContent(text);
+      const alert = screen.getByTestId('negative-outcome-ends-proposal');
+      expect(alert).toHaveTextContent(text);
+      // Its space is kept, hidden, until a negative outcome is picked.
+      expect(alert).toHaveAttribute('aria-hidden', 'true');
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('combobox'));
+      await user.click(await screen.findByText('Infeasible'));
+      expect(alert).toHaveAttribute('aria-hidden', 'false');
     },
   );
 
