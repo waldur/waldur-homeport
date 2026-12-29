@@ -76,7 +76,7 @@ const OptionRow: FC<{
   projectUuid,
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
-  const { OptionField, params } = getComponentAndParams(
+  const { OptionField, params, withFormRules } = getComponentAndParams(
     option,
     optionKey,
     null,
@@ -104,11 +104,16 @@ const OptionRow: FC<{
           <Field
             name={`attributes.${optionKey}`}
             component={OptionField}
-            validate={validateFn}
             {...params}
+            // As in OptionsForm: some fields' own check is the only one.
+            validate={
+              params.validate && !withFormRules ? params.validate : validateFn
+            }
           />
         </div>
-        <FormFieldError name={`attributes.${optionKey}`} />
+        {!params.hideError && (
+          <FormFieldError name={`attributes.${optionKey}`} />
+        )}
         <OptionTransformPreview
           option={option}
           name={`attributes.${optionKey}`}
