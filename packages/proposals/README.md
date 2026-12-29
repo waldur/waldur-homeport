@@ -98,7 +98,9 @@ Still in `src/` and next in line:
   the portal does in them (the applicant's response form, the release
   dialog, the page's open/folded state of each card).
 - The workflow timeline: needs `FormSteps`/`ProgressSteps` in `waldur-ui`.
-- Resource requests: their prices, subscription length and purchase order
-  rules are in `requests/`; the table and the add and edit dialog are next.
+- Resource requests: their prices, purchase order and amounts are in
+  `requests/`, and read the deployment's currency, hidden prices and wording
+  from `RequestPresentationProvider`. The add and edit dialog and the table
+  are next.
 - Activity: needs a table. The portal's is now the `waldur-table` package,
   so it can move.

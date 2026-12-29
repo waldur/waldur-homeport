@@ -6,4 +6,3 @@ export {
   hasRequestedAmount,
   sumRequestedResourceCosts,
 } from 'waldur-proposals';
-export type { RequestedResourceCost } from 'waldur-proposals';
