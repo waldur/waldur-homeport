@@ -36,6 +36,7 @@ export * from './FilterBox';
 export * from './useDateFieldA11y';
 export * from './types';
 export * from './required';
+export * from './composeValidators';
 export * from './select';
 export * from './CountrySelectField';
 export * from './EmailField';

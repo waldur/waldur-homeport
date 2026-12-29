@@ -246,7 +246,6 @@ export const ResourceRequestWizardFormSecondPage: FunctionComponent<
                       offering={offeringDetails}
                       plan={plan}
                       limits={limits}
-                      customer={{ url: mainOffering?.customer_uuid }}
                       prepaidDurationMonths={
                         attributes?.[PREPAID_DURATION_MONTHS]
                       }

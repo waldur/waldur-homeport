@@ -1,22 +1,13 @@
 import { PlusMinusIcon } from '@phosphor-icons/react';
 import { FC, useCallback } from 'react';
+import { formatCurrency, translate } from 'waldur-i18n-runtime';
+import { BaseButton, PropertyItem, useModal } from 'waldur-ui';
 
-import { BaseButton, PropertyItem } from 'waldur-ui';
+import { useFormatPlanPrice, usePlanCurrency } from '../planCurrency';
+import { getPlanPeriodSuffix } from '../prices';
+import { Component, PlanPeriod } from '../types';
 
-import { ENV } from '@/core/config';
-import { defaultCurrency, formatCurrency } from '@/core/formatCurrency';
-import { lazyComponent } from '@/core/lazyComponent';
-import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
-
-import { Component, PlanPeriod } from './types';
-import { getPlanPeriodSuffix } from './utils';
-
-const EstimateUsageComponentDialog = lazyComponent(() =>
-  import('./EstimateUsageComponentDialog').then((module) => ({
-    default: module.EstimateUsageComponentDialog,
-  })),
-);
+import { EstimateUsageComponentDialog } from './EstimateUsageComponentDialog';
 
 interface UsageComponentRowProps {
   offeringComponent: Component;
@@ -26,6 +17,8 @@ interface UsageComponentRowProps {
 
 export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
   const { openDialog } = useModal();
+  const currency = usePlanCurrency();
+  const formatPrice = useFormatPlanPrice();
   const onClick = useCallback(
     () =>
       openDialog(EstimateUsageComponentDialog, {
@@ -34,9 +27,10 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
           component: props.offeringComponent,
           period: props.period,
           hidePrices: props.hidePrices,
+          currency,
         },
       }),
-    [props],
+    [props, currency],
   );
 
   const perPeriod = getPlanPeriodSuffix(props.period);
@@ -78,11 +72,11 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
         !props.hidePrices
           ? measuredUnit
             ? translate('Cost: {price} per {unit}', {
-                price: defaultCurrency(props.offeringComponent.price),
+                price: formatPrice(props.offeringComponent.price),
                 unit: measuredUnit,
               })
             : translate('Cost: {price}', {
-                price: defaultCurrency(props.offeringComponent.price),
+                price: formatPrice(props.offeringComponent.price),
               })
           : undefined
       }
@@ -92,11 +86,7 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
           <>
             <div>
               {translate('Total: {currency} {period}', {
-                currency: formatCurrency(
-                  0,
-                  ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
-                  4,
-                ),
+                currency: formatCurrency(0, currency, 4),
                 period: perPeriod,
               })}
             </div>

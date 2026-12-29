@@ -1,23 +1,19 @@
 import { useMemo, useState } from 'react';
 import { LimitPeriodEnum } from 'waldur-js-client';
-
 import { PropertyList } from 'waldur-ui';
 
-import { isFeatureVisible } from '@/features/connect';
-import { MarketplaceFeatures } from '@/FeaturesEnums';
-import { getActiveFixedPricePaymentProfile } from '@/invoices/details/utils';
+import { getBasePlanPeriod, useComponentsDetailPrices } from '../prices';
+import { PlanPeriod } from '../types';
 
 import { ComponentRowTotal } from './ComponentRowTotal';
 import { ControlRows } from './ControlRows';
 import { FixedRows } from './FixedRows';
-import { PlanDetailsTableProps, PlanPeriod } from './types';
+import { PlanDetailsTableProps } from './types';
 import { UsageRows } from './UsageRows';
-import { getBasePlanPeriod, useComponentsDetailPrices } from './utils';
 
 export const PeriodicTab = ({
   periodic,
   limitPeriod,
-  customer,
   periodKeys,
   periods,
   unit,
@@ -27,7 +23,6 @@ export const PeriodicTab = ({
   offering,
 }: {
   periodic: ReturnType<typeof useComponentsDetailPrices>['periodic'];
-  customer;
   /** If set, only render components of this period (fixed & usage components are also rendered for monthly period) */
   limitPeriod?: LimitPeriodEnum;
   concealBillingInfo?: boolean;
@@ -59,14 +54,6 @@ export const PeriodicTab = ({
     : period;
   const canSwitchPeriod =
     !ownLimitPeriod && Boolean(basePeriod) && periods.length > 1;
-
-  const activeFixedPriceProfile =
-    customer && getActiveFixedPricePaymentProfile(customer.payment_profiles);
-
-  const shouldConcealPrices =
-    isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    concealBillingInfo ||
-    customer?.display_billing_info_in_projects === false;
 
   const activePriceIndex = useMemo(() => {
     const index = periodKeys.indexOf(period);
@@ -119,9 +106,7 @@ export const PeriodicTab = ({
               {periodic.fixedRows.length > 0 && (
                 <FixedRows
                   components={periodic.fixedRows}
-                  hidePrices={Boolean(
-                    activeFixedPriceProfile || shouldConcealPrices,
-                  )}
+                  hidePrices={concealBillingInfo}
                   period={period}
                   activePriceIndex={activePriceIndex}
                 />
@@ -131,7 +116,7 @@ export const PeriodicTab = ({
               {periodic.usageRows.length > 0 && (
                 <UsageRows
                   components={periodic.usageRows}
-                  hidePrices={shouldConcealPrices}
+                  hidePrices={concealBillingInfo}
                   period={period}
                 />
               )}
@@ -142,7 +127,7 @@ export const PeriodicTab = ({
         {periodic.limitedRows.length > 0 && (
           <ControlRows
             components={limitedRows}
-            hidePrices={Boolean(shouldConcealPrices)}
+            hidePrices={concealBillingInfo}
             viewMode={viewMode}
             readOnlyLimits={readOnlyLimits}
             period={period}
@@ -151,7 +136,7 @@ export const PeriodicTab = ({
           />
         )}
 
-        {!activeFixedPriceProfile && !shouldConcealPrices ? (
+        {!concealBillingInfo ? (
           <ComponentRowTotal
             amount={totalAmount}
             period={totalPeriod}

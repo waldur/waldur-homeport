@@ -1,71 +1,81 @@
 import { screen } from '@testing-library/react';
 import { Form } from 'react-final-form';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import { TabbedPlanComponents } from './TabbedPlanComponents';
-
-const component = (type: string, limit_period: string) => ({
-  type,
-  name: type,
-  measured_unit: 'hours',
-  billing_type: 'limit',
-  limit_period,
-});
 
 const plan = {
   uuid: 'plan-1',
   name: 'Standard',
   unit: 'month',
-  prices: { cpu: 1, storage: 2 },
+  prices: { cpu: 7, storage: 3 },
   quotas: {},
 } as any;
 
-const renderComponents = (components: any[], inDialog?: boolean) =>
+const offering = {
+  uuid: 'offering-1',
+  plans: [plan],
+  components: [
+    {
+      type: 'cpu',
+      name: 'CPU',
+      measured_unit: 'cores',
+      billing_type: 'limit',
+      limit_period: 'month',
+    },
+    {
+      type: 'storage',
+      name: 'Storage',
+      measured_unit: 'GB',
+      billing_type: 'one',
+      is_prepaid: true,
+    },
+  ],
+} as any;
+
+const renderPlan = () =>
   renderWithProviders(
     <Form
       onSubmit={() => undefined}
-      initialValues={{ plan, limits: { cpu: 10, storage: 5 } }}
+      initialValues={{ plan, limits: { cpu: 2, storage: 1 } }}
     >
-      {() => (
-        <TabbedPlanComponents
-          offering={{ uuid: 'offering-1', components, plans: [plan] } as any}
-          plan={plan}
-          limits={{ cpu: 10, storage: 5 }}
-          inDialog={inDialog}
-        />
-      )}
+      {() => <TabbedPlanComponents offering={offering} />}
     </Form>,
   );
 
-describe('TabbedPlanComponents', () => {
-  it('titles the rows of a single period in a dialog, without a tab', () => {
-    renderComponents([component('cpu', 'total')], true);
+describe('TabbedPlanComponents in the portal', () => {
+  const { FEATURES } = ENV;
+  const settings = { ...ENV.plugins.WALDUR_CORE };
 
-    expect(
-      screen.getByRole('heading', { name: 'One time cost' }),
-    ).toBeInTheDocument();
+  afterEach(() => {
+    ENV.FEATURES = FEATURES;
+    ENV.plugins.WALDUR_CORE = { ...settings };
+  });
+
+  it("shows prices in the deployment's currency", () => {
+    ENV.plugins.WALDUR_CORE.CURRENCY_NAME = 'USD';
+    renderPlan();
+    expect(screen.getAllByText(/\$14\.00/).length).toBeGreaterThan(0);
+  });
+
+  it('leaves out the price of a limit and the tabs where prices are hidden', () => {
+    ENV.FEATURES = { marketplace: { conceal_prices: true } };
+    renderPlan();
+    expect(screen.getByText('CPU')).toBeInTheDocument();
+    expect(screen.queryByText(/14\.00/)).not.toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
-  it('keeps the tabs in a dialog when there are several periods', () => {
-    renderComponents(
-      [component('cpu', 'total'), component('storage', 'month')],
-      true,
-    );
-
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      'One time cost',
-      'Monthly cost',
-    ]);
-  });
-
-  it('keeps a single tab elsewhere', () => {
-    renderComponents([component('cpu', 'total')]);
-
-    expect(
-      screen.getByRole('tab', { name: 'One time cost' }),
-    ).toBeInTheDocument();
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])('asks for a start date when the setting is %s', (enabled, count) => {
+    ENV.plugins.WALDUR_CORE.ENABLE_ORDER_START_DATE = enabled;
+    renderPlan();
+    expect(screen.queryAllByText('Start date')).toHaveLength(count);
+    expect(screen.getByText('Subscription period')).toBeInTheDocument();
   });
 });

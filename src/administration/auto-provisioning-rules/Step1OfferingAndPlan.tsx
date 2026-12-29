@@ -24,8 +24,6 @@ export const Step1OfferingAndPlan: FC<WizardFormStepProps> = (props) => {
     staleTime: STALE_TIME,
   });
 
-  const rule = props.data.rule;
-
   const { values, submitting } = useFormState({
     subscription: { values: true, submitting: true },
   });
@@ -159,7 +157,6 @@ export const Step1OfferingAndPlan: FC<WizardFormStepProps> = (props) => {
                 offering={offeringQuery.data}
                 plan={selectedPlan}
                 limits={limits}
-                customer={{ url: rule.customer }}
               />
             )}
           </FormField>

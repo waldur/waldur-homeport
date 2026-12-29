@@ -1,4 +1,5 @@
-import { Component, PlanPeriod } from './types';
+import { Component, PlanPeriod } from '../types';
+
 import { UsageComponentRow } from './UsageComponentRow';
 
 export const UsageRows = (props: {

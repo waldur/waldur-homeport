@@ -16699,10 +16699,14 @@ __metadata:
   dependencies:
     "@types/luxon": "npm:^3.7.2"
     "@types/react": "npm:^18.3.0"
+    es-toolkit: "npm:^1.53.1"
     luxon: "npm:^3.7.2"
     react: "npm:^18.3.0"
   peerDependencies:
+    "@phosphor-icons/react": ^2.1.7
     react: ^18.3.0
+    react-final-form: ^6.5.9
+    waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-ui: "workspace:*"
   languageName: unknown

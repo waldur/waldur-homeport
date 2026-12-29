@@ -1,20 +1,15 @@
-import { required, requiredArray, requiredText } from 'waldur-form';
+import {
+  composeValidators,
+  required,
+  requiredArray,
+  requiredText,
+} from 'waldur-form';
 
 import { ENV } from '@/core/config';
 import { LATIN_NAME_PATTERN } from '@/core/utils';
 import { translate } from '@/i18n';
 
-export { required, requiredArray, requiredText };
-
-// Validators receive (value, allValues, meta) from react-final-form; forward all
-// three so composed validators can cross-check other fields in the form.
-export const composeValidators =
-  (...validators) =>
-  (value, allValues?, meta?) =>
-    validators.reduce(
-      (error, validator) => error || validator(value, allValues, meta),
-      undefined,
-    );
+export { composeValidators, required, requiredArray, requiredText };
 
 const GUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

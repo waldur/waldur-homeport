@@ -1,24 +1,23 @@
 import { useMemo } from 'react';
 import { Field } from 'react-final-form';
-
+import { composeValidators } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { PropertyItem } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { composeValidators } from '@/core/validators';
-import { translate } from '@/i18n';
+import { formatIntField, getLimitParser } from '../amounts';
 import {
   formatComponentQuantity,
   formatQuantityLabel,
-} from '@/marketplace/common/componentQuantity';
-import { formatMonthCount } from '@/marketplace/common/prepaidTotalDisplay';
-import { formatIntField, getLimitParser } from '@/marketplace/common/utils';
-import { useOrderFormData } from '@/marketplace/deploy/selectors';
-import { getOfferingComponentValidator } from '@/marketplace/offerings/store/limits';
+} from '../componentQuantity';
+import { getOfferingComponentValidator } from '../offeringLimits';
+import { useOrderFormValues } from '../orderPrices';
+import { useFormatPlanPrice, usePlanCurrency } from '../planCurrency';
+import { getPrepaidCostParts } from '../prepaidCost';
+import { formatMonthCount } from '../prepaidTotalDisplay';
+import { Component } from '../types';
 
 import { ComponentCost } from './ComponentCost';
 import { MeasuredUnitInput } from './MeasuredUnitInput';
-import { Component } from './types';
-import { getPrepaidCostParts } from './utils';
 
 const PrepaidRow = ({
   component,
@@ -30,10 +29,12 @@ const PrepaidRow = ({
   /** Read-only surfaces (proposal resource requests, public plan details). */
   viewMode?: boolean;
 }) => {
-  const formData = useOrderFormData();
+  const formData = useOrderFormValues();
+  const currency = usePlanCurrency();
+  const formatPrice = useFormatPlanPrice();
   const endDate = formData?.attributes?.end_date;
   const startDate = formData?.start_date;
-  const cost = getPrepaidCostParts(component, endDate, startDate);
+  const cost = getPrepaidCostParts(component, currency, endDate, startDate);
   const validate = useMemo(
     () => getOfferingComponentValidator(component),
     [component.min_value, component.max_value],
@@ -108,11 +109,11 @@ const PrepaidRow = ({
           description={
             overageComponent.measured_unit
               ? translate('Cost: {price} per {unit}', {
-                  price: defaultCurrency(overageComponent.price),
+                  price: formatPrice(overageComponent.price),
                   unit: overageComponent.measured_unit,
                 })
               : translate('Cost: {price}', {
-                  price: defaultCurrency(overageComponent.price),
+                  price: formatPrice(overageComponent.price),
                 })
           }
           value={

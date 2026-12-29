@@ -1,11 +1,11 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Field, Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
+import { composeValidators } from 'waldur-form';
 
-import { composeValidators } from '@/core/validators';
-import { getOfferingComponentValidator } from '@/marketplace/offerings/store/limits';
-import { renderWithProviders } from '@/test/harness';
+import { getOfferingComponentValidator } from '../offeringLimits';
 
 import { MeasuredUnitInput } from './MeasuredUnitInput';
 

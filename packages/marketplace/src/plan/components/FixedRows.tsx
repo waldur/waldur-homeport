@@ -1,8 +1,9 @@
-import { translate } from '@/i18n';
-import { formatQuantityLabel } from '@/marketplace/common/componentQuantity';
+import { translate } from 'waldur-i18n-runtime';
+
+import { formatQuantityLabel } from '../componentQuantity';
+import { Component, PlanPeriod } from '../types';
 
 import { ComponentRow2 } from './ComponentRow';
-import { Component, PlanPeriod } from './types';
 
 export const FixedRows = (props: {
   components: Component[];

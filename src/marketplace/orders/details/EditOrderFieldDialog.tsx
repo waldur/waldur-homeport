@@ -41,7 +41,7 @@ interface EditOrderFieldDialogProps {
   initialValues?: any;
 }
 
-// A component limit, as the plan's limit rows edit it (ComponentEditRow):
+// A component limit, as the plan's limit rows edit it (ComponentEditRow2):
 // the component's precision sets the step and the parser, so a fractional
 // limit keeps its decimals, and the field's error shows once it is touched.
 const LimitInput = ({

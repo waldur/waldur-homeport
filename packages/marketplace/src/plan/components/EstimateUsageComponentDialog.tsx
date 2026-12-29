@@ -1,7 +1,9 @@
 import { FC, useState } from 'react';
-
+import { formatAmount, translate } from 'waldur-i18n-runtime';
 import {
+  CloseDialogButton,
   HelpIcon,
+  ModalDialog,
   Table,
   TableBody,
   TableCell,
@@ -9,25 +11,26 @@ import {
   TableRow,
 } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
+import { getPlanPeriodSuffix } from '../prices';
+import { Component, PlanPeriod } from '../types';
 
 import { MeasuredUnitInput } from './MeasuredUnitInput';
-import { Component, PlanPeriod } from './types';
-import { getPlanPeriodSuffix } from './utils';
 
 interface OwnProps {
   resolve: {
     component: Component;
     period?: PlanPeriod;
     hidePrices?: boolean;
+    /** The dialog opens outside the plan's own tree, so it is told. */
+    currency: string;
   };
 }
 
 export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
   const [qty, setQty] = useState(props.resolve.component.amount);
+
+  const formatPrice = (value: number) =>
+    formatAmount(value, props.resolve.currency);
 
   const perPeriod = getPlanPeriodSuffix(props.resolve.period);
 
@@ -48,10 +51,10 @@ export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
                 (
                 {props.resolve.component.measured_unit
                   ? translate('{price} per {unit}', {
-                      price: defaultCurrency(props.resolve.component.price),
+                      price: formatPrice(props.resolve.component.price),
                       unit: props.resolve.component.measured_unit,
                     })
-                  : defaultCurrency(props.resolve.component.price)}
+                  : formatPrice(props.resolve.component.price)}
                 )
               </span>
             </TableHead>
@@ -67,7 +70,7 @@ export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
             </TableCell>
             {!props.resolve.hidePrices ? (
               <TableCell>
-                {defaultCurrency(qty * props.resolve.component.price)}
+                {formatPrice(qty * props.resolve.component.price)}
                 {perPeriod}
               </TableCell>
             ) : null}

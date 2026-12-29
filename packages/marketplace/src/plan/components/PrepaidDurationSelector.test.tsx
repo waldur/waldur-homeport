@@ -1,10 +1,10 @@
+import { renderWithProviders } from '@/test/harness';
 import { waitFor } from '@testing-library/react';
 import { Form, FormSpy } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
+import { PrepaidMonthsModeProvider } from '../prepaidDurationMode';
 
-import { PrepaidMonthsModeProvider } from './prepaidDurationMode';
 import { PrepaidDurationSelector } from './PrepaidDurationSelector';
 
 const constraints = {

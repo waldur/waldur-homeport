@@ -139,3 +139,36 @@ export type {
   PlanPeriod,
   PricesData,
 } from './plan/types';
+export {
+  getOfferingPlanLimitPeriod,
+  getPlanBillingLabel,
+  getPlanBillingMode,
+  getPlanBillingModeLabel,
+  getPlanBillingModeOptions,
+  getPlanLimitPeriod,
+  getResourceBillingMode,
+  offeringHasBuiltinComponents,
+  offeringHasPrepaidBuiltins,
+  toPlanBilling,
+} from './plan/billingMode';
+export type { PlanBilling, PlanLimitPeriod } from './plan/billingMode';
+export {
+  calculateMonthsDifference,
+  formatPrepaidMonthsCap,
+  getDatePickerConstraints,
+  getMonthOptions,
+  getMonthsUntil,
+  mergePrepaidConstraints,
+  PREPAID_DURATION_MONTHS,
+  snapToOfferedMonths,
+} from './plan/prepaidConstraints';
+export type { PrepaidConstraints } from './plan/prepaidConstraints';
+export { PrepaidMonthsModeProvider } from './plan/prepaidDurationMode';
+export { ReadOnlyComponentsProvider } from './plan/readOnlyComponents';
+export { useOrderPrices } from './plan/orderPrices';
+export { ComponentEditRow2 } from './plan/components/ComponentEditRow';
+export { getLimitFieldError } from './plan/components/MeasuredUnitInput';
+export { PriceTooltip } from './plan/components/PriceTooltip';
+export type { PriceTooltipProps } from './plan/components/PriceTooltip';
+export { TabbedPlanComponents } from './plan/components/TabbedPlanComponents';
+export type { TabbedPlanComponentsProps } from './plan/components/TabbedPlanComponents';

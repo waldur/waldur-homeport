@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { PublicOfferingDetails, Offering } from 'waldur-js-client';
 
-import { getDerivedComponents } from '@/marketplace/common/derivedLimits';
+import { getDerivedComponents } from '../../options/derivedLimits';
+import { useReadOnlyComponents } from '../readOnlyComponents';
+import { Component, PlanPeriod } from '../types';
 
 import { ComponentEditRow2 } from './ComponentEditRow';
 import { FixedRows } from './FixedRows';
-import { useReadOnlyComponents } from './readOnlyComponents';
-import { Component, PlanPeriod } from './types';
 
 export const ControlRows = (props: {
   components: Component[];
