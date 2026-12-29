@@ -95,7 +95,6 @@ export const ChangeEndDateRequestDialog: FC<
               name="requested_end_date"
               label={translate('New end date')}
               minDate={minDate}
-              placeholder="dd.mm.yyyy"
             />
             {project.end_date && (
               <p className="text-secondary mt-1.5">
