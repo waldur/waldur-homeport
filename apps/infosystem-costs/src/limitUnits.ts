@@ -1,8 +1,8 @@
 /**
  * Limits as a resource form shows them and as the API takes them, for the
  * offering types whose units differ: an OpenStack tenant's and a VMware
- * VM's RAM and storage are GB on screen and MB in the API. The portal's
- * marketplace registry declares the same per offering type; every other
+ * VM's RAM and storage are GB on screen and MB in the API. The portal does
+ * the same through waldur-marketplace (src/plan/limitUnits.ts); every other
  * type keeps its limits as they are.
  */
 type Limits = Record<string, any> | undefined | null;

@@ -16696,8 +16696,15 @@ __metadata:
 "waldur-marketplace@workspace:*, waldur-marketplace@workspace:packages/marketplace":
   version: 0.0.0-use.local
   resolution: "waldur-marketplace@workspace:packages/marketplace"
+  dependencies:
+    "@types/luxon": "npm:^3.7.2"
+    "@types/react": "npm:^18.3.0"
+    luxon: "npm:^3.7.2"
+    react: "npm:^18.3.0"
   peerDependencies:
+    react: ^18.3.0
     waldur-i18n-runtime: "workspace:*"
+    waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft
 

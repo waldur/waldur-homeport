@@ -26,54 +26,6 @@ const OpenstackTenantOrderForm = lazyComponent(() =>
   })),
 );
 
-const serializeVolumeTypeLimits = (limits) =>
-  Object.keys(limits)
-    .filter((key) => key.startsWith('gigabytes_') && limits[key])
-    .reduce(
-      (r, i) => ({
-        ...r,
-        [i]: limits[i],
-      }),
-      {},
-    );
-
-const limitSerializer = (limits) => {
-  if (!limits) return limits;
-  const { cores, ram, storage, ...rest } = limits;
-  return {
-    ...rest,
-    cores,
-    ram: ram && ram * 1024,
-    storage: storage && storage * 1024,
-    ...serializeVolumeTypeLimits(limits),
-  };
-};
-
-const limitParser = (limits) => {
-  if (!limits) return limits;
-  const { cores, ram, storage, ...rest } = limits;
-  return {
-    ...rest,
-    cores,
-    ram: ram && ram / 1024,
-    storage: storage && storage / 1024,
-    ...serializeVolumeTypeLimits(limits),
-  };
-};
-
-const BUILTIN_TYPES = ['ram', 'cores', 'storage'];
-
-const offeringComponentsFilter = (formData, components) => {
-  const storageMode = (formData.plugin_options || {}).storage_mode || 'fixed';
-  if (storageMode == 'fixed') {
-    return components.filter(
-      (c) => BUILTIN_TYPES.includes(c.type) || !c.is_builtin,
-    );
-  } else {
-    return components.filter((c) => c.type !== 'storage');
-  }
-};
-
 export const OpenStackTenantOffering: OfferingConfiguration = {
   type: TENANT_TYPE,
   get label() {
@@ -83,7 +35,4 @@ export const OpenStackTenantOffering: OfferingConfiguration = {
   orderFormComponent: OpenstackTenantOrderForm,
   detailsComponent: OpenStackTenantDetails,
   provisioningConfigSection: OpenStackProvisioningConfigSection,
-  limitSerializer,
-  limitParser,
-  offeringComponentsFilter,
 };

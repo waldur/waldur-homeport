@@ -4,8 +4,9 @@ import {
   Customer,
   ProviderPlanDetails as Plan,
   Offering,
-  OfferingComponent,
 } from 'waldur-js-client';
+
+import type { LimitParser, Limits } from 'waldur-marketplace';
 
 import { CheckoutSummaryProps } from '../deploy/types';
 import { OfferingEditPanelProps } from '../offerings/update/integration/types';
@@ -13,9 +14,7 @@ import { AttributesType, OrderDetailsProps } from '../types';
 
 import { SpendingLimitFormValues } from './spendingLimits';
 
-export type Limits = Record<string, number>;
-
-export type LimitParser = (limits: Limits) => Limits;
+export type { LimitParser, Limits };
 
 export interface OfferingConfiguration<
   AttributesType = any,
@@ -42,18 +41,11 @@ export interface OfferingConfiguration<
     attributes: AttributesType,
     offering: Offering,
   ) => RequestPayloadType;
-  limitSerializer?: LimitParser;
-  limitParser?: LimitParser;
   pluginOptionsSerializer?: (formData) => any;
   secretOptionsSerializer?: (formData) => any;
   label: string;
   disableOfferingCreation?: boolean;
   schedulable?: boolean;
-
-  offeringComponentsFilter?: (
-    formData: any,
-    components: OfferingComponent[],
-  ) => OfferingComponent[];
 }
 export interface DeployFormData {
   project?: Pick<Project, 'uuid' | 'name' | 'start_date' | 'end_date' | 'url'>;

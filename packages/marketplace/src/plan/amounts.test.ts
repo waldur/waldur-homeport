@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  getBillingPeriods,
   getLimitParser,
-  getLimitPeriodMultiplier,
   getLimitStep,
   parseFloatOrNull,
   parseIntField,
   parseNumberField,
-} from './utils';
+} from './amounts';
+import { getBillingPeriods, getLimitPeriodMultiplier } from './billingPeriods';
 
 describe('parseFloatOrNull', () => {
   // The reason it exists next to parseIntField, which collapses 0 to a falsy

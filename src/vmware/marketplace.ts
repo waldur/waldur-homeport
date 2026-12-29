@@ -31,20 +31,6 @@ const serializer = ({
   ...rest,
 });
 
-const limitSerializer = (limits) =>
-  limits && {
-    cpu: limits.cpu,
-    ram: limits.ram && limits.ram * 1024,
-    disk: limits.disk && limits.disk * 1024,
-  };
-
-const limitParser = (limits) =>
-  limits && {
-    cpu: limits.cpu,
-    ram: limits.ram && limits.ram / 1024,
-    disk: limits.disk && limits.disk / 1024,
-  };
-
 export const vmWareOffering: OfferingConfiguration = {
   type: VMWARE_VM,
   get label() {
@@ -53,6 +39,4 @@ export const vmWareOffering: OfferingConfiguration = {
   orderFormComponent: VmwareOrderForm,
   credentialsSection: VMwareCredentialsSection,
   serializer,
-  limitSerializer,
-  limitParser,
 };

@@ -65177,7 +65177,7 @@
   },
   "Price for consumption": {
     "context": {
-      "feature_area": "common",
+      "feature_area": "plan",
       "action_type": "read"
     }
   },
@@ -65213,13 +65213,13 @@
   },
   "Price per 30 days": {
     "context": {
-      "feature_area": "common",
+      "feature_area": "plan",
       "action_type": "read"
     }
   },
   "Price per 365 days": {
     "context": {
-      "feature_area": "common",
+      "feature_area": "plan",
       "action_type": "read"
     }
   },
@@ -65236,7 +65236,7 @@
   },
   "Price per half-month": {
     "context": {
-      "feature_area": "common",
+      "feature_area": "plan",
       "action_type": "read"
     }
   },
@@ -65261,7 +65261,7 @@
   },
   "Price per year": {
     "context": {
-      "feature_area": "common",
+      "feature_area": "reallocate-limits",
       "action_type": "read"
     }
   },
