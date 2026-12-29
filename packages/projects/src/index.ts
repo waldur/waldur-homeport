@@ -129,7 +129,10 @@ export type {
   DuplicateCell,
   GroupColumnRules,
 } from './questions/groupColumnRules';
-export { CHECKLIST_TABLE_ID } from './questions/constants';
+export {
+  CHECKLIST_NO_CONFIGURED_MSG,
+  CHECKLIST_TABLE_ID,
+} from './questions/constants';
 export { shouldRemoveOnboardingMetadata } from './questions/onboardingMetadata';
 export type {
   ChecklistQuestionForm,
