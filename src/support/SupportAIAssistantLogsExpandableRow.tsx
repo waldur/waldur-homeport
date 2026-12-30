@@ -30,7 +30,7 @@ import {
   extractTextFromBlocks,
   messageBlocks,
 } from '@/ai-assistant/lib/messages/messageUtils';
-import { uiRegistry } from '@/ai-assistant/lib/registry/uiRegistry';
+import { getBlockComponent } from '@/ai-assistant/lib/registry/blockComponents';
 import { FAST_STALE_TIME } from '@/core/constants';
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDateTime, formatShortDateTime } from '@/core/dateUtils';
@@ -219,7 +219,7 @@ const MessageItem: FunctionComponent<{ messageGroup: MessageWithVersions }> = ({
           ) : isAssistant ? (
             // Same view as the chat: one folded "Thought for Ns" per reply.
             groupProcess(blocks).map((block) => {
-              const Component = uiRegistry.getComponent(block.key);
+              const Component = getBlockComponent(block.key);
               return <Component key={block.id} block={block} />;
             })
           ) : (

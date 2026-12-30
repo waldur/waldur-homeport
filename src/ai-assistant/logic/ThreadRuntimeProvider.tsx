@@ -20,7 +20,6 @@ import {
   createOnReload,
 } from '@/ai-assistant/lib/messages/messageHandlers';
 import { convertMessage } from '@/ai-assistant/lib/messages/messageUtils';
-import '@/ai-assistant/lib/registry/registerComponents';
 import { createThreadListAdapter } from '@/ai-assistant/lib/thread/threadListAdapter';
 import { useAbortControllers } from '@/ai-assistant/lib/thread/threadStateHooks';
 import { useThreadList } from '@/ai-assistant/lib/thread/useThreadList';

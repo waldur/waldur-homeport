@@ -1,7 +1,7 @@
 import { FC, memo, useMemo } from 'react';
 
 import { groupProcess } from '@/ai-assistant/lib/blocks/groupProcess';
-import { uiRegistry } from '@/ai-assistant/lib/registry/uiRegistry';
+import { getBlockComponent } from '@/ai-assistant/lib/registry/blockComponents';
 import { UIBlock, UIBlockProps } from '@/ai-assistant/lib/types';
 
 interface BlockRendererProps {
@@ -17,7 +17,7 @@ interface BlockRendererProps {
  */
 const MemoizedBlock: FC<UIBlockProps> = memo(
   ({ block }) => {
-    const Component = uiRegistry.getComponent(block.key);
+    const Component = getBlockComponent(block.key);
     return <Component block={block} />;
   },
   (prev, next) => {

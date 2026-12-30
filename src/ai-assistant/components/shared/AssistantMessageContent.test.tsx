@@ -4,9 +4,6 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 
 import { updateBlocks } from '@/ai-assistant/lib/blocks/blockManager';
 import { UIBlock } from '@/ai-assistant/lib/types';
-// BlockRenderer resolves block components from the registry, populated by this
-// side-effect import in the app (via the runtime providers).
-import '@/ai-assistant/lib/registry/registerComponents';
 
 import { AssistantMessageContent, getStatus } from './AssistantMessageContent';
 

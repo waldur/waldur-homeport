@@ -17,7 +17,12 @@ const forbidden = [
   'monaco-editor',
   '@mdxeditor/editor',
   'mermaid',
+  'markdown-to-jsx',
 ];
+// App source that must stay off the cold path too: the assistant's block
+// components register themselves only where replies are rendered
+// (src/ai-assistant/lib/registry/blockComponents.ts).
+const forbiddenSources = ['src/ai-assistant/components/blocks/'];
 
 const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
 const refs = [
@@ -47,10 +52,14 @@ for (const ref of refs) {
   const map = `${local}.map`;
   if (existsSync(map)) {
     const { sources = [] } = JSON.parse(readFileSync(map, 'utf8'));
-    for (const pkg of forbidden) {
-      if (sources.some((s) => s.includes(`node_modules/${pkg}/`))) {
-        offenders.set(pkg, [
-          ...(offenders.get(pkg) || []),
+    const checks = [
+      ...forbidden.map((pkg) => [pkg, `node_modules/${pkg}/`]),
+      ...forbiddenSources.map((dir) => [dir, `/${dir}`]),
+    ];
+    for (const [name, needle] of checks) {
+      if (sources.some((s) => s.includes(needle))) {
+        offenders.set(name, [
+          ...(offenders.get(name) || []),
           path.basename(local),
         ]);
       }

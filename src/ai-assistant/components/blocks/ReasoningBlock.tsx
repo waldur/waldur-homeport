@@ -32,7 +32,10 @@ const useElapsedMs = (startedAt: number | undefined, running: boolean) => {
   return startedAt ? now - startedAt : 0;
 };
 
-// Narration renders through the registry (NarrationBlock), muted.
+// Narration renders through the registry (NarrationBlock), muted. Reads
+// uiRegistry rather than getBlockComponent: this block is itself registered,
+// so importing blockComponents here would be a cycle, and registration has
+// always run by the time the registry hands this block out.
 const ProcessText: FC<{ step: UIBlock }> = ({ step }) => {
   const Component = uiRegistry.getComponent(step.key);
   return <Component block={{ ...step, status: 'complete' }} />;

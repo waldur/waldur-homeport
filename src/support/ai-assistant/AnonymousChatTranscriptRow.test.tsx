@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { anonymousChatInteractionsBySessionList } from 'waldur-js-client';
 
-import '@/ai-assistant/lib/registry/registerComponents';
 import { renderWithProviders } from '@/test/harness';
 
 import { AnonymousChatTranscriptRow } from './AnonymousChatTranscriptRow';

@@ -2,7 +2,6 @@ import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chatMessagesList } from 'waldur-js-client';
 
-import '@/ai-assistant/lib/registry/registerComponents';
 import { renderWithProviders } from '@/test/harness';
 
 import { SupportAIAssistantLogsExpandableRow } from './SupportAIAssistantLogsExpandableRow';
@@ -29,6 +28,18 @@ const renderRow = () =>
 describe('SupportAIAssistantLogsExpandableRow', () => {
   beforeEach(() => {
     vi.mocked(chatMessagesList).mockReset();
+  });
+
+  // Blocks register where replies are rendered, not at the app root, so this
+  // row has to bring the registration with it (blockComponents.ts) or every
+  // block falls back to rendering nothing.
+  it("renders the assistant's blocks without the chat having been opened", async () => {
+    vi.mocked(chatMessagesList).mockResolvedValue({
+      data: [message()],
+    } as any);
+    renderRow();
+
+    expect(await screen.findByText('Hi')).toBeInTheDocument();
   });
 
   // The top row only renders for flagged or versioned messages; the copy
