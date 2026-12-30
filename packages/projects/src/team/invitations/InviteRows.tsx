@@ -1,7 +1,16 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Field, useField } from 'react-final-form';
-
+import {
+  composeValidators,
+  EmailField,
+  FieldError,
+  FieldWarning,
+  InputField,
+  required,
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import { usePagination } from 'waldur-table';
 import {
   AlertItem,
   BaseButton,
@@ -16,23 +25,15 @@ import {
   TableRow,
 } from 'waldur-ui';
 
-import { ENV } from '@/core/config';
-import { usePagination } from '@/core/usePagination';
-import { composeValidators, email, required } from '@/core/validators';
-import { isFeatureVisible } from '@/features/connect';
-import { InvitationsFeatures } from '@/FeaturesEnums';
-import { EmailField } from '@/form/EmailField';
-import { FieldError } from '@/form/FieldError';
-import { FieldWarning } from '@/form/FieldWarning';
-import { InputField } from '@/form/InputField';
-import { translate } from '@/i18n';
+import { validateEmail } from '../../validators';
+import { ExistingRoleHit, getExistingRoleMessage } from '../existingRoles';
+
 import {
-  ExistingRoleHit,
-  getExistingRoleMessage,
-} from '@/permissions/existingRoles';
-
-import { findVerdictForRow, RowVerdict } from '../rowVerdicts';
-
+  CivilNumberOptions,
+  InviteCustomer,
+  InviteProject,
+  InviteRole,
+} from './inviteTypes';
 import { RoleAndProjectSelectField } from './RoleAndProjectSelectField';
 import {
   FlaggedRow,
@@ -40,6 +41,7 @@ import {
   getRowFeedback,
   VerdictLists,
 } from './rowFeedback';
+import { findVerdictForRow, RowVerdict } from './rowVerdicts';
 
 const getRowIndexFromFieldName = (fieldName: string): number | null => {
   if (!fieldName || typeof fieldName !== 'string') return null;
@@ -132,12 +134,9 @@ const existingRoleBlockValidator = (
   if (!hit) return undefined;
   return {
     __existingRoleBlock: true,
-    message: getExistingRoleMessage(hit),
+    message: getExistingRoleMessage(hit, true),
   };
 };
-
-const getFeedbackColSpan = () =>
-  isFeatureVisible(InvitationsFeatures.conceal_civil_number) ? 3 : 4;
 
 /**
  * The verdict lists Continue writes into the form values. Only their values
@@ -168,7 +167,15 @@ const useVerdictLists = (): VerdictLists => {
  * is what gates Continue. Only this row's email and role and the verdict lists
  * are subscribed, so typing elsewhere does not re-render every row.
  */
-const RowFeedbackRow = ({ name, rows }: { name: string; rows: any[] }) => {
+const RowFeedbackRow = ({
+  name,
+  rows,
+  colSpan,
+}: {
+  name: string;
+  rows: any[];
+  colSpan: number;
+}) => {
   const lists = useVerdictLists();
   const {
     input: { value: email },
@@ -185,10 +192,7 @@ const RowFeedbackRow = ({ name, rows }: { name: string; rows: any[] }) => {
   if (!feedback) return null;
   return (
     <TableRow className="text-sm" divided={false}>
-      <TableCell
-        colSpan={getFeedbackColSpan()}
-        className="border-0 pt-0 pb-1.5"
-      >
+      <TableCell colSpan={colSpan} className="border-0 pt-0 pb-1.5">
         {feedback.blocking ? (
           <FieldError error={feedback.message} />
         ) : (
@@ -325,13 +329,26 @@ const FlaggedRowsSummary = ({
   );
 };
 
-export const EmailsListGroup = ({
+export interface InviteRowsProps {
+  roles: InviteRole[];
+  /** Whose projects a project role can be given in. */
+  customer?: InviteCustomer;
+  /** The one project roles are given in; without it each row asks. */
+  project?: InviteProject;
+  /** Asks for a civil number in each row. */
+  civilNumber?: CivilNumberOptions;
+  disabled?: boolean;
+}
+
+/** Whom to invite, each with a role. */
+export const InviteRows = ({
   fields,
   roles,
   customer,
   project,
+  civilNumber,
   disabled,
-}) => {
+}: InviteRowsProps & { fields }) => {
   const [warn, setWarn] = useState(false);
 
   const {
@@ -392,21 +409,12 @@ export const EmailsListGroup = ({
                   {/* Fixed-layout table: one column without a width takes
                       the free space, so Email does when Civil number is
                       hidden. */}
-                  <TableHead
-                    className={
-                      isFeatureVisible(InvitationsFeatures.conceal_civil_number)
-                        ? undefined
-                        : 'w-[250px]'
-                    }
-                  >
+                  <TableHead className={civilNumber ? 'w-[250px]' : undefined}>
                     {translate('Email')}
                   </TableHead>
-                  {!isFeatureVisible(
-                    InvitationsFeatures.conceal_civil_number,
-                  ) && (
+                  {civilNumber && (
                     <TableHead>
-                      {ENV.plugins.WALDUR_CORE.INVITATION_CIVIL_NUMBER_LABEL ||
-                        translate('Civil number')}{' '}
+                      {civilNumber.label || translate('Civil number')}{' '}
                       <HelpIcon
                         label={translate(
                           'Must start with a country prefix ie EE34501234215',
@@ -442,7 +450,7 @@ export const EmailsListGroup = ({
                             validate={(value, allValues, meta) => {
                               const err = composeValidators(
                                 required,
-                                email,
+                                validateEmail,
                               )(value);
                               if (err) return err;
                               const fieldName =
@@ -478,18 +486,12 @@ export const EmailsListGroup = ({
                             )}
                           </Field>
                         </TableCell>
-                        {isFeatureVisible(
-                          InvitationsFeatures.conceal_civil_number,
-                        ) ? null : (
+                        {civilNumber && (
                           <TableCell>
                             <Field
                               name={`${user}.civil_number`}
                               validate={
-                                isFeatureVisible(
-                                  InvitationsFeatures.civil_number_required,
-                                )
-                                  ? required
-                                  : undefined
+                                civilNumber.required ? required : undefined
                               }
                             >
                               {({ input, meta }) => (
@@ -549,7 +551,11 @@ export const EmailsListGroup = ({
                           />
                         </TableCell>
                       </TableRow>
-                      <RowFeedbackRow name={user} rows={fields.value} />
+                      <RowFeedbackRow
+                        name={user}
+                        rows={fields.value}
+                        colSpan={civilNumber ? 4 : 3}
+                      />
                     </Fragment>
                   );
                 })}

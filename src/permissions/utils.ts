@@ -14,7 +14,6 @@ export {
   filterRolesByType,
   formatRoleLabel,
   formatRoleType,
-  getRoleQualifier,
   getRoleQualifiers,
 } from 'waldur-projects';
 

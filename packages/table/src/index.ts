@@ -11,6 +11,7 @@ export * from './SimpleTable';
 export * from './CellHint';
 export * from './useTable';
 export * from './useRowsTable';
+export * from './usePagination';
 export * from './useTableQuery';
 export * from './useFilterValues';
 export * from './api';

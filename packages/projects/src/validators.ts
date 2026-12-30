@@ -33,6 +33,12 @@ export const validateMaxLength = (maxLength: number) => (value: string) =>
     ? translate('Must be {max} characters or less.', { max: maxLength })
     : undefined;
 
+/** One address. */
+export const validateEmail = (value?: string) =>
+  value && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)
+    ? translate('Invalid email address')
+    : undefined;
+
 /** Each address of a comma-separated list, or of an array, is one. */
 export const validateEmails = (value: string | string[] | null | undefined) => {
   const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;

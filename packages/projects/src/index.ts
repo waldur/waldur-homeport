@@ -31,6 +31,7 @@ export {
 } from './projectName';
 export {
   composeValidators,
+  validateEmail,
   validateEmails,
   validateMaxLength,
 } from './validators';
@@ -154,6 +155,20 @@ export type {
   LikertScaleLength,
   VisibilityQuestion,
 } from './questions/types';
+export {
+  getExistingRoleFeedback,
+  getWarningSignature,
+  isExistingRoleBlocking,
+  mapExistingRoleResponse,
+  shouldHoldForWarnings,
+} from './team/existingRoles';
+export type { ExistingRoleHit } from './team/existingRoles';
+export { InviteDialog } from './team/invitations/InviteDialog';
+export type {
+  InviteProject,
+  InviteRole,
+  InviteRow,
+} from './team/invitations/inviteTypes';
 export {
   getInvitationLink,
   InvitationDetails,

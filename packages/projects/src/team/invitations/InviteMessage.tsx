@@ -1,22 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { TextGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { notificationMessagesTemplatesList } from 'waldur-js-client';
+import { LoadingErred, LoadingSpinner, sanitizeHtml } from 'waldur-ui';
 
-import { FormattedHtml } from '@/core/FormattedHtml';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { validateMaxLength } from '@/core/validators';
-import { TextGroup } from '@/form';
-import { translate } from '@/i18n';
+import { validateMaxLength } from '../../validators';
 
-export const CustomMessageWrapper = () => {
+/** The mail the invited get, with a message of the inviter's own. */
+export const InviteMessage = () => {
   const {
     isLoading: loading,
     error,
     data: value,
     refetch: loadTemplate,
   } = useQuery({
-    queryKey: ['CustomMessageWrapper', 'invitation_created'],
+    queryKey: ['InviteMessage', 'invitation_created'],
     queryFn: () =>
       notificationMessagesTemplatesList({
         query: { name: 'invitation_created' },
@@ -25,10 +24,10 @@ export const CustomMessageWrapper = () => {
 
   const htmlMessage = useMemo(() => {
     if (!value || !value.data.length) return '';
-    return (
+    return sanitizeHtml(
       value.data.find(
         (template) => template.path === 'users/invitation_created_message.html',
-      )?.content || ''
+      )?.content || '',
     );
   }, [value]);
 
@@ -39,7 +38,10 @@ export const CustomMessageWrapper = () => {
       ) : error ? (
         <LoadingErred loadData={loadTemplate} />
       ) : (
-        <FormattedHtml html={htmlMessage} />
+        <span
+          className="rich-text"
+          dangerouslySetInnerHTML={{ __html: htmlMessage }}
+        />
       )}
       <TextGroup
         name="extra_invitation_text"

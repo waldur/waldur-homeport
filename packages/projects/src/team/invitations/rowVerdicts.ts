@@ -1,4 +1,4 @@
-import { GroupInviteRow } from './types';
+import { InviteRow } from './inviteTypes';
 
 /**
  * What the Continue check says about an (email, role) pair: a pending
@@ -12,10 +12,10 @@ export interface RowVerdict {
   projectUuid?: string;
 }
 
-type VerdictRow = Pick<GroupInviteRow, 'email'> & {
+type VerdictRow = Pick<InviteRow, 'email'> & {
   role_project?: {
-    role?: Pick<GroupInviteRow['role_project']['role'], 'uuid'>;
-    project?: Pick<GroupInviteRow['role_project']['project'], 'uuid'>;
+    role?: Pick<InviteRow['role_project']['role'], 'uuid'>;
+    project?: Pick<InviteRow['role_project']['project'], 'uuid'>;
   } | null;
 };
 

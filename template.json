@@ -3553,7 +3553,7 @@
   },
   "Add another user": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Add answer": {
@@ -5686,7 +5686,7 @@
   "All invitation emails have been successfully sent.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "actions"
+      "feature_area": "invitations"
     }
   },
   "All invoice items, provisional amounts, and reconciliation adjustments use {price} prices.": {
@@ -10510,7 +10510,7 @@
   },
   "At least one user is required": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "At least one user is required.": {
@@ -16695,7 +16695,7 @@
   "Civil number": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "support"
     }
   },
   "Civil number field": {
@@ -16894,7 +16894,7 @@
   },
   "Click Continue again to send the invitations anyway.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Click Sync to fetch consumption data and create usage records": {
@@ -23156,7 +23156,7 @@
   },
   "Custom message": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Custom metrics": {
@@ -30773,7 +30773,7 @@
   },
   "Enter custom message...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Enter domains separated by commas": {
@@ -30783,7 +30783,7 @@
   },
   "Enter email address": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Enter email addresses separated by commas": {
@@ -34474,7 +34474,7 @@
   },
   "Fill in empty email fields before adding more": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Fill in every component price, or leave the plan as it is.": {
@@ -35039,7 +35039,7 @@
   },
   "Fix the highlighted fields to continue.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Fixed": {
@@ -36771,7 +36771,7 @@
   },
   "Go to first row": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Go to marketplace": {
@@ -36796,7 +36796,7 @@
   },
   "Go to row": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Go to service catalog": {},
@@ -41393,7 +41393,7 @@
   },
   "Invite by email": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "reviewer-discovery"
     }
   },
   "Invite by mail": {
@@ -41433,7 +41433,7 @@
           "type": "string"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Invite {count} to pool": {
@@ -49858,7 +49858,7 @@
   },
   "Must start with a country prefix ie EE34501234215": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Must use HTTPS (unless localhost)": {
@@ -53252,7 +53252,7 @@
   },
   "No projects found.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "No projects match the current thresholds.": {
@@ -53693,7 +53693,7 @@
   },
   "No roles available.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "No roles found": {
@@ -57876,12 +57876,12 @@
   },
   "One row has a warning.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "One row needs attention before you can continue.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "One row per proposal and reviewer, with a header row: reviewer_email, and proposal_slug or proposal_uuid. UTF-8, at most 1 MB.": {
@@ -66281,7 +66281,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Project for {email}": {
@@ -66291,7 +66291,7 @@
           "type": "email"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Project goals": {
@@ -75991,7 +75991,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Role for {email}": {
@@ -76001,7 +76001,7 @@
           "type": "email"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Role given": {
@@ -78463,7 +78463,7 @@
   },
   "Search for project": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Search for reviewers with specific expertise.": {},
@@ -80164,7 +80164,7 @@
   },
   "Select...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "common"
     }
   },
   "Selected": {
@@ -80380,7 +80380,7 @@
   "Send invitation": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "create",
+      "feature_area": "invitations",
       "action_type": "create"
     }
   },
@@ -83695,7 +83695,7 @@
   },
   "Some rows need attention. Fix the rows marked in red to continue.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Some selected projects cannot be deleted due to insufficient permissions.": {
@@ -94342,7 +94342,7 @@
   },
   "There are no projects.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "actions"
     }
   },
   "There are no proposals in this round.": {
@@ -95373,12 +95373,12 @@
   },
   "This email already has a pending invitation.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "This email and role combination is entered more than once.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "This export has {characters} characters of text, but a PDF holds at most {maxCharacters}. Export it as CSV or Excel instead.": {
@@ -97702,7 +97702,7 @@
   },
   "Too many empty fields": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Too short for a prepaid subscription.": {
@@ -99594,7 +99594,7 @@
   "Unable to check for duplicate invitations.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Unable to check the agent configuration.": {
@@ -110807,7 +110807,7 @@
   },
   "We'll email them instructions and a link to accept the invitation.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "Weak": {},
@@ -113754,7 +113754,7 @@
   },
   "You can add a message to be attached to the invitation email the users receive.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "You can assign anyway; the override is recorded as an event.": {
@@ -116244,7 +116244,7 @@
   },
   "e.g. EE123456789": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "e.g. For the auditor": {
@@ -122985,7 +122985,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "{count} rows need attention before you can continue.": {
@@ -122995,7 +122995,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "invitations"
     }
   },
   "{count} rules": {

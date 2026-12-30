@@ -1,10 +1,8 @@
-import { translate } from '@/i18n';
-import {
-  ExistingRoleHit,
-  getExistingRoleMessage,
-} from '@/permissions/existingRoles';
+import { translate } from 'waldur-i18n-runtime';
 
-import { findVerdictForRow, isVerdictForRow, RowVerdict } from '../rowVerdicts';
+import { ExistingRoleHit, getExistingRoleMessage } from '../existingRoles';
+
+import { findVerdictForRow, isVerdictForRow, RowVerdict } from './rowVerdicts';
 
 /** The verdicts Continue writes into the form values, one list per kind. */
 export interface VerdictLists {
@@ -54,11 +52,11 @@ export const getRowFeedback = (
   }
   const block = findVerdictForRow(lists.blocks, row);
   if (block) {
-    return { message: getExistingRoleMessage(block), blocking: true };
+    return { message: getExistingRoleMessage(block, true), blocking: true };
   }
   const warning = findVerdictForRow(lists.warnings, row);
   if (warning) {
-    return { message: getExistingRoleMessage(warning), blocking: false };
+    return { message: getExistingRoleMessage(warning, false), blocking: false };
   }
   return null;
 };

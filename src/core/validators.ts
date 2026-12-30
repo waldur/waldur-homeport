@@ -105,12 +105,7 @@ export const validateMaxLength = (maxLength: number) => (value: string) =>
 export const positive = (value: number) =>
   value < 0 ? translate('Value must be positive') : undefined;
 
-export const email = (value) =>
-  value && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)
-    ? translate('Invalid email address')
-    : undefined;
-
-export { validateEmails } from 'waldur-projects';
+export { validateEmail as email, validateEmails } from 'waldur-projects';
 
 export const url = (value) => {
   if (!value) return undefined;
