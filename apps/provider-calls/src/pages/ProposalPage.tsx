@@ -1,3 +1,4 @@
+import { ListChecksIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { CSSProperties, useMemo } from 'react';
 import { formatDate, translate } from 'waldur-i18n-runtime';
@@ -384,6 +385,7 @@ export const ProposalPage = ({
           ) : stepsWithWork.length === 0 ? (
             <SectionCard id={SECTIONS.work} title={translate('Contributions')}>
               <NoResult
+                icon={<ListChecksIcon weight="bold" size={24} />}
                 noAction
                 title={translate('No work for your team yet')}
                 message={translate(

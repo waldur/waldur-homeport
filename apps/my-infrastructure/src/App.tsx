@@ -3,8 +3,10 @@ import {
   ChartPieSliceIcon,
   CubeIcon,
   DatabaseIcon,
+  FolderOpenIcon,
   HardDriveIcon,
   SquaresFourIcon,
+  WarningCircleIcon,
 } from '@phosphor-icons/react';
 import { FC, useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -238,11 +240,13 @@ export const App = () => {
         ) : projects.isError ? (
           <div className="p-6">
             <NoResult
+              icon={<WarningCircleIcon weight="bold" size={24} />}
               title={translate('Could not load your projects')}
               message={translate('Check your connection and try again.')}
               actions={
                 <BaseButton
-                  variant="secondary"
+                  variant="tertiary"
+                  size="lg"
                   label={translate('Try again')}
                   onClick={() => projects.refetch()}
                 />
@@ -252,6 +256,7 @@ export const App = () => {
         ) : !organizations.length ? (
           <div className="p-6">
             <NoResult
+              icon={<FolderOpenIcon weight="bold" size={24} />}
               title={translate('You are not in any project yet')}
               message={translate(
                 'Your infrastructure lives in projects. Ask your organization to add you to one.',
@@ -266,6 +271,7 @@ export const App = () => {
             <AddProjectAction {...addProjectProps}>
               {(addAction) => (
                 <NoResult
+                  icon={<FolderOpenIcon weight="bold" size={24} />}
                   title={translate('No project in {organization} yet', {
                     organization: organization.name,
                   })}

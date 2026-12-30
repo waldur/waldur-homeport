@@ -1,3 +1,4 @@
+import { SparkleIcon } from '@phosphor-icons/react';
 import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, QueryStateQuery } from 'waldur-layout';
@@ -28,6 +29,7 @@ export const ServicesState = ({
       <Card>
         <CardContent>
           <NoResult
+            icon={<SparkleIcon weight="bold" size={24} />}
             title={translate('No inference service in this project yet')}
             message={translate(
               'Add one: once it is set up, a project manager can give you a key.',

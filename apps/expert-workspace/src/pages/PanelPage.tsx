@@ -18,7 +18,14 @@ import {
   pickProgress,
   workloadLabel,
 } from 'waldur-proposals';
-import { Badge, BaseButton, NoResult, TextLink } from 'waldur-ui';
+import {
+  Badge,
+  BaseButton,
+  Card,
+  CardContent,
+  NoResult,
+  TextLink,
+} from 'waldur-ui';
 
 import { ProposalTasks, reportTasksByProposal } from '../panel/ProposalTasks';
 import {
@@ -58,14 +65,18 @@ export const PanelsPage = () => {
         errorTitle={translate('Could not load your panels')}
         isEmpty={!chaired.panels.length}
         empty={
-          <NoResult
-            icon={<UsersThreeIcon weight="bold" size={24} />}
-            title={translate('You chair no panel')}
-            message={translate(
-              'A panel appears here for each coming cut-off of a call where you chair a domain panel.',
-            )}
-            noAction
-          />
+          <Card>
+            <CardContent>
+              <NoResult
+                icon={<UsersThreeIcon weight="bold" size={24} />}
+                title={translate('You chair no panel')}
+                message={translate(
+                  'A panel appears here for each coming cut-off of a call where you chair a domain panel.',
+                )}
+                noAction
+              />
+            </CardContent>
+          </Card>
         }
       >
         {() => (

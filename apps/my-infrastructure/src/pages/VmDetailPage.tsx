@@ -2,7 +2,9 @@ import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
   ClockCounterClockwiseIcon,
+  DesktopTowerIcon,
   PlayIcon,
+  ReceiptIcon,
   StopIcon,
   TerminalWindowIcon,
   TrashIcon,
@@ -727,6 +729,7 @@ const VmDetail = ({
               </SectionCard>
             ) : (
               <NoResult
+                icon={<ReceiptIcon weight="bold" size={24} />}
                 title={translate('No charges of its own')}
                 message={
                   quotaName
@@ -740,7 +743,8 @@ const VmDetail = ({
                 }
                 actions={
                   <BaseButton
-                    variant="secondary"
+                    variant="tertiary"
+                    size="lg"
                     label={translate('Usage & billing')}
                     onClick={() => navigate(sectionHref(project.uuid, 'usage'))}
                   />
@@ -813,13 +817,15 @@ export const VmDetailPage = ({
     return (
       <Page>
         <NoResult
+          icon={<DesktopTowerIcon weight="bold" size={24} />}
           title={translate('This virtual machine is not here')}
           message={translate(
             'It may have been deleted, or it belongs to another project.',
           )}
           actions={
             <BaseButton
-              variant="secondary"
+              variant="tertiary"
+              size="lg"
               label={translate('All virtual machines')}
               onClick={() => navigate(sectionHref(project.uuid, 'vms'))}
             />

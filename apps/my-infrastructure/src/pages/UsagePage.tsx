@@ -1,3 +1,4 @@
+import { ReceiptIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { formatMonth, translate } from 'waldur-i18n-runtime';
 import { InvoiceItemDetail, Project, Resource } from 'waldur-js-client';
@@ -189,6 +190,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
         <LoadingSpinner />
       ) : items.isError ? (
         <NoResult
+          icon={<WarningCircleIcon weight="bold" size={24} />}
           title={translate('Could not load the costs')}
           message={translate('Check your connection and try again.')}
           noAction
@@ -197,6 +199,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
         <Card>
           <CardContent>
             <NoResult
+              icon={<ReceiptIcon weight="bold" size={24} />}
               title={translate('Nothing billed for {month}', {
                 month: monthName,
               })}

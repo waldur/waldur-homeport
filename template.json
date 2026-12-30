@@ -58769,11 +58769,7 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Open your tasks": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
+  "Open your tasks": {},
   "Open {step}": {
     "context": {
       "variables": {

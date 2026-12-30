@@ -226,6 +226,7 @@ export const App = () => {
           isEmpty={!provider && needsProvider}
           empty={
             <NoResult
+              icon={<UsersThreeIcon weight="bold" size={24} />}
               title={translate('You are not on a provider team')}
               message={translate(
                 'This page is for those who answer call invitations for a service provider. Assessments handed to you are in your Inbox.',

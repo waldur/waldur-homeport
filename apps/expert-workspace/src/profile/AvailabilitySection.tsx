@@ -1,4 +1,4 @@
-import { CalendarCheckIcon } from '@phosphor-icons/react';
+import { CalendarBlankIcon, CalendarCheckIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef } from 'react';
 import { Form } from 'react-final-form';
 import { RadioGroup, required, SubmitButton, TextGroup } from 'waldur-form';
@@ -240,6 +240,7 @@ export const AvailabilitySection = () => {
         isEmpty={!rows.length}
         empty={
           <NoResult
+            icon={<CalendarBlankIcon weight="bold" size={24} />}
             title={translate('No cut-offs found')}
             message={translate('There are no cut-offs yet.')}
             noAction

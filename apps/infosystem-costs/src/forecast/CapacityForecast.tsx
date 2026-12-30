@@ -1,4 +1,10 @@
-import { CalculatorIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+  BuildingsIcon,
+  CalculatorIcon,
+  PlusIcon,
+  SquaresFourIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import {
   FC,
@@ -38,7 +44,8 @@ import {
   AlertItem,
   Badge,
   BaseButton,
-  cn,
+  Card,
+  CardContent,
   Input,
   LoadingSpinner,
   NoResult,
@@ -52,6 +59,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  cn,
   useDebouncedValue,
 } from 'waldur-ui';
 
@@ -910,6 +918,7 @@ const ForecastStart: FC<{
   if (!customer) {
     return (
       <NoResult
+        icon={<BuildingsIcon weight="bold" size={24} />}
         title={translate('Choose an organization')}
         message={translate(
           'Choose the organization to price for. An infosystem is optional: its environments start the forecast from what they run on today.',
@@ -992,11 +1001,18 @@ export const CapacityForecast: FC = () => {
   }
   if (!categories.data?.length) {
     return (
-      <NoResult
-        title={translate('No categories to size')}
-        message={translate('No marketplace category has components to size.')}
-        noAction
-      />
+      <Card>
+        <CardContent>
+          <NoResult
+            icon={<SquaresFourIcon weight="bold" size={24} />}
+            title={translate('No categories to size')}
+            message={translate(
+              'No marketplace category has components to size.',
+            )}
+            noAction
+          />
+        </CardContent>
+      </Card>
     );
   }
   return (
