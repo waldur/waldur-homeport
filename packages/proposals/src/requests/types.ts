@@ -48,6 +48,8 @@ export interface ProposalResource {
   description: string;
   requested_offering: CallOffering;
   resource: any;
+  /** The call's template it was made from, by its address. */
+  call_resource_template?: string | null;
   url: string;
   uuid: string;
   /** Purchase order authorising the spend, collected before submission. */

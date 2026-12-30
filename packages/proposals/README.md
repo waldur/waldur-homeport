@@ -120,7 +120,11 @@ Still in `src/` and next in line:
   fields and start date from `RequestFormPartsProvider`. So are the table's
   columns and expanded row (`resourceRequestColumns`,
   `requestExpandableRowFor`); put `RequestPresentationProvider` around the
-  table. The row's actions, the step itself and the call's templates are
-  next.
+  table. `ResourceRequestsStep` is the form's whole card: the table, adding,
+  editing and removing. It takes the frontend's own dialog (`FormDialog`,
+  the shared one inside its providers) and, where someone may change a
+  proposal for its applicant, what to ask first (`confirmChange`,
+  `changeNote`). Choosing from the call's templates is next; until then it
+  is passed in (`renderTemplates`).
 - Activity: needs a table. The portal's is now the `waldur-table` package,
   so it can move.

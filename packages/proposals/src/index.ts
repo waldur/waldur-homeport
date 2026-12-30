@@ -176,6 +176,7 @@ export {
   SlurmPlacementFields,
 } from './requests/SlurmPlacementFields';
 export { UnansweredQuestionsHint } from './requests/RequestAnswersBlock';
+export { ResourceRequestsStep } from './requests/ResourceRequestsStep';
 export { resourceRequestColumns } from './requests/resourceRequestColumns';
 export { requestExpandableRowFor } from './requests/ResourceRequestExpandableRow';
 export { AmountsComparison } from './requests/AmountsComparison';
