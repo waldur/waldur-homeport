@@ -19,6 +19,10 @@ micro-apps (`apps/*`): the deploy form, and a proposal's resource request.
 | `options/secretOptions`    | A secret option's policy and the check of a value                                                |
 | `options/cidrOptions`      | A network option's policy, its description and the check of a value                              |
 | `options/ipNetworks`       | IPv4 and IPv6 networks: parsing, overlaps                                                        |
+| `options/cidrSyntax`       | Whether a text is an IPv4 or IPv6 network                                                        |
+| `options/k8sEgressRules`   | A cluster's outbound rules: their check and their text                                           |
+| `options/ipsecVpn`         | An IPsec tunnel: the provider's policy, the check of a value and its text                        |
+| `options/optionSummary`    | The options an order or request answers, as labels and text                                      |
 | `options/flattenErrors`    | Nested errors as lines                                                                           |
 | `options/optionValidators` | The check of an option's value, with Required and the rules comparing two options                |
 | `options/fieldComparison`  | Greater or less than another option                                                              |
