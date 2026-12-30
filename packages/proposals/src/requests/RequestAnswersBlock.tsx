@@ -7,10 +7,8 @@ import { ComplianceAnswers } from '../applicationForm/ComplianceAnswers';
 
 import { BlockSpinner } from './BlockSpinner';
 import {
-  fetchRequestChecklist,
-  fetchRequestCompleted,
-  requestChecklistKey,
-  requestCompletionKey,
+  requestChecklistQuery,
+  requestCompletionQuery,
 } from './requestAnswers';
 
 /**
@@ -23,11 +21,9 @@ export const RequestAnswers: FC<{
   proposalUuid: string;
   requestUuid: string;
 }> = ({ proposalUuid, requestUuid }) => {
-  const { data, isLoading, error } = useQuery({
-    queryKey: requestChecklistKey(proposalUuid, requestUuid),
-    queryFn: () => fetchRequestChecklist(proposalUuid, requestUuid),
-    refetchOnWindowFocus: false,
-  });
+  const { data, isLoading, error } = useQuery(
+    requestChecklistQuery(proposalUuid, requestUuid),
+  );
   const { questions, meetsDependencies } = useMemo(
     () => getAnsweredForm(data?.questions ?? []),
     [data],
@@ -56,11 +52,9 @@ export const UnansweredQuestionsHint: FC<{
   proposalUuid: string;
   requestUuid: string;
 }> = ({ proposalUuid, requestUuid }) => {
-  const { data: completed } = useQuery({
-    queryKey: requestCompletionKey(proposalUuid, requestUuid),
-    queryFn: () => fetchRequestCompleted(proposalUuid, requestUuid),
-    refetchOnWindowFocus: false,
-  });
+  const { data: completed } = useQuery(
+    requestCompletionQuery(proposalUuid, requestUuid),
+  );
   return completed === false ? (
     <span
       className="block text-xs text-danger"
