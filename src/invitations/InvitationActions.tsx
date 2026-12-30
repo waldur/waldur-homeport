@@ -1,11 +1,10 @@
 import { FC, ReactNode } from 'react';
 
-import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { InvitationMenu } from 'waldur-projects';
+
 import { useUser } from '@/workspace/hooks';
 
-import { InvitationCancelButton } from './actions/InvitationCancelButton';
-import { InvitationSendButton } from './actions/InvitationSendButton';
-import { InvitationDeleteButton } from './InvitationDeleteButton';
+import { useCanManageInvitation } from './useCanManageInvitation';
 
 interface InvitationActionsProps {
   invitation;
@@ -17,6 +16,7 @@ interface InvitationActionsProps {
   confirmationNote?: ReactNode;
 }
 
+/** The shared invitation menu, with the portal's check of who may use it. */
 export const InvitationActions: FC<InvitationActionsProps> = ({
   invitation,
   refetch,
@@ -24,16 +24,14 @@ export const InvitationActions: FC<InvitationActionsProps> = ({
   confirmationNote,
 }) => {
   const user = useUser();
+  const canManageInvitation = useCanManageInvitation();
   return (
-    <ActionsDropdown
-      row={invitation}
+    <InvitationMenu
+      invitation={invitation}
       refetch={refetch}
-      data={{ canManage, confirmationNote }}
-      actions={[
-        InvitationSendButton,
-        InvitationCancelButton,
-        user.is_staff ? InvitationDeleteButton : null,
-      ].filter(Boolean)}
+      canManage={canManage ?? canManageInvitation(invitation)}
+      canDelete={user.is_staff}
+      confirmationNote={confirmationNote}
     />
   );
 };

@@ -1,9 +1,10 @@
 import { FunctionComponent } from 'react';
 import { Invitation } from 'waldur-js-client';
 
+import { getInvitationLink } from 'waldur-projects';
+
 import { CodeLine } from '@/core/CodeLine';
 import { translate } from '@/i18n';
-import { getInvitationLink } from '@/invitations/utils';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
 /**

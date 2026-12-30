@@ -1,61 +1,14 @@
-import React from 'react';
+import { FC } from 'react';
 import { Invitation } from 'waldur-js-client';
 
-import { CodeLine } from '@/core/CodeLine';
+import { InvitationDetails } from 'waldur-projects';
+
 import { ENV } from '@/core/config';
-import { translate } from '@/i18n';
-import { formatRoleType } from '@/permissions/utils';
-import { ExpandableContainer } from '@/table/ExpandableContainer';
 
-import { getInvitationLink } from './utils';
-
-export const InvitationExpandableRow: React.FC<{
-  row: Invitation;
-}> = ({ row }) => (
-  <ExpandableContainer>
-    <p>
-      <b>{translate('Invitation link')}: </b>
-      <CodeLine variant="inline" copyable>
-        {getInvitationLink(row)}
-      </CodeLine>
-    </p>
-    {row.civil_number && (
-      <p>
-        <b>{translate('Civil number')}: </b>
-        {row.civil_number}
-      </p>
-    )}
-    {row.scope_type && (
-      <p>
-        <b>{translate('Scope type')}: </b>
-        {
-          // @ts-ignore
-          formatRoleType(row.scope_type)
-        }
-      </p>
-    )}
-    {row.scope_name && (
-      <p>
-        <b>{translate('Scope name')}: </b>
-        {row.scope_name}
-      </p>
-    )}
-    {row.extra_invitation_text && (
-      <p className="whitespace-pre-line">
-        <b>{translate('Message')}: </b>
-        {row.extra_invitation_text}
-        {'\n\n'}
-        {ENV.plugins.WALDUR_CORE.COMMON_FOOTER_TEXT}
-      </p>
-    )}
-    <p>
-      <b>{translate('Execution state')}: </b>
-      {row.execution_state}
-    </p>
-    {row.error_message && (
-      <p>
-        <b>{translate('Error message')}: </b> {row.error_message}
-      </p>
-    )}
-  </ExpandableContainer>
+/** The shared invitation details, with the deployment's mail footer. */
+export const InvitationExpandableRow: FC<{ row: Invitation }> = ({ row }) => (
+  <InvitationDetails
+    invitation={row}
+    mailFooter={ENV.plugins.WALDUR_CORE.COMMON_FOOTER_TEXT}
+  />
 );

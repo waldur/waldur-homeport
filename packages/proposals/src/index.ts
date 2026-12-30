@@ -238,4 +238,5 @@ export { getGrantReasonColumn } from './team/grantReasonColumn';
 export { getRefusals } from './team/refusals';
 export { RemoveMemberItem } from './team/RemoveMemberItem';
 export * from './team/teamApi';
+export { TeamInvitationsList } from './team/TeamInvitationsList';
 export { TeamMembersList } from './team/TeamMembersList';

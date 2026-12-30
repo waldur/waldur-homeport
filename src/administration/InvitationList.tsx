@@ -1,11 +1,12 @@
 import { FunctionComponent, useMemo } from 'react';
 import { Invitation, userInvitationsList } from 'waldur-js-client';
 
+import { formatInvitationState } from 'waldur-projects';
+
 import { ENV } from '@/core/config';
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
-import { formatInvitationState } from '@/invitations/choices';
 import { useTitle } from '@/navigation/title';
 import { RoleType } from '@/permissions/types';
 import { formatRoleType } from '@/permissions/utils';

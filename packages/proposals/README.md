@@ -70,7 +70,7 @@ proposal domain built from them.
 | `workflow-check/`                                  | What the workflow check found: where each finding is fixed (`findingTarget`), and its summary alert                                                                                                    |
 | `review/criteriaScore`                             | Weighted review criteria: each one's share and label                                                                                                                                                   |
 | `roles/`                                           | A call's evaluator roles (`useCallProposalRoles`), and the warning that a role or step lacks people                                                                                                    |
-| `team/`                                            | The members of a team, adding and removing one (`TeamMembersList`, `AddMemberDialog`); who may change a proposal's team (`teamRules`, `useProposalTeamRules`)                                          |
+| `team/`                                            | The members of a team, adding and removing one (`TeamMembersList`, `AddMemberDialog`); who was invited (`TeamInvitationsList`); who may change a proposal's team (`teamRules`, `useProposalTeamRules`) |
 
 ## Rules
 

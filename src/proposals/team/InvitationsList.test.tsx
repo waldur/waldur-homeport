@@ -9,7 +9,7 @@ const { tableProps } = vi.hoisted(() => ({
   tableProps: { value: null as any },
 }));
 
-vi.mock('@/table/Table', () => ({
+vi.mock('waldur-table/src/BaseTable', () => ({
   default: (props) => {
     tableProps.value = props;
     const status = props.columns.find((column) => column?.title === 'Status');

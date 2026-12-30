@@ -2,14 +2,13 @@ import { useRouter } from '@uirouter/react';
 import { FunctionComponent, useEffect, useMemo } from 'react';
 import { Invitation, userInvitationsList } from 'waldur-js-client';
 
+import { formatInvitationState } from 'waldur-projects';
 import { Avatar } from 'waldur-ui';
 
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { InvitationPolicyService } from '@/invitations/actions/InvitationPolicyService';
-import { formatInvitationState } from '@/invitations/choices';
-import { choices } from '@/invitations/choices';
 import { InvitationActions } from '@/invitations/InvitationActions';
 import { InvitationExpandableRow } from '@/invitations/InvitationExpandableRow';
 import { InvitationsMultiSelectActions } from '@/invitations/InvitationsMultiSelectActions';
@@ -79,7 +78,9 @@ const InvitationsListComponent: FunctionComponent = () => {
           orderField: 'state',
           render: ({ row }) => formatInvitationState(row.state),
           filter: 'state',
-          inlineFilter: (row) => choices.filter((s) => s.value === row.state),
+          inlineFilter: (row) => [
+            { value: row.state, label: formatInvitationState(row.state) },
+          ],
         },
         {
           title: translate('Created at'),
