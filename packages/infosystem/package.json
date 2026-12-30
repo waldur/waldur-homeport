@@ -5,6 +5,9 @@
   "description": "Infosystem labels, diagrams, template previews and the summaries of costs, resilience and disaster recovery, shared by the portal and the infosystem micro-apps",
   "type": "module",
   "main": "src/index.ts",
+  "sideEffects": [
+    "**/*.scss"
+  ],
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7"
   },
