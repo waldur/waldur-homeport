@@ -32,10 +32,10 @@ const request = {
 };
 
 const FormDialog = () => null;
+const AnswersDialog = () => null;
 
 const renderStep = (props = {}) => {
   const change = vi.fn();
-  const renderTemplates = vi.fn(() => <div>Templates</div>);
   renderWithProviders(
     <Provider store={createTablesStore()}>
       <DrawerProvider>
@@ -45,13 +45,13 @@ const renderStep = (props = {}) => {
           resourceCount={1}
           isOpen
           FormDialog={FormDialog}
-          renderTemplates={renderTemplates}
+          AnswersDialog={AnswersDialog}
           {...props}
         />
       </DrawerProvider>
     </Provider>,
   );
-  return { change, renderTemplates };
+  return { change };
 };
 
 const openRowMenu = async () => {
@@ -151,15 +151,19 @@ describe('ResourceRequestsStep', () => {
     expect(screen.getByText('A comment')).toBeInTheDocument();
   });
 
-  it('leaves a call with templates to the choice of them', async () => {
+  it('offers the templates of a call that has them, and no other request', async () => {
     vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
-      data: { uuid: 'c1', offerings: [], resource_templates: [{ url: '/t/' }] },
+      data: {
+        uuid: 'c1',
+        offerings: [],
+        resource_templates: [{ uuid: 't1', url: '/t1/', name: 'Basic tier' }],
+      },
     } as any);
-    const { renderTemplates } = renderStep();
-    expect(await screen.findByText('Templates')).toBeInTheDocument();
-    expect(renderTemplates).toHaveBeenCalledWith(
-      expect.objectContaining({ roundTemplates: [{ url: '/t/' }] }),
+    renderStep({ comments: <p>A comment</p> });
+    await waitFor(() =>
+      expect(screen.getByText('Basic tier')).toBeInTheDocument(),
     );
+    expect(screen.getByText('A comment')).toBeInTheDocument();
     expect(screen.queryByText('Add resource')).not.toBeInTheDocument();
   });
 });

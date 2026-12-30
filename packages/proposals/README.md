@@ -124,7 +124,8 @@ Still in `src/` and next in line:
   editing and removing. It takes the frontend's own dialog (`FormDialog`,
   the shared one inside its providers) and, where someone may change a
   proposal for its applicant, what to ask first (`confirmChange`,
-  `changeNote`). Choosing from the call's templates is next; until then it
-  is passed in (`renderTemplates`).
+  `changeNote`). On a call with templates it shows the choice of them
+  instead, and `AnswersDialog` (`RequestAnswersDialog` inside the frontend's
+  providers) asks what a saved template leaves open.
 - Activity: needs a table. The portal's is now the `waldur-table` package,
   so it can move.

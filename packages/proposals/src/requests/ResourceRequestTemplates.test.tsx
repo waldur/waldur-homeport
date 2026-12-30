@@ -1,3 +1,7 @@
+import { DrawerProvider } from '@/drawer/DrawerContext';
+import { useModal } from '@/modal/actions';
+import { tablesReducer as tables } from '@/table/store';
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
@@ -9,10 +13,6 @@ import {
   proposalProposalsResourcesSet,
   ResourceTemplateSelectionModeEnum,
 } from 'waldur-js-client';
-
-import { DrawerProvider } from '@/drawer/DrawerContext';
-import { tablesReducer as tables } from '@/table/store';
-import { renderWithProviders } from '@/test/harness';
 
 import { ResourceRequestTemplates } from './ResourceRequestTemplates';
 
@@ -40,6 +40,8 @@ const callWith = (mode: ResourceTemplateSelectionModeEnum) =>
     resource_template_selection_mode: mode,
   }) as any;
 
+const AnswersDialog = () => null;
+
 const proposal = { uuid: 'proposal-1', call_uuid: 'call-1' } as any;
 
 const mockSavedRequests = (requests: any[]) =>
@@ -59,6 +61,7 @@ const renderTemplates = (
           call={call}
           roundTemplates={roundTemplates}
           proposal={proposal}
+          AnswersDialog={AnswersDialog}
         />
       </DrawerProvider>
     </Provider>
@@ -149,6 +152,34 @@ describe('ResourceRequestTemplates', () => {
       expect(screen.getAllByRole('radio')[1]).toBeChecked();
     });
     expect(screen.getAllByRole('radio')[0]).not.toBeChecked();
+  });
+
+  it('opens the dialog it is given for the questions of a request', async () => {
+    const { openDialog } = useModal() as any;
+    mockSavedRequests([
+      {
+        uuid: 'request-1',
+        call_resource_template: basic.url,
+        requested_offering: {
+          offering_name: 'GH200',
+          request_checklist: 'form-1',
+        },
+      },
+    ]);
+    renderTemplates('multiple');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Answer questions' }),
+    );
+    expect(openDialog).toHaveBeenCalledWith(
+      AnswersDialog,
+      expect.objectContaining({
+        resolve: expect.objectContaining({
+          proposalUuid: 'proposal-1',
+          requestUuid: 'request-1',
+          offeringName: 'GH200',
+        }),
+      }),
+    );
   });
 
   it('warns when a single-template draft holds several requests', async () => {

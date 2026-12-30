@@ -1,3 +1,5 @@
+import { useModal } from '@/modal/actions';
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,9 +7,6 @@ import {
   proposalProposalsResourceChecklistRetrieve,
   proposalProposalsResourceSubmitAnswers,
 } from 'waldur-js-client';
-
-import { useModal } from '@/modal/actions';
-import { renderWithProviders } from '@/test/harness';
 
 import { RequestAnswersDialog } from './RequestAnswersDialog';
 

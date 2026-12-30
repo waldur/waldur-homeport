@@ -1,8 +1,16 @@
 import { CheckCircleIcon, CubeIcon } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ComponentType,
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Form, useField } from 'react-final-form';
-import { useDispatch, useSelector } from 'react-redux';
+import { translate } from 'waldur-i18n-runtime';
 import {
   CallResourceTemplate,
   Proposal,
@@ -10,13 +18,25 @@ import {
   PublicCall,
   RequestedResource,
 } from 'waldur-js-client';
-
+import {
+  findQuantityComponent,
+  formatComponentQuantity,
+  getComponentLabel,
+} from 'waldur-marketplace';
+import {
+  createClientPaginatedFetcher,
+  DASH_ESCAPE_CODE,
+  ExpandableContainer,
+  Table,
+  useTable,
+} from 'waldur-table';
 import {
   AlertItem,
   Badge,
   BaseButton,
   Card,
   CardContent,
+  HelpIcon,
   PropertyItem,
   PropertyList,
   Table as TablePrimitive,
@@ -25,49 +45,30 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  HelpIcon,
+  useModal,
 } from 'waldur-ui';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
-import { lazyComponent } from '@/core/lazyComponent';
-import { translate } from '@/i18n';
-import {
-  findQuantityComponent,
-  formatComponentQuantity,
-  getComponentLabel,
-} from '@/marketplace/common/componentQuantity';
-import { useModal } from '@/modal/actions';
-import { FieldReviewComments } from '@/proposals/proposal/create-review/FieldReviewComments';
-import { ProposalCostTotal } from '@/proposals/ProposalCostTotal';
-import { PurchaseOrderCell } from '@/proposals/PurchaseOrderCell';
-import { getRequestedResourceCost } from '@/proposals/requestedResourceCost';
-import {
-  pricesConcealed,
-  RequestedResourceCostLabel,
-} from '@/proposals/RequestedResourceCostLabel';
-import { ProposalReview } from '@/proposals/types';
-import { selectAllRows } from '@/table/actions';
-import { createClientPaginatedFetcher } from '@/table/api';
-import { DASH_ESCAPE_CODE } from '@/table/constants';
-import { ExpandableContainer } from '@/table/ExpandableContainer';
-import { getTableState } from '@/table/selectors';
-import Table from '@/table/Table';
-import { useTable } from '@/table/useTable';
+import { proposalResourceRowsKey } from '../useProposalResourceRows';
 
-import { useSubmitProposalResourcesFromTemplates } from '../utils';
-
+import { ProposalCostTotal } from './ProposalCostTotal';
+import { PurchaseOrderCell } from './PurchaseOrderCell';
 import { asksRequestQuestions } from './requestAnswers';
 import { UnansweredQuestionsHint } from './RequestAnswersBlock';
+import { RequestAnswersDialogProps } from './RequestAnswersDialog';
+import { getRequestedResourceCost } from './requestedResourceCost';
+import { RequestedResourceCostLabel } from './RequestedResourceCostLabel';
+import { useRequestPresentation } from './requestPresentation';
 import {
   hasSlurmPlacement,
   SlurmPlacementFields,
 } from './SlurmPlacementFields';
+import {
+  savedRequestsKey,
+  useSubmitProposalResourcesFromTemplates,
+} from './useSubmitProposalResourcesFromTemplates';
 
-const RequestAnswersDialog = lazyComponent(() =>
-  import('./RequestAnswersDialog').then((module) => ({
-    default: module.RequestAnswersDialog,
-  })),
-);
+/** The saved requests do not change by themselves while the form is open. */
+const SAVED_REQUESTS_STALE_TIME = 60 * 1000;
 
 /**
  * The questions the offering asks of the request a template made: answered
@@ -78,10 +79,12 @@ const TemplateRequestQuestionsCell = ({
   proposalUuid,
   request,
   refetch,
+  AnswersDialog,
 }: {
   proposalUuid: string;
   request?: RequestedResource;
   refetch(): void;
+  AnswersDialog: ComponentType<RequestAnswersDialogProps>;
 }) => {
   const { openDialog } = useModal();
   if (!request || !asksRequestQuestions(request as any)) {
@@ -94,7 +97,7 @@ const TemplateRequestQuestionsCell = ({
         size="sm"
         label={translate('Answer questions')}
         onClick={() =>
-          openDialog(RequestAnswersDialog, {
+          openDialog(AnswersDialog, {
             resolve: {
               proposalUuid,
               requestUuid: request.uuid,
@@ -118,7 +121,10 @@ interface ResourceRequestTemplatesProps {
   /** The templates open to the proposal's round; every one when left out. */
   roundTemplates?: PublicCall['resource_templates'];
   proposal: Proposal;
-  reviews?: ProposalReview[];
+  /** The questions a saved request leaves, inside what the frontend adds. */
+  AnswersDialog: ComponentType<RequestAnswersDialogProps>;
+  /** About every request, below the table. */
+  comments?: ReactNode;
   // Parent form's `form.change`, used to keep `resources_init` (the step's
   // completion gate) in sync with the saved resource requests.
   change?: (field: string, value: any) => void;
@@ -271,21 +277,22 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   call,
   roundTemplates,
   proposal,
-  reviews,
+  AnswersDialog,
+  comments,
   change,
 }) => {
-  const dispatch = useDispatch();
+  const { pricesConcealed } = useRequestPresentation();
   const single = call.resource_template_selection_mode === 'single';
 
   // Fetch existing resources for this proposal
   const { data } = useQuery({
-    queryKey: ['proposalResources', proposal.uuid],
+    queryKey: savedRequestsKey(proposal.uuid),
     queryFn: () =>
       proposalProposalsResourcesList({ path: { uuid: proposal.uuid } }).then(
         (r) => r.data,
       ),
     refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
+    staleTime: SAVED_REQUESTS_STALE_TIME,
   });
   const initialResources = data ?? [];
   const queryClient = useQueryClient();
@@ -295,7 +302,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   // field, so the step relied on a transient mount of the table component and
   // went stale after saving (the checkbox only ticked after a full page reload).
   // Syncing here updates it as soon as the query resolves or refetches, e.g.
-  // after Save invalidates ['proposalResources', proposal.uuid].
+  // after Save invalidates `savedRequestsKey`.
   useEffect(() => {
     if (change && data) {
       change('resources_init', data);
@@ -304,7 +311,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
     // list is the only thing that reloads on a template-based call, so it is
     // the only place that knows the summary has fallen behind.
     queryClient.invalidateQueries({
-      queryKey: ['ProposalResourcesSummary', proposal.uuid],
+      queryKey: proposalResourceRowsKey(proposal.uuid),
     });
   }, [data, change, queryClient, proposal.uuid]);
 
@@ -329,8 +336,8 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   });
 
   // Get selected rows from table state
-  const tableState = useSelector(getTableState(TABLE_ID));
-  const selectedRows: CallResourceTemplate[] = tableState?.selectedRows || [];
+  const { selectAllRows } = tableProps;
+  const selectedRows: CallResourceTemplate[] = tableProps.selectedRows || [];
   const [singleChoice, setSingleChoice] = useState<CallResourceTemplate>();
   // The form keeps the object it was given; read the call's current one, so a
   // template edited since prices and saves as it is now.
@@ -387,11 +394,11 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
     if (
       !single &&
       savedTemplates.length > 0 &&
-      tableState?.selectedRows?.length === 0
+      tableProps.selectedRows?.length === 0
     ) {
-      dispatch(selectAllRows(TABLE_ID, savedTemplates));
+      selectAllRows(savedTemplates);
     }
-  }, [savedTemplates, single, dispatch]);
+  }, [savedTemplates, single, selectAllRows]);
 
   // Restores a draft's saved choice into the radio group.
   const singleInitialValues = useMemo(
@@ -456,7 +463,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   );
   const reloadRequests = useCallback(() => {
     queryClient.invalidateQueries({
-      queryKey: ['proposalResources', proposal.uuid],
+      queryKey: savedRequestsKey(proposal.uuid),
     });
   }, [queryClient, proposal.uuid]);
 
@@ -497,7 +504,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
         // and the purchase order off the right edge of the table.
         // Estimated, not billed: priced here from the template's own amounts
         // and the plan's price list, the same way a saved request is.
-        ...(pricesConcealed()
+        ...(pricesConcealed
           ? []
           : [
               {
@@ -519,6 +526,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
                     proposalUuid={proposal.uuid}
                     request={requestByTemplate.get(row.url)}
                     refetch={reloadRequests}
+                    AnswersDialog={AnswersDialog}
                   />
                 ),
               },
@@ -648,14 +656,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
         />
       ) : null}
       {table}
-      {/* About every request, not a row of them: below the table. */}
-      <FieldReviewComments
-        reviews={reviews}
-        fieldName="comment_resource_requests"
-        nested
-        space={0}
-        className="mt-4"
-      />
+      {comments}
     </>
   );
   if (!single) {
