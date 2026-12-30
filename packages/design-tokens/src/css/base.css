@@ -87,6 +87,14 @@
     text-decoration: underline;
   }
 
+  /* The portal's focus ring (src/tailwind.css), so keyboard focus on a
+     sidebar row or link is the brand ring, not the browser's blue one. */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--focus-ring-radius);
+  }
+
   /* The hand over anything clickable, as the portal's reboot sets it. Tailwind's
      preflight leaves buttons with the browser's arrow. */
   button:not(:disabled),
