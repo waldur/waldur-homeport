@@ -104,7 +104,11 @@ export const AffiliationsSection = ({
     <Table<ReviewerAffiliation>
       {...tableProps}
       columns={columns}
-      hasActionBar={false}
+      // The profile's card names the list and adds to it: the bar is only for
+      // removing the rows ticked.
+      hasActionBar={tableProps.selectedRows?.length > 0}
+      hideTitle
+      hideRefresh
       cardBordered={false}
       bodyClassName="p-0"
       rowActions={({ row }) => (
