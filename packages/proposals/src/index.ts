@@ -63,6 +63,7 @@ export * from './stepForm/answers';
 export * from './stepForm/answerFileUploader';
 export * from './stepForm/StepChecklistForm';
 export * from './stepForm/UnsavedPrefillWarning';
+export * from './applicationForm/answeredForm';
 export * from './applicationForm/ComplianceAnswers';
 export * from './applicationForm/complianceCards';
 export * from './applicationForm/ComplianceCardView';

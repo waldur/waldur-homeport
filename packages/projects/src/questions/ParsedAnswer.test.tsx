@@ -74,7 +74,7 @@ describe('ParsedAnswer', () => {
       expect(screen.getByText(/1 MB/)).toBeInTheDocument();
     });
 
-    it('renders attachment count button for multiple files answer', () => {
+    it('lists each file of a multiple files answer as a download', () => {
       const question = {
         uuid: 'q1',
         question_type: 'multiple_files',
@@ -98,7 +98,9 @@ describe('ParsedAnswer', () => {
         <ParsedAnswer question={question as any} answer={answer as any} />,
       );
 
-      expect(screen.getByText('2 attachments')).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('button').map((button) => button.textContent),
+      ).toEqual(['first.pdf', 'second.png']);
     });
 
     it('renders single file link for multiple files answer with one file', () => {
@@ -388,6 +390,23 @@ describe('ParsedAnswer', () => {
         'href',
         'https://tracker.example/pixel.png?p=42',
       );
+    });
+
+    it('only names the files of an answer that cannot be downloaded', () => {
+      show({ question_type: 'multiple_files' }, [
+        { name: 'draft.pdf', stored_file_id: null },
+        {
+          name: 'stored.pdf',
+          stored_file_id: '1f1e5c1a-0b7d-4c3e-9a51-6d2f8e4b7c01',
+        },
+      ]);
+      expect(screen.getByText('draft.pdf')).toBeInTheDocument();
+      expect(screen.getByRole('button')).toHaveTextContent('stored.pdf');
+    });
+
+    it('keeps the line breaks of a text answer', () => {
+      show({ question_type: 'text_area' }, 'one\ntwo');
+      expect(screen.getByText(/one\s+two/)).toHaveClass('whitespace-pre-line');
     });
 
     it('shows a Likert answer on its scale', () => {

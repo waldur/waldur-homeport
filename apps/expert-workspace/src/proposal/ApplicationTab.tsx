@@ -6,10 +6,10 @@ import {
   ChecklistAnswerList,
   isDisplayOnlyQuestionType,
 } from 'waldur-projects';
+import { getAnsweredForm } from 'waldur-proposals';
 import { EmptyState } from 'waldur-ui';
 
 import { AnswerValue } from './AnswerValue';
-import { readForm } from './form';
 import { useProposalChecklist } from './queries';
 
 /**
@@ -20,7 +20,7 @@ import { useProposalChecklist } from './queries';
 export const ApplicationTab = ({ proposal }: { proposal: Proposal }) => {
   const checklist = useProposalChecklist(proposal.uuid);
   const { questions, meetsDependencies } = useMemo(
-    () => readForm(checklist.data?.questions ?? []),
+    () => getAnsweredForm(checklist.data?.questions ?? []),
     [checklist.data],
   );
   const hasAnswers = questions.some(

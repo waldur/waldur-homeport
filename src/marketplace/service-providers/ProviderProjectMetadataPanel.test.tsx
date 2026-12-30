@@ -67,7 +67,7 @@ describe('ProviderProjectMetadataPanel', () => {
     expect(container.textContent).not.toContain('[object Object]');
   });
 
-  it('renders multiple file answers as an attachment count', () => {
+  it('lists each file of a multiple file answer', () => {
     const fileAnswers = [
       {
         question_uuid: 'q5',
@@ -88,7 +88,8 @@ describe('ProviderProjectMetadataPanel', () => {
     const { container } = render(
       <ProviderProjectMetadataPanel answers={fileAnswers} />,
     );
-    expect(container.textContent).toContain('2 attachments');
+    expect(container.textContent).toContain('a.pdf');
+    expect(container.textContent).toContain('b.png');
     expect(container.textContent).not.toContain('[object Object]');
   });
 

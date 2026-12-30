@@ -8,7 +8,7 @@ import {
   formatDateTime,
   parseCalendarDate,
 } from 'waldur-i18n-runtime';
-import { saveFile, useModal } from 'waldur-ui';
+import { saveFile } from 'waldur-ui';
 
 import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 import { fitsTable, RepeatingGroupQuestion } from './RepeatingGroupField';
@@ -57,7 +57,7 @@ const cases: Case[] = [
     },
   },
   {
-    name: 'several files open the attachments dialog',
+    name: 'several files are each a download',
     child: {
       uuid: 'files',
       description: 'Attachments',
@@ -65,12 +65,16 @@ const cases: Case[] = [
     },
     value: twoFiles,
     check: async (cell) => {
+      const [first, second] = twoFiles;
+      expect(
+        within(cell).getByRole('button', { name: `Download ${first.name}` }),
+      ).toBeInTheDocument();
       await userEvent.click(
-        within(cell).getByRole('button', { name: '2 attachments' }),
+        within(cell).getByRole('button', { name: `Download ${second.name}` }),
       );
-      expect(useModal().openDialog).toHaveBeenCalledWith(expect.anything(), {
-        resolve: { files: twoFiles },
-      });
+      await waitFor(() =>
+        expect(get).toHaveBeenCalledWith(`/media/${second.stored_file_id}/`),
+      );
     },
   },
   {

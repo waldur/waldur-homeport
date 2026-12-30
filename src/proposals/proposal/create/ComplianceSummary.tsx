@@ -7,11 +7,12 @@ import {
 
 import {
   ChecklistQuestion,
-  getVisibleQuestions,
+  DependencyCheck,
   isDisplayOnlyQuestionType,
 } from 'waldur-projects';
 import {
   COMPLIANCE_STEP,
+  getAnsweredForm,
   getComplianceParts,
   titleComplianceParts,
 } from 'waldur-proposals';
@@ -28,7 +29,7 @@ import { useNotify } from '@/store/notify';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
 import { ComplianceAnswers } from './ComplianceAnswers';
-import { complianceFieldName, proposalHasCompliance } from './complianceUtils';
+import { proposalHasCompliance } from './complianceUtils';
 
 /**
  * The applicant's compliance answers. Resolves to null when the call has no
@@ -128,19 +129,14 @@ interface AnswerBox {
 const getFormAnswers = (
   questions: QuestionWithAnswer[],
   formName: string,
-): { shown: QuestionWithAnswer[]; boxes: AnswerBox[] } => {
-  const shown = getVisibleQuestions(
-    questions,
-    complianceFieldName,
-    Object.fromEntries(
-      questions.map((question) => [
-        complianceFieldName(question),
-        question.existing_answer?.answer_data ?? null,
-      ]),
-    ),
-  );
+): {
+  shown: QuestionWithAnswer[];
+  boxes: AnswerBox[];
+  meetsDependencies: DependencyCheck;
+} => {
+  const { questions: shown, meetsDependencies } = getAnsweredForm(questions);
   const parts = getComplianceParts(questions);
-  if (!parts) return { shown, boxes: [] };
+  if (!parts) return { shown, boxes: [], meetsDependencies };
   const visible = new Set<unknown>(shown);
   const hasAnswers = ({ items }: { items: ChecklistQuestion[] }) =>
     items.some(
@@ -158,7 +154,7 @@ const getFormAnswers = (
     subtitle,
     questions: items as QuestionWithAnswer[],
   }));
-  return { shown, boxes };
+  return { shown, boxes, meetsDependencies };
 };
 
 /** The form's answers: a box per part of a form with sections, else a list. */
@@ -166,12 +162,17 @@ const FormAnswers: FC<{
   questions: QuestionWithAnswer[];
   formName: string;
 }> = ({ questions, formName }) => {
-  const { shown, boxes } = useMemo(
+  const { shown, boxes, meetsDependencies } = useMemo(
     () => getFormAnswers(questions, formName),
     [questions, formName],
   );
   if (!boxes.length) {
-    return <ComplianceAnswers questions={shown} />;
+    return (
+      <ComplianceAnswers
+        questions={shown}
+        meetsDependencies={meetsDependencies}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-4" data-testid="application-form-boxes">
@@ -187,7 +188,11 @@ const FormAnswers: FC<{
               <div className="text-quaternary text-xs">{box.subtitle}</div>
             )}
           </div>
-          <ComplianceAnswers questions={box.questions} nested />
+          <ComplianceAnswers
+            questions={box.questions}
+            nested
+            meetsDependencies={meetsDependencies}
+          />
         </section>
       ))}
     </div>
