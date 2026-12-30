@@ -38,6 +38,7 @@ export * from './contributions/ContributionStatusBadge';
 export * from './contributions/ContributionDetails';
 export * from './contributions/StepContributionsTable';
 export * from './contributions/ContributionRowActions';
+export * from './contributions/ContributionRowDetails';
 export * from './flushTable';
 export * from './contributions/SubmitContributionDialog';
 export * from './contributions/DelegateContributionDialog';
@@ -201,3 +202,5 @@ export {
   missingAnswersReason,
   RequestQuestionsPage,
 } from './requests/RequestQuestionsPage';
+export * from './stepForm/ComplianceStatusBadge';
+export { ContributionFormFrame } from './stepForm/ContributionForm';

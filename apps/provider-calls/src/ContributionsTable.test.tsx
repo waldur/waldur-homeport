@@ -4,7 +4,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
-import { proposalProposalsPickAssessment } from 'waldur-js-client';
+import {
+  proposalProposalsPickAssessment,
+  proposalProposalsStepChecklistResponsesList,
+  proposalProposalsStepChecklistRetrieve,
+} from 'waldur-js-client';
 import { createTablesStore } from 'waldur-table';
 import { ModalProvider } from 'waldur-ui';
 
@@ -190,5 +194,99 @@ describe('ContributionsTable', () => {
     await openMenu();
     expect(await screen.findByText('Accept')).toBeInTheDocument();
     expect(screen.getByText('Decline')).toBeInTheDocument();
+  });
+
+  const withForm = {
+    status: 'active',
+    step: 'technical_assessment',
+    call_step_uuid: 'ta',
+    checklist_status: { has_checklist: true, checklist_name: 'Assessment' },
+  };
+  const onTeam = [{ scope_type: 'offering', scope_uuid: 'hpc' }];
+
+  it('shows the answers given in the form', async () => {
+    vi.mocked(proposalProposalsStepChecklistResponsesList).mockResolvedValue({
+      data: [
+        {
+          uuid: 'own',
+          answers: [
+            {
+              question_uuid: 'q',
+              question_description: 'Does it fit?',
+              question_type: 'text_input',
+              answer_display: 'It does',
+            },
+          ],
+        },
+      ],
+    } as any);
+    renderTable([row('own')], withForm);
+    await userEvent.click(
+      (await screen.findAllByRole('button', { name: /^expand/i })).at(-1),
+    );
+    expect(await screen.findByText('Does it fit?:')).toBeInTheDocument();
+    expect(screen.getByText('It does')).toBeInTheDocument();
+  });
+
+  it('opens the form in the row, instead of linking to the portal', async () => {
+    vi.mocked(proposalProposalsStepChecklistResponsesList).mockResolvedValue({
+      data: [],
+    } as any);
+    vi.mocked(proposalProposalsStepChecklistRetrieve).mockResolvedValue({
+      data: {
+        questions: [
+          {
+            uuid: 'q',
+            description: 'Does it fit?',
+            question_type: 'text_input',
+            required: true,
+          },
+        ],
+        completion: { is_completed: false, completion_percentage: 0 },
+      },
+    } as any);
+    renderTable(
+      [row('own', { ...open, unanswered_required_count: 1 })],
+      withForm,
+      onTeam,
+    );
+    const unanswered = '1 required questions of the form are unanswered';
+    await vi.waitFor(() =>
+      expect(screen.getByText(unanswered)).toBeInTheDocument(),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Fill in form' }));
+    expect(await screen.findByText('Does it fit?')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Save answers' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(unanswered)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Close form' }));
+    expect(screen.queryByText('Does it fit?')).not.toBeInTheDocument();
+  });
+
+  it('asks an approver to approve a submitted contribution or return it', async () => {
+    renderTable(
+      [
+        row('own', {
+          can_approve: true,
+          approvals: [
+            {
+              uuid: 'a',
+              is_current: true,
+              is_own: true,
+              status: 'pending',
+              question_comments: [],
+            },
+          ],
+        }),
+      ],
+      { status: 'active' },
+    );
+    expect(
+      await screen.findByTestId('approve-contribution'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Return with comments' }),
+    ).toBeInTheDocument();
   });
 });

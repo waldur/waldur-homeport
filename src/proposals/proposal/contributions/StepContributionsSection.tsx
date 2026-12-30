@@ -1,9 +1,8 @@
 import {
   ArrowCounterClockwiseIcon,
   CalendarPlusIcon,
-  PencilSimpleIcon,
 } from '@phosphor-icons/react';
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo } from 'react';
 import {
   AwardedResource,
   ProposalRun,
@@ -14,17 +13,13 @@ import {
 } from 'waldur-js-client';
 
 import {
-  answeredQuestions,
-  ApproveContributionActions,
-  contributionAccess,
-  ContributionApprovals,
-  ContributionDetails,
   ContributionRowActions,
-  ContributionRowFooter,
   contributionTitle,
-  questionNotes,
-  StepAnswerList,
+  isContributionListed,
   StepContributionsTable,
+  ContributionRowDetails,
+  ContributionRowState,
+  useContributionRowStates,
 } from 'waldur-proposals';
 import { AccordionCard, BaseButton } from 'waldur-ui';
 
@@ -70,11 +65,6 @@ const ExtendContributionDialog = lazyComponent(() =>
   })),
 );
 
-interface ContributionUi {
-  editing?: boolean;
-  unlocked?: boolean;
-}
-
 interface ContributionCardProps {
   proposal: Proposal;
   step: ProposalWorkflowStepInstance;
@@ -92,8 +82,8 @@ interface ContributionCardProps {
   refetch?(): void;
   /** Whether the form is open, and whether an outsider unlocked the row:
    *  set from the row's actions menu, read in its details. */
-  ui: ContributionUi;
-  setUi(ui: ContributionUi): void;
+  state: ContributionRowState;
+  setState(state: ContributionRowState): void;
 }
 
 /**
@@ -119,7 +109,7 @@ const useReopeningMode = (
     : null;
 };
 
-const ContributionRowDetails: FC<ContributionCardProps> = ({
+const RowDetails: FC<ContributionCardProps> = ({
   proposal,
   step,
   contribution,
@@ -128,29 +118,20 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
   run,
   awarded,
   refetch,
-  ui,
-  setUi,
+  state,
+  setState,
 }) => {
   const archived = useArchivedCallReason(step);
   const { openDialog } = useModal();
   const viewer = useUser();
   const oversees = useOverseesContributions(proposal);
-  const unlocked = Boolean(ui.unlocked);
-  const { fillable } = contributionAccess({
-    step,
-    contribution,
-    viewer,
-    unlocked,
-  });
-  const hasForm = Boolean(step.checklist_status?.has_checklist);
-  // Submitting closes the form: what was answered is shown read-only.
-  const showForm = Boolean(ui.editing) && hasForm && fillable;
-  const questions = answeredQuestions(answers?.answers);
-
   return (
-    <ContributionDetails
+    <ContributionRowDetails
+      proposal={proposal}
       step={step}
       contribution={contribution}
+      viewer={viewer}
+      answers={answers}
       requested={requested}
       asked={
         run && awarded ? (
@@ -161,79 +142,39 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
           />
         ) : undefined
       }
-      fillable={fillable}
-    >
-      {!showForm && <StepAnswerList answers={answers?.answers} />}
-
-      {showForm && (
+      state={state}
+      setState={setState}
+      renderForm={(notes) => (
         <StepChecklistSection
           proposal={proposal}
           step={step}
-          canEdit={fillable}
+          canEdit
           contributionUuid={contribution.uuid}
-          notes={questionNotes(contribution)}
+          notes={notes}
           embedded
         />
       )}
-
-      <ContributionApprovals
-        contribution={contribution}
-        questions={questions}
-        renderAction={(approval) =>
-          oversees &&
-          step.status === 'active' &&
-          approval.status === 'pending' ? (
-            <BaseButton
-              variant="tertiary"
-              size="sm"
-              label={translate('Extend deadline')}
-              disabled={!!archived}
-              disabledReason={archived}
-              onClick={() =>
-                openDialog(ExtendApprovalDialog, {
-                  resolve: { proposal, approval, refetch },
-                })
-              }
-            />
-          ) : null
-        }
-      />
-      <ApproveContributionActions
-        proposal={proposal}
-        contribution={contribution}
-        title={step.step_name}
-        questions={questions}
-        disabledReason={archived || undefined}
-        refetch={refetch}
-      />
-
-      {/* The form's own buttons stay with it; the row's other actions are
-          in its menu. */}
-      <ContributionRowFooter
-        proposal={proposal}
-        step={step}
-        contribution={contribution}
-        viewer={viewer}
-        unlocked={unlocked}
-        onUnlockedChange={(next) => setUi({ ...ui, unlocked: next })}
-        disabledReason={archived || undefined}
-        refetch={refetch}
-        formAction={
-          hasForm && (
-            <BaseButton
-              variant="tertiary"
-              label={
-                ui.editing ? translate('Close form') : translate('Fill in form')
-              }
-              iconNode={<PencilSimpleIcon weight="bold" />}
-              onClick={() => setUi({ ...ui, editing: !ui.editing })}
-              disabled={!!archived}
-              disabledReason={archived}
-            />
-          )
-        }
-      />
-    </ContributionDetails>
+      renderApprovalAction={(approval) =>
+        oversees &&
+        step.status === 'active' &&
+        approval.status === 'pending' ? (
+          <BaseButton
+            variant="tertiary"
+            size="sm"
+            label={translate('Extend deadline')}
+            disabled={!!archived}
+            disabledReason={archived}
+            onClick={() =>
+              openDialog(ExtendApprovalDialog, {
+                resolve: { proposal, approval, refetch },
+              })
+            }
+          />
+        ) : null
+      }
+      disabledReason={archived || undefined}
+      refetch={refetch}
+    />
   );
 };
 
@@ -242,9 +183,14 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
 const RowActions: FC<
   Pick<
     ContributionCardProps,
-    'proposal' | 'step' | 'contribution' | 'workflowStates' | 'refetch' | 'ui'
+    | 'proposal'
+    | 'step'
+    | 'contribution'
+    | 'workflowStates'
+    | 'refetch'
+    | 'state'
   >
-> = ({ proposal, step, contribution, workflowStates, refetch, ui }) => {
+> = ({ proposal, step, contribution, workflowStates, refetch, state }) => {
   const archived = useArchivedCallReason(step);
   const { openDialog } = useModal();
   const viewer = useUser();
@@ -270,7 +216,7 @@ const RowActions: FC<
       step={step}
       contribution={contribution}
       viewer={viewer}
-      unlocked={ui.unlocked}
+      unlocked={state.unlocked}
       disabledReason={tooltip}
       refetch={refetch}
     >
@@ -320,11 +266,7 @@ const StepContributions: FC<{
   refetch?(): void;
 }> = ({ proposal, step, contributions, workflowStates, refetch }) => {
   const openState = useSectionOpenState();
-  // Per row: its form open, an outsider's actions unlocked.
-  const [uiByUuid, setUiByUuid] = useState<Record<string, ContributionUi>>({});
-  const uiOf = (uuid: string) => uiByUuid[uuid] ?? {};
-  const setUiOf = (uuid: string) => (ui: ContributionUi) =>
-    setUiByUuid((current) => ({ ...current, [uuid]: ui }));
+  const { stateOf, setStateOf } = useContributionRowStates();
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   const { data: answers } = useStepContributionAnswers(
     proposal.uuid,
@@ -393,7 +335,7 @@ const StepContributions: FC<{
         step={step}
         canPick={!archived}
         renderDetails={(contribution) => (
-          <ContributionRowDetails
+          <RowDetails
             proposal={proposal}
             step={step}
             contribution={contribution}
@@ -412,8 +354,8 @@ const StepContributions: FC<{
                 : undefined
             }
             refetch={refetch}
-            ui={uiOf(contribution.uuid)}
-            setUi={setUiOf(contribution.uuid)}
+            state={stateOf(contribution.uuid)}
+            setState={setStateOf(contribution.uuid)}
           />
         )}
         renderActions={(contribution) => (
@@ -423,7 +365,7 @@ const StepContributions: FC<{
             contribution={contribution}
             workflowStates={workflowStates}
             refetch={refetch}
-            ui={uiOf(contribution.uuid)}
+            state={stateOf(contribution.uuid)}
           />
         )}
       />
@@ -446,21 +388,15 @@ export const groupContributionsByStep = (
       .map((step) => step.call_step_uuid),
   );
   const byStep = new Map<string, StepContribution[]>();
-  for (const contribution of (contributions ?? []).filter(
-    (contribution) =>
-      // A reviewer's contribution is their review, shown as such; a slot
-      // taken out of the work before anything was submitted is no work --
-      // except one paused on a running step, which may yet resume.
-      !contribution.review_uuid &&
-      !(
-        ['withdrawn', 'expired', 'declined'].includes(contribution.status) &&
-        !contribution.submitted_at &&
-        !(
-          contribution.status === 'expired' &&
-          activeSteps.has(contribution.call_step_uuid)
-        )
-      ),
-  )) {
+  for (const contribution of contributions ?? []) {
+    if (
+      !isContributionListed(
+        contribution,
+        activeSteps.has(contribution.call_step_uuid),
+      )
+    ) {
+      continue;
+    }
     const list = byStep.get(contribution.call_step_uuid) ?? [];
     list.push(contribution);
     byStep.set(contribution.call_step_uuid, list);

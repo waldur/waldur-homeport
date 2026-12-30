@@ -34489,11 +34489,6 @@
       "feature_area": "support"
     }
   },
-  "Fill in the form": {
-    "context": {
-      "feature_area": "provider-calls"
-    }
-  },
   "Fill in the form, then submit one of:": {
     "context": {
       "feature_area": "contributions"
@@ -122660,7 +122655,7 @@
           "type": "number"
         }
       },
-      "feature_area": "provider-calls"
+      "feature_area": "contributions"
     }
   },
   "{count} resource": {
