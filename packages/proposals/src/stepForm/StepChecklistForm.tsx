@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FORM_ERROR } from 'final-form';
+import { FORM_ERROR, FormApi } from 'final-form';
 import arrayMutators from 'final-form-arrays';
 import { FC, ReactNode, useMemo, useRef, useState } from 'react';
 import { Form } from 'react-final-form';
@@ -461,6 +461,8 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
   const { upload: uploadFile, uploading } =
     usePendingUploads(answerFileUploader);
 
+  // Runs as soon as a save went through, before the answers are read again.
+  const onSaved = useRef<(() => void) | null>(null);
   const submitAnswers = useManagedMutation<
     any,
     any,
@@ -471,6 +473,9 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
         path: { uuid: proposalUuid },
         query: stepQuery,
         body: answers,
+      }).then((response) => {
+        onSaved.current?.();
+        return response;
       }),
     // A refused save is shown on the form, not in a toast.
     refetch,
@@ -487,7 +492,10 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
   // later save never runs it.
   const afterSave = useRef<(() => Promise<unknown>) | null>(null);
   const [following, setFollowing] = useState(false);
-  const submit = async (values: Record<string, unknown>) => {
+  const submit = async (
+    values: Record<string, unknown>,
+    form: FormApi<Record<string, unknown>>,
+  ) => {
     const then = afterSave.current;
     afterSave.current = null;
     if (confirmSave && !(await confirmSave())) return;
@@ -504,6 +512,9 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
       ),
       ...clearedFillIns(questions, values),
     ];
+    // What was sent is what the form starts from now, so that only what is
+    // typed since counts as changed, and stays when the answers are read back.
+    onSaved.current = () => form.initialize(values);
     try {
       await submitAnswers.mutateAsync(answers);
     } catch (saveError) {
@@ -597,8 +608,11 @@ export const StepChecklistForm: FC<StepChecklistFormProps> = ({
 
   return (
     <Form
+      // Afresh for a reader: they see the answers stored, not what was typed.
+      key={canEdit ? 'edit' : 'read'}
       onSubmit={submit}
       initialValues={formInitialValues}
+      keepDirtyOnReinitialize
       mutators={{ ...arrayMutators }}
     >
       {({

@@ -1,4 +1,13 @@
-import { FC, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  createContext,
+  FC,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   formatDate,
   formatDateTime,
@@ -70,6 +79,19 @@ const OfferingOrContributor: FC<{ contribution: StepContribution }> = ({
   ) : (
     <span className="text-primary">{contributionTitle(contribution)}</span>
   );
+
+const RenderDetailsContext = createContext<
+  (contribution: StepContribution) => ReactNode
+>(() => null);
+
+/**
+ * An open row's details. The table mounts this as a component, so it is one
+ * and the same on every render: a function made anew would draw the row, and
+ * the form being filled in there, from scratch each time.
+ */
+const ContributionDetailsRow: FC<{ row: StepContribution }> = ({ row }) => (
+  <>{useContext(RenderDetailsContext)(row)}</>
+);
 
 /**
  * A step's contributions, as the body of its card: the step's description,
@@ -176,7 +198,7 @@ export const StepContributionsTable: FC<{
     width: ['30%', '18%', '18%', '34%'][index],
   }));
   return (
-    <>
+    <RenderDetailsContext.Provider value={renderDetails}>
       {description && (
         <p
           className="mb-3 text-secondary whitespace-pre-line"
@@ -216,9 +238,9 @@ export const StepContributionsTable: FC<{
         cardBordered={bordered}
         minHeight="auto"
         placeholderHasRetry={false}
-        expandableRow={({ row }) => renderDetails(row)}
+        expandableRow={ContributionDetailsRow}
         rowActions={({ row }) => renderActions(row)}
       />
-    </>
+    </RenderDetailsContext.Provider>
   );
 };

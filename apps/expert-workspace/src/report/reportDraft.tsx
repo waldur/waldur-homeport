@@ -286,7 +286,11 @@ export const ReportDraft = ({
           onClick={() => {
             pending.current = null;
             clearReportDraft(draftKey);
+            // The form keeps changed answers as it starts over (after a
+            // save): here they are what goes.
+            form.setConfig('keepDirtyOnReinitialize', false);
             form.reset();
+            form.setConfig('keepDirtyOnReinitialize', true);
             setNotice(null);
           }}
         />
