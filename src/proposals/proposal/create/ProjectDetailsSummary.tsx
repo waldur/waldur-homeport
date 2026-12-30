@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { EvaluationTrack, proposalPublicCallsRetrieve } from 'waldur-js-client';
 
-import { formatScienceFields } from 'waldur-proposals';
+import { ScienceFieldsRow } from 'waldur-proposals';
 import { AccordionCard, Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -147,15 +147,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
           fieldStates,
           'science_fields',
           proposal.science_fields,
-        ) && (
-          <PropertyItem
-            label={translate('Science fields')}
-            value={formatScienceFields(proposal.science_fields)}
-            tooltip={translate(
-              'Research fields of the project, each with its share. The largest share decides the panel.',
-            )}
-          />
-        )}
+        ) && <ScienceFieldsRow proposal={proposal} />}
 
         {(proposal.panel_name || canChangePanel) && (
           <PropertyItem

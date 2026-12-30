@@ -6,12 +6,16 @@ import {
   RequestedResource,
 } from 'waldur-js-client';
 import {
-  formatProjectDuration,
-  formatScienceFields,
+  CallNameRow,
+  ProjectDurationRow,
   RequestedFromOffering,
+  RoundDeadlineRow,
+  RoundReferenceRow,
+  ScienceFieldsRow,
+  SubmittedRow,
   useProjectDuration,
 } from 'waldur-proposals';
-import { formatDateValue, PropertyList } from 'waldur-ui';
+import { PropertyList } from 'waldur-ui';
 
 import { describeRole } from '../roleLabel';
 
@@ -76,40 +80,15 @@ export const SummaryTab = ({
   return (
     <div className="flex flex-col gap-6">
       <PropertyList variant="summary" termWidth="md">
-        <PropertyList.Item
-          label={translate('Call')}
-          value={proposal.call_name}
+        <CallNameRow name={proposal.call_name} />
+        <RoundDeadlineRow round={proposal.round} />
+        <RoundReferenceRow name={proposal.round?.name} />
+        <SubmittedRow proposal={proposal} />
+        <ProjectDurationRow
+          duration={duration}
+          chosen={Boolean(proposal.requested_duration_months)}
         />
-        <PropertyList.Item
-          label={translate('Cut-off')}
-          value={
-            proposal.round
-              ? proposal.round.cutoff_time
-                ? new Date(proposal.round.cutoff_time) > new Date()
-                  ? translate('{round}, closes {date}', {
-                      round: proposal.round.name,
-                      date: formatDate(proposal.round.cutoff_time),
-                    })
-                  : translate('{round}, closed {date}', {
-                      round: proposal.round.name,
-                      date: formatDate(proposal.round.cutoff_time),
-                    })
-                : proposal.round.name
-              : null
-          }
-        />
-        <PropertyList.Item
-          label={translate('Submitted')}
-          value={formatDateValue(proposal.submitted_at)}
-        />
-        <PropertyList.Item
-          label={translate('Duration')}
-          value={formatProjectDuration(duration)}
-        />
-        <PropertyList.Item
-          label={translate('Science fields')}
-          value={formatScienceFields(proposal.science_fields)}
-        />
+        <ScienceFieldsRow proposal={proposal} />
         <PropertyList.Item
           label={translate('Panel')}
           value={proposal.panel_name}

@@ -26,6 +26,8 @@ proposal domain built from them.
 | `inputs/queries.ts`                             | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
 | `inputs/StepOutputs`                            | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
 | `inputs/StepAnswerValue`                        | A step answer as its reader sees it, a stored file as a download                                             |
+| `facts/ProposalFactRows`                        | A proposal's facts as `PropertyList` rows, each with its one label                                           |
+| `facts/EndingField`, `facts/roundCutoff`        | A deadline as text, and a round without a cut-off                                                            |
 | `facts/ProposalBadge`                           | A proposal's state as a badge, and its name                                                                  |
 | `facts/projectDuration`                         | How long the awarded project will run: `useProjectDuration`, `formatProjectDuration`                         |
 | `applicationForm/answeredForm`                  | A form as its saved answers show it: hidden questions left out, a group's too                                |

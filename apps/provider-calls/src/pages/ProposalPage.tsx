@@ -11,12 +11,17 @@ import {
 } from 'waldur-js-client';
 import { Page, PageHeader, SectionCard } from 'waldur-layout';
 import {
+  CallNameRow,
+  CreatedByRow,
   fetchProposalWorkflowStates,
-  formatProjectDuration,
-  formatScienceFields,
   latestInstanceOfEachStep,
+  ProjectDurationRow,
   ProposalBadge,
   proposalWorkflowStatesKey,
+  RoundDeadlineRow,
+  RoundReferenceRow,
+  ScienceFieldsRow,
+  SubmittedRow,
   useProjectDuration,
   useProposalContributions,
 } from 'waldur-proposals';
@@ -24,7 +29,6 @@ import {
   AccordionCard,
   Badge,
   ExternalTextLink,
-  formatDateValue,
   EmptyState,
   IBreadcrumbItem,
   LoadingSpinner,
@@ -334,30 +338,16 @@ export const ProposalPage = ({
               termWidth="md"
               className="grid grid-cols-[repeat(auto-fit,minmax(max(min(380px,100%),calc((100%_-_20px)/2)),1fr))] gap-x-5 text-sm"
             >
-              <PropertyList.Item
-                label={translate('Call')}
-                value={data.call_name}
+              <CallNameRow name={data.call_name} />
+              <RoundDeadlineRow round={data.round} />
+              <RoundReferenceRow name={data.round?.name} />
+              <ProjectDurationRow
+                duration={duration}
+                chosen={Boolean(data.requested_duration_months)}
               />
-              <PropertyList.Item
-                label={translate('Round')}
-                value={data.round?.name}
-              />
-              <PropertyList.Item
-                label={translate('Applicant')}
-                value={data.created_by_name}
-              />
-              <PropertyList.Item
-                label={translate('Science fields')}
-                value={formatScienceFields(data.science_fields)}
-              />
-              <PropertyList.Item
-                label={translate('Submitted')}
-                value={formatDateValue(data.submitted_at)}
-              />
-              <PropertyList.Item
-                label={translate('Duration')}
-                value={formatProjectDuration(duration)}
-              />
+              <CreatedByRow proposal={data} />
+              <ScienceFieldsRow proposal={data} />
+              <SubmittedRow proposal={data} />
             </PropertyList>
           </StepCard>
 
