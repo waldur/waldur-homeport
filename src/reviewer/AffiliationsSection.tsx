@@ -5,6 +5,8 @@ import {
   NestedReviewerProfileAffiliationsListData,
 } from 'waldur-js-client';
 
+import { REVIEWER_TABLES } from 'waldur-proposals';
+
 import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
@@ -51,7 +53,7 @@ export const AffiliationsSection = ({
   );
 
   const tableProps = useTable({
-    table: 'reviewerAffiliationsList',
+    table: REVIEWER_TABLES.affiliations,
     fetchData: createFetcher((...args) =>
       nestedReviewerProfileAffiliationsList({
         ...args[0],

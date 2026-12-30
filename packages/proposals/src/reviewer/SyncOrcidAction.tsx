@@ -5,6 +5,8 @@ import { ReviewerProfile, reviewerProfilesSyncOrcid } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
 import { BaseButton } from 'waldur-ui';
 
+import { reviewerListKey } from './reviewerLists';
+
 interface SyncOrcidActionProps {
   profile: ReviewerProfile;
   refetch?: () => void;
@@ -23,12 +25,9 @@ export const SyncOrcidAction: FC<SyncOrcidActionProps> = ({
     errorMessage: translate('Unable to sync ORCID data.'),
     refetch,
     invalidateQueries: [
-      { queryKey: ['reviewerAffiliationsList'] },
-      { queryKey: ['reviewerExpertiseList'] },
-      { queryKey: ['reviewerPublicationsList'] },
-      { queryKey: ['reviewerAffiliationsCount'] },
-      { queryKey: ['reviewerExpertiseCount'] },
-      { queryKey: ['reviewerPublicationsCount'] },
+      { queryKey: reviewerListKey('affiliations') },
+      { queryKey: reviewerListKey('expertise') },
+      { queryKey: reviewerListKey('publications') },
     ],
   });
 

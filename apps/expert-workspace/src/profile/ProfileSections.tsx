@@ -1,18 +1,12 @@
 import {
-  ArrowSquareOutIcon,
   BookOpenIcon,
   DownloadSimpleIcon,
   PlusCircleIcon,
   TagIcon,
-  TrashIcon,
 } from '@phosphor-icons/react';
-import { useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
-  nestedReviewerProfileExpertiseDestroy,
-  ReviewerExpertise,
   ReviewerProfile,
-  ReviewerPublication,
   reviewerProfilesImportPublications,
 } from 'waldur-js-client';
 import { SectionCard } from 'waldur-layout';
@@ -21,24 +15,18 @@ import {
   DisconnectOrcidAction,
   ExpertiseFormDialog,
   OrcidLogo,
+  PublicationFormDialog,
+  ReviewerExpertiseList,
+  reviewerListKey,
+  ReviewerPublicationsList,
   SyncOrcidAction,
 } from 'waldur-proposals';
 import { useManagedMutation } from 'waldur-shell';
 import {
-  ActionsDropdown,
-  Column,
-  renderFieldOrDash,
-  SimpleTable,
-} from 'waldur-table';
-import {
-  Badge,
-  BadgeVariant,
   BaseButton,
-  buttonVariants,
   ExternalLink,
-  NoResult,
   formatDateValue,
-  MenuActionItem,
+  NoResult,
   PropertyList,
   useModal,
 } from 'waldur-ui';
@@ -47,20 +35,6 @@ interface SectionProps {
   profile: ReviewerProfile;
   refetch: () => void | Promise<unknown>;
 }
-
-// One cool hue per level, deeper as the level rises: none of the status
-// colours, since a level is not good or bad.
-const PROFICIENCY_VARIANTS: Record<string, BadgeVariant> = {
-  basic: 'teal',
-  familiar: 'blue',
-  expert: 'indigo',
-};
-
-const PROFICIENCY_LABELS = (): Record<string, string> => ({
-  expert: translate('Expert'),
-  familiar: translate('Familiar'),
-  basic: translate('Basic'),
-});
 
 /** The ORCID iD the profile is linked to, with Connect, Sync and Disconnect:
  * the portal's actions. */
@@ -114,96 +88,11 @@ export const OrcidSection = ({ profile, refetch }: SectionProps) => (
   </SectionCard>
 );
 
-const ExpertiseActions = ({
-  profile,
-  expertise,
-  refetch,
-}: SectionProps & { expertise: ReviewerExpertise }) => {
-  const confirmation = useMemo(
-    () => ({
-      title: translate('Remove expertise keyword'),
-      body: translate('Remove "{keyword}" from your expertise?', {
-        keyword: expertise.expertise_keyword,
-      }),
-    }),
-    [expertise.expertise_keyword],
-  );
-  const { mutate, isPending } = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      nestedReviewerProfileExpertiseDestroy({
-        path: {
-          reviewer_profile_uuid: profile.uuid,
-          uuid: expertise.uuid,
-        },
-      }),
-    successMessage: translate('Expertise keyword has been removed.'),
-    errorMessage: translate('Unable to remove expertise keyword.'),
-    refetch: async () => {
-      await refetch();
-    },
-    confirmation,
-  });
-  return (
-    <ActionsDropdown row={expertise} size="sm">
-      <MenuActionItem
-        label={translate('Remove')}
-        iconNode={<TrashIcon weight="bold" />}
-        iconColor="danger"
-        className="text-danger"
-        disabled={isPending}
-        action={() => mutate()}
-      />
-    </ActionsDropdown>
-  );
-};
-
 /** The keywords the call teams match the expert to proposals by. */
-export const ExpertiseSection = ({ profile, refetch }: SectionProps) => {
+export const ExpertiseSection = ({
+  profile,
+}: Pick<SectionProps, 'profile'>) => {
   const { openDialog } = useModal();
-  const expertise = profile.expertise_set ?? [];
-  const columns = useMemo<Column<ReviewerExpertise>[]>(() => {
-    const labels = PROFICIENCY_LABELS();
-    return [
-      {
-        title: translate('Keyword'),
-        render: ({ row }) => row.expertise_keyword,
-      },
-      {
-        title: translate('Proficiency'),
-        render: ({ row }) =>
-          row.proficiency_level ? (
-            <Badge
-              variant={PROFICIENCY_VARIANTS[row.proficiency_level] ?? 'blue'}
-              shape="pill"
-              tone="outline"
-            >
-              {labels[row.proficiency_level] ?? row.proficiency_level}
-            </Badge>
-          ) : (
-            renderFieldOrDash(null)
-          ),
-      },
-      {
-        title: translate('Category'),
-        render: ({ row }) => renderFieldOrDash(row.expertise_category_name),
-      },
-      {
-        title: translate('Years of experience'),
-        render: ({ row }) => renderFieldOrDash(row.years_experience),
-      },
-      {
-        title: <span className="sr-only">{translate('Actions')}</span>,
-        className: 'w-px text-end',
-        render: ({ row }) => (
-          <ExpertiseActions
-            profile={profile}
-            expertise={row}
-            refetch={refetch}
-          />
-        ),
-      },
-    ];
-  }, [profile, refetch]);
   return (
     <SectionCard
       id="expertise"
@@ -218,66 +107,32 @@ export const ExpertiseSection = ({ profile, refetch }: SectionProps) => {
           iconNode={<PlusCircleIcon weight="bold" />}
           onClick={() =>
             openDialog(ExpertiseFormDialog, {
-              resolve: { profile, refetch },
+              resolve: { profile },
               size: 'sm',
             })
           }
         />
       }
     >
-      {expertise.length ? (
-        <SimpleTable columns={columns} rows={expertise} />
-      ) : (
-        <NoResult
-          icon={<TagIcon weight="bold" size={24} />}
-          title={translate('No keywords found')}
-          message={translate('There are no keywords yet.')}
-          noAction
-        />
-      )}
+      <ReviewerExpertiseList
+        profile={profile}
+        placeholder={
+          <NoResult
+            icon={<TagIcon weight="bold" size={24} />}
+            title={translate('No keywords found')}
+            message={translate('There are no keywords yet.')}
+            noAction
+          />
+        }
+      />
     </SectionCard>
   );
 };
 
-const PUBLICATION_COLUMNS = (): Column<ReviewerPublication>[] => [
-  { title: translate('Title'), render: ({ row }) => row.title },
-  {
-    title: translate('Venue'),
-    render: ({ row }) => renderFieldOrDash(row.venue),
-  },
-  { title: translate('Year'), render: ({ row }) => row.publication_year },
-  {
-    title: translate('DOI'),
-    render: ({ row }) =>
-      row.doi ? (
-        <ExternalLink url={`https://doi.org/${row.doi}`} label={row.doi} />
-      ) : (
-        renderFieldOrDash(null)
-      ),
-  },
-  {
-    title: translate('In matching'),
-    render: ({ row }) =>
-      row.is_excluded_from_matching
-        ? translate('Excluded')
-        : translate('Included'),
-  },
-];
-
-/** The publications on the profile, newest first, and an import from ORCID.
- * Editing one stays in the portal's reviewer profile. */
-export const PublicationsSection = ({
-  profile,
-  refetch,
-  portalProfileUrl,
-}: SectionProps & { portalProfileUrl: string }) => {
-  const publications = useMemo(
-    () =>
-      [...(profile.publications ?? [])].sort(
-        (a, b) => b.publication_year - a.publication_year,
-      ),
-    [profile.publications],
-  );
+/** The publications on the profile, newest first, with adding one and an
+ * import from ORCID. */
+export const PublicationsSection = ({ profile, refetch }: SectionProps) => {
+  const { openDialog } = useModal();
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       reviewerProfilesImportPublications({
@@ -289,23 +144,15 @@ export const PublicationsSection = ({
     refetch: async () => {
       await refetch();
     },
+    invalidateQueries: [{ queryKey: reviewerListKey('publications') }],
   });
   return (
     <SectionCard
       id="publications"
       title={translate('Publications')}
-      description={translate('Imported from ORCID or added in the portal.')}
+      description={translate('Imported from ORCID or added by you.')}
       actions={
         <div className="flex flex-wrap gap-1.5">
-          <a
-            href={portalProfileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'text-primary' })}
-          >
-            <ArrowSquareOutIcon weight="bold" aria-hidden />
-            {translate('Edit them in the portal')}
-          </a>
           <BaseButton
             variant="secondary"
             label={translate('Import from ORCID')}
@@ -315,19 +162,31 @@ export const PublicationsSection = ({
             disabledReason={translate('Connect ORCID first.')}
             onClick={() => mutate()}
           />
+          <BaseButton
+            variant="secondary"
+            label={translate('Add publication')}
+            iconNode={<PlusCircleIcon weight="bold" />}
+            onClick={() =>
+              openDialog(PublicationFormDialog, {
+                resolve: { profile },
+                size: 'sm',
+              })
+            }
+          />
         </div>
       }
     >
-      {publications.length ? (
-        <SimpleTable columns={PUBLICATION_COLUMNS()} rows={publications} />
-      ) : (
-        <NoResult
-          icon={<BookOpenIcon weight="bold" size={24} />}
-          title={translate('No publications found')}
-          message={translate('There are no publications yet.')}
-          noAction
-        />
-      )}
+      <ReviewerPublicationsList
+        profile={profile}
+        placeholder={
+          <NoResult
+            icon={<BookOpenIcon weight="bold" size={24} />}
+            title={translate('No publications found')}
+            message={translate('There are no publications yet.')}
+            noAction
+          />
+        }
+      />
     </SectionCard>
   );
 };

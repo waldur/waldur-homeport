@@ -1,5 +1,4 @@
 import { LightbulbIcon } from '@phosphor-icons/react';
-import { useQueryClient } from '@tanstack/react-query';
 import { ReviewerProfile } from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -19,17 +18,10 @@ interface AddExpertiseActionProps {
 
 export const AddExpertiseAction = ({ profile }: AddExpertiseActionProps) => {
   const { openDialog } = useModal();
-  const queryClient = useQueryClient();
 
   const handleAddExpertise = () => {
     openDialog(ExpertiseFormDialog, {
-      resolve: {
-        profile,
-        refetch: () =>
-          queryClient.invalidateQueries({
-            queryKey: ['reviewerExpertiseList'],
-          }),
-      },
+      resolve: { profile },
       size: 'sm',
     });
   };

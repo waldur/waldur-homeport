@@ -1,11 +1,10 @@
+import { translate } from 'waldur-i18n-runtime';
 import {
   nestedReviewerProfilePublicationsDestroy,
   ReviewerPublication,
 } from 'waldur-js-client';
-
-import { translate } from '@/i18n';
-import { useBatchMutation } from '@/modal/useBatchMutation';
-import { RemovalActionButton } from '@/table/RemovalActionButton';
+import { useBatchMutation } from 'waldur-shell';
+import { RemovalActionButton } from 'waldur-table';
 
 interface OwnProps {
   rows: ReviewerPublication[];

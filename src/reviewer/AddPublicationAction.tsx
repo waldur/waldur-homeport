@@ -1,5 +1,4 @@
 import { FileTextIcon } from '@phosphor-icons/react';
-import { useQueryClient } from '@tanstack/react-query';
 import { ReviewerProfile } from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -21,17 +20,10 @@ export const AddPublicationAction = ({
   profile,
 }: AddPublicationActionProps) => {
   const { openDialog } = useModal();
-  const queryClient = useQueryClient();
 
   const handleAddPublication = () => {
     openDialog(PublicationFormDialog, {
-      resolve: {
-        profile,
-        refetch: () =>
-          queryClient.invalidateQueries({
-            queryKey: ['reviewerPublicationsList'],
-          }),
-      },
+      resolve: { profile },
       size: 'sm',
     });
   };
