@@ -19,13 +19,20 @@ export const PropertyCard: FC<PropertyCardProps> = ({
   loadingLabel = translate('Loading'),
   ...props
 }) => {
+  // Header controls belong on the card even when the page tab already names it.
+  const showHeader =
+    Boolean(props.title) ||
+    Boolean(props.description) ||
+    Boolean(props.actions) ||
+    Boolean(props.refetch);
+
   return (
     <Card
       data-slot="property-card"
       bordered={props.bordered}
       className={props.className}
     >
-      {Boolean(props.title) && (
+      {showHeader && (
         // The actions keep the page's text, not the header's bold 14px.
         <CardHeader
           className={cn(
@@ -40,9 +47,11 @@ export const PropertyCard: FC<PropertyCardProps> = ({
               Boolean(props.description) && 'min-w-60 flex-1 flex-wrap gap-y-0',
             )}
           >
-            <CardTitle size="lg" className="my-0 mr-0">
-              {props.title}
-            </CardTitle>
+            {Boolean(props.title) && (
+              <CardTitle size="lg" className="my-0 mr-0">
+                {props.title}
+              </CardTitle>
+            )}
             {props.refetch &&
               (props.loading ? (
                 <BaseButton
