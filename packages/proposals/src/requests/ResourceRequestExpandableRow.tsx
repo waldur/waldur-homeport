@@ -1,5 +1,10 @@
 import { translate } from 'waldur-i18n-runtime';
-import { formatComponentQuantity } from 'waldur-marketplace';
+import { OptionField } from 'waldur-js-client';
+import {
+  formatComponentQuantity,
+  formatOptionValue,
+  OptionValue,
+} from 'waldur-marketplace';
 import {
   BooleanField,
   ExpandableContainer,
@@ -21,18 +26,36 @@ import {
   getRequestableComponents,
   getRowLimits,
 } from './requestedResourceCost';
+import { useRequestPresentation } from './requestPresentation';
 import { SlurmPlacementFields } from './SlurmPlacementFields';
 import { ProposalResource } from './types';
 
-/** An offering option's answer, as the request form took it. */
-const renderOption = (value: unknown) =>
-  typeof value === 'boolean' ? (
-    <BooleanField value={value} />
-  ) : value && typeof value === 'object' ? (
-    (value as any).name || (value as any).value || JSON.stringify(value)
-  ) : (
-    renderFieldOrDash(value as any)
+/** Older answers may hold the choice picked, not just its value. */
+const getPlainValue = (value: unknown) =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? ((value as any).name ?? (value as any).value ?? value)
+    : value;
+
+/** An offering option's answer, as the option's type is shown elsewhere. */
+const renderOption = (
+  option: OptionField | undefined,
+  value: unknown,
+  currency: string,
+) => {
+  if (typeof value === 'boolean') {
+    return <BooleanField value={value} />;
+  }
+  if (option?.type === 'html_text' && typeof value === 'string' && value) {
+    return <OptionValue option={option} value={value} />;
+  }
+  return renderFieldOrDash(
+    formatOptionValue(
+      option,
+      option?.type === 'select_string' ? getPlainValue(value) : value,
+      currency,
+    ),
   );
+};
 
 /**
  * A request's details as key/value rows: where it is run, the answers to the
@@ -51,6 +74,7 @@ export const ResourceRequestExpandableRow = ({
   /** What became of the request in the award, for a viewer who may read it. */
   award?: AwardComparisonRow;
 }) => {
+  const { currency } = useRequestPresentation();
   const offering = row.requested_offering;
   const attributes = row.attributes ?? {};
   // Requested limits live on the resource itself; requests written before
@@ -93,7 +117,11 @@ export const ResourceRequestExpandableRow = ({
             <PropertyItem
               key={key}
               label={options.options[key]?.label ?? key}
-              value={renderOption(attributes[key])}
+              value={renderOption(
+                options.options[key],
+                attributes[key],
+                currency,
+              )}
             />
           ))}
         </PropertyList.Section>

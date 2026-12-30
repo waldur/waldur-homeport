@@ -9,6 +9,7 @@ import {
   proposalProposalsResourcesList,
 } from 'waldur-js-client';
 
+import { RequestPresentationProvider } from './requestPresentation';
 import { ResourceRequestExpandableRow } from './ResourceRequestExpandableRow';
 
 const request = (overrides = {}) =>
@@ -262,5 +263,74 @@ describe('ResourceRequestExpandableRow request questions', () => {
 
     expect(screen.queryByText('Request details')).not.toBeInTheDocument();
     expect(proposalProposalsResourceChecklistRetrieve).not.toHaveBeenCalled();
+  });
+});
+
+describe('ResourceRequestExpandableRow option values', () => {
+  const renderOption = (option: any, value: unknown) =>
+    renderWithProviders(
+      <RequestPresentationProvider
+        value={{
+          currency: 'EUR',
+          pricesConcealed: false,
+          callVocabulary: true,
+        }}
+      >
+        <ResourceRequestExpandableRow
+          row={request({
+            attributes: { answer: value },
+            requested_offering: {
+              ...request().requested_offering,
+              components: [],
+              options: {
+                order: ['answer'],
+                options: { answer: { label: 'Answer', ...option } },
+              },
+            },
+          })}
+        />
+      </RequestPresentationProvider>,
+    );
+  // Provider, category, then the option.
+  const shown = () => screen.getAllByRole('definition')[2];
+
+  it.each([
+    ['an amount of money', { type: 'money' }, 25, '€25.00'],
+    ['a multiple choice', { type: 'select_string_multi' }, ['a', 'b'], 'a, b'],
+    [
+      'a multiple choice stored as one text',
+      { type: 'select_string_multi' },
+      'a',
+      'a',
+    ],
+    ['a zero', { type: 'integer' }, 0, '0'],
+    [
+      'a choice stored with its name',
+      { type: 'select_string' },
+      { name: 'A' },
+      'A',
+    ],
+    ['an unticked box', { type: 'boolean' }, false, 'No'],
+    ['an option not answered', { type: 'string' }, undefined, '—'],
+    ['an empty multiple choice', { type: 'select_string_multi' }, [], '—'],
+  ])('shows %s', (_, option, value, text) => {
+    renderOption(option, value);
+    expect(shown()).toHaveTextContent(new RegExp(`^${text}$`));
+  });
+
+  it('shows a date in words', () => {
+    renderOption({ type: 'date' }, '2026-12-30');
+    expect(shown()).not.toHaveTextContent('2026-12-30');
+    expect(shown()).toHaveTextContent('2026');
+  });
+
+  it('shows formatted text formatted, without what is unsafe', () => {
+    renderOption(
+      { type: 'html_text' },
+      '<p>One <b>two</b></p><script>alert(1)</script>',
+    );
+    expect(shown()).toHaveTextContent(/^One two$/);
+    expect(shown().innerHTML).toContain('One <b>two</b>');
+    expect(shown().innerHTML).not.toContain('script');
   });
 });
