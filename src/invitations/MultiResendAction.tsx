@@ -2,18 +2,19 @@ import { ShareIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { Invitation, userInvitationsSend } from 'waldur-js-client';
 
+import {
+  invitationCanBeSent,
+  multiInvitationIsFirstSend,
+  multiInvitationSendTitle,
+  multiInvitationSendTooltip,
+} from 'waldur-projects';
+
 import { translate } from '@/i18n';
 import { useBatchMutation } from '@/modal/useBatchMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { useUser, useCustomer, useProject } from '@/workspace/hooks';
 
 import { InvitationPolicyService } from './actions/InvitationPolicyService';
-import {
-  invitationCanBeSent,
-  multiInvitationIsFirstSend,
-  multiInvitationSendTitle,
-  multiInvitationSendTooltip,
-} from './invitationSend';
 
 const sendContext = (user, customer, project, rows) =>
   rows.map((invitation) => ({

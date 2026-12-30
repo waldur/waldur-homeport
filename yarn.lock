@@ -16832,6 +16832,7 @@ __metadata:
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-runtime-config: "workspace:*"
+    waldur-shell: "workspace:*"
     waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
     waldur-wizard: "workspace:*"

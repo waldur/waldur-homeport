@@ -1,13 +1,13 @@
 import { Invitation } from 'waldur-js-client';
 
+import { formatInvitationState } from 'waldur-projects';
+
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { Column } from '@/table/types';
 import { RoleField } from '@/user/affiliations/RoleField';
 import { exportRoleField } from '@/user/affiliations/RolePopover';
-
-import { formatInvitationState } from './choices';
 
 export const getInvitationColumns = (): Column<Invitation>[] => [
   {

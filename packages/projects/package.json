@@ -2,7 +2,7 @@
   "name": "waldur-projects",
   "version": "1.0.0",
   "private": true,
-  "description": "Project creation for Waldur frontend apps: the create-project wizard and the check of who may create one, shared by the portal and the micro-apps; the table of a team's members; and checklist questions, with their editor in waldur-projects/question-editor",
+  "description": "Project creation for Waldur frontend apps: the create-project wizard and the check of who may create one, shared by the portal and the micro-apps; the table of a team's members, and invitations to it; and checklist questions, with their editor in waldur-projects/question-editor",
   "type": "module",
   "main": "src/index.ts",
   "sideEffects": [
@@ -35,6 +35,7 @@
     "waldur-i18n-runtime": "workspace:*",
     "waldur-notifications": "workspace:*",
     "waldur-runtime-config": "workspace:*",
+    "waldur-shell": "workspace:*",
     "waldur-table": "workspace:*",
     "waldur-ui": "workspace:*",
     "waldur-wizard": "workspace:*"

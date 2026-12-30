@@ -3,6 +3,8 @@ import { useRouter } from '@uirouter/react';
 import { FunctionComponent, useCallback, useEffect } from 'react';
 import { userInvitationsDetailsRetrieve } from 'waldur-js-client';
 
+import { formatInvitationState } from 'waldur-projects';
+
 import { getInvitationLinkProps } from '@/administration/getInvitationLinkProps';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { InvitationTokenStorage } from '@/core/StorageManager';
@@ -12,7 +14,6 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useUser } from '@/workspace/hooks';
 
-import { formatInvitationState } from './choices';
 import { InvitationButtons } from './InvitationButtons';
 import { InvitationErrorMessage } from './InvitationErrorMessage';
 import { InvitationMessage } from './InvitationMessage';

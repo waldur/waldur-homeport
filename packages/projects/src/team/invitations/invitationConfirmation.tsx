@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
-
-import { translate } from '@/i18n';
+import { translate } from 'waldur-i18n-runtime';
 
 /**
  * The dialog Resend and Cancel show where the change needs confirming. The

@@ -1,4 +1,4 @@
-import { translate } from '@/i18n';
+import { translate } from 'waldur-i18n-runtime';
 
 /**
  * States the send action accepts. `project` is an invitation held for a
