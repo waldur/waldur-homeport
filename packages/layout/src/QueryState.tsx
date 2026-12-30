@@ -54,9 +54,9 @@ export const QueryState = ({
       <div
         data-slot="query-state"
         data-state="loading"
-        className={cn(fill && 'flex flex-1 items-center justify-center p-8')}
+        className={cn('flex justify-center', fill && 'flex-1 items-center p-8')}
       >
-        <LoadingSpinner />
+        <LoadingSpinner className="size-7 text-brand" />
       </div>
     );
   }
