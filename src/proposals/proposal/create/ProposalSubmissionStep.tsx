@@ -33,7 +33,11 @@ import {
   useActingForApplicant,
   useConfirmApplicantChange,
 } from '../actingForApplicant';
-import { anyFieldUnlocked, isPartEditable } from '../changeRequests';
+import {
+  anyFieldUnlocked,
+  isFieldEditable,
+  isPartEditable,
+} from '../changeRequests';
 import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
@@ -303,13 +307,18 @@ export const ProposalSubmissionStep: FC<{
             );
           }
           if (step.required && step.requiredFields?.length) {
-            return step.requiredFields.every((fieldName) =>
-              isProposalFieldFilled(
-                fieldName,
-                values,
-                proposal,
-                getMinimumDocuments(call?.proposal_field_config),
-              ),
+            // Of a submitted proposal, only what the changes asked for unlock,
+            // as the backend judges it: a gap in a field still locked is not
+            // the applicant's to fill.
+            return step.requiredFields.every(
+              (fieldName) =>
+                !isFieldEditable(proposal, fieldName) ||
+                isProposalFieldFilled(
+                  fieldName,
+                  values,
+                  proposal,
+                  getMinimumDocuments(call?.proposal_field_config),
+                ),
             );
           }
           return true;
