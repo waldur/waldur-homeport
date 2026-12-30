@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { SelectFilter } from 'waldur-table';
 
-import { translate } from '@/i18n';
-import { CallOffering } from '@/proposals/types';
-import { SelectFilter } from '@/table';
+import { CallOffering } from './types';
 
 export const CallOfferingFilter: React.FC<{
   options?: Partial<Pick<CallOffering, 'offering_name' | 'offering_uuid'>>[];

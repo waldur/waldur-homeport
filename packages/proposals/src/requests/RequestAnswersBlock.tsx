@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { LoadingSpinner } from 'waldur-ui';
 
 import { getAnsweredForm } from '../applicationForm/answeredForm';
 import { ComplianceAnswers } from '../applicationForm/ComplianceAnswers';
 
+import { BlockSpinner } from './BlockSpinner';
 import {
   fetchRequestChecklist,
   fetchRequestCompleted,
@@ -33,13 +33,7 @@ export const RequestAnswers: FC<{
     [data],
   );
 
-  if (isLoading) {
-    return (
-      <div className="mb-4 flex justify-center">
-        <LoadingSpinner className="size-7 text-brand" />
-      </div>
-    );
-  }
+  if (isLoading) return <BlockSpinner />;
   // Not the viewer's to read, or no questions any more: nothing to show.
   if (error || !data) return null;
   return (

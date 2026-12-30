@@ -3442,7 +3442,7 @@
   },
   "Add a resource request to the proposal.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Add a rule": {
@@ -9218,7 +9218,7 @@
           "type": "string"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Are you sure you want to remove the {name} workflow step?": {
@@ -15360,7 +15360,7 @@
           "type": "string"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Change this round": {
@@ -53432,12 +53432,12 @@
   },
   "No resources available in the current project.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "No resources available in the current project. Start by adding or managing resources to get started.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "No resources found": {
@@ -71476,7 +71476,7 @@
   "Removing resource request": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Removing router": {
@@ -73644,7 +73644,7 @@
   "Resource request has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Resource request has been submitted.": {
@@ -74119,7 +74119,7 @@
   },
   "Resources requested for your project.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Resources synced or created within the last two hours. The portal asks for a sync about once an hour.": {},
@@ -100519,7 +100519,7 @@
   "Unable to delete resource request.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Unable to delete resource template.": {
