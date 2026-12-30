@@ -1,3 +1,6 @@
+import { format } from '@/core/ErrorMessageFormatter';
+import { RoleEnum } from '@/permissions/enums';
+import { inActionsMenu, renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,14 +9,10 @@ import {
   proposalProposalsDeleteUser,
   proposalProtectedCallsDeleteUser,
 } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 
-import { format } from '@/core/ErrorMessageFormatter';
-import { RoleEnum } from '@/permissions/enums';
-import { useNotify } from '@/store/notify';
-import { inActionsMenu, renderWithProviders } from '@/test/harness';
-
+import { RemoveMemberItem } from './RemoveMemberItem';
 import { deleteTeamUser, getTeamScopeType } from './teamApi';
-import { UserRemoveButton } from './UserRemoveButton';
 
 const LAST_MANAGER =
   'A proposal must keep at least one proposal manager. Grant the role to someone else first.';
@@ -73,7 +72,7 @@ describe('proposal team API', () => {
     );
     renderWithProviders(
       inActionsMenu(
-        <UserRemoveButton
+        <RemoveMemberItem
           permission={
             {
               user_uuid: 'manager',
@@ -84,7 +83,6 @@ describe('proposal team API', () => {
           scope={proposal}
           scopeType="proposal"
           refetch={vi.fn()}
-          canRemove
         />,
       ),
     );

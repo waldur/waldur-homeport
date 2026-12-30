@@ -3,6 +3,7 @@ import { FC } from 'react';
 import {
   callRoundsSetPanelChairs,
   proposalProtectedCallsPartialUpdate,
+  UserRoleDetails,
 } from 'waldur-js-client';
 
 import { Badge } from 'waldur-ui';
@@ -10,7 +11,6 @@ import { Badge } from 'waldur-ui';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { RoleEnum } from '@/permissions/enums';
-import { GenericPermission } from '@/permissions/types';
 import { Call } from '@/proposals/types';
 import { ActionItem } from '@/resource/actions/ActionItem';
 
@@ -25,7 +25,7 @@ interface ChairSeats {
 }
 
 interface SetPanelChairButtonProps {
-  permission: GenericPermission;
+  permission: UserRoleDetails;
   call: Call;
   /** The round whose seats these are, on a call whose team is per round. */
   round?: ChairSeats;
@@ -123,7 +123,7 @@ export const SetPanelChairButton: FC<SetPanelChairButtonProps> = ({
  * roles in the call (a reviewer is often on the panel too).
  */
 export const PanelChairBadge: FC<{
-  row: Pick<GenericPermission, 'role_name' | 'user_uuid'>;
+  row: Pick<UserRoleDetails, 'role_name' | 'user_uuid'>;
   /** The call, or the round whose seats these are. */
   call: Pick<ChairSeats, 'panel_chair_uuid' | 'panel_vice_chair_uuid'>;
 }> = ({ row, call }) => {

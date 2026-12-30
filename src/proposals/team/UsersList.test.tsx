@@ -20,8 +20,7 @@ const { canRemoveHook } = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock('./UserRemoveButton', () => ({
-  UserRemoveButton: () => null,
+vi.mock('./useCanRemoveTeamMember', () => ({
   useCanRemoveTeamMember: canRemoveHook,
 }));
 

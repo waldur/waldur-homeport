@@ -7,13 +7,14 @@ import {
 import { useMemo } from 'react';
 import { User } from 'waldur-js-client';
 
+import { ServiceAccountBadge } from 'waldur-projects';
+
 import { StateIndicator } from '@/core/StateIndicator';
 import { formatPhoneNumber } from '@/core/utils';
 import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
 import { getItemAbbreviation } from '@/navigation/workspace/context-selector/utils';
 import { useUser } from '@/workspace/hooks';
 
-import { ServiceAccountBadge } from '../ServiceAccountBadge';
 import { formatUserIsActive } from '../support/utils';
 
 import { UserActions } from './UserActions';

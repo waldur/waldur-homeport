@@ -154,3 +154,8 @@ export type {
   LikertScaleLength,
   VisibilityQuestion,
 } from './questions/types';
+export { getRoleColor, RoleBadge } from './team/roles';
+export type { TeamRole } from './team/roles';
+export { ServiceAccountBadge } from './team/ServiceAccountBadge';
+export { renderRoleExpirationDate, TeamTable } from './team/TeamTable';
+export type { TeamTableProps } from './team/TeamTable';
