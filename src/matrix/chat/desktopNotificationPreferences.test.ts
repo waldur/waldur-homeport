@@ -6,6 +6,7 @@ import { setCurrentUser } from '@/workspace/actions';
 
 import {
   dismissPermissionNotice,
+  getPushWhenClosed,
   getShowMessageText,
   hadHiddenAsk,
   hasSentOwnMessage,
@@ -13,6 +14,7 @@ import {
   markHiddenAsk,
   markOwnMessageSent,
   resetDesktopNotificationPreferences,
+  setPushWhenClosed,
   setShowMessageText,
   useDesktopNotificationPreferences,
 } from './desktopNotificationPreferences';
@@ -22,6 +24,7 @@ const DEFAULTS = {
   permissionNoticeDismissed: false,
   ownMessageSent: false,
   hiddenAsk: false,
+  pushWhenClosed: true,
 };
 
 const signIn = (uuid: string | null) =>
@@ -103,6 +106,7 @@ describe('desktopNotificationPreferences', () => {
       permissionNoticeDismissed: true,
       ownMessageSent: true,
       hiddenAsk: true,
+      pushWhenClosed: true,
     });
     expect(
       localStorage.getItem(
@@ -160,6 +164,7 @@ describe('desktopNotificationPreferences', () => {
       permissionNoticeDismissed: true,
       ownMessageSent: true,
       hiddenAsk: true,
+      pushWhenClosed: true,
     };
     const { result } = renderHook(() => useDesktopNotificationPreferences());
     expect(result.current).toEqual(expected);
@@ -197,5 +202,34 @@ describe('desktopNotificationPreferences', () => {
       window.dispatchEvent(new StorageEvent('storage', { key: null }));
     });
     expect(result.current.permissionNoticeDismissed).toBe(true);
+  });
+
+  // On by default, unlike the others: no entry has to mean on.
+  it('push when closed is on until turned off', () => {
+    const key = 'waldur/chat/desktop-notifications/user-a/push-when-closed';
+    expect(getPushWhenClosed()).toBe(true);
+
+    setPushWhenClosed(false);
+    expect(getPushWhenClosed()).toBe(false);
+    expect(localStorage.getItem(key)).toBe('false');
+
+    resetDesktopNotificationPreferences();
+    expect(getPushWhenClosed()).toBe(false);
+
+    setPushWhenClosed(true);
+    expect(localStorage.getItem(key)).toBeNull();
+    resetDesktopNotificationPreferences();
+    expect(getPushWhenClosed()).toBe(true);
+  });
+
+  // The next user on a shared browser gets the default, not the last one's off.
+  it("push when closed is each signed-in user's own", () => {
+    setPushWhenClosed(false);
+
+    signIn('user-b');
+    expect(getPushWhenClosed()).toBe(true);
+
+    signIn('user-a');
+    expect(getPushWhenClosed()).toBe(false);
   });
 });

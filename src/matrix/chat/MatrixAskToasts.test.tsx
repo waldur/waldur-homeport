@@ -9,6 +9,7 @@ import {
 
 import { dismiss, show, toastStore } from 'waldur-notifications';
 
+import { ENV } from '@/core/config';
 import { openSupportDrawer } from '@/support/openSupportDrawer';
 import { FakeBroadcastChannel } from '@/test/broadcastChannel';
 import { renderWithProviders } from '@/test/harness';
@@ -966,7 +967,8 @@ describe('MatrixAskToasts', () => {
     });
 
     // A membership has no text to preview, whatever the setting says.
-    it('tells a hidden tab with the sender and project only', () => {
+    it('tells a hidden tab with the sender and site only', () => {
+      ENV.plugins.WALDUR_CORE.SITE_NAME = 'Example Portal';
       setLevel(room, 'all');
       setShowMessageText(true);
       renderToasts();
@@ -976,7 +978,7 @@ describe('MatrixAskToasts', () => {
       expect(notifyDesktop).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Alice started a call',
-          body: 'Project X',
+          body: 'Example Portal',
           silent: false,
         }),
       );
@@ -1206,6 +1208,10 @@ describe('MatrixAskToasts', () => {
         content: { msgtype: 'm.text', body, 'm.mentions': mentions },
       });
 
+    beforeEach(() => {
+      ENV.plugins.WALDUR_CORE.SITE_NAME = 'Example Portal';
+    });
+
     afterEach(() => setLocalScreenShare(false));
 
     it('hidden mention posts one desktop notification', () => {
@@ -1217,10 +1223,12 @@ describe('MatrixAskToasts', () => {
       expect(notifyDesktop).toHaveBeenCalledWith({
         tag: 'room:!r:x',
         title: 'Alice mentioned you',
-        body: 'Project X',
+        // A lock screen shows it: the site, never the project.
+        body: 'Example Portal',
         silent: false,
         url: projectUrl(),
         roomUuid: 'room-uuid',
+        eventId: '$e1',
       });
       // What offers desktop notifications in the drawer.
       expect(hadHiddenAsk()).toBe(true);
@@ -1270,14 +1278,14 @@ describe('MatrixAskToasts', () => {
       expect(hadHiddenAsk()).toBe(true);
     });
 
-    it('body has text only when opted in and not sharing', () => {
+    it('body is the text only when opted in and not sharing', () => {
       const mentions = { user_ids: [ME] };
       renderToasts();
       setVisibility('hidden');
       emitTimeline(makeText('$e1', 'Can you check the quota?', mentions));
       vi.advanceTimersByTime(ASK_DELAY_MS);
       expect(notifyDesktop).toHaveBeenLastCalledWith(
-        expect.objectContaining({ body: 'Project X' }),
+        expect.objectContaining({ body: 'Example Portal' }),
       );
 
       setShowMessageText(true);
@@ -1285,7 +1293,7 @@ describe('MatrixAskToasts', () => {
       vi.advanceTimersByTime(ASK_DELAY_MS);
       expect(notifyDesktop).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          body: 'Project X: Can you check the quota?',
+          body: 'Can you check the quota?',
         }),
       );
 
@@ -1293,7 +1301,7 @@ describe('MatrixAskToasts', () => {
       emitTimeline(makeText('$e3', 'Can you check the quota?', mentions));
       vi.advanceTimersByTime(ASK_DELAY_MS);
       expect(notifyDesktop).toHaveBeenLastCalledWith(
-        expect.objectContaining({ body: 'Project X' }),
+        expect.objectContaining({ body: 'Example Portal' }),
       );
     });
 
@@ -1340,19 +1348,21 @@ describe('MatrixAskToasts', () => {
       expect(notifyDesktop).toHaveBeenLastCalledWith(
         expect.objectContaining({
           title: 'Alice mentioned you',
-          body: 'Project X: Can you check the quota?',
+          body: 'Can you check the quota?',
+          // The event it shows, which is the one a push would repeat.
+          eventId: '$e1',
         }),
       );
     });
 
-    it('a message with nothing to preview shows the project', () => {
+    it('a message with nothing to preview shows the site', () => {
       setShowMessageText(true);
       renderToasts();
       setVisibility('hidden');
       emitMention('$e1');
       vi.advanceTimersByTime(ASK_DELAY_MS);
       expect(notifyDesktop).toHaveBeenCalledWith(
-        expect.objectContaining({ body: 'Project X' }),
+        expect.objectContaining({ body: 'Example Portal' }),
       );
     });
 

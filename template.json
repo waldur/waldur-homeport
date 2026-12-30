@@ -6640,6 +6640,16 @@
       }
     }
   },
+  "Also when {siteName} is closed": {
+    "context": {
+      "variables": {
+        "siteName": {
+          "type": "string"
+        }
+      },
+      "feature_area": "chat"
+    }
+  },
   "Alternative names": {
     "context": {
       "feature_area": "reviewer"
@@ -60467,7 +60477,17 @@
       "action_type": "read"
     }
   },
-  "Otherwise a notification names only the sender and the project. Text is never shown while you share your screen.": {
+  "Otherwise a notification names only the sender and the site. Text is never shown while you share your screen, nor in notifications sent while {siteName} is closed.": {
+    "context": {
+      "variables": {
+        "siteName": {
+          "type": "string"
+        }
+      },
+      "feature_area": "chat"
+    }
+  },
+  "Otherwise a notification names only the sender and the site. Text is never shown while you share your screen.": {
     "context": {
       "feature_area": "chat"
     }
@@ -80335,6 +80355,11 @@
       "feature_area": "project-digest"
     }
   },
+  "Sent through your browser maker's push service. Shows who wrote, never what.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Sent to assistant": {
     "context": {
       "feature_area": "blocks"
@@ -95035,6 +95060,11 @@
     }
   },
   "This device": {},
+  "This didn't work in this browser. Reload the page to try again.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "This draft can no longer be sent from here.": {
     "context": {
       "feature_area": "ticketDraft"

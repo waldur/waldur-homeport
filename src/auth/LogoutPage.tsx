@@ -21,9 +21,9 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { RedirectStorage } from '@/core/StorageManager';
 import { translate } from '@/i18n';
 import { closeDesktopNotifications } from '@/matrix/chat/desktopNotifications';
-import { teardownRealtimeConsumers } from '@/realtime/useRealtimeConnection';
 
 import { clearAuthCache } from './authNavigation';
+import { releaseSession } from './releaseSession';
 
 export const LogoutPage: FunctionComponent = () => {
   const router = useRouter();
@@ -32,20 +32,7 @@ export const LogoutPage: FunctionComponent = () => {
     // form's draft) is not for whoever uses the tab next. A session that
     // merely ends keeps it for the user's return.
     forgetUserSessionData();
-    // Delete this session's event consumers while still authenticated — the
-    // backend tears down their RabbitMQ queues and users, so the DRF token
-    // being deleted below stops working as a broker credential immediately
-    // instead of after the daily stale sweep. Best-effort and bounded:
-    // logout must never hang on it.
-    // Deliberately NOT gated on the realtime_updates feature flag: cleanup is
-    // guarded by what exists (the session's registered-consumer set — empty
-    // and an instant no-op when the feature never ran), not by what is
-    // enabled, so consumers can never leak if registration paths or flag
-    // state evolve.
-    Promise.race([
-      teardownRealtimeConsumers(),
-      new Promise((resolve) => setTimeout(resolve, 2000)),
-    ]).then(() =>
+    void releaseSession().then(() =>
       apiAuthLogout().then((response) => {
         RedirectStorage.remove();
         clearAuthCache();

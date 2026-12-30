@@ -2,12 +2,15 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import {
+  getPushWhenClosed,
   getShowMessageText,
   isPermissionNoticeDismissed,
   resetDesktopNotificationPreferences,
+  setPushWhenClosed,
   setShowMessageText,
 } from './desktopNotificationPreferences';
 import {
@@ -16,6 +19,7 @@ import {
   resetDesktopNotificationSupport,
 } from './desktopNotifications';
 import { DesktopNotificationSettings } from './DesktopNotificationSettings';
+import { syncPushSubscription, usePushSyncOutcome } from './pushSubscription';
 
 vi.mock('./desktopNotifications', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./desktopNotifications')>()),
@@ -23,7 +27,19 @@ vi.mock('./desktopNotifications', async (importOriginal) => ({
   closeDesktopNotifications: vi.fn(() => Promise.resolve()),
 }));
 
+vi.mock('./pushSubscription', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./pushSubscription')>()),
+  syncPushSubscription: vi.fn(() => Promise.resolve()),
+  usePushSyncOutcome: vi.fn(() => null),
+}));
+
 const TEXT_OPTION = 'Show message text in desktop notifications';
+// A white-label deployment's name, not Waldur's.
+const SITE_NAME = 'Example Portal';
+const PUSH_OPTION = `Also when ${SITE_NAME} is closed`;
+const ORIGINAL_SITE_NAME = ENV.plugins.WALDUR_CORE.SITE_NAME;
+const PUSH_FAILED =
+  "This didn't work in this browser. Reload the page to try again.";
 
 const installBrowser = (
   permission: NotificationPermission,
@@ -56,9 +72,13 @@ describe('DesktopNotificationSettings', () => {
   beforeEach(() => {
     vi.mocked(registerNotificationWorker).mockClear();
     vi.mocked(closeDesktopNotifications).mockClear();
+    vi.mocked(syncPushSubscription).mockClear();
+    vi.mocked(usePushSyncOutcome).mockReturnValue(null);
   });
 
   afterEach(() => {
+    delete ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED;
+    ENV.plugins.WALDUR_CORE.SITE_NAME = ORIGINAL_SITE_NAME;
     resetDesktopNotificationSupport();
     localStorage.clear();
     resetDesktopNotificationPreferences();
@@ -77,6 +97,28 @@ describe('DesktopNotificationSettings', () => {
       expect(registerNotificationWorker).toHaveBeenCalledTimes(1),
     );
     expect(await screen.findByText(/on in this browser/)).toBeInTheDocument();
+  });
+
+  // Subscribing needs the worker, so it waits for the registration.
+  it('subscribes to push once the worker is registered', async () => {
+    const user = userEvent.setup();
+    installBrowser('default');
+    let registered = false;
+    vi.mocked(registerNotificationWorker).mockImplementationOnce(() => {
+      registered = true;
+      return Promise.resolve(null);
+    });
+    let registeredAtSync: boolean | undefined;
+    vi.mocked(syncPushSubscription).mockImplementationOnce(() => {
+      registeredAtSync = registered;
+      return Promise.resolve();
+    });
+    renderWithProviders(<DesktopNotificationSettings />);
+
+    await user.click(screen.getByRole('button', { name: 'Turn on' }));
+
+    await waitFor(() => expect(syncPushSubscription).toHaveBeenCalledTimes(1));
+    expect(registeredAtSync).toBe(true);
   });
 
   // Firefox private windows grant the permission but refuse the worker.
@@ -112,6 +154,7 @@ describe('DesktopNotificationSettings', () => {
     await user.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(await screen.findByText(/blocked/)).toBeInTheDocument();
     expect(registerNotificationWorker).not.toHaveBeenCalled();
+    expect(syncPushSubscription).not.toHaveBeenCalled();
     expect(isPermissionNoticeDismissed()).toBe(false);
   });
 
@@ -133,5 +176,111 @@ describe('DesktopNotificationSettings', () => {
     await user.click(option);
     expect(getShowMessageText()).toBe(true);
     expect(closeDesktopNotifications).toHaveBeenCalledTimes(1);
+  });
+
+  describe('also when the site is closed', () => {
+    const offerPush = () => {
+      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = true;
+      ENV.plugins.WALDUR_CORE.SITE_NAME = SITE_NAME;
+      vi.stubGlobal('PushManager', class {});
+    };
+
+    it('is on by default, with the help line', () => {
+      installBrowser('granted');
+      offerPush();
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.getByRole('checkbox', { name: PUSH_OPTION })).toBeChecked();
+      expect(
+        screen.getByText(
+          "Sent through your browser maker's push service. Shows who wrote, never what.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    // The sync reads the preference, so it has to be saved first.
+    it('turning it off saves it, then syncs the subscription', async () => {
+      const user = userEvent.setup();
+      installBrowser('granted');
+      offerPush();
+      let savedAtSync: boolean | undefined;
+      vi.mocked(syncPushSubscription).mockImplementationOnce(() => {
+        savedAtSync = getPushWhenClosed();
+        return Promise.resolve();
+      });
+      renderWithProviders(<DesktopNotificationSettings />);
+      const option = screen.getByRole('checkbox', { name: PUSH_OPTION });
+
+      await user.click(option);
+      expect(getPushWhenClosed()).toBe(false);
+      expect(option).not.toBeChecked();
+      expect(syncPushSubscription).toHaveBeenCalledTimes(1);
+      expect(savedAtSync).toBe(false);
+
+      await user.click(option);
+      expect(getPushWhenClosed()).toBe(true);
+      expect(syncPushSubscription).toHaveBeenCalledTimes(2);
+    });
+
+    // The switch alone would read on while nothing comes.
+    it('says so when the browser is not subscribed', () => {
+      installBrowser('granted');
+      offerPush();
+      vi.mocked(usePushSyncOutcome).mockReturnValue('failed');
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.getByText(PUSH_FAILED)).toBeInTheDocument();
+    });
+
+    it('says nothing while it is off', () => {
+      installBrowser('granted');
+      offerPush();
+      setPushWhenClosed(false);
+      vi.mocked(usePushSyncOutcome).mockReturnValue('failed');
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.queryByText(PUSH_FAILED)).toBeNull();
+    });
+
+    it('says nothing once subscribed', () => {
+      installBrowser('granted');
+      offerPush();
+      vi.mocked(usePushSyncOutcome).mockReturnValue('subscribed');
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.queryByText(PUSH_FAILED)).toBeNull();
+    });
+
+    // E.g. an OIDC access-token sign-in: the server refuses it every time.
+    it('is hidden when the server refuses this sign-in', () => {
+      installBrowser('granted');
+      offerPush();
+      vi.mocked(usePushSyncOutcome).mockReturnValue('unavailable');
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.queryByRole('checkbox', { name: PUSH_OPTION })).toBeNull();
+    });
+
+    it('is hidden when the setting is off', () => {
+      installBrowser('granted');
+      offerPush();
+      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = false;
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.queryByRole('checkbox', { name: PUSH_OPTION })).toBeNull();
+    });
+
+    it.each(['default', 'denied'] as const)(
+      'is hidden while permission is %s',
+      (permission) => {
+        installBrowser(permission);
+        offerPush();
+        renderWithProviders(<DesktopNotificationSettings />);
+        expect(
+          screen.queryByRole('checkbox', { name: PUSH_OPTION }),
+        ).toBeNull();
+      },
+    );
+
+    it('is hidden without push support', () => {
+      installBrowser('granted');
+      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = true;
+      renderWithProviders(<DesktopNotificationSettings />);
+      expect(screen.queryByRole('checkbox', { name: PUSH_OPTION })).toBeNull();
+    });
   });
 });

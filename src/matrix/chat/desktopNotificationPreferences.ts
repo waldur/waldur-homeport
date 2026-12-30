@@ -17,6 +17,7 @@ const STORAGE_NAMES = {
   permissionNoticeDismissed: 'permission-notice-dismissed',
   ownMessageSent: 'own-message-sent',
   hiddenAsk: 'hidden-ask',
+  pushWhenClosed: 'push-when-closed',
 } as const;
 
 type Preference = keyof typeof STORAGE_NAMES;
@@ -30,6 +31,7 @@ const DEFAULTS: DesktopNotificationPreferences = {
   permissionNoticeDismissed: false,
   ownMessageSent: false,
   hiddenAsk: false,
+  pushWhenClosed: true,
 };
 
 const storageKey = (user: string, preference: Preference) =>
@@ -43,7 +45,8 @@ const readStored = (
 ): boolean | undefined => {
   if (!user) return undefined;
   try {
-    return localStorage.getItem(storageKey(user, preference)) === 'true';
+    const stored = localStorage.getItem(storageKey(user, preference));
+    return stored === null ? DEFAULTS[preference] : stored === 'true';
   } catch {
     return undefined;
   }
@@ -112,9 +115,9 @@ const setPreference = (preference: Preference, on: boolean): void => {
     // Signed out, a choice holds for the page only.
     if (!preferencesUser) throw new Error('No one is signed in');
     const key = storageKey(preferencesUser, preference);
-    // Every default is off, so off is no entry: removing never hits the quota.
-    if (on) localStorage.setItem(key, 'true');
-    else localStorage.removeItem(key);
+    // The default is no entry, so going back to it never hits the quota.
+    if (on === DEFAULTS[preference]) localStorage.removeItem(key);
+    else localStorage.setItem(key, String(on));
     delete unsaved[preference];
   } catch {
     unsaved[preference] = on;
@@ -143,6 +146,11 @@ export const hasSentOwnMessage = (): boolean => getPreferences().ownMessageSent;
 export const markHiddenAsk = (): void => setPreference('hiddenAsk', true);
 
 export const hadHiddenAsk = (): boolean => getPreferences().hiddenAsk;
+
+export const getPushWhenClosed = (): boolean => getPreferences().pushWhenClosed;
+
+export const setPushWhenClosed = (on: boolean): void =>
+  setPreference('pushWhenClosed', on);
 
 /** Forget the in-memory copy and read storage again. Primarily used by tests. */
 export const resetDesktopNotificationPreferences = (): void => {

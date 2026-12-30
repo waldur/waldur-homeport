@@ -8,6 +8,7 @@ import {
   registerNotificationWorker,
   requestDesktopPermission,
 } from './desktopNotifications';
+import { syncPushSubscription } from './pushSubscription';
 
 /** Where to allow notifications again, for the browser in use. */
 export const getBlockedNotificationsHelp = (): string => {
@@ -42,7 +43,9 @@ export const DesktopPermissionButton: FC<{
     try {
       const permission = await request;
       // At once, so this tab counts and the first notification can post.
-      if (permission === 'granted') void registerNotificationWorker();
+      if (permission === 'granted') {
+        void registerNotificationWorker().then(syncPushSubscription);
+      }
       if (permission === 'denied') onDenied?.();
     } finally {
       setPending(false);

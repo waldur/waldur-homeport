@@ -6,6 +6,7 @@ import { getQueryString } from '@/core/utils';
 import { translate } from '@/i18n';
 
 import { explicitLogout } from '../authNavigation';
+import { releaseSession } from '../releaseSession';
 
 /**
  * The backend sends a failure code, never text: a message read from the URL
@@ -41,7 +42,7 @@ export const AuthLogoutFailed: FunctionComponent = () => {
         <button
           className="bg-transparent border-0 p-0 m-0 cursor-pointer text-quaternary hover:text-primary inline-flex items-center gap-1.5"
           type="button"
-          onClick={explicitLogout}
+          onClick={() => void releaseSession().then(explicitLogout)}
         >
           <SignOutIcon size={20} weight="bold" />
           {translate('Perform local logout')}
