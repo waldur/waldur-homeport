@@ -4,7 +4,7 @@ import { ButtonHTMLAttributes, forwardRef } from 'react';
 import { cn } from '../cn';
 
 export const linkButtonVariants = cva(
-  'bg-transparent border-0 p-0 m-0 inline cursor-pointer text-start transition-colors disabled:cursor-not-allowed',
+  'bg-transparent border-0 p-0 m-0 inline cursor-pointer text-start font-medium transition-colors disabled:cursor-not-allowed',
   {
     variants: {
       variant: {
@@ -17,6 +17,8 @@ export const linkButtonVariants = cva(
       },
       size: {
         sm: 'text-sm',
+        md: 'text-base',
+        lg: 'text-lg',
         inherit: '',
       },
     },

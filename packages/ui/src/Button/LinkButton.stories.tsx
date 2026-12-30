@@ -22,7 +22,7 @@ const meta: Meta<typeof LinkButton> = {
     },
     size: {
       control: 'select',
-      options: ['sm', 'inherit'],
+      options: ['sm', 'md', 'lg', 'inherit'],
       description: 'Text size',
     },
     disabled: {
@@ -105,11 +105,7 @@ export const ExpandCollapseToggle: Story = {
             : 'OpenStack provides an open-source cloud computing platform for public and private clouds...'}
         </p>
         <div className="mt-2">
-          <LinkButton
-            variant="brand"
-            className="font-medium"
-            onClick={() => setExpanded(!expanded)}
-          >
+          <LinkButton variant="brand" onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Show less' : 'Show more'}
           </LinkButton>
         </div>
