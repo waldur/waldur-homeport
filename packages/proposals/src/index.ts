@@ -230,10 +230,12 @@ export {
 } from './requests/RequestQuestionsPage';
 export * from './stepForm/ComplianceStatusBadge';
 export { ContributionFormFrame } from './stepForm/ContributionForm';
+export { AddMemberDialog } from './team/AddMemberDialog';
 export { ManagerHandOverHint } from './team/ManagerHandOverHint';
 export * from './team/teamRules';
 export { useProposalTeamRules } from './team/useProposalTeamRules';
 export { getGrantReasonColumn } from './team/grantReasonColumn';
+export { getRefusals } from './team/refusals';
 export { RemoveMemberItem } from './team/RemoveMemberItem';
 export * from './team/teamApi';
 export { TeamMembersList } from './team/TeamMembersList';

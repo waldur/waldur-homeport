@@ -1,4 +1,4 @@
-import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import { getErrorBody } from 'waldur-auth-core';
 
 /**
  * The backend's own sentences of a refused change (a 400 with field errors),

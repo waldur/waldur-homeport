@@ -1,22 +1,10 @@
-import { customersUsersCount, usersList, User } from 'waldur-js-client';
+import { customersUsersCount, User } from 'waldur-js-client';
 
 import { fetchResultCount } from '@/core/api';
-import { createLoadOptions } from '@/form/select';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
 
-export const usersAutocomplete = createLoadOptions(usersList, 'query', {
-  field: [
-    'full_name',
-    'url',
-    'email',
-    'uuid',
-    'username',
-    'registration_method',
-    'is_active',
-  ],
-  o: ['full_name'],
-});
+export { usersAutocomplete } from 'waldur-projects';
 
 export const getCustomerUsersCount = (customerUuid: string) =>
   customersUsersCount({

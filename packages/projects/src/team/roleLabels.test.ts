@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatRoleLabel, getRoleQualifiers } from './utils';
+import { formatRoleLabel, getRoleQualifiers } from './roleLabels';
 
 const label = (roles, name: string) =>
   formatRoleLabel(

@@ -8,11 +8,7 @@ import {
 
 export { formatPrepaidMonthsCap };
 
-export {
-  formatProjectDuration,
-  getProjectDuration,
-  type ProjectDuration,
-} from 'waldur-proposals';
+export { formatProjectDuration, getProjectDuration } from 'waldur-proposals';
 
 /**
  * The longest prepaid subscription a call's fixed duration admits, in whole

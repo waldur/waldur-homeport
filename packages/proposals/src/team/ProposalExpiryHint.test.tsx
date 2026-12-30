@@ -1,14 +1,14 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { DateTime } from 'luxon';
 import { Form } from 'react-final-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
-
 import { earliestProjectEnd, ProposalExpiryHint } from './ProposalExpiryHint';
 
 const duration = vi.hoisted(() => ({ current: null as any }));
-vi.mock('@/proposals/ProjectDurationNote', () => ({
+vi.mock('../facts/projectDuration', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useProjectDuration: () => duration.current,
 }));
 
