@@ -23,6 +23,7 @@ import {
   StepContribution,
 } from 'waldur-js-client';
 
+import { ContributionStatusBadge } from 'waldur-proposals';
 import {
   AccordionCard,
   Badge,
@@ -71,7 +72,6 @@ import { Proposal } from '../../types';
 import { contributionStatusLabel } from '../../workflow/constants';
 import { proposalWorkflowStatesKey } from '../../workflow/queries';
 import { proposalContributionsKey } from '../contributions/queries';
-import { ContributionStatusBadge } from '../contributions/StepContributionsSection';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
 const AssignEvaluatorDialog = lazyComponent(() =>

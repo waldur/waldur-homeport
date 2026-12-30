@@ -1011,7 +1011,8 @@ describe('StepContributionsSection on steps shown elsewhere', () => {
     const [revised, other] = await screen.findAllByTestId('step-contribution');
     expect(revised).toHaveTextContent('Confirm the memory per node.');
     expect(revised).not.toHaveTextContent('Submitted by Ada Provider');
-    expect(within(revised).getAllByText('Being revised')).toHaveLength(2);
+    expect(within(revised).getByText('Being revised')).toBeInTheDocument();
+    expect(within(revised).getByText('Changes requested')).toBeInTheDocument();
     expect(
       within(revised).getByRole('button', { name: /Submit contribution/ }),
     ).toBeInTheDocument();
