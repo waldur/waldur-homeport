@@ -305,7 +305,6 @@ export const ProposalPage = ({
                   bodyClassName="pt-0"
                 >
                   <ContributionsTable
-                    query={contributions}
                     rows={stepContributions}
                     requestsByOffering={requestsByOffering}
                     proposal={data}

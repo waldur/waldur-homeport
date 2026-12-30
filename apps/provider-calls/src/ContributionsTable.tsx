@@ -7,9 +7,7 @@ import {
   ShareFatIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { UseQueryResult } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import { formatUsageValue, translate } from 'waldur-i18n-runtime';
+import { translate } from 'waldur-i18n-runtime';
 import {
   ProposalWorkflowStepInstance,
   ProviderRequestedResource,
@@ -18,57 +16,25 @@ import {
 import {
   actingForTexts,
   actsAsOutsider,
-  awaitsApproval,
   ContributionDetails,
-  ContributionOutcomeBadge,
-  ContributionStatusBadge,
   contributionTitle,
   ContributionViewer,
   DelegateContributionDialog,
-  getRequestedLines,
   isContributionOpen,
-  isContributionWorkOpen,
-  offeringsToPickFor,
   ProposalRef,
-  StandingBadge,
+  StepContributionsTable,
   SubmitContributionDialog,
   useAssessmentActions,
   useContributionActions,
-  verdictOf,
 } from 'waldur-proposals';
-import {
-  ActionsDropdown,
-  Column,
-  QueryTable,
-  useStableColumns,
-  withRows,
-} from 'waldur-table';
+import { ActionsDropdown } from 'waldur-table';
 import {
   AlertItem,
-  formatDateValue,
   MenuActionItem,
   ModalService,
-  PropertyList,
   TextLink,
   useModal,
 } from 'waldur-ui';
-
-import { DASH } from './format';
-
-/** One line per requested component: "CPU Core Hours: 180,000 hours". */
-const requestedLines = (rows: ProviderRequestedResource[] | undefined) =>
-  (rows ?? [])
-    .flatMap((row) =>
-      getRequestedLines(
-        row.limits as Record<string, number> | undefined,
-        row.requested_offering?.components,
-      ),
-    )
-    .map((line) =>
-      [`${line.label}:`, formatUsageValue(line.amount), line.unit]
-        .filter(Boolean)
-        .join(' '),
-    );
 
 /** Still open to be filled in: its own team's, or handed to the viewer. */
 const isFillable = (
@@ -86,8 +52,8 @@ interface RowContext {
 }
 
 /**
- * What the desk adds below a contribution's shared details: its dates, the
- * form's unanswered questions and, off the team, that it is theirs.
+ * What the desk adds below a contribution's shared details: the form's
+ * unanswered questions and, off the team, that it is theirs.
  */
 const RowDetails = ({
   row,
@@ -112,16 +78,6 @@ const RowDetails = ({
       requested={requested}
       fillable={fillable}
     >
-      <PropertyList variant="summary" termWidth="175px">
-        <PropertyList.Item
-          label={translate('Due')}
-          value={formatDateValue(row.due_at)}
-        />
-        <PropertyList.Item
-          label={translate('Submitted')}
-          value={formatDateValue(row.submitted_at)}
-        />
-      </PropertyList>
       {fillable && unanswered > 0 ? (
         <AlertItem
           variant="warning"
@@ -285,157 +241,35 @@ const ContributionActions = ({
   );
 };
 
-/**
- * A step's contributions as the portal lists records: one row per offering
- * (or person) with its status and what was requested, the rest in its
- * nested row and its actions in the row's menu.
- */
+/** A step's contributions as the portal's proposal page lists them. */
 export const ContributionsTable = ({
-  query,
   rows,
   requestsByOffering,
   ...context
 }: RowContext & {
-  query: Pick<
-    UseQueryResult<unknown>,
-    'isLoading' | 'isError' | 'error' | 'refetch' | 'dataUpdatedAt'
-  >;
   rows: StepContribution[];
   requestsByOffering: Map<string, ProviderRequestedResource[]>;
-}) => {
-  // Per person, the row is its holder and requests nothing of an offering.
-  const perOffering = Boolean(context.step.per_requested_offering);
-  const columns: Column<StepContribution>[] = [
-    {
-      id: 'title',
-      // One row per requested offering, or per contributor (an expert).
-      title: perOffering ? translate('Offering') : translate('Contributor'),
-      // Several additional assessments of one offering differ by author.
-      render: ({ row }) => (
-        <>
-          {contributionTitle(row)}
-          {row.is_additional && row.contributor_full_name ? (
-            <div className="text-quaternary">{row.contributor_full_name}</div>
-          ) : null}
-        </>
-      ),
-    },
-    {
-      id: 'status',
-      title: translate('Status'),
-      // Its status until submitted, then the outcome it was submitted with,
-      // and whether that still waits for an approval.
-      render: ({ row }) => {
-        const awaitingApproval = awaitsApproval(row, context.step);
-        return (
-          <span className="flex flex-wrap gap-1">
-            {verdictOf(row) ? (
-              <>
-                <ContributionOutcomeBadge outcome={row.outcome} />
-                <StandingBadge assessment={row} />
-              </>
-            ) : null}
-            {!verdictOf(row) || awaitingApproval ? (
-              <ContributionStatusBadge
-                contribution={row}
-                stepActive={isContributionWorkOpen(context.step, row)}
-                awaitingApproval={awaitingApproval}
-              />
-            ) : null}
-          </span>
-        );
-      },
-    },
-    // Last: in a narrow column its tail is what the table cuts, not the status.
-    ...(perOffering
-      ? [
-          {
-            id: 'requested',
-            title: translate('Requested'),
-            render: ({ row }) =>
-              (row.requested_offering_uuid &&
-                requestedLines(
-                  requestsByOffering.get(row.requested_offering_uuid),
-                ).join(', ')) ||
-              DASH,
-          },
-        ]
-      : []),
-  ];
-  const expandableRow = useMemo(
-    () =>
-      ({ row }: { row: StepContribution }) => (
-        <RowDetails
-          row={row}
-          step={context.step}
-          requested={
-            row.requested_offering_uuid
-              ? requestsByOffering.get(row.requested_offering_uuid)
-              : undefined
-          }
-          formHref={context.formHref}
-          fillable={isFillable(row, context.step)}
-          outsider={
-            actsAsOutsider(context.viewer, row) &&
-            (isFillable(row, context.step) || row.can_delegate)
-          }
-        />
-      ),
-
-    [context.formHref, context.step, context.viewer, requestsByOffering],
-  );
-  const rowActions = useMemo(
-    () =>
-      ({ row }: { row: StepContribution }) => (
-        <ContributionActions row={row} context={context} />
-      ),
-
-    [context.proposal, context.step, context.viewer],
-  );
-  const toPickFor = offeringsToPickFor(rows);
-  // Whoever fills a contribution reads the step's description in it.
-  const description = rows.some((row) => isFillable(row, context.step))
-    ? null
-    : context.step.step_description;
-  const table = (
-    <QueryTable
-      table={`provider-calls-contributions-${context.step.uuid}`}
-      query={withRows(query, rows)}
-      columns={useStableColumns(columns)}
-      rowActions={rowActions}
-      // Every row opens to all its contribution's details, lined up with the
-      // row's first text: the step's card pads this full-width table, so its
-      // rows keep the normal 52px indent past the expander.
-      expandableRow={expandableRow}
-      expandableRowClassName="[&>[data-slot=expanded-row-content]]:ps-13"
-      hasPagination={false}
-      minHeight="auto"
-      // Alone in the step's card: no second outline inside it.
-      cardBordered={false}
-      fullWidth
-      // The step's card pads it already: no second padding under the rows.
-      bodyClassName="pb-0"
-      emptyMessage={translate('No contribution is asked of your team here.')}
-    />
-  );
-  return (
-    <>
-      {description ? (
-        <p className="mb-3 text-secondary whitespace-pre-line">{description}</p>
-      ) : null}
-      {toPickFor.length ? (
-        <AlertItem
-          variant="warning"
-          type="floating"
-          className="mb-3"
-          title={translate('Pick the assessment that stands')}
-          body={translate(
-            'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
-            { offerings: toPickFor.join(', ') },
-          )}
-        />
-      ) : null}
-      {table}
-    </>
-  );
-};
+}) => (
+  <StepContributionsTable
+    contributions={rows}
+    step={context.step}
+    renderDetails={(row) => (
+      <RowDetails
+        row={row}
+        step={context.step}
+        requested={
+          row.requested_offering_uuid
+            ? requestsByOffering.get(row.requested_offering_uuid)
+            : undefined
+        }
+        formHref={context.formHref}
+        fillable={isFillable(row, context.step)}
+        outsider={
+          actsAsOutsider(context.viewer, row) &&
+          (isFillable(row, context.step) || row.can_delegate)
+        }
+      />
+    )}
+    renderActions={(row) => <ContributionActions row={row} context={context} />}
+  />
+);
