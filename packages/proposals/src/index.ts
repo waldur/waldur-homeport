@@ -37,6 +37,7 @@ export * from './contributions/ContributionOutcomeBadge';
 export * from './contributions/ContributionStatusBadge';
 export * from './contributions/ContributionDetails';
 export * from './contributions/StepContributionsTable';
+export * from './contributions/ContributionRowActions';
 export * from './flushTable';
 export * from './contributions/SubmitContributionDialog';
 export * from './contributions/DelegateContributionDialog';

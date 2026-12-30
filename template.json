@@ -2358,7 +2358,7 @@
   "Accept the contribution": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "Accept the request to receive work on the call’s proposals.": {
@@ -2885,11 +2885,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
-    }
-  },
-  "Act for them": {
-    "context": {
-      "feature_area": "provider-calls"
     }
   },
   "Act for {name}?": {
@@ -24532,7 +24527,7 @@
   "Decline the contribution": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "Decline the report": {
@@ -37381,7 +37376,7 @@
   "Hand on": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "contributions",
+      "feature_area": "provider-calls",
       "action_type": "create"
     }
   },
@@ -86690,7 +86685,7 @@
   "Taiwan": {},
   "Take back": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "reviewer-suggestions"
     }
   },
   "Take back your assessment": {
@@ -88978,7 +88973,7 @@
   },
   "The contribution goes back to whoever handed it to you, who is told.": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "The contribution has been reopened.": {
@@ -88990,7 +88985,7 @@
   "The contribution is handed back.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "The contribution is handed on.": {
@@ -89008,7 +89003,7 @@
   "The contribution is yours to fill in.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "The contributor revises the contribution and submits it again. Its answers are kept; its outcome counts again once resubmitted.": {
@@ -98844,7 +98839,7 @@
   "Unable to accept the contribution.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "Unable to accept the request.": {
@@ -100251,7 +100246,7 @@
   "Unable to decline the contribution.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "Unable to decline the report.": {
@@ -114101,11 +114096,6 @@
       "feature_area": "create"
     }
   },
-  "You may act on it for them from its menu, but it is their work: you are asked first.": {
-    "context": {
-      "feature_area": "provider-calls"
-    }
-  },
   "You may act on it for them, but it is their work. It stays read-only until you unlock it.": {
     "context": {
       "feature_area": "contributions"
@@ -114193,12 +114183,12 @@
   },
   "You take this contribution over and fill it in.": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "You take this contribution over and fill it in. You confirm that you have no conflict of interest with the proposal.": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "You were added to a discussion": {},

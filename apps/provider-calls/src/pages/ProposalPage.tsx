@@ -260,7 +260,8 @@ export const ProposalPage = ({
           {/* As the portal's proposal page (StepContributionsSection): one
               collapsible card per step, "{step}: contributions", with the
               step's contribution cards in it. */}
-          {contributions.isLoading || states.isLoading ? (
+          {/* Who is looking decides what is locked. */}
+          {contributions.isLoading || states.isLoading || me.isLoading ? (
             <LoadingSpinner />
           ) : stepsWithWork.length === 0 ? (
             <SectionCard id={SECTIONS.work} title={translate('Contributions')}>
