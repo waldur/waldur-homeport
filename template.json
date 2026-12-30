@@ -34282,11 +34282,6 @@
       "feature_area": "profile"
     }
   },
-  "File attachments": {
-    "context": {
-      "feature_area": "questions"
-    }
-  },
   "File content": {
     "context": {
       "feature_area": "hpc"
@@ -120588,16 +120583,6 @@
         }
       },
       "feature_area": "call-management"
-    }
-  },
-  "{count} attachments": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "questions"
     }
   },
   "{count} awaiting approval": {

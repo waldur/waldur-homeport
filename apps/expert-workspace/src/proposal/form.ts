@@ -1,40 +1,11 @@
 import { QuestionWithAnswer } from 'waldur-js-client';
 import {
   DependencyCheck,
-  getDependencyCheck,
   getRowShownChildren,
   getShownChildren,
-  getVisibleQuestions,
   RepeatingGroupQuestion,
 } from 'waldur-projects';
 import { answerFiles, FileAttachment } from 'waldur-proposals';
-
-/** How the portal names a form's answer to a question, which the rules read. */
-const fieldName = (question: { uuid: string }) => `compliance_${question.uuid}`;
-
-/** The answers as the form's values, which the questions' conditions read. */
-const formValues = (questions: QuestionWithAnswer[]) =>
-  Object.fromEntries(
-    questions.map((question) => [
-      fieldName(question),
-      question.existing_answer?.answer_data ?? null,
-    ]),
-  );
-
-/**
- * The application form as the answers show it: the questions a condition
- * hides left out, with the kept answers they hold, and the check of the same
- * rules for a repeating group's questions.
- */
-export const readForm = (
-  questions: QuestionWithAnswer[],
-): { questions: QuestionWithAnswer[]; meetsDependencies: DependencyCheck } => {
-  const values = formValues(questions);
-  return {
-    questions: getVisibleQuestions(questions, fieldName, values),
-    meetsDependencies: getDependencyCheck(questions, fieldName, values),
-  };
-};
 
 /** A file the form's answers hold, with the question it answers. */
 export interface FormFile {

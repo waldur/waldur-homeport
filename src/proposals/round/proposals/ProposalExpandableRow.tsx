@@ -8,6 +8,7 @@ import {
 } from 'waldur-js-client';
 
 import { isDisplayOnlyQuestionType } from 'waldur-projects';
+import { getAnsweredForm } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
@@ -91,6 +92,10 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
     staleTime: SHORT_STALE_TIME,
   });
 
+  const answeredForm = useMemo(
+    () => getAnsweredForm(checklistData?.questions ?? []),
+    [checklistData],
+  );
   const reviewsCount = tableProps.pagination.resultCount ?? 0;
   // Titles, instructions and sections are not questions to count.
   const questionsCount = (checklistData?.questions || []).filter(
@@ -186,7 +191,7 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
                 // Inset as the Reviews tab's rows are, inside the tabs'
                 // shared frame.
                 <div className="px-5">
-                  <ComplianceAnswers questions={checklistData?.questions} />
+                  <ComplianceAnswers {...answeredForm} />
                 </div>
               ),
             },

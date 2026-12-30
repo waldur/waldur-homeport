@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 
-import { getVisibleQuestions } from 'waldur-projects';
+import { getAnsweredForm } from 'waldur-proposals';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
-import { checklistInitialValues } from '@/proposals/proposal/StepChecklistSection';
 
 import { ComplianceAnswers } from '../ComplianceAnswers';
-import { complianceFieldName } from '../complianceUtils';
 
 import {
   fetchRequestChecklist,
@@ -32,14 +30,10 @@ export const RequestAnswers: FC<{
     queryFn: () => fetchRequestChecklist(proposalUuid, requestUuid),
     refetchOnWindowFocus: false,
   });
-  const questions = useMemo(() => {
-    const all = data?.questions ?? [];
-    return getVisibleQuestions(
-      all,
-      complianceFieldName,
-      checklistInitialValues(all),
-    );
-  }, [data]);
+  const { questions, meetsDependencies } = useMemo(
+    () => getAnsweredForm(data?.questions ?? []),
+    [data],
+  );
 
   if (isLoading) return <LoadingSpinner />;
   // Not the viewer's to read, or no questions any more: nothing to show.
@@ -47,7 +41,10 @@ export const RequestAnswers: FC<{
   return (
     <div data-testid="request-answers">
       <h6 className="mb-2.5">{translate('Request details')}</h6>
-      <ComplianceAnswers questions={questions} />
+      <ComplianceAnswers
+        questions={questions}
+        meetsDependencies={meetsDependencies}
+      />
     </div>
   );
 };

@@ -9,10 +9,11 @@ import {
   DownloadButton,
   downloadApiFile,
   downloadMediaFile,
+  getAnsweredForm,
 } from 'waldur-proposals';
 import { EmptyState } from 'waldur-ui';
 
-import { formFiles, readForm } from './form';
+import { formFiles } from './form';
 import { useProposalChecklist } from './queries';
 
 /** One document of the proposal, wherever the applicant attached it. */
@@ -71,7 +72,7 @@ const DocumentRow = ({ document }: { document: ProposalDocument }) => {
 export const DocumentsTab = ({ proposal }: { proposal: Proposal }) => {
   const checklist = useProposalChecklist(proposal.uuid);
   const fromForm = useMemo<ProposalDocument[]>(() => {
-    const form = readForm(checklist.data?.questions ?? []);
+    const form = getAnsweredForm(checklist.data?.questions ?? []);
     return formFiles(form.questions, form.meetsDependencies, (number) =>
       translate('Row {number}', { number }),
     ).map(({ file, source }, index) => ({

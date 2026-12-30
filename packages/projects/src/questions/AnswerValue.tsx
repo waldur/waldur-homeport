@@ -1,5 +1,4 @@
-import { PaperclipIcon } from '@phosphor-icons/react';
-import { FC, useCallback } from 'react';
+import { FC } from 'react';
 import { getApiEndpoint } from 'waldur-api-client';
 import { formatE164PhoneNumber } from 'waldur-form';
 import {
@@ -10,11 +9,10 @@ import {
   translate,
 } from 'waldur-i18n-runtime';
 import { DASH_ESCAPE_CODE } from 'waldur-table';
-import { BaseButton, SafeMarkdown, useModal } from 'waldur-ui';
+import { SafeMarkdown } from 'waldur-ui';
 
-import { FileAttachment, FileLink, isFileUpload } from '../files';
+import { FileLink, isFileUpload } from '../files';
 
-import { FileAttachmentsDialog } from './FileAttachmentsDialog';
 import { formatScaleAnswer } from './scaleAnswer';
 
 /** The API's origin, whose images (uploads) show; none if the client is not
@@ -35,25 +33,10 @@ const isNamedFile = (value: unknown): value is { name: string } =>
   !Array.isArray(value) &&
   typeof (value as Record<string, unknown>).name === 'string';
 
-const MultipleFilesAnswer: FC<{
-  files: FileAttachment[];
-}> = ({ files }) => {
-  const { openDialog } = useModal();
-  const open = useCallback(() => {
-    openDialog(FileAttachmentsDialog, {
-      resolve: { files },
-    });
-  }, [files, openDialog]);
-
-  return (
-    <BaseButton
-      variant="text-primary"
-      onClick={open}
-      iconNode={<PaperclipIcon weight="bold" />}
-      label={translate('{count} attachments', { count: files.length })}
-    />
-  );
-};
+/** A stored file downloads; one not yet processed, or stored without an id
+ * it can be fetched by, is only named. */
+const FileAnswer: FC<{ file: { name: string } }> = ({ file }) =>
+  isFileUpload(file) ? <FileLink file={file} /> : <span>{file.name}</span>;
 
 /** What reading an answer needs of its question. A top-level question and a
  * question of a repeating group both carry it. */
@@ -106,8 +89,7 @@ const scaleText = (question: AnswerQuestion, value: unknown) => {
  * An answer, read-only, by its question's type: option labels for a select,
  * Yes/No, a phone number with its calling code apart, a date in the reader's
  * locale, rich text as sanitized markdown, a scale answer against its length,
- * and a file as a button that downloads it (several open a dialog of them).
- * Only a file stored under a UUID-shaped id is requested; any other is
+ * and each file as a button that downloads it. Only a file stored under a UUID-shaped id is requested; any other is
  * shown by its name. A blank answer is the caller's to show.
  */
 export const AnswerValue: FC<{ question: AnswerQuestion; value: unknown }> = ({
@@ -142,22 +124,17 @@ export const AnswerValue: FC<{ question: AnswerQuestion; value: unknown }> = ({
   if (typeof value === 'boolean') {
     return <>{value ? translate('Yes') : translate('No')}</>;
   }
-  if (isFileUpload(value)) {
-    return <FileLink file={value} />;
-  }
   if (isNamedFile(value)) {
-    // Not yet processed, or stored without an id it can be fetched by.
-    return <>{value.name}</>;
+    return <FileAnswer file={value} />;
   }
   if (Array.isArray(value) && value.length && value.every(isNamedFile)) {
-    if (value.every(isFileUpload)) {
-      return value.length === 1 ? (
-        <FileLink file={value[0]} />
-      ) : (
-        <MultipleFilesAnswer files={value} />
-      );
-    }
-    return <>{value.map((file) => file.name).join(', ')}</>;
+    return (
+      <span className="flex flex-col items-start">
+        {value.map((file, index) => (
+          <FileAnswer key={index} file={file} />
+        ))}
+      </span>
+    );
   }
   if ((type === 'date' || type === 'datetime') && typeof value === 'string') {
     return <DateAnswer value={value} withTime={type === 'datetime'} />;
@@ -181,5 +158,6 @@ export const AnswerValue: FC<{ question: AnswerQuestion; value: unknown }> = ({
   if (Array.isArray(value)) {
     return <>{value.map(String).join(', ')}</>;
   }
-  return <>{String(value)}</>;
+  // The line breaks of a long text are its author's.
+  return <span className="whitespace-pre-line">{String(value)}</span>;
 };
