@@ -103,6 +103,21 @@
 [data-boot-logo] .boot-splash--static .boot-splash__mark svg {
   display: none;
 }
+/* A first visit, with nothing cached: until boot-splash.js knows whose
+   splash it is, the mark is a plain grey tile, the bar is grey, and the
+   name and status are hidden (not removed, so nothing shifts when they
+   appear). */
+[data-boot-neutral] .boot-splash--static .boot-splash__mark {
+  background: var(--boot-track);
+}
+[data-boot-neutral] .boot-splash--static .boot-splash__mark svg,
+[data-boot-neutral] .boot-splash--static .boot-splash__name,
+[data-boot-neutral] .boot-splash--static .boot-splash__status {
+  visibility: hidden;
+}
+[data-boot-neutral] .boot-splash--static .boot-splash__bar::after {
+  background: var(--boot-muted);
+}
 /* Text slots: the markup holds the English default, and boot-splash.js
    swaps in the cached name and translations, which only CSS can do before
    the first paint. Generated content is read by screen readers too. */
