@@ -1,4 +1,5 @@
 import { FC, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import {
   feedbackReportsFacetsList,
   feedbackReportsList,
@@ -24,6 +25,7 @@ import { Column, TableWithPortal } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
+import { isStaff } from '@/workspace/selectors';
 
 import {
   getReportStateLabel,
@@ -33,12 +35,14 @@ import {
 } from '../labels';
 import { FeedbackReport } from '../types';
 
-import { getAnonymizedExport } from './anonymizedExport';
 import {
+  ExportMatchingButton,
   FeedbackBulkActions,
   FeedbackReportActions,
+  LoadedRowsContext,
 } from './FeedbackReportActions';
 import { getInboxFilter } from './inboxFilter';
+import { ShareableToggle } from './ShareableToggle';
 
 const contextRows = (row: FeedbackReport) =>
   [
@@ -51,7 +55,13 @@ const contextRows = (row: FeedbackReport) =>
     [translate('Frontend version'), row.context.frontend_version],
   ] as const;
 
-const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
+const FeedbackReportExpandableRow = ({
+  row,
+  fetch,
+}: {
+  row: FeedbackReport;
+  fetch: () => void;
+}) => (
   <ExpandableContainer asTable>
     <PropertyItem
       label={translate('Sent')}
@@ -65,17 +75,20 @@ const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
         labelClass="self-start"
         valueClass="self-start"
         value={
-          <AttachmentItem
-            attachment={{
-              uuid: row.uuid,
-              file: row.screenshot,
-              file_name: 'screenshot.webp',
-              mime_type: 'image/webp',
-              file_size: undefined,
-              created: row.created,
-            }}
-            downloadable
-          />
+          <div className="flex flex-col gap-2">
+            <AttachmentItem
+              attachment={{
+                uuid: row.uuid,
+                file: row.screenshot,
+                file_name: 'screenshot.webp',
+                mime_type: 'image/webp',
+                file_size: undefined,
+                created: row.created,
+              }}
+              downloadable
+            />
+            <ShareableToggle row={row} refetch={fetch} />
+          </div>
         }
       />
     )}
@@ -145,7 +158,7 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
     [deployedApps],
   );
   const filter = useMemo(() => getInboxFilter(values), [values]);
-  const fullExport = useMemo(() => getAnonymizedExport(filter), [filter]);
+  const staff = useSelector(isStaff);
   const tableProps = useTable({
     table: TABLE,
     fetchData: createFetcher(feedbackReportsList),
@@ -242,30 +255,36 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
   ];
 
   return (
-    <Table<FeedbackReport>
-      {...tableProps}
-      {...tabTableProps(portal)}
-      columns={columns}
-      verboseName={translate('feedback')}
-      hasQuery
-      enableExport
-      fullExport={fullExport}
-      enableMultiSelect
-      hasOptionalColumns
-      multiSelectActions={FeedbackBulkActions}
-      filters={<FeedbackReportsFilter microApps={microApps} />}
-      formId={FeedbackReportsFilterFormId}
-      expandableRow={FeedbackReportExpandableRow}
-      rowActions={({ row }) => (
-        <FeedbackReportActions
-          row={row}
-          refetch={tableProps.fetch}
-          resetSelection={tableProps.resetSelection}
-        />
-      )}
-      emptyMessage={translate(
-        'Feedback users send from any page shows up here.',
-      )}
-    />
+    <LoadedRowsContext.Provider value={tableProps.rows as FeedbackReport[]}>
+      <Table<FeedbackReport>
+        {...tableProps}
+        {...tabTableProps(portal)}
+        columns={columns}
+        verboseName={translate('feedback')}
+        hasQuery
+        enableExport
+        tableActions={
+          staff && (
+            <ExportMatchingButton filter={filter} query={tableProps.query} />
+          )
+        }
+        enableMultiSelect
+        hasOptionalColumns
+        multiSelectActions={FeedbackBulkActions}
+        filters={<FeedbackReportsFilter microApps={microApps} />}
+        formId={FeedbackReportsFilterFormId}
+        expandableRow={FeedbackReportExpandableRow}
+        rowActions={({ row }) => (
+          <FeedbackReportActions
+            row={row}
+            refetch={tableProps.fetch}
+            resetSelection={tableProps.resetSelection}
+          />
+        )}
+        emptyMessage={translate(
+          'Feedback users send from any page shows up here.',
+        )}
+      />
+    </LoadedRowsContext.Provider>
   );
 };
