@@ -8,7 +8,10 @@
  */
 export * from './types';
 export * from './outcomes';
+export * from './facts/EndingField';
 export * from './facts/ProposalBadge';
+export * from './facts/ProposalFactRows';
+export * from './facts/roundCutoff';
 export * from './facts/projectDuration';
 export * from './requestedLines';
 export * from './useProposalResourceRows';

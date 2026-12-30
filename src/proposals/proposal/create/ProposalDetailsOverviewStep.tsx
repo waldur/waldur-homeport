@@ -1,23 +1,25 @@
 import { ClipboardTextIcon, EyeIcon } from '@phosphor-icons/react';
 import { ProposalWorkflowStepInstance } from 'waldur-js-client';
 
-import { BaseButton, PropertyItem, PropertyList, StepCard } from 'waldur-ui';
+import {
+  CallNameRow,
+  CreatedByRow,
+  ProjectDurationRow,
+  RoundDeadlineRow,
+  RoundReferenceRow,
+  useProjectDuration,
+} from 'waldur-proposals';
+import { BaseButton, PropertyList, StepCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { EndingField } from '@/proposals/EndingField';
 // This card renders in the submission form, the read-only detail view and the
 // call-manager view alike, so the gate is the deployment's presentation
 // policy, never which page it happens to be mounted in.
 import { showsCallContext } from '@/proposals/presentation';
-import {
-  ProjectDurationNote,
-  useProjectDuration,
-} from '@/proposals/ProjectDurationNote';
-import { isOpenEnded } from '@/proposals/roundCutoff';
 import { Call, Proposal } from '@/proposals/types';
 import {
   canAccessCallManagement,
@@ -134,9 +136,8 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
         className="grid grid-cols-[repeat(auto-fit,minmax(max(min(380px,100%),calc((100%_-_20px)/2)),1fr))] gap-x-5 text-sm"
       >
         {showsCallContext() && (
-          <PropertyItem
-            label={translate('Call name')}
-            value={
+          <CallNameRow
+            name={
               call && canAccessCallManagement(user, call) ? (
                 <Link
                   state="protected-call.manage"
@@ -149,24 +150,13 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
             }
           />
         )}
-        <PropertyItem
-          label={
-            showsCallContext()
-              ? translate('Round deadline')
-              : translate('Submission closes')
-          }
-          value={
-            <EndingField
-              endDate={proposal.round?.cutoff_time}
-              openEnded={isOpenEnded(proposal.round)}
-              dateFirst
-            />
-          }
+        <RoundDeadlineRow
+          round={proposal.round}
+          callVocabulary={showsCallContext()}
         />
         {showsCallContext() && (
-          <PropertyItem
-            label={translate('Round reference')}
-            value={
+          <RoundReferenceRow
+            name={
               proposal.round?.name &&
               call &&
               canOpenCallEditPage(user, call) ? (
@@ -179,23 +169,14 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
                 proposal.round?.name
               )
             }
-            hideIfEmpty={false}
           />
         )}
-        {projectDuration && (
-          <ProjectDurationNote
-            duration={projectDuration}
-            chosen={Boolean(proposal.requested_duration_months)}
-          />
-        )}
-        {/* The applicant's name is withheld from evaluators when the call
-            conceals it; leave the row out rather than show an empty cell. */}
-        {proposal.created_by_name && (
-          <PropertyItem
-            label={translate('Created by')}
-            value={proposal.created_by_name}
-          />
-        )}
+        <ProjectDurationRow
+          duration={projectDuration}
+          chosen={Boolean(proposal.requested_duration_months)}
+          callVocabulary={showsCallContext()}
+        />
+        <CreatedByRow proposal={proposal} />
       </PropertyList>
     </StepCard>
   );

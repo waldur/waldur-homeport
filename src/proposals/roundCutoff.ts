@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { findAllocationDecision } from '@/proposals/workflow/constants';
 import {
@@ -8,29 +7,11 @@ import {
   fetchCallWorkflowSteps,
 } from '@/proposals/workflow/queries';
 
-interface WithCutoff {
-  cutoff_time?: string | null;
-}
-
-/** A round without a cut-off stays open until a call manager closes it. */
-export const isOpenEnded = (round?: WithCutoff | null): boolean =>
-  Boolean(round) && !round.cutoff_time;
-
-export const continuouslyOpenLabel = () => translate('Continuously open');
-
-/**
- * The round's cut-off as text: the date, or "Continuously open" for a round
- * without one. Null without a round.
- */
-export const formatRoundCutoff = (
-  round: WithCutoff | null | undefined,
-  format: (value: string) => string = formatDateTime,
-): string | null => {
-  if (!round) return null;
-  return round.cutoff_time
-    ? format(round.cutoff_time)
-    : continuouslyOpenLabel();
-};
+export {
+  continuouslyOpenLabel,
+  formatRoundCutoff,
+  isOpenEnded,
+} from 'waldur-proposals';
 
 interface CallTiming {
   evaluation_start?: string | null;

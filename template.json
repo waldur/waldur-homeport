@@ -35073,7 +35073,7 @@
   },
   "Fixed duration": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "facts"
     }
   },
   "Fixed duration for granted projects (in days)": {
@@ -37544,7 +37544,7 @@
   "Has ended": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposals"
+      "feature_area": "facts"
     }
   },
   "Has feedback": {
@@ -72912,7 +72912,7 @@
   },
   "Research fields of the project, each with its share. The largest share decides the panel.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "facts"
     }
   },
   "Reseller integrations": {},
@@ -76338,7 +76338,7 @@
   },
   "Round reference": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "facts"
     }
   },
   "Round report": {
@@ -77936,7 +77936,7 @@
   },
   "Science fields": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Science sub-domain": {
@@ -128041,32 +128041,6 @@
           "type": "unknown"
         }
       }
-    }
-  },
-  "{round}, closed {date}": {
-    "context": {
-      "variables": {
-        "round": {
-          "type": "unknown"
-        },
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "proposal"
-    }
-  },
-  "{round}, closes {date}": {
-    "context": {
-      "variables": {
-        "round": {
-          "type": "unknown"
-        },
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "proposal"
     }
   },
   "{round}, part of the call-wide pool": {

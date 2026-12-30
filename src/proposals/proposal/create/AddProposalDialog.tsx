@@ -10,7 +10,12 @@ import {
   PublicCall,
 } from 'waldur-js-client';
 
-import { PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  CallNameRow,
+  RoundDeadlineRow,
+  RoundReferenceRow,
+} from 'waldur-proposals';
+import { PropertyList } from 'waldur-ui';
 
 import { required } from '@/core/validators';
 import { SubmitButton, StringGroup } from '@/form';
@@ -22,11 +27,9 @@ import {
   checkProjectNameRegex,
   getProjectNameRestrictionHint,
 } from '@/project/validators';
-import { EndingField } from '@/proposals/EndingField';
 import { showsCallContext, usesCallVocabulary } from '@/proposals/presentation';
 import { ExistingAccessNotice } from '@/proposals/proposal/create/ExistingAccessNotice';
 import { getProposalProjectName } from '@/proposals/proposalProjectName';
-import { isOpenEnded } from '@/proposals/roundCutoff';
 import { Call } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
 import { UsersService } from '@/user/UsersService';
@@ -212,32 +215,16 @@ export const AddProposalDialog: FC<AddProposalDialogProps> = (props) => {
                     never meets that name again, so it says nothing to them. */}
                 {showsCallContext() ? (
                   <>
-                    <PropertyItem
-                      label={translate('Call name')}
-                      value={props.resolve.call.name}
-                    />
-                    <PropertyItem
-                      label={translate('Round reference')}
-                      value={props.resolve.round.name}
-                    />
+                    <CallNameRow name={props.resolve.call.name} />
+                    <RoundReferenceRow name={props.resolve.round.name} />
                   </>
                 ) : null}
-                <PropertyItem
-                  label={
-                    usesCallVocabulary()
-                      ? translate('Round deadline')
-                      : translate('Submission closes')
-                  }
-                  value={
-                    <EndingField
-                      endDate={props.resolve.round.cutoff_time}
-                      openEnded={isOpenEnded(props.resolve.round)}
-                      dateFirst
-                      hasFixedDuration={Boolean(
-                        props.resolve.call.fixed_duration_in_days,
-                      )}
-                    />
-                  }
+                <RoundDeadlineRow
+                  round={props.resolve.round}
+                  callVocabulary={usesCallVocabulary()}
+                  hasFixedDuration={Boolean(
+                    props.resolve.call.fixed_duration_in_days,
+                  )}
                 />
               </PropertyList>
               <div className="mt-5.5">
