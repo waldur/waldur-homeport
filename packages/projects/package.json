@@ -5,6 +5,9 @@
   "description": "Project creation for Waldur frontend apps: the create-project wizard and the check of who may create one, shared by the portal and the micro-apps; and checklist questions, with their editor in waldur-projects/question-editor",
   "type": "module",
   "main": "src/index.ts",
+  "sideEffects": [
+    "**/*.scss"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./question-editor": "./src/questions/editor.ts"

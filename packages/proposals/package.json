@@ -5,6 +5,9 @@
   "description": "Proposal workflow components (contributions, outcomes) shared by Waldur HomePort and its micro-apps",
   "type": "module",
   "main": "src/index.ts",
+  "sideEffects": [
+    "**/*.scss"
+  ],
   "dependencies": {
     "classnames": "^2.2.5",
     "es-toolkit": "^1.53.1",

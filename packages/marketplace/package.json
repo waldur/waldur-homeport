@@ -5,6 +5,9 @@
   "description": "Ordering pieces of the marketplace (the rules of an offering's options, what a plan costs) shared by Waldur HomePort and its micro-apps",
   "type": "module",
   "main": "src/index.ts",
+  "sideEffects": [
+    "**/*.scss"
+  ],
   "dependencies": {
     "es-toolkit": "^1.53.1",
     "luxon": "^3.7.2"

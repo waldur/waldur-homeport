@@ -361,6 +361,10 @@ first paint, so the entry graph is kept deliberately small:
   `MatrixRoot` lazy-loads `MatrixProviders`, `MatrixCallHost` lazy-loads the
   call view, the `@/form` barrel lazy-loads `MonacoGroup`/`MarkdownGroup`, and
   the assistant registry lazy-loads the mermaid block.
+- `packages/proposals`, `marketplace`, `projects` and `infosystem` declare
+  `"sideEffects": ["**/*.scss"]`, so one import from a package's index brings in
+  only what it uses, not every module. A module in them must not do anything on
+  import except load its stylesheet.
 - `docker/nginx-tpl.conf` serves `assets/` as immutable for a year with
   build-time precompressed gzip; `index.html` is never cached.
 
