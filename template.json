@@ -8951,19 +8951,9 @@
       "feature_area": "event-subscriptions"
     }
   },
-  "Are you sure you want to delete this expertise?": {
-    "context": {
-      "feature_area": "reviewer"
-    }
-  },
   "Are you sure you want to delete this offering?": {
     "context": {
       "feature_area": "list"
-    }
-  },
-  "Are you sure you want to delete this publication?": {
-    "context": {
-      "feature_area": "reviewer"
     }
   },
   "Are you sure you want to delete this question: {description}?": {
@@ -12135,7 +12125,8 @@
   },
   "Basic": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "reviewer"
     }
   },
   "Basic Authentication": {
@@ -23589,7 +23580,6 @@
   },
   "DOI": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "reviewer"
     }
   },
@@ -29131,11 +29121,6 @@
       "feature_area": "notifications"
     }
   },
-  "Edit them in the portal": {
-    "context": {
-      "feature_area": "profile"
-    }
-  },
   "Edit title": {
     "context": {
       "feature_area": "questions"
@@ -32574,12 +32559,6 @@
       "feature_area": "profile"
     }
   },
-  "Expertise has been deleted.": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "reviewer"
-    }
-  },
   "Expertise keyword has been added.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -32589,7 +32568,7 @@
   "Expertise keyword has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "profile"
+      "feature_area": "reviewer"
     }
   },
   "Expertise keywords": {
@@ -33913,7 +33892,8 @@
   },
   "Familiar": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "reviewer"
     }
   },
   "Family relationship": {
@@ -39771,7 +39751,7 @@
       "feature_area": "import"
     }
   },
-  "Imported from ORCID or added in the portal.": {
+  "Imported from ORCID or added by you.": {
     "context": {
       "feature_area": "profile"
     }
@@ -67932,7 +67912,7 @@
       "feature_area": "reviewer"
     }
   },
-  "Publication has been deleted.": {
+  "Publication has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer"
@@ -70890,7 +70870,17 @@
           "type": "unknown"
         }
       },
-      "feature_area": "profile"
+      "feature_area": "reviewer"
+    }
+  },
+  "Remove \"{title}\" from your publications?": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "reviewer"
     }
   },
   "Remove Docker container after script execution": {},
@@ -70971,7 +70961,7 @@
   "Remove expertise keyword": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "profile"
+      "feature_area": "reviewer"
     }
   },
   "Remove external gateway": {
@@ -71101,6 +71091,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "actions"
+    }
+  },
+  "Remove publication": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "reviewer"
     }
   },
   "Remove role {role} from profile? This will revoke all UserRole grants for this role on bound offerings.": {
@@ -100377,12 +100373,6 @@
       "feature_area": "support"
     }
   },
-  "Unable to delete expertise.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "reviewer"
-    }
-  },
   "Unable to delete feedback.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100523,12 +100513,6 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "projects"
-    }
-  },
-  "Unable to delete publication.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "reviewer"
     }
   },
   "Unable to delete release.": {
@@ -102634,7 +102618,7 @@
   "Unable to remove expertise keyword.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "profile"
+      "feature_area": "reviewer"
     }
   },
   "Unable to remove floating IPs from resource.": {
@@ -102719,6 +102703,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "actions"
+    }
+  },
+  "Unable to remove publication.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "reviewer"
     }
   },
   "Unable to remove review.": {
@@ -113114,12 +113104,6 @@
   "Years": {
     "context": {
       "feature_area": "forecast"
-    }
-  },
-  "Years experience": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "reviewer"
     }
   },
   "Years of experience": {

@@ -16,6 +16,8 @@ import {
 import { useManagedMutation } from 'waldur-shell';
 import { CloseDialogButton, ModalDialog } from 'waldur-ui';
 
+import { reviewerListKey } from './reviewerLists';
+
 const getProficiencyLevelOptions = () => [
   { value: 'expert', label: translate('Expert') },
   { value: 'familiar', label: translate('Familiar') },
@@ -25,7 +27,6 @@ const getProficiencyLevelOptions = () => [
 interface ExpertiseFormDialogProps {
   resolve: {
     profile: { uuid: string };
-    refetch: () => void;
   };
 }
 
@@ -49,7 +50,7 @@ export const ExpertiseFormDialog = ({ resolve }: ExpertiseFormDialogProps) => {
       }),
     successMessage: translate('Expertise keyword has been added.'),
     errorMessage: translate('Unable to add expertise keyword.'),
-    refetch: resolve.refetch,
+    invalidateQueries: [{ queryKey: reviewerListKey('expertise') }],
   });
 
   return (

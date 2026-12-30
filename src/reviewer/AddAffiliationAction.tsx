@@ -2,6 +2,8 @@ import { BriefcaseIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReviewerProfile } from 'waldur-js-client';
 
+import { reviewerListKey } from 'waldur-proposals';
+
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -29,7 +31,7 @@ export const AddAffiliationAction = ({
         profile,
         refetch: () =>
           queryClient.invalidateQueries({
-            queryKey: ['reviewerAffiliationsList'],
+            queryKey: reviewerListKey('affiliations'),
           }),
       },
       size: 'sm',

@@ -52,12 +52,8 @@ export const ProfilePage = () => {
           {() => (
             <div className="flex flex-col gap-5">
               <OrcidSection profile={profile} refetch={refetch} />
-              <ExpertiseSection profile={profile} refetch={refetch} />
-              <PublicationsSection
-                profile={profile}
-                refetch={refetch}
-                portalProfileUrl={portalReviewerProfileUrl()}
-              />
+              <ExpertiseSection profile={profile} />
+              <PublicationsSection profile={profile} refetch={refetch} />
               <DisclosuresSection
                 profileUuid={profile.uuid}
                 disclosures={disclosures}

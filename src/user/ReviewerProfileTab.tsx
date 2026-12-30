@@ -1,13 +1,16 @@
 import { FC, useState } from 'react';
 import { ReviewerProfile } from 'waldur-js-client';
 
+import {
+  ReviewerExpertiseList,
+  ReviewerPublicationsList,
+} from 'waldur-proposals';
+
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { AffiliationsSection } from '@/reviewer/AffiliationsSection';
 import { CreateProfilePrompt } from '@/reviewer/CreateProfilePrompt';
-import { ExpertiseSection } from '@/reviewer/ExpertiseSection';
 import { ProfileInfoSection } from '@/reviewer/ProfileInfoSection';
-import { PublicationsSection } from '@/reviewer/PublicationsSection';
 import { ReviewerProfilePanel } from '@/reviewer/ReviewerProfilePanel';
 import { useReviewerProfile } from '@/reviewer/useReviewerProfile';
 import { useUpdateReviewerProfile } from '@/reviewer/useUpdateReviewerProfile';
@@ -47,9 +50,9 @@ const ProfileContent: FC<ProfileContentProps> = ({
       case 'affiliations':
         return <AffiliationsSection {...sectionProps} />;
       case 'expertise':
-        return <ExpertiseSection {...sectionProps} />;
+        return <ReviewerExpertiseList profile={profile} />;
       case 'publications':
-        return <PublicationsSection {...sectionProps} />;
+        return <ReviewerPublicationsList profile={profile} />;
       default:
         return null;
     }

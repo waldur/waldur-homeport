@@ -10,6 +10,8 @@ import {
   externalLinksList,
   myAssignmentBatchesList,
   nestedReviewerProfileExpertiseDestroy,
+  nestedReviewerProfileExpertiseList,
+  nestedReviewerProfilePublicationsList,
   proposalExpertAvailabilityAnswer,
   proposalExpertAvailabilityList,
   proposalExpertContractsList,
@@ -35,37 +37,45 @@ vi.mock('./router', async (importOriginal) => ({
 const page = (data: unknown[]) =>
   ({
     data,
-    response: { headers: new Headers({ 'x-result-count': `${data.length}` }) },
+    response: {
+      headers: new Headers({
+        'content-type': 'application/json',
+        'x-result-count': `${data.length}`,
+      }),
+    },
   }) as any;
+
+const EXPERTISE = [
+  {
+    uuid: 'e1',
+    expertise_keyword: 'Turbulence modelling',
+    proficiency_level: 'expert',
+    expertise_category_name: '',
+    years_experience: 12,
+  },
+];
+
+// Newest first, as the API lists them.
+const PUBLICATIONS = [
+  {
+    uuid: 'pub-new',
+    title: 'Newer paper',
+    venue: 'Wind Energy',
+    publication_year: 2024,
+    doi: '10.1000/xyz',
+  },
+  {
+    uuid: 'pub-old',
+    title: 'Older paper',
+    venue: 'J. Fluid Mech.',
+    publication_year: 2015,
+  },
+];
 
 const profile = (extra = {}) => ({
   uuid: 'profile-1',
   orcid_id: '0000-0002-1825-0097',
   orcid_last_sync: '2026-12-01T10:00:00Z',
-  expertise_set: [
-    {
-      uuid: 'e1',
-      expertise_keyword: 'Turbulence modelling',
-      proficiency_level: 'expert',
-      expertise_category_name: '',
-      years_experience: 12,
-    },
-  ],
-  publications: [
-    {
-      uuid: 'pub-old',
-      title: 'Older paper',
-      venue: 'J. Fluid Mech.',
-      publication_year: 2015,
-    },
-    {
-      uuid: 'pub-new',
-      title: 'Newer paper',
-      venue: 'Wind Energy',
-      publication_year: 2024,
-      doi: '10.1000/xyz',
-    },
-  ],
   ...extra,
 });
 
@@ -127,6 +137,12 @@ describe('Expert workspace: Profile & availability', () => {
     vi.mocked(reviewerProfilesMeRetrieve).mockResolvedValue({
       data: profile(),
     } as any);
+    vi.mocked(nestedReviewerProfileExpertiseList).mockResolvedValue(
+      page(EXPERTISE),
+    );
+    vi.mocked(nestedReviewerProfilePublicationsList).mockResolvedValue(
+      page(PUBLICATIONS),
+    );
     vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(page([]));
     vi.mocked(coiDisclosuresList).mockResolvedValue(page([]));
   });
@@ -148,13 +164,9 @@ describe('Expert workspace: Profile & availability', () => {
       '0000-0002-1825-0097',
     );
     expect(screen.getByRole('button', { name: 'Sync ORCID' })).toBeTruthy();
-    // The second table on the page, after the expertise one.
-    const publications = screen.getAllByRole('table')[1];
+    expect(await screen.findByText('Newer paper')).toBeTruthy();
     expect(
-      within(publications)
-        .getAllByRole('row')
-        .slice(1)
-        .map((row) => within(row).getAllByRole('cell')[0].textContent),
+      screen.getAllByText(/^(Newer|Older) paper$/).map((e) => e.textContent),
     ).toEqual(['Newer paper', 'Older paper']);
   });
 
@@ -175,7 +187,8 @@ describe('Expert workspace: Profile & availability', () => {
     );
     renderApp();
     await screen.findByText('Turbulence modelling');
-    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const row = screen.getByRole('row', { name: /Turbulence modelling/ });
+    await user.click(within(row).getByRole('button', { name: 'Actions' }));
     await user.click(await screen.findByText('Remove'));
     // The confirmation is the modal mock's, which says yes.
     await waitFor(() =>

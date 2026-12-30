@@ -1,5 +1,5 @@
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryKey, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import {
   ReviewerProfile,
@@ -7,6 +7,7 @@ import {
   reviewerProfilesUnpublish,
 } from 'waldur-js-client';
 
+import { reviewerListKey } from 'waldur-proposals';
 import {
   Badge,
   BaseButton,
@@ -46,11 +47,11 @@ interface ReviewerProfilePanelProps {
   children: React.ReactNode;
 }
 
-const TAB_QUERY_KEYS: Record<TabKey, string> = {
-  info: 'reviewer-profile-me',
-  affiliations: 'reviewerAffiliationsList',
-  expertise: 'reviewerExpertiseList',
-  publications: 'reviewerPublicationsList',
+const TAB_QUERY_KEYS: Record<TabKey, QueryKey> = {
+  info: ['reviewer-profile-me'],
+  affiliations: reviewerListKey('affiliations'),
+  expertise: reviewerListKey('expertise'),
+  publications: reviewerListKey('publications'),
 };
 
 export const ReviewerProfilePanel = ({
@@ -71,7 +72,7 @@ export const ReviewerProfilePanel = ({
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     await queryClient.invalidateQueries({
-      queryKey: [TAB_QUERY_KEYS[activeTab]],
+      queryKey: TAB_QUERY_KEYS[activeTab],
     });
     setIsRefreshing(false);
   }, [queryClient, activeTab]);
