@@ -16,8 +16,13 @@
 // 'waldur/boot-splash' (written by saveSplashBranding() in src/index.ts once
 // the configuration has loaded). Every Waldur app on the origin shares it,
 // so the root app and its micro-apps brand each other's splash. The logo is
-// stored as a small data: URI, so it is there in the very first frame. A
-// first visit, or blocked storage, keeps the defaults in the markup.
+// stored as a small data: URI, so it is there in the very first frame.
+//
+// With nothing cached (a first visit, a private window, blocked storage),
+// the splash cannot know whose it is, so it starts neutral, without the
+// Waldur mark, name or colour, and is branded as soon as its own request for
+// the configuration answers. Should that request fail, it stays neutral until
+// the app shows its boot error screen.
 //
 // The application mounts underneath this fixed splash and removes it with
 // dismissBootSplash() once its first page is ready.
@@ -68,7 +73,7 @@
   }
   root.setAttribute('data-theme', theme);
 
-  if (branding && typeof branding === 'object') {
+  function applyBranding(branding) {
     if (
       typeof branding.color === 'string' &&
       /^#[0-9a-f]{6}$/i.test(branding.color)
@@ -91,6 +96,69 @@
         'url(' + cssString(branding.logo) + ')',
       );
       root.setAttribute('data-boot-logo', '');
+    }
+  }
+
+  // The same branding saveSplashBranding() caches, read from the
+  // configuration's WALDUR_CORE section; the logo by its URL, as there is
+  // no time to inline it. Without credentials, so the request does not
+  // match, and use up, the preload the application is waiting for; and past
+  // the HTTP cache, where Chromium would hold it until that preload is done.
+  function brandFromConfiguration(api) {
+    win
+      .fetch(api + 'api/configuration/', {
+        credentials: 'omit',
+        cache: 'no-store',
+      })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (configuration) {
+        var core = configuration && configuration.WALDUR_CORE;
+        if (!core || typeof core !== 'object') {
+          return;
+        }
+        if (core.DISABLE_DARK_THEME) {
+          root.setAttribute('data-theme', 'light');
+        }
+        var logo = core.SIDEBAR_LOGO_MOBILE
+          ? api + 'api/icons/sidebar_logo_mobile/'
+          : null;
+        var reveal = function () {
+          applyBranding({
+            name: core.SHORT_PAGE_TITLE || 'Waldur',
+            color: core.BRAND_COLOR,
+            logo: logo,
+          });
+          root.removeAttribute('data-boot-neutral');
+        };
+        if (!logo) {
+          reveal();
+          return;
+        }
+        // Reveal once the logo has downloaded, so its slot is not shown
+        // empty; a logo that fails to load leaves the slot empty rather
+        // than showing the Waldur mark.
+        var image = new win.Image();
+        image.onload = reveal;
+        image.onerror = reveal;
+        image.src = logo;
+      })
+      .catch(function () {
+        // Stay neutral: the app shows its boot error screen.
+      });
+  }
+
+  if (branding && typeof branding === 'object') {
+    applyBranding(branding);
+  } else {
+    var meta = doc.querySelector('meta[name="api-url"]');
+    var api = meta && meta.getAttribute('content');
+    if (api && typeof win.fetch === 'function') {
+      root.setAttribute('data-boot-neutral', '');
+      brandFromConfiguration(
+        api.charAt(api.length - 1) === '/' ? api : api + '/',
+      );
     }
   }
 

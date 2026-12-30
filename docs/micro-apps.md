@@ -157,8 +157,10 @@ branded loading screen as the root app, from the very first frame:
 Every app on the origin shares the cache (`waldur/boot-splash`) and the
 theme key, so the root app and its micro-apps brand each other's splash: a
 user who has opened one gets a branded splash in the others on first visit.
-A browser that has never loaded any of them shows the `defaultName` passed to
-the plugin, the Waldur colours and English text.
+A browser that has never loaded any of them starts with a neutral splash (no
+logo, name or brand colour) and takes the deployment's branding, with English
+text, once the configuration answers. If the app is ready first, the splash
+goes away unbranded.
 
 A micro-app that crashes before `AppShell` mounts keeps the splash, whose
 "Taking longer than usual" notice offers a reload after 8 seconds. Mount

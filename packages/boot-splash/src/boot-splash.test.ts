@@ -81,6 +81,106 @@ describe('boot-splash.js', () => {
     expect(root.hasAttribute('data-boot-text-name')).toBe(false);
   });
 
+  describe('on a first visit', () => {
+    const API = 'https://api.example.org/';
+
+    // The API URL index.html carries, and a stubbed configuration request.
+    const serve = (respond: () => Promise<unknown>) => {
+      document.head.innerHTML = `<meta name="api-url" content="${API}">`;
+      const fetch = vi.fn(respond);
+      vi.stubGlobal('fetch', fetch);
+      return fetch;
+    };
+    const configuration = (core: unknown) => () =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve(core) });
+    // Lets the configuration request and its JSON settle.
+    const settle = () => vi.runAllTimersAsync();
+
+    // Images "load" as soon as they are given a source.
+    class LoadedImage {
+      onload: () => void;
+      set src(_url: string) {
+        setTimeout(() => this.onload());
+      }
+    }
+
+    afterEach(() => {
+      document.head.innerHTML = '';
+    });
+
+    it('starts neutral and asks the configuration whose splash it is', () => {
+      const fetch = serve(() => new Promise(() => {}));
+      run();
+      expect(root.hasAttribute('data-boot-neutral')).toBe(true);
+      expect(fetch).toHaveBeenCalledWith(`${API}api/configuration/`, {
+        credentials: 'omit',
+        cache: 'no-store',
+      });
+    });
+
+    it('brands the splash from the configuration', async () => {
+      vi.stubGlobal('Image', LoadedImage);
+      serve(
+        configuration({
+          WALDUR_CORE: {
+            SHORT_PAGE_TITLE: 'Campus Cloud',
+            BRAND_COLOR: '#7a3fcf',
+            SIDEBAR_LOGO_MOBILE: '/media/logo.png',
+          },
+        }),
+      );
+      run();
+      await settle();
+      expect(root.hasAttribute('data-boot-neutral')).toBe(false);
+      expect(prop('--boot-brand')).toBe('#7a3fcf');
+      expect(prop('--boot-text-name')).toBe('"Campus Cloud"');
+      expect(prop('--boot-logo')).toBe(
+        `url("${API}api/icons/sidebar_logo_mobile/")`,
+      );
+    });
+
+    it('still brands the splash when the logo fails to load', async () => {
+      vi.stubGlobal(
+        'Image',
+        class {
+          onerror: () => void;
+          set src(_url: string) {
+            setTimeout(() => this.onerror());
+          }
+        },
+      );
+      serve(
+        configuration({
+          WALDUR_CORE: {
+            SHORT_PAGE_TITLE: 'Campus Cloud',
+            SIDEBAR_LOGO_MOBILE: '/media/logo.png',
+          },
+        }),
+      );
+      run();
+      await settle();
+      expect(root.hasAttribute('data-boot-neutral')).toBe(false);
+      expect(prop('--boot-text-name')).toBe('"Campus Cloud"');
+    });
+
+    it('shows the Waldur branding on a deployment without its own', async () => {
+      serve(configuration({ WALDUR_CORE: {} }));
+      run();
+      await settle();
+      expect(root.hasAttribute('data-boot-neutral')).toBe(false);
+      expect(root.hasAttribute('data-boot-logo')).toBe(false);
+      expect(prop('--boot-brand')).toBe('');
+      expect(prop('--boot-text-name')).toBe('"Waldur"');
+    });
+
+    it('stays neutral when the configuration fails', async () => {
+      serve(() => Promise.reject(new Error('offline')));
+      run();
+      await settle();
+      expect(root.hasAttribute('data-boot-neutral')).toBe(true);
+    });
+  });
+
   it('follows the stored theme, then the system one', () => {
     localStorage.setItem('waldur/theme/name', 'dark');
     run();
