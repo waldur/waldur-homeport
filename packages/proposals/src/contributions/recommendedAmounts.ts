@@ -1,4 +1,4 @@
-import { OfferingComponent, RequestedResource } from 'waldur-js-client';
+import { OfferingComponent } from 'waldur-js-client';
 
 /** One component of the offering, with what the proposal requests of it. */
 export interface RecommendableComponent {
@@ -14,7 +14,17 @@ export interface OfferingRequestedTotals {
   amounts: Record<string, number>;
 }
 
-type RequestRow = Pick<RequestedResource, 'limits' | 'requested_offering'>;
+/** A requested resource as either frontend holds it. */
+export interface RequestRow {
+  limits?: unknown;
+  requested_offering?: {
+    uuid?: string;
+    components?: OfferingComponent[] | null;
+  } | null;
+}
+
+const limitsOf = (row: RequestRow) =>
+  (row.limits ?? {}) as Record<string, number | undefined>;
 
 /** The proposal's requests of one offering. */
 const requestsOf = <T extends RequestRow>(
@@ -25,7 +35,7 @@ const requestsOf = <T extends RequestRow>(
 
 /** A component's amount over the given requests, added up. */
 const sumRequested = (rows: RequestRow[], type: string): number =>
-  rows.reduce((sum, row) => sum + Number(row.limits?.[type] ?? 0), 0);
+  rows.reduce((sum, row) => sum + Number(limitsOf(row)[type] ?? 0), 0);
 
 /**
  * What the proposal requests of an offering, summed over all its requests of
@@ -37,7 +47,7 @@ export const offeringRequestedTotals = (
   requestedOfferingUuid: string | null | undefined,
 ): OfferingRequestedTotals => {
   const own = requestsOf(rows ?? [], requestedOfferingUuid);
-  const types = new Set(own.flatMap((row) => Object.keys(row.limits ?? {})));
+  const types = new Set(own.flatMap((row) => Object.keys(limitsOf(row))));
   return {
     requests: own.length,
     amounts: Object.fromEntries(
@@ -53,13 +63,19 @@ export const offeringRequestedTotals = (
  * those the backend takes: the call's plan may leave a component out.
  */
 export const getRecommendableComponents = (
-  rows: RequestedResource[],
+  rows: RequestRow[],
   requestedOfferingUuid: string | null,
   accepted?: string[] | null,
 ): RecommendableComponent[] => {
   const own = requestsOf(rows, requestedOfferingUuid);
   const { amounts } = offeringRequestedTotals(own, requestedOfferingUuid);
-  return (own[0]?.requested_offering.components ?? [])
+  // A component may be listed on only one of the offering's requests.
+  const components = new Map(
+    own
+      .flatMap((row) => row.requested_offering?.components ?? [])
+      .map((component) => [component.type, component]),
+  );
+  return [...components.values()]
     .filter(
       (component) =>
         component.billing_type === 'limit' &&

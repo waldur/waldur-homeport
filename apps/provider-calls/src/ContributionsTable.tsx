@@ -18,11 +18,11 @@ import {
 import {
   actingForTexts,
   actsAsOutsider,
+  awaitsApproval,
+  ContributionDetails,
   ContributionOutcomeBadge,
-  contributionStatusHint,
-  contributionStatusLabel,
+  ContributionStatusBadge,
   contributionTitle,
-  delegationLine,
   ContributionViewer,
   DelegateContributionDialog,
   getRequestedLines,
@@ -30,7 +30,6 @@ import {
   isContributionWorkOpen,
   offeringsToPickFor,
   ProposalRef,
-  ReopenedNotice,
   StandingBadge,
   SubmitContributionDialog,
   useAssessmentActions,
@@ -39,7 +38,6 @@ import {
 } from 'waldur-proposals';
 import {
   ActionsDropdown,
-  CellHint as Hint,
   Column,
   QueryTable,
   useStableColumns,
@@ -47,7 +45,6 @@ import {
 } from 'waldur-table';
 import {
   AlertItem,
-  Badge,
   formatDateValue,
   MenuActionItem,
   ModalService,
@@ -57,12 +54,6 @@ import {
 } from 'waldur-ui';
 
 import { DASH } from './format';
-
-const STATUS_VARIANTS: Record<string, 'neutral' | 'info' | 'success'> = {
-  pending: 'neutral',
-  accepted: 'info',
-  submitted: 'success',
-};
 
 /** One line per requested component: "CPU Core Hours: 180,000 hours". */
 const requestedLines = (rows: ProviderRequestedResource[] | undefined) =>
@@ -78,32 +69,6 @@ const requestedLines = (rows: ProviderRequestedResource[] | undefined) =>
         .filter(Boolean)
         .join(' '),
     );
-
-/**
- * The recommended amounts as lines, labelled from the components of every
- * request on the offering: a recommendation is for the offering as a whole,
- * and a component may be asked for on only one of its requests.
- */
-export const recommendedLines = (
-  rows: ProviderRequestedResource[] | undefined,
-  recommended: Record<string, number> | null | undefined,
-) => {
-  if (!rows?.length || !recommended) {
-    return [];
-  }
-  const components = [
-    ...new Map(
-      rows
-        .flatMap((row) => row.requested_offering?.components ?? [])
-        .map((component) => [component.type, component]),
-    ).values(),
-  ];
-  return getRequestedLines(recommended, components).map((line) =>
-    [`${line.label}:`, formatUsageValue(line.amount), line.unit]
-      .filter(Boolean)
-      .join(' '),
-  );
-};
 
 /** Still open to be filled in: its own team's, or handed to the viewer. */
 const isFillable = (
@@ -121,12 +86,10 @@ interface RowContext {
 }
 
 /**
- * Everything the contribution's card showed, in its nested row: what was
- * requested in full, when it is due or was submitted, who holds it, what
- * the step asks and the outcomes it takes, its conditions and comment, the
- * form's unanswered questions, and, off the team, that it is theirs.
+ * What the desk adds below a contribution's shared details: its dates, the
+ * form's unanswered questions and, off the team, that it is theirs.
  */
-const ContributionDetails = ({
+const RowDetails = ({
   row,
   step,
   requested,
@@ -142,37 +105,14 @@ const ContributionDetails = ({
   outsider: boolean;
 }) => {
   const unanswered = row.unanswered_required_count ?? 0;
-  const lines = requestedLines(requested);
-  const recommended = recommendedLines(requested, row.recommended_limits);
-  const outcomes = step.contribution_outcomes ?? [];
   return (
-    <div className="flex flex-col gap-3">
-      <ReopenedNotice own reopening={row.reopening} />
-      <PropertyList variant="summary">
-        <PropertyList.Item
-          label={translate('Requested')}
-          value={
-            lines.length ? (
-              <ul className="mb-0">
-                {lines.map((line, index) => (
-                  <li key={`${index}-${line}`}>{line}</li>
-                ))}
-              </ul>
-            ) : null
-          }
-        />
-        <PropertyList.Item
-          label={translate('Recommended')}
-          value={
-            recommended.length ? (
-              <ul className="mb-0">
-                {recommended.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            ) : null
-          }
-        />
+    <ContributionDetails
+      step={step}
+      contribution={row}
+      requested={requested}
+      fillable={fillable}
+    >
+      <PropertyList variant="summary" termWidth="175px">
         <PropertyList.Item
           label={translate('Due')}
           value={formatDateValue(row.due_at)}
@@ -180,42 +120,6 @@ const ContributionDetails = ({
         <PropertyList.Item
           label={translate('Submitted')}
           value={formatDateValue(row.submitted_at)}
-        />
-        <PropertyList.Item
-          label={translate('Handed on')}
-          value={delegationLine(row)}
-        />
-        <PropertyList.Item
-          label={translate('What is asked of you')}
-          value={
-            step.step_description ||
-            (row.is_per_offering && row.offering_name
-              ? translate(
-                  'Assess whether this proposal can be served by {offering}.',
-                  { offering: row.offering_name },
-                )
-              : translate('Give your assessment of this proposal.'))
-          }
-        />
-        {fillable && outcomes.length ? (
-          <PropertyList.Item
-            label={translate('Submit one of')}
-            value={
-              <span className="flex flex-wrap gap-1.5">
-                {outcomes.map((outcome) => (
-                  <ContributionOutcomeBadge key={outcome} outcome={outcome} />
-                ))}
-              </span>
-            }
-          />
-        ) : null}
-        <PropertyList.Item
-          label={translate('Conditions')}
-          value={row.conditions || null}
-        />
-        <PropertyList.Item
-          label={translate('Comment')}
-          value={row.comment || null}
         />
       </PropertyList>
       {fillable && unanswered > 0 ? (
@@ -243,7 +147,7 @@ const ContributionDetails = ({
           )}
         />
       ) : null}
-    </div>
+    </ContributionDetails>
   );
 };
 
@@ -419,33 +323,28 @@ export const ContributionsTable = ({
     {
       id: 'status',
       title: translate('Status'),
-      // Its status until submitted, then the outcome it was submitted with;
-      // what the status means behind its info icon.
-      render: ({ row }) =>
-        verdictOf(row) ? (
+      // Its status until submitted, then the outcome it was submitted with,
+      // and whether that still waits for an approval.
+      render: ({ row }) => {
+        const awaitingApproval = awaitsApproval(row, context.step);
+        return (
           <span className="flex flex-wrap gap-1">
-            <ContributionOutcomeBadge outcome={row.outcome} />
-            <StandingBadge assessment={row} />
+            {verdictOf(row) ? (
+              <>
+                <ContributionOutcomeBadge outcome={row.outcome} />
+                <StandingBadge assessment={row} />
+              </>
+            ) : null}
+            {!verdictOf(row) || awaitingApproval ? (
+              <ContributionStatusBadge
+                contribution={row}
+                stepActive={isContributionWorkOpen(context.step, row)}
+                awaitingApproval={awaitingApproval}
+              />
+            ) : null}
           </span>
-        ) : (
-          <Hint
-            hint={contributionStatusHint(
-              row.status,
-              isContributionWorkOpen(context.step, row),
-            )}
-          >
-            <Badge
-              variant={STATUS_VARIANTS[row.status] ?? 'neutral'}
-              shape="pill"
-              tone="outline"
-            >
-              {contributionStatusLabel(
-                row.status,
-                isContributionWorkOpen(context.step, row),
-              )}
-            </Badge>
-          </Hint>
-        ),
+        );
+      },
     },
     // Last: in a narrow column its tail is what the table cuts, not the status.
     ...(perOffering
@@ -466,7 +365,7 @@ export const ContributionsTable = ({
   const expandableRow = useMemo(
     () =>
       ({ row }: { row: StepContribution }) => (
-        <ContributionDetails
+        <RowDetails
           row={row}
           step={context.step}
           requested={
@@ -494,6 +393,10 @@ export const ContributionsTable = ({
     [context.proposal, context.step, context.viewer],
   );
   const toPickFor = offeringsToPickFor(rows);
+  // Whoever fills a contribution reads the step's description in it.
+  const description = rows.some((row) => isFillable(row, context.step))
+    ? null
+    : context.step.step_description;
   const table = (
     <QueryTable
       table={`provider-calls-contributions-${context.step.uuid}`}
@@ -515,21 +418,24 @@ export const ContributionsTable = ({
       emptyMessage={translate('No contribution is asked of your team here.')}
     />
   );
-  return toPickFor.length ? (
+  return (
     <>
-      <AlertItem
-        variant="warning"
-        type="floating"
-        className="mb-3"
-        title={translate('Pick the assessment that stands')}
-        body={translate(
-          'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
-          { offerings: toPickFor.join(', ') },
-        )}
-      />
+      {description ? (
+        <p className="mb-3 text-secondary whitespace-pre-line">{description}</p>
+      ) : null}
+      {toPickFor.length ? (
+        <AlertItem
+          variant="warning"
+          type="floating"
+          className="mb-3"
+          title={translate('Pick the assessment that stands')}
+          body={translate(
+            'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
+            { offerings: toPickFor.join(', ') },
+          )}
+        />
+      ) : null}
       {table}
     </>
-  ) : (
-    table
   );
 };

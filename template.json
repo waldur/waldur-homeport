@@ -12360,7 +12360,7 @@
   },
   "Being revised": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "review"
     }
   },
   "Being set up": {
@@ -85245,11 +85245,6 @@
   "Submit job": {
     "context": {
       "feature_area": "hpc"
-    }
-  },
-  "Submit one of": {
-    "context": {
-      "feature_area": "provider-calls"
     }
   },
   "Submit one of:": {

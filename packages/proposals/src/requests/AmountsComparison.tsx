@@ -5,6 +5,7 @@ import { formatComponentQuantity } from 'waldur-marketplace';
 import { Column, renderFieldOrDash, Table, useTable } from 'waldur-table';
 
 import type { OfferingRequestedTotals } from '../contributions/recommendedAmounts';
+import { componentUnit } from '../requestedLines';
 
 type Amounts = Record<string, number>;
 
@@ -37,7 +38,11 @@ const amountColumn = (
         {renderFieldOrDash(
           amount === undefined || amount === null
             ? null
-            : formatComponentQuantity(amount, row),
+            : formatComponentQuantity(amount, {
+                ...row,
+                // With its limit period: "10 GB per month".
+                measured_unit: componentUnit(row),
+              }),
         )}
       </>
     );

@@ -36,46 +36,31 @@ import {
   ApproveContributionActions,
   awaitsApproval,
   ContributionApprovals,
+  ContributionDetails,
+  ContributionStatusBadge,
   contributionTitle,
-  getRecommendableComponents,
-  getRequestedLines,
   isContributionOpen,
   isContributionWorkOpen,
   offeringsToPickFor,
   questionNotes,
-  ReopenedNotice,
   StandingBadge,
   StepAnswerList,
   useAssessmentActions,
   verdictOf,
 } from 'waldur-proposals';
-import {
-  AccordionCard,
-  AlertItem,
-  Badge,
-  BaseButton,
-  cn,
-  PropertyItem,
-  PropertyList,
-} from 'waldur-ui';
+import { AccordionCard, AlertItem, BaseButton, cn } from 'waldur-ui';
 
 import { formatDate, formatDateTime, formatRelative } from '@/core/dateUtils';
-import { formatUsageValue } from '@/core/formatNumber';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { AmountsComparison } from '@/proposals/AmountsComparison';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
-import {
-  contributionStatusHint,
-  contributionStatusLabel,
-} from '@/proposals/workflow/constants';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
@@ -131,24 +116,6 @@ const ExtendContributionDialog = lazyComponent(() =>
     default: module.ExtendContributionDialog,
   })),
 );
-
-/**
- * Who the slot is handed to, as the viewer may know it: awaiting their
- * answer while pending.
- */
-const delegationLine = (contribution: StepContribution): string | null => {
-  if (!contribution.delegate_full_name) return null;
-  if (contribution.can_accept) {
-    return translate('Handed to you; accept it to fill it in.');
-  }
-  return contribution.status === 'pending'
-    ? translate('Handed to {name}, awaiting their answer', {
-        name: contribution.delegate_full_name,
-      })
-    : translate('Handed to {name}', {
-        name: contribution.delegate_full_name,
-      });
-};
 
 /** Accepting, declining and taking back a handed-on slot, in place. */
 const useDelegationActions = (
@@ -236,12 +203,6 @@ interface ContributionUi {
   unlocked?: boolean;
 }
 
-const STATUS_VARIANTS: Record<string, 'neutral' | 'info' | 'success'> = {
-  pending: 'neutral',
-  accepted: 'info',
-  submitted: 'success',
-};
-
 interface ContributionCardProps {
   proposal: Proposal;
   step: ProposalWorkflowStepInstance;
@@ -262,46 +223,6 @@ interface ContributionCardProps {
   ui: ContributionUi;
   setUi(ui: ContributionUi): void;
 }
-
-/**
- * What the one who fills the contribution is asked to do: the step's own
- * description of the work (or, without one, a plain line for it), then
- * answering the step's form where it has one and submitting an outcome.
- */
-const ContributionGuidance: FC<{
-  step: ProposalWorkflowStepInstance;
-  contribution: StepContribution;
-  hasForm: boolean;
-}> = ({ step, contribution, hasForm }) => {
-  const outcomes = step.contribution_outcomes ?? [];
-  return (
-    <div
-      className="flex flex-col gap-1.5 rounded-lg bg-secondary p-3"
-      data-testid="contribution-guidance"
-    >
-      <div className="font-semibold">{translate('What is asked of you')}</div>
-      <p className="mb-0 text-secondary whitespace-pre-line">
-        {step.step_description ||
-          (contribution.is_per_offering && contribution.offering_name
-            ? translate(
-                'Assess whether this proposal can be served by {offering}.',
-                { offering: contribution.offering_name },
-              )
-            : translate('Give your assessment of this proposal.'))}
-      </p>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-quaternary text-xs">
-          {hasForm
-            ? translate('Fill in the form, then submit one of:')
-            : translate('Submit one of:')}
-        </span>
-        {outcomes.map((outcome) => (
-          <ContributionOutcomeBadge key={outcome} outcome={outcome} />
-        ))}
-      </div>
-    </div>
-  );
-};
 
 /**
  * How the viewer may reopen a submitted contribution, if they may: whoever
@@ -351,97 +272,6 @@ const submissionLine = (contribution: StepContribution): string | null =>
           ? translate('Due {date}', { date: formatDate(contribution.due_at) })
           : null;
 
-export const ContributionStatusBadge: FC<{
-  contribution: StepContribution;
-  stepActive: boolean;
-  /** Whether others still have to approve it. */
-  awaitingApproval?: boolean;
-}> = ({ contribution, stepActive, awaitingApproval }) => {
-  if (awaitingApproval) {
-    return (
-      <Badge variant="warning" size="sm" shape="pill" tone="outline">
-        {translate('Awaiting approval')}
-      </Badge>
-    );
-  }
-  if (contribution.reopening?.is_being_revised) {
-    return (
-      <Badge variant="warning" size="sm" shape="pill" tone="outline">
-        {translate('Being revised')}
-      </Badge>
-    );
-  }
-  return (
-    <Badge
-      variant={STATUS_VARIANTS[contribution.status] ?? 'neutral'}
-      size="sm"
-      shape="pill"
-      tone="outline"
-      tooltip={
-        contributionStatusHint(contribution.status, stepActive) || undefined
-      }
-    >
-      {contributionStatusLabel(contribution.status, stepActive)}
-    </Badge>
-  );
-};
-
-/** What the proposal asks of the offering, as the resource requests' own
- *  expanded row lists it: a heading, then one label and amount per line. */
-const RequestedAmounts: FC<{ requested: RequestedResource[] }> = ({
-  requested,
-}) => {
-  const lines = requested.flatMap((row) =>
-    getRequestedLines(
-      row.limits as Record<string, number>,
-      row.requested_offering?.components,
-    ),
-  );
-  if (!lines.length) return null;
-  return (
-    <div data-testid="contribution-requested">
-      <h6 className="mb-2.5">{translate('Requested amounts')}</h6>
-      <PropertyList variant="summary" termWidth="175px">
-        {lines.map((line, index) => (
-          <PropertyItem
-            key={`${line.key}-${index}`}
-            label={line.label}
-            value={[formatUsageValue(line.amount), line.unit]
-              .filter(Boolean)
-              .join(' ')}
-          />
-        ))}
-      </PropertyList>
-    </div>
-  );
-};
-
-/** What the offering's team recommended, beside what was requested. */
-const RecommendedAmounts: FC<{
-  requested: RequestedResource[];
-  contribution: StepContribution;
-}> = ({ requested, contribution }) => {
-  const components = getRecommendableComponents(
-    requested,
-    contribution.requested_offering_uuid,
-  );
-  return (
-    <div data-testid="contribution-recommended">
-      <AmountsComparison
-        id={`contribution-${contribution.uuid}`}
-        components={components.map(({ component }) => component)}
-        requested={Object.fromEntries(
-          components.map(({ component, requested: amount }) => [
-            component.type,
-            amount,
-          ]),
-        )}
-        recommended={contribution.recommended_limits}
-      />
-    </div>
-  );
-};
-
 /** What the viewer may do with a contribution, and the mutations doing it:
  *  shared by its row's actions menu and its details. */
 const useContributionActions = ({
@@ -478,7 +308,6 @@ const useContributionActions = ({
     refetch,
   );
   const assessment = useAssessmentActions(proposal, contribution, refetch);
-  const delegation = delegationLine(contribution);
   const title = contributionTitle(contribution);
   const isOpen = isContributionOpen(step, contribution);
   const stepActive = step.status === 'active';
@@ -512,7 +341,6 @@ const useContributionActions = ({
     accept,
     decline,
     takeBack,
-    delegation,
     title,
     isOpen,
     fillable,
@@ -521,7 +349,7 @@ const useContributionActions = ({
   };
 };
 
-const ContributionDetails: FC<ContributionCardProps> = ({
+const ContributionRowDetails: FC<ContributionCardProps> = ({
   proposal,
   step,
   contribution,
@@ -535,7 +363,6 @@ const ContributionDetails: FC<ContributionCardProps> = ({
   setUi,
 }) => {
   const {
-    delegation,
     title,
     isOpen,
     showForm,
@@ -557,61 +384,21 @@ const ContributionDetails: FC<ContributionCardProps> = ({
   const questions = answeredQuestions(answers?.answers);
 
   return (
-    // The row's details: its header facts are the row's cells.
-    <div className="flex flex-col gap-2.5" data-testid="contribution-details">
-      {delegation && (
-        <div className="text-quaternary" data-testid="contribution-delegate">
-          {delegation}
-        </div>
-      )}
-      {contribution.is_picked && contribution.picked_by_full_name && (
-        <div className="text-quaternary" data-testid="contribution-picked">
-          {translate('Picked by {name} {time}', {
-            name: contribution.picked_by_full_name,
-            time: formatRelative(contribution.picked_at),
-          })}
-        </div>
-      )}
-      {run && awarded ? (
-        <RunAskedOfOffering
-          offeringName={contribution.offering_name || title}
-          run={run}
-          awarded={awarded}
-        />
-      ) : requested?.length &&
-        Object.keys(contribution.recommended_limits ?? {}).length ? (
-        <RecommendedAmounts requested={requested} contribution={contribution} />
-      ) : requested?.length ? (
-        <RequestedAmounts requested={requested} />
-      ) : null}
-
-      {fillable && (
-        <ContributionGuidance
-          step={step}
-          contribution={contribution}
-          hasForm={hasForm}
-        />
-      )}
-
-      <ReopenedNotice reopening={contribution.reopening} />
-
-      {/* What the team said, as label and value: the summary leaves out
-          what they did not write. */}
-      {(contribution.conditions || contribution.comment) && (
-        <PropertyList variant="summary" termWidth="175px">
-          <PropertyItem
-            label={translate('Conditions')}
-            value={contribution.conditions}
-            valueClass="whitespace-pre-line"
+    <ContributionDetails
+      step={step}
+      contribution={contribution}
+      requested={requested}
+      asked={
+        run && awarded ? (
+          <RunAskedOfOffering
+            offeringName={contribution.offering_name || title}
+            run={run}
+            awarded={awarded}
           />
-          <PropertyItem
-            label={translate('Comment')}
-            value={contribution.comment}
-            valueClass="whitespace-pre-line"
-          />
-        </PropertyList>
-      )}
-
+        ) : undefined
+      }
+      fillable={fillable}
+    >
       {!showForm && <StepAnswerList answers={answers?.answers} />}
 
       {showForm && (
@@ -693,7 +480,7 @@ const ContributionDetails: FC<ContributionCardProps> = ({
           />
         </div>
       )}
-    </div>
+    </ContributionDetails>
   );
 };
 
@@ -1100,7 +887,7 @@ const StepContributions: FC<{
         step={step}
         bordered={Boolean(step.step_description && !anyFillable)}
         renderDetails={(contribution) => (
-          <ContributionDetails
+          <ContributionRowDetails
             proposal={proposal}
             step={step}
             contribution={contribution}

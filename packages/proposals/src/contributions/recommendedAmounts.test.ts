@@ -54,3 +54,24 @@ describe('getRecommendableComponents', () => {
     ]);
   });
 });
+
+describe('getRecommendableComponents over several requests', () => {
+  it('finds a component listed only on a later request of the offering', () => {
+    const request = (type: string, amount: number) => ({
+      limits: { [type]: amount },
+      requested_offering: {
+        uuid: 'ro',
+        components: [{ type, name: type, billing_type: 'limit' } as any],
+      },
+    });
+    expect(
+      getRecommendableComponents(
+        [request('cpu', 100), request('gpu', 7)],
+        'ro',
+      ).map(({ component, requested }) => [component.type, requested]),
+    ).toEqual([
+      ['cpu', 100],
+      ['gpu', 7],
+    ]);
+  });
+});

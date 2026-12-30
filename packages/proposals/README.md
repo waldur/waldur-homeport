@@ -18,10 +18,11 @@ proposal domain built from them.
 | `conflicts/AcceptAssignmentDialog`                 | Accept a review assignment with the conflict-of-interest declaration, or report a conflict instead           |
 | `conflicts/coiTypes`                               | The types of conflict of interest, for a call's settings and a report                                        |
 | `contributions/ContributionOutcomeBadge`           | An outcome as a badge                                                                                        |
+| `contributions/ContributionStatusBadge`            | How far the work on a contribution is                                                                        |
+| `contributions/ContributionDetails`                | A contribution's open row: its holder, amounts, what is asked, what was said; the page adds the rest below   |
 | `contributions/SubmitContributionDialog`           | Submit a contribution with its outcome, conditions and comment                                               |
 | `contributions/DelegateContributionDialog`         | Hand a contribution on to one of its candidates                                                              |
 | `contributions/useContributionActions`             | Accept, decline and take back a handed-on contribution                                                       |
-| `contributions/ContributionCard`                   | One contribution with the actions its holder may take                                                        |
 | `configuration/ProposalFieldsSection`              | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
 | `inputs/queries.ts`                                | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
 | `inputs/StepOutputs`                               | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
@@ -101,14 +102,13 @@ Wording page (`MailCustomisePane`) and the user's rights.
 
 Still in `src/` and next in line:
 
-- `StepContributionsSection.tsx`: its card and delegation actions duplicate
-  `ContributionCard` and `useContributionActions` here. Move it once the
-  open MRs editing it (!8254, !8255) have merged, and drop the copies.
+- `StepContributionsSection.tsx`: its columns and row actions. The badges and
+  the open row are here (`ContributionDetails`); its delegation actions still
+  duplicate `useContributionActions`.
 - The portal's `StepInputsSection` and `ReleasedReportsSection` cards:
   their read-only parts are here, the cards stay in `src/` with what only
   the portal does in them (the applicant's response form, the release
   dialog, the page's open/folded state of each card).
-- The workflow timeline: needs `FormSteps`/`ProgressSteps` in `waldur-ui`.
 - Resource requests: their prices, purchase order and amounts are in
   `requests/`, and read the deployment's currency, hidden prices and wording
   from `RequestPresentationProvider`. The add and

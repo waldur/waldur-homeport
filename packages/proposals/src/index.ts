@@ -34,6 +34,8 @@ export * from './contributions/queries';
 export * from './contributions/approvals';
 export * from './contributions/ContributionApprovals';
 export * from './contributions/ContributionOutcomeBadge';
+export * from './contributions/ContributionStatusBadge';
+export * from './contributions/ContributionDetails';
 export * from './contributions/SubmitContributionDialog';
 export * from './contributions/DelegateContributionDialog';
 export * from './contributions/useContributionActions';
