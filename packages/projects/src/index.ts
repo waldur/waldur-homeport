@@ -41,6 +41,17 @@ export { EditorLoading } from './questions/EditorLoading';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
 export { AnswerComponentsContext } from './questions/answerComponents';
 export type { AnswerComponents } from './questions/answerComponents';
+export { ParsedAnswer } from './questions/ParsedAnswer';
+export { RepeatingGroupAnswer } from './questions/RepeatingGroupAnswer';
+export { formatScaleAnswer } from './questions/scaleAnswer';
+export {
+  answerFiles,
+  downloadApiFile,
+  DownloadButton,
+  downloadMediaFile,
+  FileLink,
+} from './files';
+export type { FileAttachment } from './files';
 export { RichTextAnswer } from './questions/RichTextAnswer';
 export { ChecklistQuestionInput } from './questions/ChecklistQuestionInput';
 export type { ChecklistQuestion } from './questions/ChecklistQuestionInput';

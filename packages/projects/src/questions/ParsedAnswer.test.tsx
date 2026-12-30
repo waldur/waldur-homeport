@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-
-import { formatDate, parseCalendarDate } from '@/core/dateUtils';
+import { formatDate, parseCalendarDate } from 'waldur-i18n-runtime';
 
 import { ParsedAnswer } from './ParsedAnswer';
 

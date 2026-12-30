@@ -1,25 +1,30 @@
-import { screen, within } from '@testing-library/react';
+import { renderWithProviders } from '@/test/harness';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { fitsTable, RepeatingGroupQuestion } from 'waldur-projects';
-
-import { ENV } from '@/core/config';
+import { get } from 'waldur-auth-core';
 import {
   formatDate,
   formatDateTime,
   parseCalendarDate,
-} from '@/core/dateUtils';
-import { downloadFile } from '@/form/upload/FileDownloader';
-import { useModal } from '@/modal/actions';
-import { renderWithProviders } from '@/test/harness';
+} from 'waldur-i18n-runtime';
+import { saveFile, useModal } from 'waldur-ui';
 
 import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
+import { fitsTable, RepeatingGroupQuestion } from './RepeatingGroupField';
 
-vi.mock('@/form/upload/FileDownloader', () => ({ downloadFile: vi.fn() }));
+vi.mock('waldur-auth-core', async (original) => ({
+  ...(await original<typeof import('waldur-auth-core')>()),
+  get: vi.fn(),
+}));
+vi.mock('waldur-ui', async (original) => ({
+  ...(await original<typeof import('waldur-ui')>()),
+  saveFile: vi.fn(),
+}));
 
 const REPORT_ID = '1f1e5c1a-0b7d-4c3e-9a51-6d2f8e4b7c01';
 const SLIDES_ID = '2a2b6d3c-1e8f-4d4a-8b62-7e3a9f5c8d02';
+const REPORT = new Blob(['report']);
 const twoFiles = [
   { name: 'a.pdf', stored_file_id: REPORT_ID },
   { name: 'b.png', stored_file_id: SLIDES_ID },
@@ -44,9 +49,10 @@ const cases: Case[] = [
           name: 'Download report.pdf (2 KB)',
         }),
       );
-      expect(downloadFile).toHaveBeenCalledWith(
-        `${ENV.apiEndpoint}api/media/${REPORT_ID}/`,
-        'report.pdf',
+      // The request helper puts the API's endpoint before the path.
+      expect(get).toHaveBeenCalledWith(`/media/${REPORT_ID}/`);
+      await waitFor(() =>
+        expect(saveFile).toHaveBeenCalledWith(REPORT, 'report.pdf'),
       );
     },
   },
@@ -74,7 +80,7 @@ const cases: Case[] = [
     check: (cell) => {
       expect(within(cell).getByText('forged.pdf')).toBeInTheDocument();
       expect(within(cell).queryByRole('button', { name: /forged/ })).toBeNull();
-      expect(downloadFile).not.toHaveBeenCalled();
+      expect(get).not.toHaveBeenCalled();
     },
   },
   {
@@ -171,6 +177,7 @@ const cases: Case[] = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(get).mockResolvedValue(REPORT);
 });
 
 describe('RepeatingGroupAnswer cells in a table', () => {

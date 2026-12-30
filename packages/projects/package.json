@@ -27,6 +27,7 @@
     "react-dropzone": "^14.3.5",
     "react-final-form": "^6.5.9",
     "waldur-api-client": "workspace:*",
+    "waldur-auth-core": "workspace:*",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-notifications": "workspace:*",

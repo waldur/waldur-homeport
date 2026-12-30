@@ -1,14 +1,6 @@
 import { FC } from 'react';
-
-import {
-  DependencyCheck,
-  fitsTable,
-  getRowShownChildren,
-  getShownChildren,
-  RepeatingGroupChild,
-  RepeatingGroupQuestion,
-  RepeatingGroupRow as Row,
-} from 'waldur-projects';
+import { translate } from 'waldur-i18n-runtime';
+import { renderFieldOrDash, SimpleTable } from 'waldur-table';
 import {
   Card,
   CardContent,
@@ -18,10 +10,16 @@ import {
   PropertyList,
 } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import { AnswerValue } from '@/project/metadata/AnswerValue';
-import { SimpleTable } from '@/table/SimpleTable';
-import { renderFieldOrDash } from '@/table/utils';
+import { AnswerValue } from './AnswerValue';
+import { DependencyCheck } from './questionDependencies';
+import {
+  fitsTable,
+  getRowShownChildren,
+  getShownChildren,
+  RepeatingGroupChild,
+  RepeatingGroupQuestion,
+  Row,
+} from './RepeatingGroupField';
 
 const isBlank = (value: unknown) =>
   value === null ||
