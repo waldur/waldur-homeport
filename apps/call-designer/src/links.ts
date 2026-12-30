@@ -1,3 +1,4 @@
+import { MailTarget } from 'waldur-proposals';
 import { createPortalLinks } from 'waldur-shell';
 
 export const portal = createPortalLinks('call-designer');
@@ -10,11 +11,6 @@ export const callManageUrl = (callUuid: string) =>
 /** A tab of the call's settings in the portal, by its `?tab=` key. */
 export const callSettingsUrl = (callUuid: string, tab: string) =>
   portal.page(`/call/${callUuid}/edit/?tab=${tab}`);
-
-/** A tab of the call's Validation page in the portal: `notifications` holds
- * the rules of the mail each step sends. */
-export const callValidationUrl = (callUuid: string, tab: string) =>
-  portal.page(`/call/${callUuid}/validation/?tab=${tab}`);
 
 /** A tab of the call's Manage page in the portal, by its `?tab=` key. */
 export const callManageTabUrl = (callUuid: string, tab: string) =>
@@ -30,3 +26,20 @@ export const roundStepsUrl = (callUuid: string, roundUuid: string) =>
 /** The working calendar of the organization that manages the call. */
 export const workingCalendarUrl = (customerUuid: string) =>
   portal.page(`/call-management/${customerUuid}/working-calendar/`);
+
+/** Where the portal words a step's mail, for the step or the whole call. */
+export const mailWordingUrl = (callUuid: string, mail: MailTarget) => {
+  const params = new URLSearchParams();
+  for (const [name, value] of [
+    ['step', mail.step],
+    ['step_name', mail.stepName],
+    ['trigger', mail.trigger],
+    ['recipient', mail.recipient],
+    ['days_before', mail.daysBefore],
+  ] as const) {
+    if (value != null) {
+      params.set(name, String(value));
+    }
+  }
+  return portal.page(`/call/${callUuid}/mail/?${params}`);
+};

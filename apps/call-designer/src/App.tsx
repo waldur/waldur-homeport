@@ -2,6 +2,7 @@ import {
   CalendarDotsIcon,
   ClipboardTextIcon,
   CopySimpleIcon,
+  EnvelopeSimpleIcon,
   FlowArrowIcon,
   IdentificationCardIcon,
   ListChecksIcon,
@@ -29,6 +30,7 @@ import { ApplicationFormPage } from './pages/ApplicationFormPage';
 import { CallTemplatePage } from './pages/CallTemplatePage';
 import { ChecksPage } from './pages/ChecksPage';
 import { EvaluatorRolesPage } from './pages/EvaluatorRolesPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { SchedulePage } from './pages/SchedulePage';
 import { StepFormsPage } from './pages/StepFormsPage';
@@ -49,6 +51,7 @@ import {
   evaluatorRolesHref,
   formHref,
   leaveTo,
+  notificationsHref,
   projectDetailsHref,
   renderLink,
   replace,
@@ -172,6 +175,7 @@ const PAGE_TITLES = {
   'workflow-steps': () => translate('Steps'),
   'evaluator-roles': () => translate('Evaluator roles'),
   schedule: () => translate('Schedule'),
+  notifications: () => translate('Notifications'),
   'call-template': () => translate('Call template'),
   checks: () => translate('Checks'),
   templates: () => translate('Form templates'),
@@ -217,11 +221,13 @@ export const App = () => {
             ? evaluatorRolesHref
             : route.page === 'schedule'
               ? scheduleHref
-              : route.page === 'call-template'
-                ? callTemplateHref
-                : onTemplates
-                  ? templatesHref
-                  : formHref;
+              : route.page === 'notifications'
+                ? notificationsHref
+                : route.page === 'call-template'
+                  ? callTemplateHref
+                  : onTemplates
+                    ? templatesHref
+                    : formHref;
   /** Opens a page of the sidebar: the one open already adds no history
    * entry for Back to stop at. */
   const openPage = (href: string, open: boolean) =>
@@ -327,6 +333,17 @@ export const App = () => {
                 }
               />
               <SidebarNavItem
+                icon={<EnvelopeSimpleIcon size={20} weight="bold" />}
+                label={translate('Notifications')}
+                active={route.page === 'notifications'}
+                onClick={() =>
+                  openPage(
+                    notificationsHref(callUuid),
+                    route.page === 'notifications',
+                  )
+                }
+              />
+              <SidebarNavItem
                 icon={<StackIcon size={20} weight="bold" />}
                 label={translate('Call template')}
                 active={route.page === 'call-template'}
@@ -426,6 +443,12 @@ export const App = () => {
                 <EvaluatorRolesPage key={call.uuid} call={call} />
               ) : route.page === 'schedule' ? (
                 <SchedulePage key={call.uuid} call={call} />
+              ) : route.page === 'notifications' ? (
+                <NotificationsPage
+                  key={call.uuid}
+                  call={call}
+                  stepKey={route.stepKey}
+                />
               ) : route.page === 'call-template' ? (
                 <CallTemplatePage key={call.uuid} call={call} />
               ) : route.page === 'checks' ? (

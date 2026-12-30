@@ -4,32 +4,34 @@ import { FC, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Form, FormSpy } from 'react-final-form';
 import {
+  BooleanGroup,
+  NumberGroup,
+  SelectGroup,
+  StringGroup,
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import {
   CallWorkflowStep,
   callWorkflowStepNotificationRulesCreate,
   callWorkflowStepNotificationRulesDestroy,
   callWorkflowStepNotificationRulesPartialUpdate,
   CallWorkflowStepNotificationRule,
 } from 'waldur-js-client';
-
-import { AlertItem, BaseButton } from 'waldur-ui';
-
+import { useNotify } from 'waldur-notifications';
 import {
   composeValidators,
   validateEmails,
   validateMaxLength,
-} from '@/core/validators';
-import { BooleanGroup, NumberGroup, SelectGroup, StringGroup } from '@/form';
-import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
-import { useCallProposalRoles } from '@/proposals/proposal-roles/queries';
-import { callWorkflowStepsKey } from '@/proposals/workflow/queries';
-import { useNotify } from '@/store/notify';
+} from 'waldur-projects';
+import { AlertItem, BaseButton, useModal } from 'waldur-ui';
 
+import { useCallProposalRoles } from '../roles/queries';
+import { callWorkflowStepsKey } from '../workflow/queries';
 import {
   callWorkflowCheckKey,
   callWorkflowDescriptionKey,
   callWorkflowHistoryKey,
-} from '../queries';
+} from '../workflow-description/queries';
 
 import { fieldErrors } from './errors';
 import {
@@ -39,7 +41,7 @@ import {
   TRIGGERS,
   triggerLabel,
 } from './labels';
-import { stepRulesKey, useProposalTeamRoles } from './queries';
+import { callRulesKey, useProposalTeamRoles } from './queries';
 
 export interface RuleValues {
   trigger: string;
@@ -80,9 +82,9 @@ const ruleSubmissionErrors = (error: unknown): Record<string, string> => {
   return errors;
 };
 
-/** The keys under which a step's mail is cached, refreshed on a change. */
-const ruleQueryKeys = (callUuid: string, stepKey: string) => [
-  stepRulesKey(callUuid, stepKey),
+/** The keys under which the steps' mail is cached, refreshed on a change. */
+const ruleQueryKeys = (callUuid: string) => [
+  callRulesKey(callUuid),
   callWorkflowDescriptionKey(callUuid),
   callWorkflowCheckKey(callUuid),
   callWorkflowHistoryKey(callUuid),
@@ -188,7 +190,7 @@ export const RuleForm: FC<{
       return ruleSubmissionErrors(error);
     }
     await Promise.all(
-      ruleQueryKeys(callUuid, step.key).map((queryKey) =>
+      ruleQueryKeys(callUuid).map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     );
@@ -332,10 +334,16 @@ export const RuleForm: FC<{
  * Deletes a rule of the step once the user confirms it. Resolves to whether
  * the rule is gone.
  */
-export const useDeleteRule = (callUuid: string, stepKey: string) => {
+export const useDeleteRule = (callUuid: string) => {
   const queryClient = useQueryClient();
   const { confirm } = useModal();
   const { showSuccess, showErrorResponse } = useNotify();
+  const refresh = () =>
+    Promise.all(
+      ruleQueryKeys(callUuid).map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
   return async (rule: CallWorkflowStepNotificationRule): Promise<boolean> => {
     try {
       await confirm(
@@ -355,13 +363,11 @@ export const useDeleteRule = (callUuid: string, stepKey: string) => {
       });
     } catch (error) {
       showErrorResponse(error, translate('Unable to delete the rule.'));
+      // Someone else may have deleted it: show the rules as they are now.
+      await refresh();
       return false;
     }
-    await Promise.all(
-      ruleQueryKeys(callUuid, stepKey).map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey }),
-      ),
-    );
+    await refresh();
     showSuccess(translate('Rule deleted.'));
     return true;
   };

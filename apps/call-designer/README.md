@@ -18,8 +18,11 @@ Every image holds it; users are offered it in Administration → User interface
 - **Workflow.** The Steps page is the portal's Steps & settings table
   (`waldur-proposals`), without the evaluators of a step, which stay in the
   portal. A step's form opens in Step forms, and Step forms' Configure step
-  opens the step's settings in place. A step's notification rules are still
-  set in the portal.
+  opens the step's settings in place.
+- **Notifications.** Who the steps mail, on which event: by step, or as a
+  matrix of a phase's events and audiences. The dialog that previews a mail and
+  edits its rule is the portal's (`waldur-proposals`). A mail's wording, and the
+  mail no step sends, are still set in the portal.
 - **Checks.** Everything the workflow check finds, in the forms, the steps
   and the call's settings, each with a link to where it is fixed: here, or in
   the portal for what this app does not set.

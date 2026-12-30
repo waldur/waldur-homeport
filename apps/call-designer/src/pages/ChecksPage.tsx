@@ -9,7 +9,7 @@ import { Page, PageHeader, QueryState } from 'waldur-layout';
 import { findingTarget, findingWhere } from 'waldur-proposals';
 import { AppLink, NoResult } from 'waldur-ui';
 
-import { callManageTabUrl, callSettingsUrl, callValidationUrl } from '../links';
+import { callManageTabUrl, callSettingsUrl } from '../links';
 import {
   CallStep,
   EditableCall,
@@ -18,7 +18,12 @@ import {
   useCallSteps,
   useWorkflowCheck,
 } from '../queries';
-import { formHref, stepFormHref, workflowStepsHref } from '../router';
+import {
+  formHref,
+  notificationsHref,
+  stepFormHref,
+  workflowStepsHref,
+} from '../router';
 import { useConfigureStep } from '../stepConfig';
 
 const GROUPS: Array<{ severity: FindingSeverityEnum; title: () => string }> = [
@@ -77,10 +82,7 @@ const useFindingAction = (call: EditableCall) => {
             }
           : { href: workflowStepsHref(call.uuid) };
       case 'notifications':
-        return {
-          href: callValidationUrl(call.uuid, 'notifications'),
-          external: true,
-        };
+        return { href: notificationsHref(call.uuid, target.step) };
       case 'call':
         if (target.tab === 'steps-settings') {
           return { href: workflowStepsHref(call.uuid) };

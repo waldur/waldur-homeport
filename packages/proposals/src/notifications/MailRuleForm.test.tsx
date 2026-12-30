@@ -1,13 +1,9 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { Provider } from 'react-redux';
-import configureStore from 'redux-mock-store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
-
-import { DrawerProvider } from '@/drawer/DrawerContext';
-import { renderWithProviders } from '@/test/harness';
 
 import { daysBeforeLabel, triggerLabel } from './labels';
 import { RuleForm } from './MailRuleForm';
@@ -65,14 +61,7 @@ const Dialog = ({
   );
 };
 
-const renderDialog = (props = {}) =>
-  renderWithProviders(
-    <DrawerProvider>
-      <Provider store={configureStore()({ tables: {} })}>
-        <Dialog {...props} />
-      </Provider>
-    </DrawerProvider>,
-  );
+const renderDialog = (props = {}) => renderWithProviders(<Dialog {...props} />);
 
 describe('RuleForm', () => {
   beforeEach(() => {

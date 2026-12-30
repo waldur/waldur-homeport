@@ -12,6 +12,7 @@ type Page =
   | { page: 'workflow-steps' }
   | { page: 'evaluator-roles' }
   | { page: 'schedule' }
+  | { page: 'notifications' }
   | { page: 'call-template' }
   | { page: 'checks' }
   | { page: 'templates' }
@@ -22,6 +23,8 @@ type Route = Page & {
   callUuid?: string;
   /** The question a form opens on, from `?question=`. */
   questionUuid?: string;
+  /** The step the notifications open on, from `?step=`: its key. */
+  stepKey?: string;
 };
 
 // The API writes uuids without dashes; a pasted one may have them.
@@ -45,6 +48,9 @@ const parsePage = (path: string): Page => {
   if (first === 'workflow' && second === 'schedule') {
     return { page: 'schedule' };
   }
+  if (first === 'workflow' && second === 'notifications') {
+    return { page: 'notifications' };
+  }
   if (first === 'workflow' && second === 'template') {
     return { page: 'call-template' };
   }
@@ -67,6 +73,7 @@ const router = createAppRouter<Route>({
     ...parsePage(path),
     callUuid: normalizeUuid(params.get('call')),
     questionUuid: normalizeUuid(params.get('question')),
+    stepKey: params.get('step') || undefined,
   }),
 });
 
@@ -139,6 +146,10 @@ export const evaluatorRolesHref = (callUuid?: string) =>
 /** How long the call's steps take, and each round's plan. */
 export const scheduleHref = (callUuid?: string) =>
   router.href('workflow/schedule/', { call: callUuid });
+
+/** The mail the call's steps send, open on a step's if its key is given. */
+export const notificationsHref = (callUuid?: string, stepKey?: string) =>
+  router.href('workflow/notifications/', { call: callUuid, step: stepKey });
 
 /** The call template the call's workflow comes from, and what it changed. */
 export const callTemplateHref = (callUuid?: string) =>

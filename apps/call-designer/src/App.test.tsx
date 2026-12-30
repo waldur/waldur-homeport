@@ -3400,7 +3400,7 @@ describe('Call designer', () => {
   });
 
   describe('Steps', () => {
-    it("lists the call's workflow steps, each step's form linked in the app", async () => {
+    const renderSteps = () => {
       // The table reads its rows as the API sends them, headers included.
       vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
         data: STEPS,
@@ -3414,7 +3414,11 @@ describe('Call designer', () => {
       vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
         data: { uuid: 'autumn', name: 'Autumn call', state: 'draft' },
       } as any);
-      renderAt(workflowStepsHref('autumn'));
+      return renderAt(workflowStepsHref('autumn'));
+    };
+
+    it("lists the call's workflow steps, each step's form linked in the app", async () => {
+      renderSteps();
       expect(
         await screen.findByRole('heading', { name: 'Steps' }),
       ).toBeTruthy();
@@ -3436,7 +3440,7 @@ describe('Call designer', () => {
       await screen.findByRole('button', { name: /^Checks/ });
       // Each group's label, then its entries; Checks reads forms and workflow.
       expect(document.body.textContent).toMatch(
-        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Call template\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
+        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Notifications\s*Call template\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
       );
     });
 
@@ -3446,6 +3450,29 @@ describe('Call designer', () => {
       await userEvent.click(screen.getByRole('button', { name: /^Steps$/ }));
       expect(window.location.pathname).toBe('/workflow/steps/');
       expect(callInUrl()).toBe('autumn');
+    });
+
+    it('leads from a step to the rules of its mail', async () => {
+      renderSteps();
+      const row = await screen.findByRole('row', {
+        name: /Technical assessment/,
+      });
+      await userEvent.click(
+        within(row).getByRole('button', { name: 'Actions' }),
+      );
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: 'Notifications' }),
+      );
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/workflow/notifications/'),
+      );
+      expect(callInUrl()).toBe('autumn');
+      expect(new URLSearchParams(window.location.search).get('step')).toBe(
+        'tech',
+      );
+      expect(
+        await screen.findByRole('heading', { name: 'Notifications' }),
+      ).toBeTruthy();
     });
   });
 
@@ -3936,8 +3963,9 @@ describe('Call designer', () => {
       renderAt(checksHref('autumn'));
       const href = async (name: RegExp) =>
         (await screen.findByRole('link', { name })).getAttribute('href');
+      // The app's own page, open on the step.
       expect(await href(/Show Technical assessment/)).toContain(
-        '/call/autumn/validation/?tab=notifications',
+        '/workflow/notifications/?call=autumn&step=tech',
       );
       expect(await href(/Rounds/)).toContain('/call/autumn/edit/?tab=rounds');
       expect(await href(/Resource pools/)).toContain(

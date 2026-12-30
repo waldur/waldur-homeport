@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalWorkflowStepInstance } from 'waldur-js-client';
 
-import { getApplicantTimeline } from '@/proposals/proposal/applicantTimeline';
-
-import fixture from './applicantLabels.fixture.json';
-import { DESCRIPTION } from './description.fixture';
 import {
   notificationMatrixExportFields,
   notificationMatrixExportRows,
   notificationMatrixRows,
-  roleMatrixExportFields,
-  roleMatrixExportRows,
-} from './matrixExport';
+} from 'waldur-proposals';
+
+import { getApplicantTimeline } from '@/proposals/proposal/applicantTimeline';
+
+import fixture from './applicantLabels.fixture.json';
+import { DESCRIPTION } from './description.fixture';
+import { roleMatrixExportFields, roleMatrixExportRows } from './matrixExport';
 import {
   applicantLabelKind,
   applicantLabelText,

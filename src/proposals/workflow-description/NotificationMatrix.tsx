@@ -4,23 +4,17 @@ import {
   WorkflowDescription,
   WorkflowDescriptionAlwaysSent,
   WorkflowDescriptionFlag,
-  WorkflowDescriptionRule,
 } from 'waldur-js-client';
 
 import {
-  Badge,
-  LinkButton,
-  Tabs,
-  TabsItem,
-  Tooltip,
-  SingleProperty,
-} from 'waldur-ui';
+  CustomisedMark,
+  NotificationMatrixRow,
+  notificationMatrixRows,
+  NotificationRulesTable,
+} from 'waldur-proposals';
+import { Badge, LinkButton, Tabs, TabsItem, SingleProperty } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import {
-  DISABLED_STEP_ROW_CLASS,
-  DisabledStepBadge,
-} from '@/proposals/workflow/StepGroupHeader';
 import {
   severityLabel,
   severityVariant,
@@ -31,7 +25,7 @@ import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
 
 import { explainRef } from './explain';
-import { RECIPIENTS, recipientLabel, triggerLabel } from './mail/labels';
+import { triggerLabel } from './mail/labels';
 import {
   MailSwitches,
   MailSwitchesError,
@@ -39,12 +33,6 @@ import {
 } from './mail/MailSwitches';
 import { MailTarget } from './mail/queries';
 import { useOpenMailDialog } from './mail/useOpenMailDialog';
-import {
-  notificationMatrixExportFields,
-  notificationMatrixExportRows,
-  NotificationMatrixRow,
-  notificationMatrixRows,
-} from './matrixExport';
 import { actorLabel } from './summary';
 import { useValidationTableExport } from './validationExport';
 
@@ -110,20 +98,6 @@ export const notificationTabIntro = (value: string): string =>
     ),
   })[value];
 
-/** That the call words the mail itself; ``forStep`` when the rule's step
- * words it for itself, in place of the call's wording. */
-const CustomisedMark: FC<{ forStep?: boolean }> = ({ forStep }) => (
-  <Badge
-    variant="neutral"
-    size="sm"
-    shape="pill"
-    tone="outline"
-    data-testid="mail-customised"
-  >
-    {forStep ? translate('Customized for this step') : translate('Customized')}
-  </Badge>
-);
-
 const mailTypeLabel = (key: string): string =>
   ({
     'workflow_step_event:applicant': translate('To the applicant'),
@@ -131,50 +105,6 @@ const mailTypeLabel = (key: string): string =>
     proposal_role_assigned: translate('Role given'),
     proposal_role_revoked: translate('Role taken away'),
   })[key] ?? translate('Mail');
-
-type MatrixRow = NotificationMatrixRow;
-
-const ruleLabel = (rule: WorkflowDescriptionRule): string =>
-  (rule.proposal_role || translate('Mail')) +
-  (rule.enabled ? '' : ` (${translate('disabled')})`);
-
-const RuleCell: FC<{
-  rules: WorkflowDescriptionRule[];
-  onOpen?(rule: WorkflowDescriptionRule): void;
-}> = ({ rules, onOpen }) => (
-  <div className="flex flex-col items-start gap-1">
-    {rules.map((rule, index) => (
-      <span
-        key={index}
-        className="inline-flex items-center gap-1"
-        data-testid="notification-rule"
-      >
-        <Tooltip
-          label={
-            rule.actors.length
-              ? translate('Mail {template} to {who}. Click to see it.', {
-                  template: 'workflow_step_event',
-                  who: rule.actors.join(', '),
-                })
-              : translate('Resolves to nobody on this call.')
-          }
-        >
-          {onOpen ? (
-            <LinkButton
-              aria-label={translate('Open the mail')}
-              onClick={() => onOpen(rule)}
-            >
-              {ruleLabel(rule)}
-            </LinkButton>
-          ) : (
-            <span>{ruleLabel(rule)}</span>
-          )}
-        </Tooltip>
-        {rule.customised && <CustomisedMark forStep={rule.step_customised} />}
-      </span>
-    ))}
-  </div>
-);
 
 /** Why a rule was flagged, and what it rests on. */
 const whyText = (
@@ -385,6 +315,18 @@ const AlwaysSentList: FC<{
   );
 };
 
+/** The rules, their Export in the validation panel's header. */
+const RulesTable: FC<{
+  rows: NotificationMatrixRow[];
+  onOpen?(target: MailTarget): void;
+}> = ({ rows, onOpen }) => (
+  <NotificationRulesTable
+    rows={rows}
+    onOpen={onOpen}
+    tableProps={useValidationTableExport()}
+  />
+);
+
 interface NotificationMatrixProps {
   description: WorkflowDescription;
   hideDisabled?: boolean;
@@ -409,82 +351,13 @@ export const useNotificationTabs = ({
     () => notificationMatrixRows(description, hideDisabled),
     [description, hideDisabled],
   );
-  const tableProps = useRowsTable('WorkflowNotificationMatrix', rows, rows, {
-    exportFields: notificationMatrixExportFields,
-    exportData: notificationMatrixExportRows,
-  });
-  const exportProps = useValidationTableExport();
-  // One set of columns while the opener stays the same: new render
-  // functions would remount every cell on each render, and the "Open the
-  // mail" button focused when the dialog opened would be gone when it closes,
-  // dropping focus to the page instead of back on it.
-  const columns = useMemo<Column<MatrixRow>[]>(
-    () => [
-      {
-        title: translate('Step'),
-        rowHeader: true,
-        render: ({ row }) => (
-          <span className="inline-flex flex-wrap items-center gap-1.5">
-            <span className="text-primary">{row.stepName}</span>
-            {!row.stepEnabled && <DisabledStepBadge />}
-          </span>
-        ),
-      },
-      {
-        title: translate('Event'),
-        render: ({ row }) => <>{triggerLabel(row.trigger, row.daysBefore)}</>,
-      },
-      ...RECIPIENTS.map((recipient) => ({
-        id: recipient,
-        title: recipientLabel(recipient),
-        // The mails are buttons: an ellipsis cell clips their focus ring.
-        ellipsis: false,
-        render: ({ row }: { row: MatrixRow }) => (
-          <RuleCell
-            rules={row.rules.filter((rule) => rule.recipient === recipient)}
-            onOpen={
-              onOpen
-                ? (rule) =>
-                    onOpen({
-                      step: row.stepKey,
-                      stepName: row.stepName,
-                      trigger: rule.trigger,
-                      recipient: rule.recipient,
-                      daysBefore: rule.days_before,
-                    })
-                : undefined
-            }
-          />
-        ),
-      })),
-    ],
-    [onOpen],
-  );
   const flags = description.notifications.flags;
   const warnings = flags.filter((flag) => flag.severity === 'warning').length;
   return [
     {
       value: 'rules',
       title: translate('Rules'),
-      content: (
-        <section data-testid="notification-rules">
-          <Table<MatrixRow>
-            {...tableProps}
-            {...exportProps}
-            showPageSizeSelector
-            columns={columns}
-            verboseName={translate('Notification rules')}
-            rowClass={({ row }) =>
-              row.stepEnabled ? '' : DISABLED_STEP_ROW_CLASS
-            }
-            hideTitle
-            hasActionBar={false}
-            cardBordered={false}
-            bodyClassName="p-0"
-            placeholderHasRetry={false}
-          />
-        </section>
-      ),
+      content: <RulesTable rows={rows} onOpen={onOpen} />,
     },
     {
       value: 'flags',

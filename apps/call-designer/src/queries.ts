@@ -8,6 +8,8 @@ import {
   callManagingOrganisationsRetrieve,
   CallTemplate,
   callTemplatesList,
+  CallWorkflowStepNotificationRule,
+  callWorkflowStepNotificationRulesList,
   OrganisationDaysOff,
   CallWorkflowStep,
   Checklist,
@@ -19,17 +21,21 @@ import {
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsWorkflowCheckRetrieve,
+  proposalProtectedCallsWorkflowDescriptionRetrieve,
   proposalProtectedCallsWorkflowDiffRetrieve,
   rolesList,
   WorkflowCheck,
   WorkflowCheckFinding,
+  WorkflowDescription,
   WorkflowDiff,
 } from 'waldur-js-client';
 import { isFeatureOn, PROJECT_FEATURES } from 'waldur-projects';
 import {
   CALL_WORKFLOW_CHECK_KEY,
   CALL_WORKFLOW_STEPS_KEY,
+  callRulesKey,
   callWorkflowCheckKey,
+  callWorkflowDescriptionKey,
   callWorkflowHistoryKey,
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
@@ -320,6 +326,46 @@ export const useWorkflowCheck = (callUuid: string) =>
         const { data } = await proposalProtectedCallsWorkflowCheckRetrieve({
           path: { uuid: callUuid },
         });
+        return data;
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+/**
+ * The rules of the mail the call's steps send, every step's: a call of many
+ * steps has more than one page of them. Under the key a change of a rule
+ * refreshes, and read again whenever the page opens: a new step, a call
+ * template or an evaluator role changes them too.
+ */
+export const useNotificationRules = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<CallWorkflowStepNotificationRule[]>({
+      queryKey: callRulesKey(callUuid),
+      queryFn: () =>
+        getAllPages((page) =>
+          callWorkflowStepNotificationRulesList({
+            query: { call_uuid: callUuid, page, page_size: MAX_PAGE_SIZE },
+          }),
+        ),
+      refetchOnMount: 'always',
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+/**
+ * The call's workflow in words. Read again on every return, as the portal
+ * words the mail it names.
+ */
+export const useWorkflowDescription = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<WorkflowDescription>({
+      queryKey: callWorkflowDescriptionKey(callUuid),
+      queryFn: async () => {
+        const { data } =
+          await proposalProtectedCallsWorkflowDescriptionRetrieve({
+            path: { uuid: callUuid },
+          });
         return data;
       },
       ...REFRESH_ON_RETURN,
