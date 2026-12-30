@@ -1,3 +1,4 @@
+import { GaugeIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import { Project, Resource } from 'waldur-js-client';
 import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
@@ -191,6 +192,7 @@ export const OrganizationOverviewPage = ({
         empty={
           <SectionCard title={translate('Compute quotas')}>
             <NoResult
+              icon={<GaugeIcon weight="bold" size={24} />}
               title={translate('No compute quota yet')}
               message={translate(
                 'No project of this organization has a compute quota yet. Ask your service provider to add one.',

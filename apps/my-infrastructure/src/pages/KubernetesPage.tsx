@@ -1,3 +1,4 @@
+import { HexagonIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { createFetcher } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
@@ -168,6 +169,7 @@ export const KubernetesPage = ({ project }: { project: Project }) => {
         <LoadingSpinner />
       ) : clusters.isError ? (
         <NoResult
+          icon={<WarningCircleIcon weight="bold" size={24} />}
           title={translate('Could not load the clusters')}
           message={translate('Check your connection and try again.')}
           noAction
@@ -180,6 +182,7 @@ export const KubernetesPage = ({ project }: { project: Project }) => {
         <Card>
           <CardContent>
             <NoResult
+              icon={<HexagonIcon weight="bold" size={24} />}
               title={translate('No Kubernetes cluster')}
               message={translate(
                 'This project does not have a cluster preordered. Ask your service provider to add it.',

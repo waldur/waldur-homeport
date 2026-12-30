@@ -2,6 +2,7 @@ import {
   CalculatorIcon,
   ChartLineUpIcon,
   ListChecksIcon,
+  PowerIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode } from 'react';
@@ -127,6 +128,7 @@ const RuntimeGate = ({ children }: { children: ReactNode }) => {
           children
         ) : (
           <NoResult
+            icon={<PowerIcon weight="bold" size={24} />}
             title={translate('Costs and planning is not available')}
             message={translate(
               'Cost estimation for infosystems is turned off in this deployment, or prices are concealed.',

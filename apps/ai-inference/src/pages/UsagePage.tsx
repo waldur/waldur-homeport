@@ -1,3 +1,4 @@
+import { GaugeIcon, KeyIcon, WalletIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Project, ResourceApiKeyStatus } from 'waldur-js-client';
@@ -165,6 +166,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
                 </PropertyList>
               ) : (
                 <NoResult
+                  icon={<GaugeIcon weight="bold" size={24} />}
                   title={translate('No active service yet')}
                   message={translate(
                     'Each service’s limits show here once it is active.',
@@ -182,6 +184,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
                   <SimpleTable columns={columns} rows={keys} />
                 ) : (
                   <NoResult
+                    icon={<KeyIcon weight="bold" size={24} />}
                     title={translate('No keys')}
                     message={
                       scope === 'mine'
@@ -208,6 +211,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
                   </PropertyList>
                 ) : (
                   <NoResult
+                    icon={<WalletIcon weight="bold" size={24} />}
                     title={translate('No spending limits')}
                     message={translate(
                       'None of these keys has a spending limit.',

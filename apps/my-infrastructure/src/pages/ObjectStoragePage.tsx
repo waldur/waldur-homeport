@@ -1,3 +1,4 @@
+import { DatabaseIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import { Project, Resource } from 'waldur-js-client';
 import { ModelCard, Page, QueryState } from 'waldur-layout';
@@ -86,6 +87,7 @@ export const ObjectStoragePage = ({ project }: { project: Project }) => {
           <Card>
             <CardContent>
               <NoResult
+                icon={<DatabaseIcon weight="bold" size={24} />}
                 title={translate('No object storage')}
                 message={translate(
                   'This project does not have object storage preordered. Ask your service provider to add it.',

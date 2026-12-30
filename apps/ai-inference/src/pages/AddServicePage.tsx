@@ -1,4 +1,4 @@
-import { CheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, ProhibitIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -152,6 +152,7 @@ const RequestForm = ({
   if (!plan) {
     return (
       <NoResult
+        icon={<ProhibitIcon weight="bold" size={24} />}
         title={translate('This service cannot be requested here')}
         message={translate(
           'It has no plan to order. Ask its provider, or request it in the portal.',
@@ -259,6 +260,7 @@ export const AddServicePage = ({ project }: { project: Project }) => {
         <LoadingSpinner />
       ) : !offerings.data?.length ? (
         <NoResult
+          icon={<StorefrontIcon weight="bold" size={24} />}
           title={translate('No inference service is offered yet')}
           message={translate(
             'Providers publish them in the marketplace. Ask your organization which ones you can use.',

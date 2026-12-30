@@ -1,5 +1,6 @@
 import {
   ArrowSquareOutIcon,
+  GaugeIcon,
   KeyIcon,
   PlayIcon,
   PlusIcon,
@@ -405,6 +406,7 @@ export const VirtualMachinesPage = ({ project }: { project: Project }) => {
         <Card>
           <CardContent>
             <NoResult
+              icon={<GaugeIcon weight="bold" size={24} />}
               title={translate('No compute quota yet')}
               message={translate(
                 'Virtual machines run on a compute quota, and this project has none. Ask your service provider to add it.',

@@ -1,3 +1,4 @@
+import { StackIcon } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Form } from 'react-final-form';
@@ -190,6 +191,7 @@ export const ApplyTemplateDialog = ({
                 isEmpty={!templates.data?.length}
                 empty={
                   <NoResult
+                    icon={<StackIcon weight="bold" size={24} />}
                     title={translate('No call templates yet')}
                     message={translate(
                       'Staff publish call templates. Until then, change the workflow on the Steps page.',

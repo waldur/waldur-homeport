@@ -860,7 +860,7 @@ const NothingToDo = () => (
         actions={
           <AppLink
             to={pageHref('proposals')}
-            className={buttonVariants({ variant: 'secondary' })}
+            className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
           >
             <FileTextIcon weight="bold" size={16} />
             {translate('My proposals')}

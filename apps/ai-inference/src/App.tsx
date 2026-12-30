@@ -1,6 +1,7 @@
 import {
   ChartPieSliceIcon,
   CubeIcon,
+  FolderOpenIcon,
   KeyIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
@@ -155,6 +156,7 @@ export const App = () => {
             <AddProjectAction {...addProjectProps}>
               {(addAction) => (
                 <NoResult
+                  icon={<FolderOpenIcon weight="bold" size={24} />}
                   title={translate('You are not in any project yet')}
                   message={
                     addAction

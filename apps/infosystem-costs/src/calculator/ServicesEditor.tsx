@@ -1,4 +1,9 @@
-import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+  PackageIcon,
+  PlusIcon,
+  StorefrontIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -313,12 +318,14 @@ export const ServicesEditor: FC<{
           <CardContent className="p-0">
             {offerings.length ? (
               <NoResult
+                icon={<PackageIcon weight="bold" size={24} />}
                 title={translate('No services added')}
                 message={translate('Add a service to include it in the price.')}
                 noAction
               />
             ) : (
               <NoResult
+                icon={<StorefrontIcon weight="bold" size={24} />}
                 title={translate('No services to order')}
                 message={translate(
                   'No service offerings can be ordered here yet.',

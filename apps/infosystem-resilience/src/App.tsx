@@ -1,6 +1,8 @@
 import {
+  CursorClickIcon,
   GearSixIcon,
   LifebuoyIcon,
+  PowerIcon,
   ShieldCheckIcon,
   TreeStructureIcon,
 } from '@phosphor-icons/react';
@@ -48,6 +50,7 @@ import {
 
 const NotAvailable = ({ what }: { what: string }) => (
   <NoResult
+    icon={<PowerIcon weight="bold" size={24} />}
     title={translate('{what} is not available', { what })}
     message={translate('It is turned off in this deployment.')}
     noAction
@@ -123,6 +126,7 @@ const OrganizationHome = () => {
   if (!organization.infosystems.length) {
     return (
       <NoResult
+        icon={<TreeStructureIcon weight="bold" size={24} />}
         title={translate('No infosystems')}
         message={translate(
           'Resilience and disaster recovery are per environment of an infosystem. Create one in the portal first.',
@@ -137,6 +141,7 @@ const OrganizationHome = () => {
   }
   return (
     <NoResult
+      icon={<CursorClickIcon weight="bold" size={24} />}
       title={translate('Choose an environment')}
       message={translate(
         'Open an environment from the list on the left to see its resilience and disaster recovery.',

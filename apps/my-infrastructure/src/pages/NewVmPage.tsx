@@ -1,3 +1,4 @@
+import { GaugeIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import { Project } from 'waldur-js-client';
 import { Page } from 'waldur-layout';
@@ -43,13 +44,14 @@ export const NewVmPage = ({ project }: { project: Project }) => {
           <Card>
             <CardContent>
               <NoResult
+                icon={<GaugeIcon weight="bold" size={24} />}
                 title={translate('No compute quota yet')}
                 message={translate(
                   'Virtual machines run on a compute quota, and this project has none. Ask your service provider to add it.',
                 )}
                 actions={
                   <BaseButton
-                    variant="secondary"
+                    variant="tertiary"
                     label={translate('All virtual machines')}
                     size="lg"
                     onClick={backToList}

@@ -1,7 +1,9 @@
 import {
   ArrowSquareOutIcon,
+  BookOpenIcon,
   DownloadSimpleIcon,
   PlusCircleIcon,
+  TagIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
 import { useMemo } from 'react';
@@ -227,6 +229,7 @@ export const ExpertiseSection = ({ profile, refetch }: SectionProps) => {
         <SimpleTable columns={columns} rows={expertise} />
       ) : (
         <NoResult
+          icon={<TagIcon weight="bold" size={24} />}
           title={translate('No keywords found')}
           message={translate('There are no keywords yet.')}
           noAction
@@ -319,6 +322,7 @@ export const PublicationsSection = ({
         <SimpleTable columns={PUBLICATION_COLUMNS()} rows={publications} />
       ) : (
         <NoResult
+          icon={<BookOpenIcon weight="bold" size={24} />}
           title={translate('No publications found')}
           message={translate('There are no publications yet.')}
           noAction

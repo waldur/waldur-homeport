@@ -1,3 +1,4 @@
+import { ClockCounterClockwiseIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -230,13 +231,14 @@ export const RequestedVmPage = ({
     return (
       <Page>
         <NoResult
+          icon={<ClockCounterClockwiseIcon weight="bold" size={24} />}
           title={translate('This request is no longer waiting')}
           message={translate(
             'It was approved, declined or canceled. The list of virtual machines shows where it is now.',
           )}
           actions={
             <BaseButton
-              variant="secondary"
+              variant="tertiary"
               label={translate('All virtual machines')}
               size="lg"
               onClick={backToList}

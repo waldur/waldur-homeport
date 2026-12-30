@@ -1,8 +1,16 @@
-import { FileTextIcon } from '@phosphor-icons/react';
+import { FileTextIcon, ListChecksIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
 import { groupByCall } from 'waldur-proposals';
-import { Badge, NoResult, TextLink } from 'waldur-ui';
+import {
+  AppLink,
+  Badge,
+  buttonVariants,
+  Card,
+  CardContent,
+  NoResult,
+  TextLink,
+} from 'waldur-ui';
 
 import { useMyRolesInEffect } from '../queries';
 import { pageHref, proposalHref } from '../router';
@@ -48,21 +56,29 @@ export const MyProposalsPage = () => {
         errorTitle={translate('Could not load your proposals')}
         isEmpty={!groups.length}
         empty={
-          <NoResult
-            icon={<FileTextIcon weight="bold" size={24} />}
-            title={translate('No proposal is open to you')}
-            message={
-              <>
-                {translate(
+          <Card>
+            <CardContent>
+              <NoResult
+                icon={<FileTextIcon weight="bold" size={24} />}
+                title={translate('No proposal is open to you')}
+                message={translate(
                   'A proposal appears here once you hold a role on it and have confirmed you have no conflict of interest.',
-                )}{' '}
-                <TextLink to={pageHref('tasks')}>
-                  {translate('Open your tasks')}
-                </TextLink>
-              </>
-            }
-            noAction
-          />
+                )}
+                actions={
+                  <AppLink
+                    to={pageHref('tasks')}
+                    className={buttonVariants({
+                      variant: 'tertiary',
+                      size: 'lg',
+                    })}
+                  >
+                    <ListChecksIcon weight="bold" size={16} />
+                    {translate('Your tasks')}
+                  </AppLink>
+                }
+              />
+            </CardContent>
+          </Card>
         }
       >
         {() => (

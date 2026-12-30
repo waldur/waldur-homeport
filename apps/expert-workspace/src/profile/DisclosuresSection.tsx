@@ -370,6 +370,7 @@ export const DisclosuresSection = ({
         isEmpty={!rows.length}
         empty={
           <NoResult
+            icon={<ShieldWarningIcon weight="bold" size={24} />}
             title={translate('No disclosures found')}
             message={translate('There are no disclosures yet.')}
             noAction
