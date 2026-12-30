@@ -431,6 +431,9 @@ const RowCell: FC<{
       required === Boolean(child.required) ? child : { ...child, required },
     [child, required],
   );
+  // New when `required` changes, which has the cell checked again: an answer
+  // outside the row may have changed it after the form checked the cell.
+  const fieldData = useMemo(() => ({ required }), [required]);
   const strictPhoneNumber =
     strictPhoneNumbers && child.question_type === 'phone_number';
   const duplicate = duplicateOf !== undefined && !disabled;
@@ -443,6 +446,7 @@ const RowCell: FC<{
         name={`${rowName}.${child.uuid}`}
         disabled={disabled}
         isRequired={(allValues) => requiredNow(child.uuid, allValues)}
+        data={fieldData}
         isEqual={sameCell}
         aria-label={child.description}
         validate={strictPhoneNumber ? submittablePhoneNumber : undefined}

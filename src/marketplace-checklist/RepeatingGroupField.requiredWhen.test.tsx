@@ -212,4 +212,46 @@ describe('a conditionally required question of a repeating group', () => {
       screen.queryByText('This field is required.'),
     ).not.toBeInTheDocument();
   });
+
+  it("follows the form's own answer as it changes", async () => {
+    renderWithProviders(
+      <Form
+        onSubmit={() => undefined}
+        mutators={{ ...arrayMutators }}
+        initialValues={{
+          duration: 'long',
+          funded: false,
+          rows: [{ role: 'PI' }],
+        }}
+        render={({ handleSubmit, values, form }) => (
+          <form onSubmit={handleSubmit}>
+            <button type="button" onClick={() => form.change('funded', true)}>
+              Funded
+            </button>
+            <RepeatingGroupField
+              question={{
+                ...team,
+                children: [role, { ...hours, question_type: 'text_area' }],
+              }}
+              name="rows"
+              meetsDependencies={checkFor(values)}
+            />
+          </form>
+        )}
+      />,
+    );
+    // The respondent passes the cell by, then the project gets funding.
+    await userEvent.click(
+      await screen.findByRole('textbox', { name: 'Hours' }),
+    );
+    await userEvent.click(screen.getByRole('textbox', { name: 'Role' }));
+    expect(
+      screen.queryByText('This field is required.'),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Funded' }));
+    expect(
+      await screen.findByText('This field is required.'),
+    ).toBeInTheDocument();
+  });
 });
