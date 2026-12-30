@@ -9,6 +9,7 @@ import {
 
 import { required } from '@/core/validators';
 import {
+  BooleanGroup,
   CreatableSelectGroup,
   RadioGroup,
   SelectGroup,
@@ -48,6 +49,8 @@ export const TriageDialog: FC<{
   };
 }> = ({ resolve: { resource, rows = [resource], refetch, mode } }) => {
   const report = rows[0];
+  // Only one report's screenshot can have been looked at.
+  const withScreenshot = rows.length === 1 && Boolean(report.screenshot);
   const others = useQuery({
     queryKey: ['FeedbackReportsForDuplicate'],
     queryFn: () =>
@@ -66,6 +69,12 @@ export const TriageDialog: FC<{
           tags: () => ({
             tags: values.tags ?? [],
             internal_note: values.internal_note ?? '',
+            // Only when changed here: the row's toggle may have set it since.
+            ...(withScreenshot &&
+              Boolean(values.screenshot_shareable) !==
+                Boolean(report.screenshot_shareable) && {
+                screenshot_shareable: Boolean(values.screenshot_shareable),
+              }),
           }),
           duplicate: () => ({
             state: 'duplicate',
@@ -108,6 +117,7 @@ export const TriageDialog: FC<{
         : stateOptions.find((option) => option.value === report.state),
     tags: report.tags ?? [],
     internal_note: report.internal_note,
+    screenshot_shareable: report.screenshot_shareable,
     resolution_message: report.resolution_message,
     duplicate_of: duplicateOptions.find(
       (option) => option.value === report.duplicate_of,
@@ -177,8 +187,18 @@ export const TriageDialog: FC<{
                   name="internal_note"
                   label={translate('Internal note')}
                   description={translate('Staff and support only.')}
-                  spaceless
+                  spaceless={!withScreenshot}
                 />
+                {withScreenshot && (
+                  <BooleanGroup
+                    name="screenshot_shareable"
+                    label={translate('Screenshot OK to share')}
+                    description={translate(
+                      'Exports include only screenshots marked so. Check that it shows no personal data first.',
+                    )}
+                    spaceless
+                  />
+                )}
               </>
             )}
             {mode === 'duplicate' && (

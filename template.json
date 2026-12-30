@@ -839,6 +839,11 @@
       "feature_area": "changelog"
     }
   },
+  "1 report": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "1 request ordered: {breakdown}.": {
     "context": {
       "variables": {
@@ -871,6 +876,11 @@
   },
   "1 rule": {},
   "1 scenario": {},
+  "1 screenshot": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "1 service": {
     "context": {
       "feature_area": "ai-inference"
@@ -1911,6 +1921,11 @@
   "A volume discount on your organization's total allocation is applied on the invoice": {
     "context": {
       "feature_area": "change-limits"
+    }
+  },
+  "A zip with the reports as JSON and CSV, the screenshots marked as OK to share, and a description of what it holds.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "ADMIN": {
@@ -6609,6 +6624,11 @@
     }
   },
   "Also governed by the marketplace plan limits. Changing it here overrides the plan and may cause drift with billing — use \"Change limits\" to adjust the plan.": {},
+  "Also include": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Also serve these offerings": {
     "context": {
       "feature_area": "wizard"
@@ -7080,6 +7100,11 @@
   "Anonymized": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Anonymized package": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Anonymized username prefix": {
@@ -10018,6 +10043,12 @@
       "feature_area": "call-designer"
     }
   },
+  "As written": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
   "Ask": {
     "context": {
       "feature_area": "call"
@@ -10323,7 +10354,7 @@
   "Assignee": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "api-keys"
+      "feature_area": "inbox"
     }
   },
   "Assignment": {
@@ -21183,6 +21214,11 @@
       "feature_area": "audience"
     }
   },
+  "Counting reports…": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Countries": {
     "context": {
       "primary_ui_type": "label",
@@ -23865,7 +23901,8 @@
   },
   "Date and time": {
     "context": {
-      "feature_area": "questions"
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
     }
   },
   "Date and time when item usage has ended": {
@@ -29493,6 +29530,11 @@
       "feature_area": "notifications"
     }
   },
+  "Emails, phone numbers, IP addresses, UUIDs, the author’s name and their organizations. Best effort: read the comments before sharing.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Embargoed": {
     "context": {
       "feature_area": "managed-projects"
@@ -32728,7 +32770,7 @@
   "Export": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "bulk",
+      "feature_area": "inbox",
       "action_type": "create"
     }
   },
@@ -32774,6 +32816,11 @@
       "feature_area": "transfer"
     }
   },
+  "Export feedback": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Export history": {
     "context": {
       "feature_area": "matrix"
@@ -32797,6 +32844,11 @@
   "Export report": {
     "context": {
       "feature_area": "analytics"
+    }
+  },
+  "Export selected…": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Export the proposals (CSV)": {
@@ -32844,6 +32896,16 @@
       "primary_ui_type": "submit_button",
       "feature_area": "table",
       "action_type": "create"
+    }
+  },
+  "Exports include only screenshots marked so. Check that it shows no personal data first.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Export…": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Expose Waldur username in GLAuth": {
@@ -34034,6 +34096,12 @@
     }
   },
   "Feedback has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
+    }
+  },
+  "Feedback has been exported.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "inbox"
@@ -42678,6 +42746,12 @@
       "feature_area": "options"
     }
   },
+  "Keep names": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
   "Keep one template per offering": {
     "context": {
       "feature_area": "requests"
@@ -43843,6 +43917,12 @@
   "Leave it to decide by hand": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Leave out": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
     }
   },
   "Leave page": {
@@ -53361,6 +53441,11 @@
       "feature_area": "reports"
     }
   },
+  "No reports to export.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "No reports to write": {
     "context": {
       "feature_area": "report"
@@ -56378,6 +56463,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "providers"
+    }
+  },
+  "OK to share": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "OK when none is selected.": {
@@ -59935,6 +60025,12 @@
   "Organization / Project": {
     "context": {
       "feature_area": "renew-allocation"
+    }
+  },
+  "Organization 1, Organization 2…": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
     }
   },
   "Organization Field": {
@@ -71794,6 +71890,12 @@
       "feature_area": "calendar"
     }
   },
+  "Replace personal data": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
   "Replace placeholder values with actual credentials and settings.": {
     "context": {
       "feature_area": "site-agent"
@@ -78167,6 +78269,11 @@
       "feature_area": "inbox"
     }
   },
+  "Screenshot OK to share": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Screenshot to send": {
     "context": {
       "feature_area": "feedback"
@@ -78180,7 +78287,7 @@
   "Screenshots": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "single-import"
+      "feature_area": "inbox"
     }
   },
   "Script": {
@@ -79192,6 +79299,26 @@
     }
   },
   "Select at most {max} reports to delete at once.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
+  "Select at most {max} reports to export.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
+  "Select at most {max} reports.": {
     "context": {
       "variables": {
         "max": {
@@ -80533,6 +80660,11 @@
   "Sentiment": {
     "context": {
       "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
+  "Sentry event ID": {
+    "context": {
       "feature_area": "inbox"
     }
   },
@@ -96711,6 +96843,12 @@
       "feature_area": "ai-inference"
     }
   },
+  "Those marked as OK to share": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
   "Thought briefly": {
     "context": {
       "feature_area": "blocks"
@@ -99610,6 +99748,11 @@
       "feature_area": "team"
     }
   },
+  "Unable to count reports. The export still checks the selection.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Unable to count the users this rule matches.": {
     "context": {
       "feature_area": "feature-rules"
@@ -101016,6 +101159,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "core"
+    }
+  },
+  "Unable to export feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
     }
   },
   "Unable to export history.": {
@@ -107650,6 +107799,12 @@
       "feature_area": "event-subscriptions"
     }
   },
+  "User 1, User 2…": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
   "User Actions": {
     "context": {
       "feature_area": "settings"
@@ -111572,6 +111727,11 @@
   },
   "When restrictions are configured, only users matching at least one criterion can become members. If multiple restriction types are configured, matching any one of them is sufficient (OR logic).": {},
   "When restrictions are configured, only users matching at least one criterion can become members. If multiple restriction types are configured, matching any one of them is sufficient (OR logic). Project-level restrictions are applied in addition to organization-level restrictions.": {},
+  "When sent": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "When set, a resource backend ID must be unique within the chosen scope. Leave empty to disable the uniqueness check.": {
     "context": {
       "feature_area": "integration"
@@ -112598,7 +112758,6 @@
       "primary_ui_type": "label"
     }
   },
-  "Without names, organizations, page addresses and screenshots. Comments are exported as written, so check them for personal data.": {},
   "Wizard": {
     "context": {
       "primary_ui_type": "label"
@@ -122641,6 +122800,28 @@
       "feature_area": "changelog"
     }
   },
+  "{count} reports": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
+  "{count} reports match. A package holds at most {max}: narrow the selection.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} request type(s) selected": {
     "context": {
       "variables": {
@@ -122901,6 +123082,16 @@
         }
       },
       "feature_area": "pubsub"
+    }
+  },
+  "{count} screenshots": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
     }
   },
   "{count} selected": {
@@ -127779,6 +127970,27 @@
           "type": "unknown"
         },
         "offered": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{reports}, with {screenshots} marked as OK to share.": {
+    "context": {
+      "variables": {
+        "reports": {
+          "type": "unknown"
+        },
+        "screenshots": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{reports}, without screenshots.": {
+    "context": {
+      "variables": {
+        "reports": {
           "type": "unknown"
         }
       }

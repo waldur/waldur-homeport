@@ -445,6 +445,7 @@ overrides:
       - created_after
       - created_before
       - has_screenshot
+      - screenshot_shareable
       - micro_app
     collector_uuid:
       label: Collector
@@ -488,6 +489,8 @@ overrides:
       rangeLabel: Sent
     has_screenshot:
       label: Has screenshot
+    screenshot_shareable:
+      label: Screenshot OK to share
     # The deployed apps name the options; the facet keeps those with reports.
     micro_app:
       label: Micro-app

@@ -219,6 +219,15 @@ export const FeedbackReportsFilter: FunctionComponent<
       ellipsis={false}
       parse={(v) => v || undefined}
     />
+    <BooleanFilter
+      title={translate('Screenshot OK to share')}
+      name="screenshot_shareable"
+      badgeValue={(value) =>
+        value ? translate('Screenshot OK to share') : translate('All')
+      }
+      ellipsis={false}
+      parse={(v) => v || undefined}
+    />
     <SelectFilter
       title={translate('Micro-app')}
       name="micro_app"
@@ -253,6 +262,7 @@ export interface FeedbackReportsFilterFormData {
   frontend_version: any[];
   created_range: { min?: string; max?: string };
   has_screenshot: boolean;
+  screenshot_shareable: boolean;
   micro_app: any;
 }
 
@@ -303,6 +313,9 @@ export const selectFeedbackReportsFilter = (
     }
     if (values.has_screenshot) {
       filter.has_screenshot = values.has_screenshot;
+    }
+    if (values.screenshot_shareable) {
+      filter.screenshot_shareable = values.screenshot_shareable;
     }
     if (values.micro_app) {
       filter.micro_app = values.micro_app.value;

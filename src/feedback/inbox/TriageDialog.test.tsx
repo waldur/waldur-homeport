@@ -36,4 +36,56 @@ describe('TriageDialog', () => {
       })),
     );
   });
+
+  it('marks the screenshot of one report as OK to share', async () => {
+    vi.mocked(feedbackReportsPartialUpdate).mockReset();
+    vi.mocked(feedbackReportsPartialUpdate).mockResolvedValue({} as any);
+    const refetch = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TriageDialog
+          resolve={{
+            resource: { ...report('a'), screenshot: 'a.webp' },
+            refetch,
+            mode: 'tags',
+          }}
+        />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Screenshot OK to share' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(vi.mocked(feedbackReportsPartialUpdate).mock.calls[0][0]).toEqual({
+      path: { uuid: 'a' },
+      body: { tags: [], internal_note: '', screenshot_shareable: true },
+    });
+  });
+
+  it('leaves the screenshot flag alone when only the tags change', async () => {
+    vi.mocked(feedbackReportsPartialUpdate).mockReset();
+    vi.mocked(feedbackReportsPartialUpdate).mockResolvedValue({} as any);
+    const refetch = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TriageDialog
+          resolve={{
+            resource: { ...report('a'), screenshot: 'a.webp' },
+            refetch,
+            mode: 'tags',
+          }}
+        />
+      </QueryClientProvider>,
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Internal note' }),
+      'Seen',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(
+      vi.mocked(feedbackReportsPartialUpdate).mock.calls[0][0].body,
+    ).toEqual({ tags: [], internal_note: 'Seen' });
+  });
 });

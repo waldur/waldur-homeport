@@ -2,12 +2,15 @@ import {
   ArrowSquareOutIcon,
   CheckCircleIcon,
   CopyIcon,
+  DownloadSimpleIcon,
   FlagIcon,
   TagIcon,
 } from '@phosphor-icons/react';
-import { FC } from 'react';
+import { createContext, FC, useContext } from 'react';
 import { useSelector } from 'react-redux';
 import { feedbackReportsEscalate } from 'waldur-js-client';
+
+import { BaseButton } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -24,12 +27,29 @@ import { isReportClosed } from '../labels';
 import { FeedbackReport } from '../types';
 
 import { MAX_BULK_DELETE, useDeleteReports } from './DeleteReports';
+import { MAX_EXPORT } from './exportReports';
 import type { TriageMode } from './TriageDialog';
 
 const TriageDialog = lazyComponent(() =>
   import('./TriageDialog').then((module) => ({
     default: module.TriageDialog,
   })),
+);
+
+const ExportReportsDialog = lazyComponent(() =>
+  import('./ExportReportsDialog').then((module) => ({
+    default: module.ExportReportsDialog,
+  })),
+);
+
+const ExportAction: FC<{ row: FeedbackReport }> = ({ row }) => (
+  <DialogActionItem
+    title={translate('Export…')}
+    modalComponent={ExportReportsDialog}
+    resource={row}
+    extraResolve={{ selection: { rows: [row] } }}
+    iconNode={<DownloadSimpleIcon weight="bold" />}
+  />
 );
 
 const triage = (mode: TriageMode, title: string, icon: JSX.Element) => {
@@ -159,6 +179,7 @@ export const FeedbackReportActions: FC<{
         !closed && DuplicateAction,
         !closed && CloseAction,
         hasSupport() && EscalateAction,
+        staff && ExportAction,
         staff && DeleteAction,
       ].filter(Boolean)}
       data={{ resetSelection }}
@@ -167,12 +188,19 @@ export const FeedbackReportActions: FC<{
 };
 
 /** For the selected rows; as in the row menu, a closed report stays closed. */
+/**
+ * The rows the table shows now. The selection keeps each row as it was when
+ * picked, so a flag changed since then (in the expanded row) is read here.
+ */
+export const LoadedRowsContext = createContext<FeedbackReport[]>([]);
+
 export const FeedbackBulkActions: FC<{ rows: FeedbackReport[]; refetch }> = ({
   rows,
   refetch,
 }) => {
   const { openDialog } = useModal();
   const staff = useSelector(isStaff);
+  const loaded = useContext(LoadedRowsContext);
   const open = rows.filter((row) => !isReportClosed(row));
   const item = (
     mode: TriageMode,
@@ -210,7 +238,55 @@ export const FeedbackBulkActions: FC<{ rows: FeedbackReport[]; refetch }> = ({
         translate('Close with a reply'),
         <CheckCircleIcon weight="bold" />,
       )}
+      {staff && (
+        <ActionItem
+          title={translate('Export selected…')}
+          iconNode={<DownloadSimpleIcon weight="bold" />}
+          disabled={rows.length > MAX_EXPORT}
+          tooltip={
+            rows.length > MAX_EXPORT
+              ? translate('Select at most {max} reports to export.', {
+                  max: MAX_EXPORT,
+                })
+              : undefined
+          }
+          action={() =>
+            openDialog(ExportReportsDialog, {
+              resolve: {
+                selection: {
+                  rows: rows.map(
+                    (row) =>
+                      loaded.find(({ uuid }) => uuid === row.uuid) ?? row,
+                  ),
+                },
+              },
+            })
+          }
+        />
+      )}
       {staff && <BulkDeleteItem rows={rows} refetch={refetch} />}
     </ActionsMenu>
+  );
+};
+
+/** Every report the inbox's filters and search match, as one package. */
+export const ExportMatchingButton: FC<{
+  filter: Record<string, any>;
+  query?: string;
+}> = ({ filter, query }) => {
+  const { openDialog } = useModal();
+  return (
+    <BaseButton
+      label={translate('Anonymized package')}
+      variant="tertiary"
+      iconNode={<DownloadSimpleIcon weight="bold" />}
+      onClick={() =>
+        openDialog(ExportReportsDialog, {
+          resolve: {
+            selection: { filter: query ? { ...filter, query } : filter },
+          },
+        })
+      }
+    />
   );
 };
