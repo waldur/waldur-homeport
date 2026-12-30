@@ -1,13 +1,14 @@
+import { renderWithProviders } from '@/test/harness';
 import { XIcon } from '@phosphor-icons/react';
 import { screen } from '@testing-library/react';
 import { ReactElement, isValidElement } from 'react';
 import { describe, expect, it } from 'vitest';
+import { Proposal, ProposalStates as ProposalState } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { Proposal, ProposalState } from '../../types';
-
-import { ProgressSteps, getSteps } from './ProgressSteps';
+import {
+  getProposalStateSteps as getSteps,
+  ProposalStateSteps as ProgressSteps,
+} from './ProposalStateSteps';
 
 /**
  * These tests exercise the state -> steps mapping in getSteps/getSortedSteps.

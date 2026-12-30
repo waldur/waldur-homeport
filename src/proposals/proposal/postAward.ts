@@ -24,12 +24,7 @@ export const postAwardStatusLabel = (status: PostAwardStatusEnum): string =>
     project_completed: translate('Project completed'),
   })[status] ?? status;
 
-export const runPhaseLabel = (phase: ProposalRun['phase']): string =>
-  phase === 'closing'
-    ? translate('Final report')
-    : phase === 'extension'
-      ? translate('Extension request')
-      : phase;
+export { runPhaseLabel } from 'waldur-proposals';
 
 export const runStateLabel = (state: ProposalRunStateEnum): string =>
   ({

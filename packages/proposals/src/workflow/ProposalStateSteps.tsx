@@ -1,13 +1,10 @@
 import { XIcon } from '@phosphor-icons/react';
 import { FC, ReactNode, useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { Proposal } from 'waldur-js-client';
+import { Panel, ProgressStep, ProgressSteps } from 'waldur-ui';
 
-import { ProgressStep, ProgressSteps as MainProgressSteps } from 'waldur-ui';
-
-import { Panel } from '@/core/Panel';
-import { translate } from '@/i18n';
-import { Proposal } from '@/proposals/types';
-
-interface ProgressStepsProps {
+interface ProposalStateStepsProps {
   proposal: Proposal;
   bgClass?: string;
   className?: string;
@@ -49,7 +46,7 @@ const getSortedSteps = (proposal: Proposal) => [
   },
 ];
 
-export const getSteps = (
+export const getProposalStateSteps = (
   proposal: Proposal,
   note?: CurrentStepNote,
 ): ProgressStep[] => {
@@ -89,20 +86,20 @@ export const getSteps = (
   });
 };
 
-export const ProgressSteps: FC<ProgressStepsProps> = ({
+/** Submission, review, decision: for a call with no workflow to follow. */
+export const ProposalStateSteps: FC<ProposalStateStepsProps> = ({
   proposal,
   className,
   bgClass,
   note,
 }) => {
-  const steps = useMemo(() => getSteps(proposal, note), [proposal, note]);
+  const steps = useMemo(
+    () => getProposalStateSteps(proposal, note),
+    [proposal, note],
+  );
   return (
     <Panel cardBordered className="overflow-hidden">
-      <MainProgressSteps
-        steps={steps}
-        bgClass={bgClass}
-        className={className}
-      />
+      <ProgressSteps steps={steps} bgClass={bgClass} className={className} />
     </Panel>
   );
 };

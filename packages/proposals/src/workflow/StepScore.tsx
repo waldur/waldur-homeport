@@ -1,10 +1,9 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { StepScore } from 'waldur-js-client';
-
-import { formatScoreNumber } from 'waldur-proposals';
 import { AlertItem, Badge } from 'waldur-ui';
 
-import { translate } from '@/i18n';
+import { formatScoreNumber } from '../review/reviewScale';
 
 /** "8.5 of 15", or "8.5" where the most it could be is not known. */
 export const formatStepScore = (
