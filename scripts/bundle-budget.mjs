@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 
 const dist = path.resolve(process.argv[2] || 'dist');
-const budgetKb = Number(process.env.BUNDLE_BUDGET_KB || 900);
+const budgetKb = Number(process.env.BUNDLE_BUDGET_KB || 750);
 const forbidden = [
   'echarts',
   'zrender',
