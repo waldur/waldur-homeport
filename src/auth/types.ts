@@ -172,7 +172,7 @@ interface CoreConfiguration {
   MATRIX_ENABLED: boolean;
   MATRIX_CHAT_NOTIFICATIONS_ENABLED?: boolean;
   MATRIX_EXTERNAL_LOGIN_METHOD?: MatrixExternalLoginMethod;
-  OS_NOTIFICATIONS_ENABLED?: boolean;
+  PUSH_NOTIFICATIONS_ENABLED?: boolean;
   SRAM_INTEGRATION_ENABLED?: boolean;
 }
 

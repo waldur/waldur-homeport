@@ -76,7 +76,7 @@ const installBrowser = ({
 };
 
 const setSwitch = (on: boolean) => {
-  ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = on;
+  ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED = on;
 };
 
 const serveConfig = (key: Uint8Array | null = KEY, enabled = true) =>
@@ -117,7 +117,7 @@ describe('pushSubscription', () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     delete (navigator as { serviceWorker?: unknown }).serviceWorker;
-    delete ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED;
+    delete ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED;
     ImpersonationStorage.remove();
     localStorage.clear();
     store.dispatch(setCurrentUser(null));

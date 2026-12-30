@@ -408,7 +408,7 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
-        key: 'OS_NOTIFICATIONS_ENABLED',
+        key: 'PUSH_NOTIFICATIONS_ENABLED',
         description: translate('Let people get OS notifications from Waldur on their computer or phone when no Waldur tab is open, for example when someone mentions them in a project chat. Waldur sends them through the browser makers\' push services, so the server needs outbound HTTPS to fcm.googleapis.com, updates.push.services.mozilla.com, web.push.apple.com and *.notify.windows.com. Notifications carry the sender\'s name and the site name, never message text.'),
         default: false,
         type: 'boolean',
@@ -2410,7 +2410,7 @@ export const SettingsDescription = [
       },
       {
         key: 'MATRIX_CHAT_NOTIFICATIONS_ENABLED',
-        description: translate('Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off.'),
+        description: translate('Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off. Notifications while Waldur is closed also need push notifications (PUSH_NOTIFICATIONS_ENABLED).'),
         default: false,
         type: 'boolean',
       },
