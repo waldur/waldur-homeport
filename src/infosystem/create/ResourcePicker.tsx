@@ -13,6 +13,7 @@ import type {
   Resource,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
 import { Badge, FormText, Switch } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -36,7 +37,6 @@ import {
   getResourceContext,
   getResourceFacts,
   getResourceKind,
-  normalizeUuid,
 } from './model';
 
 const heldLabel = (row: HeldResource) =>

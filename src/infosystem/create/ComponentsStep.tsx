@@ -11,6 +11,7 @@ import type {
   Resource,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
 import {
   AlertItem,
   Badge,
@@ -42,7 +43,6 @@ import {
   getResourceContext,
   keepContainer,
   mergeComponents,
-  normalizeUuid,
   splitComponent,
   WizardDraft,
 } from './model';

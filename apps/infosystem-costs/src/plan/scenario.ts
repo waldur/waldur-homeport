@@ -9,8 +9,8 @@ import type {
   EstimateResource,
   EstimateResourcePrice,
 } from 'waldur-js-client';
+import { getFormLimitParser, getFormLimitSerializer } from 'waldur-marketplace';
 
-import { getFormLimitParser, getFormLimitSerializer } from '../limitUnits';
 import { defaultCurrency, getCurrency } from '../runtime';
 
 /** What the user changed on one bound resource. */

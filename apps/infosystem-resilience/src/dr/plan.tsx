@@ -46,7 +46,12 @@ import {
   Badge,
   BadgeVariant,
   BaseButton,
+  DISABLED_STEP_ROW_CLASS,
+  DisabledStepBadge,
+  formatListValue,
+  formatMarkdownValue,
   HelpIcon,
+  MenuActionItem,
   ProgressSteps,
   PropertyCard,
   PropertyItem,
@@ -57,12 +62,6 @@ import {
   useModal,
 } from 'waldur-ui';
 
-import {
-  ActionItem,
-  DISABLED_STEP_ROW_CLASS,
-  DisabledStepBadge,
-  propVal,
-} from '../parts';
 import { useUrlTab } from '../router';
 
 import { countFindings, FindingsSummary } from './findings';
@@ -212,7 +211,7 @@ const PlanExpandableRow: FC<{ row: DrPlanRow; infosystemUuid: string }> = ({
     <ExpandableContainer asTable>
       <PropertyItem
         label={translate('Instructions')}
-        value={propVal.richText(row.gate.instructions)}
+        value={formatMarkdownValue(row.gate.instructions)}
       />
       <PropertyItem
         label={translate('Clears when')}
@@ -231,7 +230,7 @@ const PlanExpandableRow: FC<{ row: DrPlanRow; infosystemUuid: string }> = ({
       />
       <PropertyItem
         label={translate('Components')}
-        value={propVal.list(row.components)}
+        value={formatListValue(row.components)}
       />
       <PropertyItem
         label={translate('Estimate')}
@@ -265,8 +264,8 @@ const ToggleGateAction: FC<{ gate: PlanGate; refetch(): void }> = ({
     refetch,
   });
   return (
-    <ActionItem
-      title={enabled ? translate('Disable') : translate('Enable')}
+    <MenuActionItem
+      label={enabled ? translate('Disable') : translate('Enable')}
       action={() => toggle.mutate()}
       disabled={toggle.isPending}
     />
@@ -649,8 +648,8 @@ export const StepsSettings: FC<{
                 );
                 return (
                   <ActionsDropdown row={row} refetch={refetch}>
-                    <ActionItem
-                      title={translate('Configure')}
+                    <MenuActionItem
+                      label={translate('Configure')}
                       iconNode={<PencilSimpleIcon weight="bold" />}
                       action={() =>
                         openDialog(GateDialog, {
@@ -659,8 +658,8 @@ export const StepsSettings: FC<{
                         })
                       }
                     />
-                    <ActionItem
-                      title={translate('Move up')}
+                    <MenuActionItem
+                      label={translate('Move up')}
                       iconNode={<ArrowUpIcon weight="bold" />}
                       action={() => move(gate, -1)}
                       disabled={index <= 0}
@@ -670,8 +669,8 @@ export const StepsSettings: FC<{
                           : undefined
                       }
                     />
-                    <ActionItem
-                      title={translate('Move down')}
+                    <MenuActionItem
+                      label={translate('Move down')}
                       iconNode={<ArrowDownIcon weight="bold" />}
                       action={() => move(gate, 1)}
                       disabled={index >= siblings.length - 1}

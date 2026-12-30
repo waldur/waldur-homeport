@@ -5,9 +5,8 @@ import {
   DrPlanOperation,
 } from 'waldur-infosystem/src/dr/queries';
 import { DrPolicy, InfosystemEnvironment } from 'waldur-js-client';
+import { lazyComponent } from 'waldur-shell';
 import { AlertItem, BaseButton, useModal } from 'waldur-ui';
-
-import { lazyComponent } from '../parts';
 
 import { TargetFitData } from './targetFit';
 

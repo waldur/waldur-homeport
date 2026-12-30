@@ -2,6 +2,7 @@ import { isEqual } from 'es-toolkit';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { marketplacePublicOfferingsList } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
 import { AlertItem, BaseButton } from 'waldur-ui';
 
 import { MAX_PAGE_SIZE } from '@/core/api';
@@ -27,7 +28,6 @@ import {
   hasLoadBalancer,
   getNodeConfigurationMismatch,
   isWorkersPerSite,
-  normalizeUuid,
   switchNodeConfiguration,
   K8sDefaultConfiguration,
 } from './k8s-types';

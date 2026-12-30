@@ -27,9 +27,14 @@ import {
   Table,
   useRowsTable,
 } from 'waldur-table';
-import { BaseButton, Tooltip, useModal } from 'waldur-ui';
+import {
+  BaseButton,
+  MenuActionItem,
+  RemovalMenuItem,
+  Tooltip,
+  useModal,
+} from 'waldur-ui';
 
-import { ActionItem, RemovalActionItem } from '../../parts';
 import { useCustomer } from '../../session';
 
 import { getEncryptionLabel, StoreWizard } from './StoreWizard';
@@ -133,8 +138,8 @@ const DeleteAction: FC<{
   });
   const reason = usedReason(usedBy);
   return (
-    <RemovalActionItem
-      title={translate('Delete')}
+    <RemovalMenuItem
+      label={translate('Delete')}
       action={() => mutation.mutate()}
       disabled={Boolean(reason) || mutation.isPending}
       tooltip={reason}
@@ -239,8 +244,8 @@ const StoresTable: FC<{ customer: string; usage?: Usage }> = ({
       }
       rowActions={({ row }) => (
         <ActionsDropdown row={row} refetch={tableProps.fetch}>
-          <ActionItem
-            title={translate('Edit')}
+          <MenuActionItem
+            label={translate('Edit')}
             iconNode={<PencilSimpleIcon weight="bold" />}
             action={() => open(row)}
           />
@@ -324,8 +329,8 @@ const TargetsTable: FC<{ customer: string; usage?: Usage }> = ({
       }
       rowActions={({ row }) => (
         <ActionsDropdown row={row} refetch={tableProps.fetch}>
-          <ActionItem
-            title={translate('Edit')}
+          <MenuActionItem
+            label={translate('Edit')}
             iconNode={<PencilSimpleIcon weight="bold" />}
             action={() => open(row)}
           />

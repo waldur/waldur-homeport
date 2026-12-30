@@ -34,9 +34,8 @@ import {
   infosystemDrGatesPartialUpdate,
 } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
-import { CloseDialogButton, ModalDialog } from 'waldur-ui';
+import { CloseDialogButton, ModalDialog, RemovalMenuItem } from 'waldur-ui';
 
-import { RemovalActionItem } from '../parts';
 import { getRoles } from '../session';
 
 import { DurationField } from './protection';
@@ -510,8 +509,8 @@ export const DeleteGateAction: FC<{ row: PlanGate; refetch(): void }> = ({
     },
   });
   return (
-    <RemovalActionItem
-      title={translate('Delete')}
+    <RemovalMenuItem
+      label={translate('Delete')}
       action={() => remove.mutate()}
       disabled={remove.isPending}
     />

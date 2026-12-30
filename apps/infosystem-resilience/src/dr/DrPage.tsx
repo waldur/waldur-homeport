@@ -10,6 +10,7 @@ import {
   useRefreshWhenOperationEnds,
 } from 'waldur-infosystem/src/dr/queries';
 import { InfosystemEnvironment } from 'waldur-js-client';
+import { lazyComponent } from 'waldur-shell';
 import { ActionsMenu } from 'waldur-table';
 import {
   AlertItem,
@@ -18,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
   LoadingSpinner,
+  MenuActionItem,
   NoResult,
   PropertyItem,
   PropertyList,
@@ -26,7 +28,6 @@ import {
 } from 'waldur-ui';
 
 import { Link } from '../links';
-import { ActionItem, lazyComponent } from '../parts';
 import { useRoute, useUrlTab } from '../router';
 import {
   canWriteInfosystems,
@@ -151,8 +152,8 @@ const ProtectionTab: FC<{
           {/* As the Topology card's header: its actions in one menu. */}
           <ActionsMenu label={translate('Actions')} toggle="labeled">
             {canManage && (
-              <ActionItem
-                title={translate('Edit')}
+              <MenuActionItem
+                label={translate('Edit')}
                 iconNode={<PencilSimpleIcon weight="bold" />}
                 action={edit}
               />

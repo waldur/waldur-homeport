@@ -26,6 +26,8 @@ export {
 } from './tableFetcher';
 export type { DataPage, SdkFunction } from './tableFetcher';
 
+export { normalizeUuid } from './normalizeUuid';
+
 export { createLoadOptions } from './createLoadOptions';
 export type { AsyncSelectLoader } from './createLoadOptions';
 

@@ -19,10 +19,8 @@ import {
   InfosystemEnvironment,
   infosystemEnvironmentsDrOperation,
 } from 'waldur-js-client';
-import { useManagedMutation } from 'waldur-shell';
-import { useModal } from 'waldur-ui';
-
-import { ActionItem, lazyComponent } from '../parts';
+import { lazyComponent, useManagedMutation } from 'waldur-shell';
+import { MenuActionItem, useModal } from 'waldur-ui';
 
 const StatusLinksDialog = lazyComponent(() =>
   import('./share').then((module) => ({
@@ -117,8 +115,8 @@ export const BackUpNowAction: FC<{ infosystem: InfosystemEnvironment }> = ({
         ? translate('Save a policy with a package store first.')
         : undefined);
   return (
-    <ActionItem
-      title={translate('Back up now')}
+    <MenuActionItem
+      label={translate('Back up now')}
       iconNode={<ArchiveIcon weight="bold" />}
       action={() => backup.mutate()}
       disabled={Boolean(reason) || backup.isPending}
@@ -143,8 +141,8 @@ export const ValidateNowAction: FC<{ infosystem: InfosystemEnvironment }> = ({
         ? translate('There is no package to validate yet: back up first.')
         : undefined);
   return (
-    <ActionItem
-      title={translate('Validate now')}
+    <MenuActionItem
+      label={translate('Validate now')}
       iconNode={<SealCheckIcon weight="bold" />}
       action={() => validate.mutate()}
       disabled={Boolean(reason) || validate.isPending}
@@ -159,8 +157,8 @@ export const ShareStatusAction: FC<{ infosystem: InfosystemEnvironment }> = ({
 }) => {
   const { openDialog } = useModal();
   return (
-    <ActionItem
-      title={translate('Share status')}
+    <MenuActionItem
+      label={translate('Share status')}
       iconNode={<ShareNetworkIcon weight="bold" />}
       action={() =>
         openDialog(StatusLinksDialog, { resolve: { infosystem }, size: 'lg' })
@@ -175,8 +173,8 @@ export const ValidationReportAction: FC<{
 }> = ({ infosystem }) => {
   const { openDialog } = useModal();
   return (
-    <ActionItem
-      title={translate('DR validation report')}
+    <MenuActionItem
+      label={translate('DR validation report')}
       iconNode={<FileHtmlIcon weight="bold" />}
       action={() =>
         openDialog(ValidationReportDialog, {
@@ -194,8 +192,8 @@ export const ShowManifestAction: FC<{ infosystem: InfosystemEnvironment }> = ({
 }) => {
   const { openDialog } = useModal();
   return (
-    <ActionItem
-      title={translate('Show DRIM manifest')}
+    <MenuActionItem
+      label={translate('Show DRIM manifest')}
       iconNode={<FileCodeIcon weight="bold" />}
       action={() =>
         openDialog(ManifestDialog, { resolve: { infosystem }, size: 'lg' })

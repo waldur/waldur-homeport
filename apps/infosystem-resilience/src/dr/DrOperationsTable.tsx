@@ -4,6 +4,7 @@ import {
   StopCircleIcon,
 } from '@phosphor-icons/react';
 import { FC, useEffect, useMemo, useRef } from 'react';
+import { normalizeUuid } from 'waldur-api-client';
 import {
   formatDateTime,
   formatJsxTemplate,
@@ -34,10 +35,9 @@ import {
   Table,
   useTable,
 } from 'waldur-table';
-import { Badge, useModal } from 'waldur-ui';
+import { Badge, MenuActionItem, useModal } from 'waldur-ui';
 
 import { Link } from '../links';
-import { ActionItem, normalizeUuid } from '../parts';
 
 import { BackUpNowAction, useOpenOperation } from './actions';
 import { DrEventsDialog, FailureLine } from './events';
@@ -75,8 +75,8 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
     },
   });
   return (
-    <ActionItem
-      title={translate('Abort')}
+    <MenuActionItem
+      label={translate('Abort')}
       iconNode={<StopCircleIcon weight="bold" />}
       className="text-danger"
       action={() => abort.mutate()}
@@ -90,8 +90,8 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
 const DetailsAction: FC<{ row: DrOperation }> = ({ row }) => {
   const openOperation = useOpenOperation();
   return (
-    <ActionItem
-      title={translate('Details')}
+    <MenuActionItem
+      label={translate('Details')}
       iconNode={<InfoIcon weight="bold" />}
       action={() => openOperation(row)}
     />
@@ -102,8 +102,8 @@ const DetailsAction: FC<{ row: DrOperation }> = ({ row }) => {
 const EventsAction: FC<{ row: DrOperation }> = ({ row }) => {
   const { openDialog } = useModal();
   return (
-    <ActionItem
-      title={translate('Events')}
+    <MenuActionItem
+      label={translate('Events')}
       iconNode={<ListBulletsIcon weight="bold" />}
       action={() =>
         openDialog(DrEventsDialog, { resolve: { operation: row }, size: 'xl' })

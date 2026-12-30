@@ -16,5 +16,6 @@ export type {
   MenuActionIconColor,
   MenuActionItemProps,
 } from './MenuActionItem';
+export { REMOVAL_ITEM_LOOK, RemovalMenuItem } from './RemovalMenuItem';
 export { MenuTriggerButton } from './MenuTriggerButton';
 export type { MenuTriggerButtonProps } from './MenuTriggerButton';

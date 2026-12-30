@@ -18,14 +18,17 @@ import {
   infosystemDrStoresPartialUpdate,
 } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
-import { BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  BaseButton,
+  formatBooleanValue,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 import {
   Wizard,
   WizardFooterRenderProps,
   WizardStepProps,
 } from 'waldur-wizard';
-
-import { propVal } from '../../parts';
 
 import { RefusalJump, StepModal, toSubmitErrors } from './wizardErrors';
 
@@ -213,7 +216,7 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
         <PropertyItem label={translate('Bucket')} value={values.bucket} />
         <PropertyItem
           label={translate('Verify the TLS certificate')}
-          value={propVal.boolean(values.verify_ssl)}
+          value={formatBooleanValue(values.verify_ssl)}
         />
         <PropertyItem
           label={translate('Access key')}

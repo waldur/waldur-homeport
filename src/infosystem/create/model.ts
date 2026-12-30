@@ -10,6 +10,8 @@ import type {
   TemplateDependencyTypeEnum,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
+
 import { translate } from '@/i18n';
 
 import type { DetectionReport } from '../topology/detection';
@@ -139,10 +141,6 @@ export const emptyDraft = (
   components: [],
   connections: [],
 });
-
-/** UUIDs come dashed from some fields and as bare hex from others. */
-export const normalizeUuid = (value: unknown) =>
-  typeof value === 'string' ? value.replace(/-/g, '').toLowerCase() : '';
 
 const metadataOf = (resource: Resource) =>
   (resource.backend_metadata || {}) as unknown as Record<string, unknown>;

@@ -38,13 +38,12 @@ import {
   Badge,
   Card,
   HelpIcon,
+  MenuActionItem,
   PropertyItem,
   PropertyList,
   saveFile,
   Tooltip,
 } from 'waldur-ui';
-
-import { ActionItem } from '../parts';
 
 import { ValidateNowAction, ValidationReportAction } from './actions';
 import { Checksum } from './artifacts';
@@ -361,8 +360,8 @@ export const ValidationsTable: FC<{
         <>
           {canRequest && <ValidateNowAction infosystem={infosystem} />}
           <ValidationReportAction infosystem={infosystem} />
-          <ActionItem
-            title={translate('Export CSV')}
+          <MenuActionItem
+            label={translate('Export CSV')}
             iconNode={<DownloadSimpleIcon weight="bold" />}
             action={downloadCsv}
           />

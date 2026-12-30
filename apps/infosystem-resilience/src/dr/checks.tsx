@@ -40,11 +40,12 @@ import {
   AlertItem,
   BaseButton,
   CloseDialogButton,
+  MenuActionItem,
   ModalDialog,
+  RemovalMenuItem,
   useModal,
 } from 'waldur-ui';
 
-import { ActionItem, RemovalActionItem } from '../parts';
 import { canWriteInfosystems, useUser } from '../session';
 
 import { toPolicyRequest, useSavePolicy } from './DrPolicyDialog';
@@ -476,8 +477,8 @@ const DeleteCheckAction: FC<{
     },
   });
   return (
-    <RemovalActionItem
-      title={translate('Delete')}
+    <RemovalMenuItem
+      label={translate('Delete')}
       action={() => remove.mutate()}
       disabled={remove.isPending}
     />
@@ -563,8 +564,8 @@ export const ApplicationChecksTable: FC<{
               );
               return (
                 <ActionsDropdown row={row} refetch={tableProps.fetch}>
-                  <ActionItem
-                    title={translate('Edit')}
+                  <MenuActionItem
+                    label={translate('Edit')}
                     iconNode={<PencilSimpleIcon weight="bold" />}
                     action={() => open(row.index)}
                     disabled={locked}
