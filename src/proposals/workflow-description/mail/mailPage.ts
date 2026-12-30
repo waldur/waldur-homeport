@@ -18,6 +18,7 @@ export const mailPageParams = (target: MailTarget) => ({
       : String(target.daysBefore),
   mail_type: target.mailType,
   variant: target.variant,
+  event: target.event,
 });
 
 /** The mail a page's URL parameters name. */
@@ -31,6 +32,7 @@ export const mailTargetFromParams = (
   daysBefore: params.days_before ? Number(params.days_before) : null,
   mailType: params.mail_type || undefined,
   variant: params.variant || undefined,
+  event: params.event || undefined,
 });
 
 /** "Step: event → audience" for a step's mail; the mail's own label else. */

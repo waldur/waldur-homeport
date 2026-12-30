@@ -27,7 +27,8 @@ export const roundStepsUrl = (callUuid: string, roundUuid: string) =>
 export const workingCalendarUrl = (customerUuid: string) =>
   portal.page(`/call-management/${customerUuid}/working-calendar/`);
 
-/** Where the portal words a step's mail, for the step or the whole call. */
+/** Where the portal words a mail: a step's, for the step or the whole call, or
+ * one sent without a rule. */
 export const mailWordingUrl = (callUuid: string, mail: MailTarget) => {
   const params = new URLSearchParams();
   for (const [name, value] of [
@@ -36,8 +37,11 @@ export const mailWordingUrl = (callUuid: string, mail: MailTarget) => {
     ['trigger', mail.trigger],
     ['recipient', mail.recipient],
     ['days_before', mail.daysBefore],
+    ['mail_type', mail.mailType],
+    ['variant', mail.variant],
+    ['event', mail.event],
   ] as const) {
-    if (value != null) {
+    if (value != null && value !== '') {
       params.set(name, String(value));
     }
   }

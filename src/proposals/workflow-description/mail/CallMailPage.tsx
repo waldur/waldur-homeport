@@ -16,9 +16,9 @@ import { useCallBreadcrumbItems } from '@/proposals/utils';
 import { CALL_VALIDATION_STATE } from '@/proposals/workflow-check/WorkflowCheckPanel';
 import { useUser } from '@/workspace/hooks';
 
+import { canEditMailOf } from './canEditMail';
 import { previewErrorText } from './errors';
 import { MailCustomisePane } from './MailCustomisePane';
-import { canEditMailOf } from './MailDialog';
 import { mailTargetFromParams, mailTitle } from './mailPage';
 import { MailTarget, useCallForMail, useMailPreview } from './queries';
 

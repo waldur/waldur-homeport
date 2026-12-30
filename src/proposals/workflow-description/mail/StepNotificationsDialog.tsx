@@ -10,9 +10,9 @@ import { AlertItem } from 'waldur-ui';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { useUser } from '@/workspace/hooks';
 
+import { canEditMailOf } from './canEditMail';
 import { previewErrorText } from './errors';
 import { MailCustomisePane } from './MailCustomisePane';
-import { canEditMailOf } from './MailDialog';
 import { useCallForMail } from './queries';
 
 const WordingPage: FC<StepWordingPageProps> = ({

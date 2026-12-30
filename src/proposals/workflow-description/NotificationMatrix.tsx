@@ -1,18 +1,17 @@
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { FC, useMemo } from 'react';
-import {
-  WorkflowDescription,
-  WorkflowDescriptionAlwaysSent,
-  WorkflowDescriptionFlag,
-} from 'waldur-js-client';
+import { WorkflowDescription, WorkflowDescriptionFlag } from 'waldur-js-client';
 
 import {
-  CustomisedMark,
   NotificationMatrixRow,
   notificationMatrixRows,
   NotificationRulesTable,
 } from 'waldur-proposals';
-import { Badge, LinkButton, Tabs, TabsItem, SingleProperty } from 'waldur-ui';
+import {
+  AlwaysSentTable,
+  AlwaysSentTableProps,
+} from 'waldur-proposals/src/notifications/AlwaysSentTable';
+import { Badge, Tabs, TabsItem, SingleProperty } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import {
@@ -25,68 +24,11 @@ import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
 
 import { explainRef } from './explain';
+import { useCanEditMail } from './mail/canEditMail';
 import { triggerLabel } from './mail/labels';
-import {
-  MailSwitches,
-  MailSwitchesError,
-  SwitchedOffMark,
-} from './mail/MailSwitches';
 import { MailTarget } from './mail/queries';
 import { useOpenMailDialog } from './mail/useOpenMailDialog';
-import { actorLabel } from './summary';
 import { useValidationTableExport } from './validationExport';
-
-const alwaysSentLabel = (event: string): string =>
-  ({
-    proposal_decided: translate('Proposal accepted or rejected'),
-    proposal_cancelled: translate('Proposal canceled'),
-    draft_carried_over: translate('Draft carried over to the next round'),
-    submission_deadline_approaching: translate(
-      'Submission deadline approaching',
-    ),
-    proposal_submitted: translate('Proposal submitted'),
-    proposal_withdrawn: translate('Proposal withdrawn'),
-    review_submitted: translate('Review submitted'),
-    review_declined: translate('Review declined'),
-    reviews_completed: translate('All reviews in'),
-    round_adopted: translate("Round's results adopted"),
-    round_cutoff: translate('Round cut-off'),
-    offering_request_decided: translate('Offering request decided'),
-    offering_requested: translate('Offering requested from its provider'),
-    assignment_batch_expired: translate('Assignment batch expired'),
-    pool_invitation_expired: translate('Reviewer pool invitation expired'),
-    review_assigned: translate('Review assigned'),
-    review_deadline_approaching: translate('Review deadline approaching'),
-    proposal_decided_for_reviewer: translate('Decision on a reviewed proposal'),
-    round_started: translate('Round started'),
-    pool_invitation: translate('Reviewer pool invitation'),
-    assignment_batch_sent: translate('Assignment batch sent'),
-    assignment_expiring: translate('Assignment expiring'),
-    evaluator_role_changed: translate('Evaluator role given or taken away'),
-    contribution_delegated: translate('Contribution handed on'),
-    change_request: translate('Request for changes'),
-    changes_submitted: translate('Changes submitted'),
-    contribution_approval: translate('Approval of a contribution'),
-    reviews_closed: translate('Step completed without a review'),
-    round_step_opened: translate('Round step opened'),
-    round_report_requested: translate('Round report requested'),
-    round_report_due: translate('Round report due'),
-    offering_round_opened: translate('Round opened, to the offering team'),
-    offering_team_digest: translate("Daily digest of the offering team's work"),
-    call_offering_terms_changed: translate(
-      'What the call asks of the offering changed',
-    ),
-    conflict_reported: translate('Conflict of interest reported'),
-    expert_assignments_activated: translate(
-      'Expert contract signed, work opened',
-    ),
-    award_conditions: translate('Conditions of an award'),
-    award_items_declined: translate('Applicant declined part of the award'),
-    award_provision_failed: translate('Awarded item could not be provisioned'),
-    call_manager_message: translate(
-      "A call manager's own message to chosen proposals",
-    ),
-  })[event] ?? event;
 
 /** What a notification sub-tab shows, in a line. */
 export const notificationTabIntro = (value: string): string =>
@@ -97,14 +39,6 @@ export const notificationTabIntro = (value: string): string =>
       'Mail sent without a rule. Switch off what this call should not send.',
     ),
   })[value];
-
-const mailTypeLabel = (key: string): string =>
-  ({
-    'workflow_step_event:applicant': translate('To the applicant'),
-    'workflow_step_event:call_team': translate('To the call team'),
-    proposal_role_assigned: translate('Role given'),
-    proposal_role_revoked: translate('Role taken away'),
-  })[key] ?? translate('Mail');
 
 /** Why a rule was flagged, and what it rests on. */
 const whyText = (
@@ -210,110 +144,16 @@ const FlagsList: FC<{
   );
 };
 
-const audienceText = (row: WorkflowDescriptionAlwaysSent) =>
-  row.audience
-    .map((kind) =>
-      kind === 'step_actor' ? translate("the step's actor") : actorLabel(kind),
-    )
-    .join(', ');
-
-const AlwaysSentList: FC<{
-  mails: WorkflowDescriptionAlwaysSent[];
-  onOpen?(target: MailTarget): void;
-  /** The call the mails are of; without one they are only described. */
-  callUuid?: string;
-}> = ({ mails, onOpen, callUuid }) => {
-  const tableProps = useRowsTable('WorkflowAlwaysSentMail', mails, mails);
-  const exportProps = useValidationTableExport();
-  const columns: Column<WorkflowDescriptionAlwaysSent>[] = [
-    {
-      title: translate('Mail'),
-      export: (row) =>
-        [
-          alwaysSentLabel(row.event),
-          row.customised && `(${translate('Customized')})`,
-          row.switched_off?.length > 0 && `(${translate('Switched off')})`,
-        ]
-          .filter(Boolean)
-          .join(' '),
-      render: ({ row }) => (
-        <span className="inline-flex items-center gap-1.5 text-primary">
-          {alwaysSentLabel(row.event)}
-          {row.customised && <CustomisedMark />}
-          {!callUuid && row.switched_off?.length > 0 && <SwitchedOffMark />}
-        </span>
-      ),
-    },
-    ...(callUuid
-      ? [
-          {
-            id: 'sent',
-            title: translate('Sent'),
-            export: false as const,
-            render: ({ row }: { row: WorkflowDescriptionAlwaysSent }) => (
-              <MailSwitches
-                callUuid={callUuid}
-                row={row}
-                rowName={alwaysSentLabel(row.event)}
-                labelOf={mailTypeLabel}
-              />
-            ),
-          },
-        ]
-      : []),
-    {
-      title: translate('Audience'),
-      export: audienceText,
-      render: ({ row }) => <>{audienceText(row)}</>,
-    },
-    ...(onOpen
-      ? [
-          {
-            id: 'open',
-            title: translate('See or customize'),
-            export: false,
-            render: ({ row }: { row: WorkflowDescriptionAlwaysSent }) =>
-              row.mail_types.length ? (
-                <div className="flex flex-wrap gap-1">
-                  {row.mail_types.map((key) => {
-                    const [mailType, variant = ''] = key.split(':');
-                    return (
-                      <LinkButton
-                        key={key}
-                        onClick={() => onOpen({ mailType, variant })}
-                      >
-                        {row.mail_types.length > 1
-                          ? mailTypeLabel(key)
-                          : translate('Mail')}
-                      </LinkButton>
-                    );
-                  })}
-                </div>
-              ) : (
-                <>{translate('Worded by the portal')}</>
-              ),
-          },
-        ]
-      : []),
-  ];
-  return (
-    <section data-testid="always-sent-mail">
-      {callUuid && <MailSwitchesError callUuid={callUuid} />}
-      <Table<WorkflowDescriptionAlwaysSent>
-        {...tableProps}
-        {...exportProps}
-        showPageSizeSelector
-        columns={columns}
-        verboseName={translate('Mails')}
-        hideTitle
-        hasActionBar={false}
-        cardBordered={false}
-        bodyClassName="p-0"
-        placeholderHasRetry={false}
-      />
-    </section>
-  );
-};
+/** The mail sent without a rule, its Export in the panel's header too. */
+const AlwaysSentList: FC<
+  Pick<AlwaysSentTableProps, 'mails' | 'callUuid' | 'onOpen'>
+> = (props) => (
+  <AlwaysSentTable
+    {...props}
+    canEdit={useCanEditMail(props.callUuid)}
+    tableProps={useValidationTableExport()}
+  />
+);
 
 /** The rules, their Export in the validation panel's header. */
 const RulesTable: FC<{

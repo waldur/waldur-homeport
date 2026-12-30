@@ -26,6 +26,7 @@ import {
   TabsTrigger,
 } from 'waldur-ui';
 
+import { OtherMail } from '../components/OtherMail';
 import { useOpenStepMail } from '../components/StepMailDialog';
 import { StepMailTable } from '../components/StepMailTable';
 import {
@@ -35,9 +36,11 @@ import {
   useWorkflowCheck,
   useWorkflowDescription,
 } from '../queries';
-import { checksHref } from '../router';
+import { checksHref, useUrlTab } from '../router';
 
 type View = 'steps' | 'matrix';
+
+const TABS = [{ key: 'steps' }, { key: 'other' }];
 
 /** What the workflow check found in the rules, and the way to it. */
 const FindingsSummary = ({
@@ -250,8 +253,8 @@ const StepMail = ({
   );
 };
 
-/** Who the call's steps mail, on which event: the rules, and each mail as it
- * would be sent. */
+/** Who the call mails, and when: the rules of its steps and the mail it sends
+ * without one, each as it would be sent. */
 export const NotificationsPage = ({
   call,
   stepKey,
@@ -260,6 +263,7 @@ export const NotificationsPage = ({
   /** The step to open on, by its key. */
   stepKey?: string;
 }) => {
+  const { activeKey, handleSelect } = useUrlTab(TABS);
   const description = useWorkflowDescription(call.uuid);
   const rules = useNotificationRules(call.uuid);
   const check = useWorkflowCheck(call.uuid);
@@ -291,16 +295,41 @@ export const NotificationsPage = ({
         errorTitle={translate('Could not load the notifications')}
       >
         {() => (
-          <>
-            <FindingsSummary callUuid={call.uuid} findings={findings} />
-            <StepMail
-              call={call}
-              steps={description.data.steps}
-              rules={rules.data}
-              findings={findings}
-              openStep={stepKey}
-            />
-          </>
+          <Tabs
+            // What is open on a tab stays open while the other is looked at.
+            mount="visited"
+            value={activeKey}
+            onValueChange={handleSelect}
+            listProps={{ className: 'mb-5' }}
+            items={[
+              {
+                value: 'steps',
+                title: translate('Step mail'),
+                content: (
+                  <div className="flex flex-col gap-4">
+                    <FindingsSummary callUuid={call.uuid} findings={findings} />
+                    <StepMail
+                      call={call}
+                      steps={description.data.steps}
+                      rules={rules.data}
+                      findings={findings}
+                      openStep={stepKey}
+                    />
+                  </div>
+                ),
+              },
+              {
+                value: 'other',
+                title: translate('Other mail'),
+                content: (
+                  <OtherMail
+                    call={call}
+                    mails={description.data.notifications.always_sent}
+                  />
+                ),
+              },
+            ]}
+          />
         )}
       </QueryState>
     </Page>

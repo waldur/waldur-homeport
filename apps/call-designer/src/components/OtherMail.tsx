@@ -1,0 +1,94 @@
+import { useCallback, useRef, useState } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { WorkflowDescriptionAlwaysSent } from 'waldur-js-client';
+import { SectionCard } from 'waldur-layout';
+import { MailTarget, useMailSettings, useMailTypes } from 'waldur-proposals';
+import { AlwaysSentTable } from 'waldur-proposals/src/notifications/AlwaysSentTable';
+import {
+  MailDialog,
+  MailDialogProps,
+} from 'waldur-proposals/src/notifications/MailDialog';
+import { LoadingSpinner, useModal } from 'waldur-ui';
+
+import { EditableCall, isArchived } from '../queries';
+
+import { WordingLink } from './WordingLink';
+
+/** A mail sent without a rule (waldur-proposals); the portal words it. */
+export const OtherMailDialog = ({
+  resolve,
+}: {
+  resolve: MailDialogProps['resolve'] & { canEdit: boolean };
+}) => (
+  <MailDialog
+    resolve={resolve}
+    wordingAction={
+      resolve.canEdit && (
+        <WordingLink callUuid={resolve.callUuid} target={resolve.target} />
+      )
+    }
+    wordedElsewhere
+  />
+);
+
+/** The mail the call sends without a rule, and what it switches off. */
+export const OtherMail = ({
+  call,
+  mails,
+}: {
+  call: EditableCall;
+  mails: WorkflowDescriptionAlwaysSent[];
+}) => {
+  const callUuid = call.uuid;
+  const canEdit = !isArchived(call);
+  const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null);
+  // Switched in the portal too, usually open in another tab. The table draws
+  // the error of a failed read.
+  const settings = useMailSettings(callUuid, 'always');
+  const mailTypes = useMailTypes(callUuid);
+  // The opener keeps its identity, which the modal's own does not.
+  const { openDialog } = useModal();
+  const openRef = useRef(openDialog);
+  openRef.current = openDialog;
+  const onOpen = useCallback(
+    (target: MailTarget, title: string) =>
+      openRef.current(OtherMailDialog, {
+        resolve: { callUuid, target, title, canEdit },
+        size: 'xl',
+      }),
+    [callUuid, canEdit],
+  );
+  return (
+    <SectionCard
+      title={translate('Other mail')}
+      description={
+        canEdit
+          ? translate(
+              'Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent.',
+            )
+          : translate(
+              'Mail sent without a rule. Open a mail to see it as it would be sent.',
+            )
+      }
+      actions={<div ref={setExportSlot} className="flex empty:hidden" />}
+    >
+      {settings.isLoading || mailTypes.isLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <AlwaysSentTable
+          mails={mails}
+          callUuid={callUuid}
+          canEdit={canEdit}
+          onOpen={onOpen}
+          showWording
+          tableProps={{
+            rows: mails,
+            hasPagination: false,
+            enableExport: true,
+            portal: { toolbar: exportSlot ?? undefined },
+          }}
+        />
+      )}
+    </SectionCard>
+  );
+};

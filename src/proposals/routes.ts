@@ -309,7 +309,7 @@ export const states: StateDeclaration[] = [
   {
     // One mail of the call: the rules that send it and its wording.
     name: 'protected-call.mail',
-    url: 'mail/?step&step_name&trigger&recipient&days_before&mail_type&variant&tab',
+    url: 'mail/?step&step_name&trigger&recipient&days_before&mail_type&variant&event&tab',
     component: lazyComponent(() =>
       import('./workflow-description/mail/CallMailPage').then((module) => ({
         default: module.CallMailPage,

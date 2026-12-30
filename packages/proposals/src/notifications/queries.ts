@@ -28,6 +28,8 @@ export interface MailTarget {
   proposalRole?: string | null;
   mailType?: string;
   variant?: string;
+  /** The event of a mail sent without a rule: several share a mail type. */
+  event?: string;
   /** The round whose schedule gives a step's deadline; the latest when
    * left out. */
   round?: string | null;
@@ -49,8 +51,12 @@ export const matchesMail = (
   rule.recipient === mail.recipient &&
   (mail.daysBefore == null || rule.days_before === mail.daysBefore);
 
+/** Every preview of the call's mail; of one mail under it. */
+export const mailPreviewsKey = (callUuid: string) =>
+  ['callMailPreview', callUuid] as const;
+
 const mailPreviewKey = (callUuid: string, target?: MailTarget) =>
-  ['callMailPreview', callUuid, target] as const;
+  [...mailPreviewsKey(callUuid), target] as const;
 
 export const mailTypesKey = (callUuid: string) =>
   ['callMailTypes', callUuid] as const;
@@ -76,7 +82,13 @@ export const previewQuery = (target: MailTarget) =>
           : {}),
         ...(target.round ? { round: target.round } : {}),
       }
-    : { mail_type: target.mailType, variant: target.variant ?? '' };
+    : {
+        ...(target.event ? { event: target.event } : {}),
+        // An event alone names a mail that no call may word.
+        ...(target.mailType || !target.event
+          ? { mail_type: target.mailType, variant: target.variant ?? '' }
+          : {}),
+      };
 
 // DRF's rate limit answers 429 too, "Request was throttled. Expected
 // available in N seconds.": waiting a moment does not get past it.
@@ -154,15 +166,22 @@ export const useMailTypes = (callUuid: string) =>
     meta: OWN_ERROR_STATE,
   });
 
-/** Every mail the call may switch off, and whether it is sent. */
-export const useMailSettings = (callUuid: string) =>
+/**
+ * Every mail the call may switch off, and whether it is sent.
+ * `refetchOnWindowFocus` reads them again on coming back to the page, as
+ * after switching one on another.
+ */
+export const useMailSettings = (
+  callUuid: string,
+  refetchOnWindowFocus: boolean | 'always' = false,
+) =>
   useQuery<CallNotificationSetting[]>({
     queryKey: mailSettingsKey(callUuid),
     queryFn: () =>
       proposalProtectedCallsNotificationSettingsList({
         path: { uuid: callUuid },
       }).then((response) => response.data ?? []),
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus,
     retry: false,
     meta: OWN_ERROR_STATE,
   });

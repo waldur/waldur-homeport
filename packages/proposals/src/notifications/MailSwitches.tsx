@@ -1,19 +1,20 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import {
   CallNotificationSetting,
   proposalProtectedCallsNotificationSettingsSet,
   WorkflowDescriptionAlwaysSent,
 } from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import { AlertItem, BaseButton, HelpIcon, Switch } from 'waldur-ui';
 
-import { AlertItem, Badge, BaseButton, Switch } from 'waldur-ui';
+import {
+  callWorkflowDescriptionKey,
+  callWorkflowHistoryKey,
+} from '../workflow-description/queries';
 
-import { translate } from '@/i18n';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-
-import { callWorkflowDescriptionKey, callWorkflowHistoryKey } from '../queries';
-
-import { useCanEditMail } from './MailDialog';
-import { mailSettingsKey, useMailSettings } from './queries';
+import { alwaysSentReason, mailTypeLabel } from './alwaysSent';
+import { mailPreviewsKey, mailSettingsKey, useMailSettings } from './queries';
 
 /** Why a mail's switch cannot be used, or undefined when it can. */
 const switchReason = (
@@ -36,7 +37,9 @@ const MailSwitch: FC<{
   name: string;
   /** Whether the name is drawn: the row holds several. */
   showName: boolean;
-}> = ({ callUuid, setting, canEdit, name, showName }) => {
+  /** The other rows' mail the switch is of too. */
+  sharedWith?: string;
+}> = ({ callUuid, setting, canEdit, name, showName, sharedWith }) => {
   const { mutate, isPending } = useManagedMutation({
     mutationFn: (isEnabled: boolean) =>
       proposalProtectedCallsNotificationSettingsSet({
@@ -48,7 +51,7 @@ const MailSwitch: FC<{
     closeModal: false,
     invalidateQueries: [
       { queryKey: mailSettingsKey(callUuid) },
-      { queryKey: ['callMailPreview', callUuid] },
+      { queryKey: mailPreviewsKey(callUuid) },
       { queryKey: callWorkflowDescriptionKey(callUuid) },
       { queryKey: callWorkflowHistoryKey(callUuid) },
     ],
@@ -64,7 +67,11 @@ const MailSwitch: FC<{
       aria-label={
         showName ? undefined : translate('Send: {mail}', { mail: name })
       }
-      tooltip={reason}
+      tooltip={
+        reason ??
+        (sharedWith &&
+          translate('Switches "{mail}" as well.', { mail: sharedWith }))
+      }
       data-testid={`mail-switch-${setting.mail_type}`}
     />
   );
@@ -93,50 +100,54 @@ export const MailSwitchesError: FC<{ callUuid: string }> = ({ callUuid }) => {
   );
 };
 
-/**
- * Whether the call sends the mails of one row, each with its switch. A mail
- * the workflow's rules send, or one no call may switch off, has none.
- */
-export const MailSwitches: FC<{
+export interface MailSwitchesProps {
   callUuid: string;
   row: WorkflowDescriptionAlwaysSent;
   /** What the row calls its mail. */
   rowName: string;
-  /** Names one mail of a row that holds several. */
-  labelOf(key: string): string;
-}> = ({ callUuid, row, rowName, labelOf }) => {
+  /** The rows whose mail has the same switch, by name. */
+  sharedWith?: string;
+  /** Whether the user may change what the call sends. */
+  canEdit: boolean;
+}
+
+/**
+ * Whether the call sends the mails of one row, each with its switch. A mail
+ * the workflow's rules send, or one no call may switch off, has none.
+ */
+export const MailSwitches: FC<MailSwitchesProps> = ({
+  callUuid,
+  row,
+  rowName,
+  sharedWith,
+  canEdit,
+}) => {
   const { data: settings } = useMailSettings(callUuid);
-  const canEdit = useCanEditMail(callUuid);
   const own = (settings ?? []).filter((setting) =>
     row.mail_types.includes(setting.mail_type),
   );
   if (!settings) return null;
-  if (!own.length) return <>{translate('Always')}</>;
+  if (!own.length) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        {translate('Always')}
+        <HelpIcon size={14} label={alwaysSentReason(row.event)} />
+      </span>
+    );
+  }
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex flex-col items-start gap-1 py-1">
       {own.map((setting) => (
         <MailSwitch
           key={setting.mail_type}
           callUuid={callUuid}
           setting={setting}
           canEdit={canEdit}
-          name={own.length > 1 ? labelOf(setting.mail_type) : rowName}
+          name={own.length > 1 ? mailTypeLabel(setting.mail_type) : rowName}
           showName={own.length > 1}
+          sharedWith={sharedWith}
         />
       ))}
     </div>
   );
 };
-
-/** That the call, or template, described switches off mail of the row. */
-export const SwitchedOffMark: FC = () => (
-  <Badge
-    variant="neutral"
-    size="sm"
-    shape="pill"
-    tone="outline"
-    data-testid="mail-switched-off"
-  >
-    {translate('Switched off')}
-  </Badge>
-);
