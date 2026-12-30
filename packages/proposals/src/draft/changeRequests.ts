@@ -59,6 +59,20 @@ export const isPartEditable = (
   );
 };
 
+/** The part a field of the proposal's form belongs to. */
+const partOfField = (name: string) =>
+  name === 'supporting_documentation'
+    ? 'documents'
+    : name === 'users'
+      ? 'team'
+      : fieldPart(name);
+
+/** Whether the applicant may edit a field of the form now (`isPartEditable`). */
+export const isFieldEditable = (
+  proposal: ChangeRequestProposal | undefined,
+  name: string,
+): boolean => isPartEditable(proposal, partOfField(name));
+
 /** Whether any Project details field is unlocked by one of `requests`. */
 export const anyFieldUnlocked = (requests: ProposalChangeRequest[]) =>
   requests.some((request) =>

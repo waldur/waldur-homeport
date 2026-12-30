@@ -413,6 +413,63 @@ describe('ProposalSubmissionStep', () => {
   // waldur/waldur-homeport#129 on GitHub: the step was ticked green while a
   // request lacked its required QoS. Judged on every request — the table
   // holds one page — so one on another page counts too.
+  describe('changes asked of a submitted proposal', () => {
+    const unlocking = (...parts: string[]) => ({
+      state: 'in_review',
+      open_change_requests: [
+        {
+          uuid: 'r1',
+          step_uuid: 's1',
+          step_name: 'Review',
+          message: 'Please correct',
+          unlocked_parts: parts,
+          due_at: null,
+        },
+      ],
+    });
+    const complete = () => screen.getByTestId('project-complete').textContent;
+    beforeEach(() => {
+      projectStep.required = true;
+      projectStep.requiredFields = [
+        'description',
+        'science_fields',
+        'supporting_documentation',
+      ];
+      onTestFinished(() => {
+        projectStep.required = false;
+        projectStep.requiredFields = [];
+      });
+    });
+
+    it('ask nothing of a required field still locked', async () => {
+      const user = userEvent.setup();
+      renderStep({ changes: unlocking('field:description') });
+      expect(complete()).toBe('true');
+      await user.clear(screen.getByLabelText('Desc'));
+      expect(complete()).toBe('false');
+    });
+
+    it('ask for a required field they unlock', () => {
+      renderStep({
+        changes: unlocking('field:description', 'field:science_fields'),
+      });
+      expect(complete()).toBe('false');
+    });
+
+    it('ask for the documents when they unlock them', async () => {
+      const user = userEvent.setup();
+      renderStep({ changes: unlocking('documents') });
+      expect(complete()).toBe('false');
+      await user.click(screen.getByRole('button', { name: 'Attach' }));
+      expect(complete()).toBe('true');
+    });
+
+    it('leave a draft asked for every required field', () => {
+      renderStep();
+      expect(complete()).toBe('false');
+    });
+  });
+
   it('is incomplete while any request lacks a required option', async () => {
     resourceRows.current = [
       requestRow('r1', { qos: 'parallel' }),
