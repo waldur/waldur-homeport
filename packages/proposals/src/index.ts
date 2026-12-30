@@ -159,6 +159,25 @@ export {
   getLongestPrepaidMonths,
   getRequestedPrepaidMonths,
 } from './requests/prepaidDuration';
+export { isAwardComparable } from './awards/awardComparison';
+export type {
+  AwardChange,
+  AwardComparisonRow,
+  AwardOptionLine,
+} from './awards/awardComparison';
+export type { CallOffering, ProposalResource } from './requests/types';
+export {
+  getRequestOptionSummary,
+  isRequestComplete,
+} from './requests/requestedResourceOptions';
+export { MissingOptionsHint } from './requests/MissingOptionsHint';
+export {
+  hasSlurmPlacement,
+  SlurmPlacementFields,
+} from './requests/SlurmPlacementFields';
+export { UnansweredQuestionsHint } from './requests/RequestAnswersBlock';
+export { resourceRequestColumns } from './requests/resourceRequestColumns';
+export { requestExpandableRowFor } from './requests/ResourceRequestExpandableRow';
 export { AmountsComparison } from './requests/AmountsComparison';
 export { PurchaseOrderCell } from './requests/PurchaseOrderCell';
 export { PurchaseOrderFields } from './requests/PurchaseOrderFields';

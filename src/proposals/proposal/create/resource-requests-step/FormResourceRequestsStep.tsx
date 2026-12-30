@@ -15,6 +15,7 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { usePublicCall } from '@/proposals/callQueries';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
+import { PortalRequestPresentation } from '@/proposals/PortalRequestPresentation';
 import { Proposal, ProposalResource, ProposalReview } from '@/proposals/types';
 import { invalidateProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
 import { createFetcher } from '@/table/api';
@@ -101,58 +102,60 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
 
   return (
     <div className={PROPOSAL_FLUSH_TABLE_CLASS}>
-      <Table<ProposalResource>
-        {...tableProps}
-        // Provider and category live in the expanded row instead: the progress
-        // rail narrows this panel, and six columns pushed estimated cost and
-        // purchase order — what a reviewer is here for — behind a sideways
-        // scroll.
-        columns={readOnlyMode ? readOnlyColumns : columns}
-        // The step card above already carries this heading and its own border;
-        // repeating both gave the panel a second "Resource requests" title inside
-        // a nested box. Same treatment the project team step gives its table.
-        hideTitle
-        // Read-only, the bar has no filter to hold and only left a blank band.
-        hasActionBar={!readOnlyMode}
-        cardBordered={false}
-        // The step is already a card: this table adds no card and no insets of
-        // its own, so it sits flush inside the step rather than reading as a
-        // second panel nested in the first.
-        className="border-0 shadow-none rounded-none"
-        bodyClassName="p-0"
-        headerClassName="mx-0"
-        fullWidth
-        filters={
-          readOnlyMode ? null : (
-            <ProposalResourcesFilter offerings={call?.offerings} />
-          )
-        }
-        formId={FORM_ID}
-        verboseName={translate('Resources')}
-        emptyMessage={
-          readOnlyMode
-            ? translate('No resources available in the current project.')
-            : translate(
-                'No resources available in the current project. Start by adding or managing resources to get started.',
-              )
-        }
-        minHeight="auto"
-        expandableRow={ExpandableRow}
-        // Read-only, no Actions column. The step's own reload, not the
-        // table's: an edit or a delete changes what the summary totals just
-        // as much as an add does, and only the former reloads both.
-        rowActions={
-          readOnlyMode
-            ? undefined
-            : ({ row }) => (
-                <ResourceRequestItemActions
-                  row={row}
-                  proposal={proposal}
-                  refetch={refetchTable}
-                />
-              )
-        }
-      />
+      <PortalRequestPresentation>
+        <Table<ProposalResource>
+          {...tableProps}
+          // Provider and category live in the expanded row instead: the progress
+          // rail narrows this panel, and six columns pushed estimated cost and
+          // purchase order — what a reviewer is here for — behind a sideways
+          // scroll.
+          columns={readOnlyMode ? readOnlyColumns : columns}
+          // The step card above already carries this heading and its own border;
+          // repeating both gave the panel a second "Resource requests" title inside
+          // a nested box. Same treatment the project team step gives its table.
+          hideTitle
+          // Read-only, the bar has no filter to hold and only left a blank band.
+          hasActionBar={!readOnlyMode}
+          cardBordered={false}
+          // The step is already a card: this table adds no card and no insets of
+          // its own, so it sits flush inside the step rather than reading as a
+          // second panel nested in the first.
+          className="border-0 shadow-none rounded-none"
+          bodyClassName="p-0"
+          headerClassName="mx-0"
+          fullWidth
+          filters={
+            readOnlyMode ? null : (
+              <ProposalResourcesFilter offerings={call?.offerings} />
+            )
+          }
+          formId={FORM_ID}
+          verboseName={translate('Resources')}
+          emptyMessage={
+            readOnlyMode
+              ? translate('No resources available in the current project.')
+              : translate(
+                  'No resources available in the current project. Start by adding or managing resources to get started.',
+                )
+          }
+          minHeight="auto"
+          expandableRow={ExpandableRow}
+          // Read-only, no Actions column. The step's own reload, not the
+          // table's: an edit or a delete changes what the summary totals just
+          // as much as an add does, and only the former reloads both.
+          rowActions={
+            readOnlyMode
+              ? undefined
+              : ({ row }) => (
+                  <ResourceRequestItemActions
+                    row={row}
+                    proposal={proposal}
+                    refetch={refetchTable}
+                  />
+                )
+          }
+        />
+      </PortalRequestPresentation>
       {/* About every request, not a row of them: below the table. */}
       <FieldReviewComments
         reviews={reviews}
