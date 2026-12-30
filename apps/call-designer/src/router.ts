@@ -1,6 +1,6 @@
 import { createElement, MouseEvent } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { createAppRouter } from 'waldur-shell';
+import { createAppRouter, useAppUrlTab } from 'waldur-shell';
 
 import { confirmDiscard, hasUnsavedChanges } from './unsavedChanges';
 
@@ -78,6 +78,10 @@ const router = createAppRouter<Route>({
 });
 
 export const { useRoute, replace } = router;
+
+/** The open tab of a page, kept in `?tab=`. */
+export const useUrlTab = (tabs: ReadonlyArray<{ key: string }>) =>
+  useAppUrlTab(router, tabs, 'tab');
 
 /** Opens another page of the app, asking first about unsaved changes. */
 export const leaveTo = async (href: string) => {

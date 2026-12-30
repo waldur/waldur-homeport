@@ -22,7 +22,7 @@ export const useOpenMailDialog = (callUuid?: string) => {
   const openRef = useRef(openDialog);
   openRef.current = openDialog;
   return useCallback(
-    (target: MailTarget) => {
+    (target: MailTarget, title?: string) => {
       if (!callUuid) return;
       if (target.step) {
         openRef.current(StepNotificationsDialog, {
@@ -42,7 +42,7 @@ export const useOpenMailDialog = (callUuid?: string) => {
         return;
       }
       openRef.current(MailDialog, {
-        resolve: { callUuid, target },
+        resolve: { callUuid, target, title },
         size: 'xl',
       });
     },

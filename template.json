@@ -1147,7 +1147,7 @@
   },
   "A call manager's own message to chosen proposals": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "A call template already holds the name of every preset of this programme.": {
@@ -5865,7 +5865,7 @@
   },
   "All reviews in": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "All roles": {
@@ -6656,7 +6656,7 @@
   },
   "Always": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Always allowed by the provider": {
@@ -7425,7 +7425,7 @@
   },
   "Applicant declined part of the award": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Applicant eligibility": {
@@ -7900,7 +7900,7 @@
   },
   "Approval of a contribution": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Approval requested": {},
@@ -10000,7 +10000,7 @@
   "As expected": {},
   "As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "As many as production": {
@@ -10358,12 +10358,12 @@
   },
   "Assignment batch expired": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Assignment batch sent": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Assignment batch sent successfully.": {
@@ -10391,7 +10391,7 @@
   },
   "Assignment expiring": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Assignment item unblocked.": {
@@ -11704,7 +11704,7 @@
   },
   "Awarded item could not be provisioned": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Awarded limits": {
@@ -15343,11 +15343,7 @@
       "feature_area": "notifications"
     }
   },
-  "Change the wording in the portal": {
-    "context": {
-      "feature_area": "call-designer"
-    }
-  },
+  "Change the wording in the portal": {},
   "Change the wording to enable saving.": {
     "context": {
       "feature_area": "mail"
@@ -15540,7 +15536,7 @@
   },
   "Changes submitted": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Changes submitted successfully": {
@@ -18466,7 +18462,7 @@
   },
   "Conditions of an award": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Conditions on this question changed for: {questions}. Check when they are shown.": {
@@ -19055,7 +19051,7 @@
   "Conflict of interest recorded: replace the holder": {},
   "Conflict of interest reported": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Conflict of interest waived": {
@@ -19754,7 +19750,7 @@
   },
   "Contribution handed on": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Contribution handed to someone": {},
@@ -23622,7 +23618,7 @@
   },
   "Daily digest of the offering team's work": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Daily limit": {
@@ -24357,7 +24353,7 @@
   },
   "Decision on a reviewed proposal": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Decision on the earlier proposal": {
@@ -27550,7 +27546,7 @@
   },
   "Draft carried over to the next round": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Draft deleted.": {
@@ -31605,7 +31601,7 @@
   "Evaluator role assigned": {},
   "Evaluator role given or taken away": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Evaluator role holders": {
@@ -32503,7 +32499,7 @@
   },
   "Expert contract signed, work opened": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Expert contracts": {
@@ -45752,6 +45748,16 @@
       "feature_area": "diagram"
     }
   },
+  "Mail sent without a rule. Open a mail to see it as it would be sent.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
+  "Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Mail sent without a rule. Switch off what this call should not send.": {},
   "Mail {template} to {who}. Click to see it.": {
     "context": {
@@ -45804,7 +45810,7 @@
   },
   "Mails": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Mails this wording, on the example proposal, to your own address only.": {
@@ -56983,7 +56989,7 @@
   },
   "Offering request decided": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Offering request has been accepted.": {
@@ -57006,7 +57012,7 @@
   },
   "Offering requested from its provider": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Offering resources sync": {},
@@ -57652,6 +57658,11 @@
   "One contribution, written by the lead of the role.": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "One digest covers the work of several calls, so no single call switches it off.": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "One directory for the offerings that share accounts: {offerings}. Each person appears once, with the groups of all those offerings.": {
@@ -66812,7 +66823,7 @@
   },
   "Proposal accepted or rejected": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Proposal administrators": {
@@ -66828,7 +66839,7 @@
   },
   "Proposal canceled": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Proposal compliance": {},
@@ -66849,7 +66860,11 @@
     }
   },
   "Proposal fields and applicant visibility": {},
-  "Proposal handed over": {},
+  "Proposal handed over": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Proposal list and progress tracker.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -66965,7 +66980,7 @@
   },
   "Proposal submitted": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Proposal submitted (to applicants and call managers)": {
@@ -66988,7 +67003,7 @@
   },
   "Proposal withdrawn": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Proposal withdrawn.": {
@@ -72296,7 +72311,7 @@
   },
   "Request for changes": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Request has already been processed": {
@@ -74917,7 +74932,7 @@
   },
   "Review assigned": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Review comment": {
@@ -74928,12 +74943,12 @@
   "Review conflicts of interest between pool members and proposals, whether declared by reviewers or detected automatically. Use \"Detect conflicts\" to check every accepted pool member against every proposal. Dismiss, waive or recuse each pending conflict.": {},
   "Review deadline approaching": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Review declined": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Review due": {
@@ -75072,7 +75087,7 @@
   },
   "Review submitted": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Review submitted PDF": {
@@ -75290,12 +75305,12 @@
   },
   "Reviewer pool invitation": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Reviewer pool invitation expired": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Reviewer pool tabs": {
@@ -75869,7 +75884,7 @@
   },
   "Role given": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Role group": {
@@ -76025,7 +76040,7 @@
   },
   "Role taken away": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Role {role_name} has been concealed for {customer_link}.": {
@@ -76320,7 +76335,7 @@
   },
   "Round cut-off": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round deadline": {
@@ -76348,7 +76363,7 @@
   },
   "Round opened, to the offering team": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round opens": {
@@ -76374,12 +76389,12 @@
   },
   "Round report due": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round report requested": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round report: {step}": {
@@ -76401,12 +76416,12 @@
   "Round start date": {},
   "Round started": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round step opened": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Round team": {
@@ -76443,7 +76458,7 @@
   },
   "Round's results adopted": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Rounds": {
@@ -78620,7 +78635,7 @@
   "See or customize": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "See pending invites sent to your email {email} ({count})": {
@@ -80324,7 +80339,7 @@
           "type": "email"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Sender address": {
@@ -80420,6 +80435,11 @@
   "Sent once a week on the selected day of the week.": {
     "context": {
       "feature_area": "project-digest"
+    }
+  },
+  "Sent only when a call manager writes one, so there is nothing to switch off.": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Sent through your browser maker's push service. Shows who wrote, never what.": {
@@ -84568,7 +84588,7 @@
   },
   "Step completed without a review": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Step completed without the review": {},
@@ -84606,6 +84626,7 @@
   },
   "Step mail": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "call-designer"
     }
   },
@@ -85148,7 +85169,7 @@
   },
   "Submission deadline approaching": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Submission in progress": {
@@ -86080,6 +86101,16 @@
   },
   "Switched off: not sent": {
     "context": {
+      "feature_area": "notifications"
+    }
+  },
+  "Switches \"{mail}\" as well.": {
+    "context": {
+      "variables": {
+        "mail": {
+          "type": "email"
+        }
+      },
       "feature_area": "notifications"
     }
   },
@@ -87066,6 +87097,7 @@
     }
   },
   "Tell us what you like, so we keep it.": {},
+  "Tells people that a step waits for them, or no longer does, so every call sends it.": {},
   "Tells this key apart from the resource's other keys, for example the environment that uses it. The provider can read it, so keep secrets out.": {},
   "Template": {
     "context": {
@@ -90399,7 +90431,7 @@
   "The mail of the call has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The mail server accepted it. Mail returned later is not seen here.": {
@@ -97221,12 +97253,12 @@
   },
   "To the applicant": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "To the call team": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "To this component": {},
@@ -101971,7 +102003,7 @@
   },
   "Unable to load which mail the call sends.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to load who was given access to the project.": {
@@ -103939,7 +103971,7 @@
   "Unable to switch the mail.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to sync FreeIPA profile.": {
@@ -111093,7 +111125,7 @@
   },
   "What the call asks of the offering changed": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "What the call awards": {
@@ -112569,7 +112601,7 @@
   },
   "Worded by the portal": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Worded for": {
@@ -118919,7 +118951,7 @@
   },
   "the step's actor": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "the submission": {
@@ -124664,6 +124696,20 @@
         }
       },
       "feature_area": "sent-emails"
+    }
+  },
+  "{mail}: {part}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "mail": {
+          "type": "email"
+        },
+        "part": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "notifications"
     }
   },
   "{mentions}, join the call": {

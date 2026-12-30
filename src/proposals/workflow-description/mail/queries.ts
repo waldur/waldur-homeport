@@ -12,5 +12,6 @@ export const useCallForMail = (callUuid: string) =>
       proposalProtectedCallsRetrieve({ path: { uuid: callUuid } }).then(
         (response) => response.data,
       ),
+    enabled: Boolean(callUuid),
     refetchOnWindowFocus: false,
   });

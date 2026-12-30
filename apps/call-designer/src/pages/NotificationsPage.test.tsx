@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   callWorkflowStepNotificationRulesDestroy,
   callWorkflowStepNotificationRulesList,
+  proposalProtectedCallsNotificationMailTypesList,
+  proposalProtectedCallsNotificationSettingsList,
+  proposalProtectedCallsNotificationSettingsSet,
   proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowDescriptionRetrieve,
   rolesList,
@@ -13,8 +16,11 @@ import {
 import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
+import { OtherMailDialog } from '../components/OtherMail';
 import { StepMailDialog } from '../components/StepMailDialog';
+import { mailWordingUrl } from '../links';
 import { EditableCall } from '../queries';
+import { replace } from '../router';
 
 import { NotificationsPage } from './NotificationsPage';
 
@@ -106,6 +112,29 @@ const mockFindings = (...findings: object[]) =>
     .mocked(proposalProtectedCallsWorkflowCheckRetrieve)
     .mockResolvedValue({ data: { findings } } as any);
 
+const otherMail = (event: string, mail_types: string[]) => ({
+  task: event,
+  event,
+  audience: ['applicant'],
+  mail_types,
+  customised: false,
+  switched_off: [],
+});
+
+const OTHER_MAIL = [
+  otherMail('proposal_submitted', ['proposal_submitted']),
+  otherMail('changes_submitted', ['workflow_step_event:call_team']),
+  otherMail('offering_team_digest', []),
+];
+
+const SETTINGS = [
+  {
+    mail_type: 'proposal_submitted',
+    is_enabled: true,
+    enabled_by_portal: true,
+  },
+];
+
 // As the app caches: what was read lately is not read again by itself.
 const newClient = () =>
   new QueryClient({
@@ -152,8 +181,31 @@ describe('Notifications page', () => {
     );
     vi.mocked(
       proposalProtectedCallsWorkflowDescriptionRetrieve,
-    ).mockResolvedValue({ data: { steps: STEPS } } as any);
+    ).mockResolvedValue({
+      data: { steps: STEPS, notifications: { always_sent: OTHER_MAIL } },
+    } as any);
+    vi.mocked(proposalProtectedCallsNotificationSettingsList).mockResolvedValue(
+      {
+        data: SETTINGS,
+      } as any,
+    );
+    vi.mocked(
+      proposalProtectedCallsNotificationMailTypesList,
+    ).mockResolvedValue({
+      data: [
+        { key: 'proposal_submitted' },
+        { key: 'workflow_step_event:call_team' },
+      ],
+    } as any);
     mockFindings();
+    // The test setup mocks window.location, which the History API leaves
+    // alone: move it with each history entry, as a browser would.
+    vi.spyOn(window.history, 'replaceState').mockImplementation(
+      (_state, _title, url) => {
+        window.location.href = new URL(String(url), 'http://localhost/').href;
+      },
+    );
+    replace('/');
   });
 
   afterEach(() => {
@@ -232,6 +284,7 @@ describe('Notifications page', () => {
     ).mockResolvedValue({
       data: {
         steps: [describeStep('answer', 'Response', { completer: 'applicant' })],
+        notifications: { always_sent: [] },
       },
     } as any);
     vi.mocked(rolesList).mockResolvedValue({
@@ -437,5 +490,87 @@ describe('Notifications page', () => {
       screen.getByRole('menuitem', { name: 'See the mail' }),
     );
     expect(opened()).toMatchObject({ rule: 'check-done', canEdit: false });
+  });
+
+  describe('Other mail', () => {
+    const openTab = async () =>
+      userEvent.click(await screen.findByRole('tab', { name: 'Other mail' }));
+    const lastOpened = () => {
+      const [component, { resolve }] = vi.mocked(useModal().openDialog).mock
+        .lastCall as any;
+      expect(component).toBe(OtherMailDialog);
+      return resolve;
+    };
+
+    it('switches off a mail sent without a rule', async () => {
+      vi.mocked(
+        proposalProtectedCallsNotificationSettingsSet,
+      ).mockResolvedValue({ data: {} } as any);
+      renderPage();
+      await openTab();
+      expect(window.location.search).toBe('?tab=other');
+      await userEvent.click(
+        await screen.findByRole('checkbox', {
+          name: 'Send: Proposal submitted',
+        }),
+      );
+      expect(
+        proposalProtectedCallsNotificationSettingsSet,
+      ).toHaveBeenCalledWith({
+        path: { uuid: 'autumn' },
+        body: { mail_type: 'proposal_submitted', is_enabled: false },
+      });
+      // Of the others, one tells of the steps and one covers several calls.
+      expect(screen.getAllByText('Always')).toHaveLength(2);
+    });
+
+    it('opens each mail, whoever words it', async () => {
+      renderPage();
+      await openTab();
+      const see = async (row: RegExp) =>
+        userEvent.click(
+          within(await screen.findByRole('row', { name: row })).getByRole(
+            'button',
+            { name: 'Mail' },
+          ),
+        );
+      await see(/^Changes submitted/);
+      expect(lastOpened()).toEqual({
+        callUuid: 'autumn',
+        canEdit: true,
+        title: 'Changes submitted',
+        target: {
+          event: 'changes_submitted',
+          mailType: 'workflow_step_event',
+          variant: 'call_team',
+        },
+      });
+      expect(mailWordingUrl('autumn', lastOpened().target)).toContain(
+        '/call/autumn/mail/?mail_type=workflow_step_event&variant=call_team&event=changes_submitted',
+      );
+      await see(/digest/i);
+      expect(lastOpened().target).toEqual({ event: 'offering_team_digest' });
+    });
+
+    it('keeps the step mail as it was left', async () => {
+      renderPage();
+      await userEvent.click(
+        within(await rowOf('Administrative check')).getAllByRole('button')[0],
+      );
+      expect(await ruleOf('Step completed')).toBeTruthy();
+      await openTab();
+      await userEvent.click(screen.getByRole('tab', { name: 'Step mail' }));
+      expect(await ruleOf('Step completed')).toBeTruthy();
+    });
+
+    it('is only read on an archived call', async () => {
+      renderPage(undefined, { ...CALL, state: 'archived' });
+      await openTab();
+      expect(
+        await screen.findByRole('checkbox', {
+          name: 'Send: Proposal submitted',
+        }),
+      ).toHaveProperty('disabled', true);
+    });
   });
 });

@@ -1,4 +1,3 @@
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { translate } from 'waldur-i18n-runtime';
@@ -7,15 +6,11 @@ import {
   StepNotificationsDialogProps,
   StepWordingPageProps,
 } from 'waldur-proposals';
-import {
-  AppLink,
-  buttonVariants,
-  CloseDialogButton,
-  useModal,
-} from 'waldur-ui';
+import { CloseDialogButton, useModal } from 'waldur-ui';
 
-import { mailWordingUrl } from '../links';
 import { useCall } from '../queries';
+
+import { WordingLink } from './WordingLink';
 
 /** The way to the portal, which words the call's mail. */
 const WordingInPortal = ({
@@ -33,13 +28,7 @@ const WordingInPortal = ({
       createPortal(
         <>
           <CloseDialogButton label={translate('Close')} />
-          <AppLink
-            to={mailWordingUrl(callUuid, target)}
-            className={buttonVariants({ variant: 'primary', size: 'lg' })}
-          >
-            {translate('Change the wording in the portal')}
-            <ArrowSquareOutIcon weight="bold" aria-hidden="true" />
-          </AppLink>
+          <WordingLink callUuid={callUuid} target={target} />
         </>,
         footerSlot,
       )}

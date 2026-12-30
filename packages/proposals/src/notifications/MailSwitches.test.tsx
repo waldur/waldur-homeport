@@ -1,3 +1,4 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,13 +7,7 @@ import {
   proposalProtectedCallsNotificationSettingsSet,
 } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
-
 import { MailSwitches, MailSwitchesError } from './MailSwitches';
-
-const { canEdit } = vi.hoisted(() => ({ canEdit: { value: true } }));
-
-vi.mock('./MailDialog', () => ({ useCanEditMail: () => canEdit.value }));
 
 const setting = (mail_type: string, extra = {}) => ({
   mail_type,
@@ -25,7 +20,7 @@ const setting = (mail_type: string, extra = {}) => ({
   ...extra,
 });
 
-const show = (mail_types: string[], settings: object[]) => {
+const show = (mail_types: string[], settings: object[], canEdit = true) => {
   vi.mocked(proposalProtectedCallsNotificationSettingsList).mockResolvedValue({
     data: settings,
   } as any);
@@ -34,15 +29,20 @@ const show = (mail_types: string[], settings: object[]) => {
       callUuid="call"
       row={{ mail_types } as any}
       rowName="Proposal withdrawn"
-      labelOf={(key) => `Name of ${key}`}
+      canEdit={canEdit}
     />,
   );
+};
+
+/** What the row's question mark explains. */
+const help = async () => {
+  await userEvent.hover(screen.getByRole('button', { name: 'Help' }));
+  return screen.findByRole('tooltip');
 };
 
 describe('MailSwitches', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    canEdit.value = true;
     vi.mocked(proposalProtectedCallsNotificationSettingsSet).mockResolvedValue({
       data: {},
     } as any);
@@ -71,11 +71,11 @@ describe('MailSwitches', () => {
     );
     expect(
       await screen.findByRole('checkbox', {
-        name: 'Name of proposal_role_assigned',
+        name: 'Role given',
       }),
     ).toBeChecked();
     expect(
-      screen.getByRole('checkbox', { name: 'Name of proposal_role_revoked' }),
+      screen.getByRole('checkbox', { name: 'Role taken away' }),
     ).not.toBeChecked();
   });
 
@@ -87,11 +87,13 @@ describe('MailSwitches', () => {
     const control = await screen.findByRole('checkbox');
     expect(control).not.toBeChecked();
     expect(control).toBeDisabled();
+    expect(await help()).toHaveTextContent(
+      'Switched off for the whole portal, so it is not sent on any call.',
+    );
   });
 
   it('only shows the state to whoever cannot change the call', async () => {
-    canEdit.value = false;
-    show(['proposal_withdrawn'], [setting('proposal_withdrawn')]);
+    show(['proposal_withdrawn'], [setting('proposal_withdrawn')], false);
     expect(await screen.findByRole('checkbox')).toBeDisabled();
   });
 
@@ -103,8 +105,15 @@ describe('MailSwitches', () => {
     renderWithProviders(
       <>
         <MailSwitchesError callUuid="call" />
-        <MailSwitches callUuid="call" row={row} rowName="A" labelOf={String} />
-        <MailSwitches callUuid="call" row={row} rowName="B" labelOf={String} />
+        {['A', 'B'].map((name) => (
+          <MailSwitches
+            key={name}
+            callUuid="call"
+            row={row}
+            rowName={name}
+            canEdit
+          />
+        ))}
       </>,
     );
     // Once, not in every row.
@@ -118,5 +127,6 @@ describe('MailSwitches', () => {
   it('has no switch for a mail no call may switch off', async () => {
     show(['workflow_step_event:applicant'], [setting('proposal_withdrawn')]);
     expect(await screen.findByText('Always')).toBeInTheDocument();
+    expect(await help()).toHaveTextContent(/so every call sends it/);
   });
 });

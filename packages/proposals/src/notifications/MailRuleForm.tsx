@@ -41,7 +41,7 @@ import {
   TRIGGERS,
   triggerLabel,
 } from './labels';
-import { callRulesKey, useProposalTeamRoles } from './queries';
+import { callRulesKey, mailPreviewsKey, useProposalTeamRoles } from './queries';
 
 export interface RuleValues {
   trigger: string;
@@ -89,7 +89,7 @@ const ruleQueryKeys = (callUuid: string) => [
   callWorkflowCheckKey(callUuid),
   callWorkflowHistoryKey(callUuid),
   callWorkflowStepsKey(callUuid),
-  ['callMailPreview', callUuid],
+  mailPreviewsKey(callUuid),
 ];
 
 /**
