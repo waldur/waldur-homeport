@@ -349,9 +349,14 @@ const FeedbackWidgetInner: FC<
         // Above an open dialog, whose outside press would close it.
         <div
           className={cn(
-            // Beside an open drawer (--layout-open-drawer-width), not under it.
-            'pointer-events-auto fixed bottom-[calc(var(--footer-overlap)+24px)] right-[calc(var(--layout-open-drawer-width,0px)+24px)] print:hidden',
-            overDialog ? 'z-confirm-backdrop' : 'z-header',
+            'pointer-events-auto fixed bottom-[calc(var(--footer-overlap)+24px)] print:hidden',
+            overDialog
+              ? // In the corner, over the backdrop: the dialog covers any open
+                // drawer, and moving past it would put the launcher on the
+                // dialog's content.
+                'right-6 z-confirm-backdrop'
+              : // Beside an open drawer (--layout-open-drawer-width), not under it.
+                'right-[calc(var(--layout-open-drawer-width,0px)+24px)] z-header',
           )}
           style={{ '--footer-overlap': `${footerOverlap}px` } as CSSProperties}
           // Opening it leaves a floating drawer open.
