@@ -251,3 +251,83 @@ describe('a form with every question hidden', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('typing on while the answers are saved', () => {
+  const note = (stored?: string) => ({
+    uuid: 'note',
+    description: 'Note',
+    question_type: 'text_input',
+    existing_answer: stored === undefined ? null : { answer_data: stored },
+  });
+  const checklist = (stored?: string, other?: string) =>
+    ({
+      data: {
+        completion: { is_completed: false, completion_percentage: 0 },
+        questions: [
+          note(stored),
+          { ...note(other), uuid: 'other', description: 'Other' },
+        ],
+      },
+    }) as any;
+
+  const setUp = async (proposal: string) => {
+    const user = userEvent.setup();
+    const retrieve = vi.mocked(proposalProposalsStepChecklistRetrieve);
+    const submit = vi.mocked(proposalProposalsSubmitStepChecklistAnswers);
+    submit.mockReset();
+    retrieve.mockReset();
+    retrieve.mockResolvedValueOnce(checklist());
+    renderWithProviders(
+      <StepChecklistSection
+        proposal={{ uuid: proposal } as any}
+        step={{ step: 'decision', checklist_status: { has_checklist: true } }}
+        canEdit
+        embedded
+      />,
+    );
+    const [first, second] = await screen.findAllByRole('textbox');
+    return { user, retrieve, submit, first, second };
+  };
+
+  it('keeps what is typed since, and reads the rest back as stored', async () => {
+    const { user, retrieve, submit, first, second } = await setUp('typing');
+    let saved: (value: any) => void = () => undefined;
+    submit.mockReturnValue(new Promise((resolve) => (saved = resolve)) as any);
+    let read: (value: any) => void = () => undefined;
+    retrieve.mockReturnValue(new Promise((resolve) => (read = resolve)) as any);
+
+    await user.type(first, 'One');
+    await user.type(second, ' padded ');
+    await user.click(screen.getByRole('button', { name: 'Save answers' }));
+    await waitFor(() => expect(submit).toHaveBeenCalled());
+    await user.type(first, ' two');
+    saved({ data: {} });
+    await waitFor(() => expect(retrieve).toHaveBeenCalledTimes(2));
+    await user.type(first, ' three');
+    read(checklist('One', 'padded'));
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('textbox')[1]).toHaveValue('padded'),
+    );
+    expect(screen.getAllByRole('textbox')[0]).toHaveValue('One two three');
+
+    // What was typed since is saved by the next save, and only that.
+    submit.mockResolvedValue({ data: {} } as any);
+    await user.click(
+      await screen.findByRole('button', { name: 'Save answers' }),
+    );
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    expect(submit.mock.calls[1][0].body).toEqual([
+      { question_uuid: 'note', answer_data: 'One two three' },
+    ]);
+  });
+
+  it('keeps what was typed when the save is refused', async () => {
+    const { user, submit, first } = await setUp('refused');
+    submit.mockRejectedValue({ 0: { answer_data: ['Too short.'] } });
+    await user.type(first, 'One');
+    await user.click(screen.getByRole('button', { name: 'Save answers' }));
+    expect(await screen.findByText('Too short.')).toBeInTheDocument();
+    expect(first).toHaveValue('One');
+  });
+});
