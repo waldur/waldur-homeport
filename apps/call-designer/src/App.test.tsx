@@ -3220,6 +3220,18 @@ describe('Call designer', () => {
       expect(window.location.search).toContain('question=question1');
     });
 
+    it('is the only page of its group for someone without a call', async () => {
+      asOrganizer();
+      vi.mocked(proposalProtectedCallsList).mockResolvedValue(page([]));
+      renderAt(templatesHref());
+      expect(
+        await screen.findByRole('button', { name: 'Form templates' }),
+      ).toBeTruthy();
+      expect(
+        screen.queryByRole('button', { name: 'Call template' }),
+      ).toBeNull();
+    });
+
     it('waits for the calls, and tells when they fail, before saying there is no access', async () => {
       let fail: (reason: Error) => void;
       vi.mocked(proposalProtectedCallsList).mockReturnValue(
@@ -3440,7 +3452,7 @@ describe('Call designer', () => {
       await screen.findByRole('button', { name: /^Checks/ });
       // Each group's label, then its entries; Checks reads forms and workflow.
       expect(document.body.textContent).toMatch(
-        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Notifications\s*Call template\s*Review\s*Checks\d*\s*Templates\s*Form templates/,
+        /Forms\s*Application form\s*Project details fields\s*Step forms\d*\s*Workflow\s*Steps\s*Evaluator roles\s*Schedule\s*Notifications\s*Review\s*Checks\d*\s*Templates\s*Call template\s*Form templates/,
       );
     });
 
@@ -3710,7 +3722,7 @@ describe('Call designer', () => {
     const button = (name: string) =>
       screen.findByRole<HTMLButtonElement>('button', { name });
 
-    it('opens from the Workflow group of the menu', async () => {
+    it('opens from the Templates group of the menu', async () => {
       renderApp();
       await screen.findByText('Form of Autumn call');
       await userEvent.click(

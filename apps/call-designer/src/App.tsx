@@ -343,17 +343,6 @@ export const App = () => {
                   )
                 }
               />
-              <SidebarNavItem
-                icon={<StackIcon size={20} weight="bold" />}
-                label={translate('Call template')}
-                active={route.page === 'call-template'}
-                onClick={() =>
-                  openPage(
-                    callTemplateHref(callUuid),
-                    route.page === 'call-template',
-                  )
-                }
-              />
             </SidebarSection>
             {call && (
               // The checks read the forms and the workflow alike.
@@ -366,6 +355,19 @@ export const App = () => {
             )}
             {(seesTemplates || onTemplates) && (
               <SidebarSection label={translate('Templates')}>
+                {call && (
+                  <SidebarNavItem
+                    icon={<StackIcon size={20} weight="bold" />}
+                    label={translate('Call template')}
+                    active={route.page === 'call-template'}
+                    onClick={() =>
+                      openPage(
+                        callTemplateHref(callUuid),
+                        route.page === 'call-template',
+                      )
+                    }
+                  />
+                )}
                 <SidebarNavItem
                   icon={<CopySimpleIcon size={20} weight="bold" />}
                   label={translate('Form templates')}
