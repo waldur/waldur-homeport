@@ -249,6 +249,9 @@ export const validateGroupRows = (
   rows: Row[] | undefined,
 ): string | undefined => {
   const count = rows?.length ?? 0;
+  // An optional group may be left out altogether: its minimum is asked of
+  // whoever starts it.
+  if (!count && !question.required) return undefined;
   const min = Math.max(question.min_items ?? 0, question.required ? 1 : 0);
   if (count < min) {
     return min === 1

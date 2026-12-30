@@ -77,6 +77,16 @@ describe('validateGroupRows', () => {
       validateGroupRows({ ...group, required: false }, []),
     ).toBeUndefined();
   });
+
+  it('asks an optional group for its minimum only once it has a row', () => {
+    const optional = { ...group, required: false, min_items: 2 };
+    expect(validateGroupRows(optional, undefined)).toBeUndefined();
+    expect(validateGroupRows(optional, [])).toBeUndefined();
+    expect(validateGroupRows(optional, [{}])).toBe('Add at least 2 rows.');
+    expect(validateGroupRows({ ...optional, required: true }, [])).toBe(
+      'Add at least 2 rows.',
+    );
+  });
 });
 
 describe('RepeatingGroupField', () => {
