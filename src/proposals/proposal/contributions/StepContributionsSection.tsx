@@ -1,22 +1,12 @@
 import {
   ArrowCounterClockwiseIcon,
-  ArrowUUpLeftIcon,
   CalendarPlusIcon,
-  CheckIcon,
-  PaperPlaneTiltIcon,
   PencilSimpleIcon,
-  PlusIcon,
-  SealCheckIcon,
-  ShareFatIcon,
-  XIcon,
 } from '@phosphor-icons/react';
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import {
   AwardedResource,
   ProposalRun,
-  proposalProposalsAcceptContribution,
-  proposalProposalsDeclineContribution,
-  proposalProposalsDelegateContribution,
   ProposalWorkflowStepInstance,
   RequestedResource,
   StepContribution,
@@ -26,29 +16,26 @@ import {
 import {
   answeredQuestions,
   ApproveContributionActions,
+  contributionAccess,
   ContributionApprovals,
   ContributionDetails,
+  ContributionRowActions,
+  ContributionRowFooter,
   contributionTitle,
-  isContributionOpen,
   questionNotes,
   StepAnswerList,
   StepContributionsTable,
-  useAssessmentActions,
 } from 'waldur-proposals';
 import { AccordionCard, BaseButton } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
-import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
-import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { ActionItem } from '@/resource/actions/ActionItem';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { useUser } from '@/workspace/hooks';
 
 import { isResponseStep } from '../inputs/queries';
@@ -56,28 +43,14 @@ import { useProposalRuns } from '../postAwardQueries';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { StepChecklistSection } from '../StepChecklistSection';
 
-import { actsAsOutsider, ContributionActLock } from './ContributionActLock';
 import { hasDeadlineToExtend } from './contributionDeadlines';
 import {
-  proposalContributionsKey,
   useProposalContributions,
   useStepContributionAnswers,
 } from './queries';
 import { reopeningMode } from './reopening';
 import { RunAskedOfOffering } from './RunAskedOfOffering';
 import { useOverseesContributions } from './useOverseesContributions';
-
-const SubmitContributionDialog = lazyComponent(() =>
-  import('./SubmitContributionDialog').then((module) => ({
-    default: module.SubmitContributionDialog,
-  })),
-);
-
-const DelegateContributionDialog = lazyComponent(() =>
-  import('./DelegateContributionDialog').then((module) => ({
-    default: module.DelegateContributionDialog,
-  })),
-);
 
 const ReopenContributionDialog = lazyComponent(() =>
   import('./ReopenContributionDialog').then((module) => ({
@@ -96,87 +69,6 @@ const ExtendContributionDialog = lazyComponent(() =>
     default: module.ExtendContributionDialog,
   })),
 );
-
-/** Accepting, declining and taking back a handed-on slot, in place. */
-const useDelegationActions = (
-  proposal: Proposal,
-  contribution: StepContribution,
-  refetch?: () => void,
-) => {
-  const invalidateQueries = [
-    { queryKey: proposalContributionsKey(proposal.uuid) },
-    { queryKey: proposalWorkflowStatesKey(proposal.uuid) },
-  ];
-  const path = { uuid: proposal.uuid };
-  const accept = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      proposalProposalsAcceptContribution({
-        path,
-        body: {
-          contribution_uuid: contribution.uuid,
-          confirm_no_conflict: true,
-        },
-      }),
-    confirmation: {
-      title: translate('Accept the contribution'),
-      body: contribution.coi_declaration_text ? (
-        <>
-          <p>{translate('You take this contribution over and fill it in.')}</p>
-          <CoiDeclaration
-            text={contribution.coi_declaration_text}
-            fallback={null}
-          />
-        </>
-      ) : (
-        translate(
-          'You take this contribution over and fill it in. You confirm that you have no conflict of interest with the proposal.',
-        )
-      ),
-    },
-    successMessage: translate('The contribution is yours to fill in.'),
-    errorMessage: translate('Unable to accept the contribution.'),
-    closeModal: false,
-    refetch,
-    invalidateQueries,
-  });
-  const decline = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      proposalProposalsDeclineContribution({
-        path,
-        body: { contribution_uuid: contribution.uuid },
-      }),
-    confirmation: {
-      title: translate('Decline the contribution'),
-      body: translate(
-        'The contribution goes back to whoever handed it to you, who is told.',
-      ),
-    },
-    successMessage: translate('The contribution is handed back.'),
-    errorMessage: translate('Unable to decline the contribution.'),
-    closeModal: false,
-    refetch,
-    invalidateQueries,
-  });
-  const takeBack = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      proposalProposalsDelegateContribution({
-        path,
-        body: { contribution_uuid: contribution.uuid, user_uuid: null },
-      }),
-    confirmation: {
-      title: translate('Take the contribution back'),
-      body: translate(
-        'The person it is handed to can no longer fill it in, and is told. What they wrote stays.',
-      ),
-    },
-    successMessage: translate('The contribution is taken back.'),
-    errorMessage: translate('Unable to take the contribution back.'),
-    closeModal: false,
-    refetch,
-    invalidateQueries,
-  });
-  return { accept, decline, takeBack };
-};
 
 interface ContributionUi {
   editing?: boolean;
@@ -227,89 +119,11 @@ const useReopeningMode = (
     : null;
 };
 
-/** What the viewer may do with a contribution, and the mutations doing it:
- *  shared by its row's actions menu and its details. */
-const useContributionActions = ({
-  proposal,
-  step,
-  contribution,
-  workflowStates,
-  refetch,
-  ui,
-}: Pick<
-  ContributionCardProps,
-  'proposal' | 'step' | 'contribution' | 'workflowStates' | 'refetch' | 'ui'
->) => {
-  const archived = useArchivedCallReason(step);
-  const { openDialog } = useModal();
-  const reopening = useReopeningMode(
-    proposal,
-    step,
-    contribution,
-    workflowStates,
-  );
-  const oversees = useOverseesContributions(proposal);
-  const editing = Boolean(ui.editing);
-  // Off the slot's team -- a call manager, staff -- its own actions stay
-  // locked until unlocked on purpose, as the applicant's form does.
-  const viewer = useUser();
-  const outsider = actsAsOutsider(viewer, contribution);
-  const unlocked = Boolean(ui.unlocked);
-  const locked = outsider && !unlocked;
-  const canDelegate = contribution.can_delegate && !locked;
-  const { accept, decline, takeBack } = useDelegationActions(
-    proposal,
-    contribution,
-    refetch,
-  );
-  const assessment = useAssessmentActions(proposal, contribution, refetch);
-  const title = contributionTitle(contribution);
-  const isOpen = isContributionOpen(step, contribution);
-  const stepActive = step.status === 'active';
-  // An applicant's step is given more time as a whole, not per contribution.
-  const canExtend =
-    oversees &&
-    stepActive &&
-    step.kind !== 'applicant_action' &&
-    hasDeadlineToExtend(contribution);
-  const fillable = contribution.can_fill && isOpen && !locked;
-  const hasForm = Boolean(step.checklist_status?.has_checklist);
-  // Submitting closes the form: what was answered is shown read-only.
-  const showForm = editing && hasForm && fillable;
-  const canTakeBackOwn =
-    contribution.is_additional &&
-    isOpen &&
-    stepActive &&
-    viewer?.uuid === contribution.contributor_uuid;
-  return {
-    assessment,
-    canTakeBackOwn,
-    archived,
-    openDialog,
-    reopening,
-    canExtend,
-    canExtendApprovals: oversees && stepActive,
-    editing,
-    outsider,
-    unlocked,
-    canDelegate,
-    accept,
-    decline,
-    takeBack,
-    title,
-    isOpen,
-    fillable,
-    hasForm,
-    showForm,
-  };
-};
-
 const ContributionRowDetails: FC<ContributionCardProps> = ({
   proposal,
   step,
   contribution,
   answers,
-  workflowStates,
   requested,
   run,
   awarded,
@@ -317,25 +131,20 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
   ui,
   setUi,
 }) => {
-  const {
-    title,
-    isOpen,
-    showForm,
-    outsider,
-    unlocked,
-    fillable,
-    hasForm,
-    archived,
-    openDialog,
-    canExtendApprovals,
-  } = useContributionActions({
-    proposal,
+  const archived = useArchivedCallReason(step);
+  const { openDialog } = useModal();
+  const viewer = useUser();
+  const oversees = useOverseesContributions(proposal);
+  const unlocked = Boolean(ui.unlocked);
+  const { fillable } = contributionAccess({
     step,
     contribution,
-    workflowStates,
-    refetch,
-    ui,
+    viewer,
+    unlocked,
   });
+  const hasForm = Boolean(step.checklist_status?.has_checklist);
+  // Submitting closes the form: what was answered is shown read-only.
+  const showForm = Boolean(ui.editing) && hasForm && fillable;
   const questions = answeredQuestions(answers?.answers);
 
   return (
@@ -346,7 +155,7 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
       asked={
         run && awarded ? (
           <RunAskedOfOffering
-            offeringName={contribution.offering_name || title}
+            offeringName={contributionTitle(contribution)}
             run={run}
             awarded={awarded}
           />
@@ -371,7 +180,9 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
         contribution={contribution}
         questions={questions}
         renderAction={(approval) =>
-          canExtendApprovals && approval.status === 'pending' ? (
+          oversees &&
+          step.status === 'active' &&
+          approval.status === 'pending' ? (
             <BaseButton
               variant="tertiary"
               size="sm"
@@ -396,20 +207,19 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
         refetch={refetch}
       />
 
-      {outsider &&
-        ((contribution.can_fill && isOpen) || contribution.can_delegate) && (
-          <ContributionActLock
-            contribution={contribution}
-            unlocked={unlocked}
-            onChange={(next) => setUi({ ...ui, unlocked: next })}
-          />
-        )}
-
       {/* The form's own buttons stay with it; the row's other actions are
           in its menu. */}
-      {fillable && (
-        <div className="flex justify-end gap-2.5">
-          {hasForm && (
+      <ContributionRowFooter
+        proposal={proposal}
+        step={step}
+        contribution={contribution}
+        viewer={viewer}
+        unlocked={unlocked}
+        onUnlockedChange={(next) => setUi({ ...ui, unlocked: next })}
+        disabledReason={archived || undefined}
+        refetch={refetch}
+        formAction={
+          hasForm && (
             <BaseButton
               variant="tertiary"
               label={
@@ -420,184 +230,85 @@ const ContributionRowDetails: FC<ContributionCardProps> = ({
               disabled={!!archived}
               disabledReason={archived}
             />
-          )}
-          <BaseButton
-            variant="primary"
-            label={translate('Submit contribution')}
-            disabled={!!archived}
-            disabledReason={archived}
-            iconNode={<PaperPlaneTiltIcon weight="bold" />}
-            onClick={() =>
-              openDialog(SubmitContributionDialog, {
-                resolve: { proposal, step, contribution, title, refetch },
-              })
-            }
-          />
-        </div>
-      )}
+          )
+        }
+      />
     </ContributionDetails>
   );
 };
 
-/** The contribution's actions, in its row's menu. */
-const ContributionRowActions: FC<
+/** The contribution's actions, in its row's menu: the shared ones, and
+ *  those of whoever oversees it. */
+const RowActions: FC<
   Pick<
     ContributionCardProps,
-    | 'proposal'
-    | 'step'
-    | 'contribution'
-    | 'workflowStates'
-    | 'refetch'
-    | 'ui'
-    | 'setUi'
+    'proposal' | 'step' | 'contribution' | 'workflowStates' | 'refetch' | 'ui'
   >
-> = (props) => {
-  const { proposal, step, contribution, refetch } = props;
-  const {
-    archived,
-    openDialog,
-    reopening,
-    canExtend,
-    canDelegate,
-    accept,
-    decline,
-    takeBack,
-    title,
-    assessment,
-    canTakeBackOwn,
-  } = useContributionActions(props);
-  const items: ReactNode[] = [];
+> = ({ proposal, step, contribution, workflowStates, refetch, ui }) => {
+  const archived = useArchivedCallReason(step);
+  const { openDialog } = useModal();
+  const viewer = useUser();
+  const oversees = useOverseesContributions(proposal);
+  const reopening = useReopeningMode(
+    proposal,
+    step,
+    contribution,
+    workflowStates,
+  );
+  const title = contributionTitle(contribution);
+  // An applicant's step is given more time as a whole, not per contribution.
+  const canExtend =
+    oversees &&
+    step.status === 'active' &&
+    step.kind !== 'applicant_action' &&
+    hasDeadlineToExtend(contribution);
   const disabled = Boolean(archived);
   const tooltip = archived || undefined;
-  if (contribution.can_pick) {
-    items.push(
-      <ActionItem
-        key="pick"
-        title={translate('Pick this assessment')}
-        iconNode={<SealCheckIcon weight="bold" />}
-        action={() => assessment.pick.mutate()}
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (contribution.can_add_assessment) {
-    items.push(
-      <ActionItem
-        key="add-assessment"
-        title={translate('Add your own assessment')}
-        iconNode={<PlusIcon weight="bold" />}
-        action={() => assessment.add.mutate()}
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (canTakeBackOwn) {
-    items.push(
-      <ActionItem
-        key="take-back-own"
-        title={translate('Take back your assessment')}
-        iconNode={<XIcon weight="bold" />}
-        action={() => assessment.takeBackOwn.mutate()}
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (contribution.can_accept) {
-    items.push(
-      <ActionItem
-        key="accept"
-        title={translate('Accept')}
-        iconNode={<CheckIcon weight="bold" />}
-        action={() => accept.mutate()}
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-      <ActionItem
-        key="decline"
-        title={translate('Decline')}
-        iconNode={<XIcon weight="bold" />}
-        action={() => decline.mutate()}
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (canDelegate) {
-    items.push(
-      <ActionItem
-        key="delegate"
-        title={translate('Hand on')}
-        iconNode={<ShareFatIcon weight="bold" />}
-        action={() =>
-          openDialog(DelegateContributionDialog, {
-            resolve: { proposal, contribution, title, refetch },
-          })
-        }
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-    if (contribution.delegate_uuid) {
-      items.push(
+  return (
+    <ContributionRowActions
+      proposal={proposal}
+      step={step}
+      contribution={contribution}
+      viewer={viewer}
+      unlocked={ui.unlocked}
+      disabledReason={tooltip}
+      refetch={refetch}
+    >
+      {canExtend && (
         <ActionItem
-          key="take-back"
-          title={translate('Take back')}
-          iconNode={<ArrowUUpLeftIcon weight="bold" />}
-          action={() => takeBack.mutate()}
+          title={translate('Extend deadline')}
+          iconNode={<CalendarPlusIcon weight="bold" />}
+          action={() =>
+            openDialog(ExtendContributionDialog, {
+              resolve: { proposal, contribution, title, refetch },
+            })
+          }
           disabled={disabled}
           tooltip={tooltip}
-        />,
-      );
-    }
-  }
-  if (canExtend) {
-    items.push(
-      <ActionItem
-        key="extend"
-        title={translate('Extend deadline')}
-        iconNode={<CalendarPlusIcon weight="bold" />}
-        action={() =>
-          openDialog(ExtendContributionDialog, {
-            resolve: { proposal, contribution, title, refetch },
-          })
-        }
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (reopening) {
-    items.push(
-      <ActionItem
-        key="reopen"
-        title={translate('Request changes')}
-        iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
-        action={() =>
-          openDialog(ReopenContributionDialog, {
-            resolve: {
-              proposal,
-              step,
-              contributionUuid: contribution.uuid,
-              title,
-              revision: reopening === 'revision',
-              assessment: contribution,
-              refetch,
-            },
-          })
-        }
-        disabled={disabled}
-        tooltip={tooltip}
-      />,
-    );
-  }
-  if (!items.length) return null;
-  return (
-    <ActionsDropdown row={contribution} refetch={refetch}>
-      {items}
-    </ActionsDropdown>
+        />
+      )}
+      {reopening && (
+        <ActionItem
+          title={translate('Request changes')}
+          iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
+          action={() =>
+            openDialog(ReopenContributionDialog, {
+              resolve: {
+                proposal,
+                step,
+                contributionUuid: contribution.uuid,
+                title,
+                revision: reopening === 'revision',
+                assessment: contribution,
+                refetch,
+              },
+            })
+          }
+          disabled={disabled}
+          tooltip={tooltip}
+        />
+      )}
+    </ContributionRowActions>
   );
 };
 
@@ -687,7 +398,6 @@ const StepContributions: FC<{
             step={step}
             contribution={contribution}
             answers={answers?.[contribution.uuid]}
-            workflowStates={workflowStates}
             requested={
               contribution.requested_offering_uuid
                 ? requestedByOffering.get(contribution.requested_offering_uuid)
@@ -707,14 +417,13 @@ const StepContributions: FC<{
           />
         )}
         renderActions={(contribution) => (
-          <ContributionRowActions
+          <RowActions
             proposal={proposal}
             step={step}
             contribution={contribution}
             workflowStates={workflowStates}
             refetch={refetch}
             ui={uiOf(contribution.uuid)}
-            setUi={setUiOf(contribution.uuid)}
           />
         )}
       />

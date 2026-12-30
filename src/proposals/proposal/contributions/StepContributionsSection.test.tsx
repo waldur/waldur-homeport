@@ -53,8 +53,18 @@ vi.mock('waldur-table/src/BaseTable', async () => {
   };
 });
 
-vi.mock('@/table/ActionsDropdown', () => ({
+// The menu shut never draws its items: here they are always in sight.
+vi.mock('waldur-table/src/ActionsDropdown', async (original) => ({
+  ...(await original<object>()),
   ActionsDropdown: ({ children }) => <div>{children}</div>,
+}));
+
+vi.mock('waldur-ui/src/Menu/MenuActionItem', () => ({
+  MenuActionItem: ({ label, action, disabled }) => (
+    <button type="button" onClick={action} disabled={disabled}>
+      {label}
+    </button>
+  ),
 }));
 
 vi.mock('@/resource/actions/ActionItem', () => ({

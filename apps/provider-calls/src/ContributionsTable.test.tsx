@@ -24,7 +24,7 @@ const row = (uuid: string, extra = {}) =>
     ...extra,
   }) as any;
 
-const renderTable = (rows: any[], step = {}) => {
+const renderTable = (rows: any[], step = {}, permissions: any[] = []) => {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   render(
@@ -41,7 +41,7 @@ const renderTable = (rows: any[], step = {}) => {
                 ...step,
               } as any
             }
-            viewer={{ uuid: 'manager', permissions: [] }}
+            viewer={{ uuid: 'manager', permissions }}
             refetch={() => undefined}
             rows={rows}
             requestsByOffering={new Map()}
@@ -130,5 +130,65 @@ describe('ContributionsTable', () => {
     );
     expect(await screen.findByText('Awaiting approval')).toBeInTheDocument();
     expect(screen.getByText('Accepted')).toBeInTheDocument();
+  });
+
+  const open = {
+    status: 'pending',
+    outcome: '',
+    can_fill: true,
+    can_delegate: true,
+  };
+
+  it('keeps another team’s contribution locked until it is unlocked', async () => {
+    renderTable([row('own', open)], { status: 'active' });
+    const lock = await screen.findByTestId('contribution-locked');
+    expect(lock).toHaveTextContent('Read-only: HPC’s team’s contribution');
+    expect(
+      screen.queryByRole('button', { name: 'Submit contribution' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /actions/i }),
+    ).not.toBeInTheDocument();
+
+    // The confirmation is mocked: it is given at once.
+    await userEvent.click(screen.getByRole('button', { name: 'Unlock' }));
+    expect(
+      await screen.findByTestId('contribution-unlocked'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Submit contribution' }),
+    ).toBeInTheDocument();
+    await openMenu();
+    expect(await screen.findByText('Hand on')).toBeInTheDocument();
+  });
+
+  it('asks the team itself for nothing first', async () => {
+    renderTable([row('own', open)], { status: 'active' }, [
+      { scope_type: 'offering', scope_uuid: 'hpc' },
+    ]);
+    expect(
+      await screen.findByRole('button', { name: 'Submit contribution' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('contribution-locked')).not.toBeInTheDocument();
+    await openMenu();
+    expect(await screen.findByText('Hand on')).toBeInTheDocument();
+    expect(screen.queryByText('Take back')).not.toBeInTheDocument();
+  });
+
+  it('offers whoever it is handed to to accept or decline', async () => {
+    renderTable(
+      [
+        row('own', {
+          status: 'pending',
+          outcome: '',
+          can_accept: true,
+          delegate_uuid: 'manager',
+        }),
+      ],
+      { status: 'active' },
+    );
+    await openMenu();
+    expect(await screen.findByText('Accept')).toBeInTheDocument();
+    expect(screen.getByText('Decline')).toBeInTheDocument();
   });
 });
