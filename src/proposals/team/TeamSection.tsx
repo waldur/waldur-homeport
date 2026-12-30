@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { FC, ReactNode, useCallback, useMemo, useRef } from 'react';
-import { userInvitationsList } from 'waldur-js-client';
+import { userInvitationsList, UserRoleDetails } from 'waldur-js-client';
 
 import {
   Card,
@@ -16,7 +16,6 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { GenericInvitationContext } from '@/invitations/types';
 import { RoleEnum } from '@/permissions/enums';
-import { GenericPermission } from '@/permissions/types';
 import { emptyTableFetcher } from '@/provider-helpdesk/common/emptyTableFetcher';
 import { createFetcher } from '@/table/api';
 import { EmbeddedTabs } from '@/table/EmbeddedTabs';
@@ -37,7 +36,7 @@ import { useProposalTeamRules } from './useProposalTeamRules';
 import { UsersList } from './UsersList';
 import { CALL_EXPERTS_QUERY_KEY } from './WaitingForContract';
 
-const isReviewerRow = (row: GenericPermission) =>
+const isReviewerRow = (row: UserRoleDetails) =>
   row.role_name === RoleEnum.CALL_REVIEWER ||
   row.role_name === RoleEnum.ROUND_REVIEWER;
 
@@ -50,9 +49,9 @@ export const TeamSection: FC<
     readOnlyMode?: boolean;
     id?: string;
     hasTeamTabs?: boolean;
-    extraRowActions?: FC<{ row: GenericPermission }>;
-    hasExtraRowActions?: (row: GenericPermission) => boolean;
-    roleSuffix?: (row: GenericPermission) => ReactNode;
+    extraRowActions?: FC<{ row: UserRoleDetails }>;
+    hasExtraRowActions?: (row: UserRoleDetails) => boolean;
+    roleSuffix?: (row: UserRoleDetails) => ReactNode;
     /** Whether a reviewer's row opens onto their reviewer profile: only
      * for those the backend shows the call's reviewers to, as for anyone
      * else it would always be empty. */

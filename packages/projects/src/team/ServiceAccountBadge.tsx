@@ -1,8 +1,6 @@
 import { FC } from 'react';
-
+import { translate } from 'waldur-i18n-runtime';
 import { Badge } from 'waldur-ui';
-
-import { translate } from '@/i18n';
 
 /** Marks a user created for an integration rather than a person. */
 export const ServiceAccountBadge: FC<{ show?: boolean | null }> = ({ show }) =>

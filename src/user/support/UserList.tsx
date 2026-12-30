@@ -1,6 +1,7 @@
 import { FunctionComponent, useCallback, useMemo } from 'react';
 import { User, usersList, UsersListData } from 'waldur-js-client';
 
+import { ServiceAccountBadge } from 'waldur-projects';
 import { Tooltip } from 'waldur-ui';
 
 import { AITokenExpandableRow } from '@/administration/ai-assistant/AITokenExpandableRow';
@@ -19,7 +20,6 @@ import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
-import { ServiceAccountBadge } from '@/user/ServiceAccountBadge';
 
 import { EXTRA_PROFILE_FIELDS } from './extraProfileFields';
 import { IsdBadges } from './IsdBadges';

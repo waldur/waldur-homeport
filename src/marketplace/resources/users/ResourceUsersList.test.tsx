@@ -19,7 +19,7 @@ const tableProps = vi.hoisted(() => ({ current: null as any }));
 vi.mock('waldur-table/src/useTable', () => ({
   useTable: () => ({ rows: [], fetch: vi.fn(), pagination: {} }),
 }));
-vi.mock('@/table/Table', () => ({
+vi.mock('waldur-table/src/BaseTable', () => ({
   default: (props: any) => {
     tableProps.current = props;
     return null;

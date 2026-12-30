@@ -1,16 +1,18 @@
-import { Badge } from 'waldur-ui';
+import { RoleBadge } from 'waldur-projects';
 
+import { ENV } from '@/core/config';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
-
-import { getRoleColor } from '../utils';
 
 import { RolePopover } from './RolePopover';
 
 export const RoleField = ({ row }) =>
   row.role_name ? (
-    <Badge variant={getRoleColor(row.role_name)} shape="pill" tone="outline">
+    <RoleBadge
+      roleName={row.role_name}
+      role={ENV.roles?.find((role) => role.name === row.role_name)}
+    >
       <RolePopover roleName={row.role_name} />
-    </Badge>
+    </RoleBadge>
   ) : (
     <>{DASH_ESCAPE_CODE}</>
   );

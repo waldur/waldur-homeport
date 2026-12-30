@@ -22110,7 +22110,7 @@
   "Created by billing sync for each non-zero billing export line, in the invoice of the report month.": {},
   "Created for an integration such as a site agent; it signs in with its token.": {
     "context": {
-      "feature_area": "user"
+      "feature_area": "team"
     }
   },
   "Created from \"{name}\".": {
@@ -75868,7 +75868,7 @@
   "Role expiration": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "team"
+      "feature_area": "projects"
     }
   },
   "Role expiration updated.": {
@@ -75976,13 +75976,13 @@
   "Role in organization": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "team"
+      "feature_area": "affiliations"
     }
   },
   "Role in project": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "team"
+      "feature_area": "projects"
     }
   },
   "Role is assigned to users and cannot be deleted.": {
@@ -118779,7 +118779,7 @@
   },
   "team members": {
     "context": {
-      "feature_area": "team"
+      "feature_area": "projects"
     }
   },
   "templates": {

@@ -5,6 +5,7 @@ import {
   ReviewerExpertise,
   reviewerProfilesList,
   ReviewerPublication,
+  UserRoleDetails,
 } from 'waldur-js-client';
 
 import { PropertyItem } from 'waldur-ui';
@@ -14,7 +15,6 @@ import { ExternalLink } from '@/core/ExternalLink';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { OrcidLogo } from '@/core/OrcidLogo';
 import { translate } from '@/i18n';
-import { GenericPermission } from '@/permissions/types';
 import { propVal } from '@/property/propertyFields';
 import { createClientPaginatedFetcher } from '@/table/api';
 import { EmbeddedTabs } from '@/table/EmbeddedTabs';
@@ -24,7 +24,7 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 interface ReviewerExpandableRowProps {
-  row: GenericPermission;
+  row: UserRoleDetails;
 }
 
 const AffiliationsTable: FC<{ affiliations: ReviewerAffiliation[] }> = ({
