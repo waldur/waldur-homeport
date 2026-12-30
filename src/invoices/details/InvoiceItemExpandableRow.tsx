@@ -1,7 +1,9 @@
 import { WarningCircleIcon } from '@phosphor-icons/react';
-import { FC, Fragment } from 'react';
+import { FC, Fragment, useState } from 'react';
+import { ServerComponentUsage } from 'waldur-js-client';
 
 import {
+  BaseButton,
   Card,
   CardContent,
   Table,
@@ -23,6 +25,7 @@ import { Invoice, InvoiceItem, InvoiceTableItem } from '../types';
 
 import { InvoiceItemActions } from './InvoiceItemActions';
 import { ResourceLimitPeriodsTable } from './ResourceLimitPeriodsTable';
+import { getItemServerUsages, useServerUsages } from './serverUsages';
 import {
   getDetails,
   groupItemsByPlan,
@@ -82,13 +85,50 @@ const orderItemsWithAdjustments = (items: InvoiceItem[]): InvoiceItem[] => {
   return ordered;
 };
 
+/** The virtual machines a VPC's line adds up from, with their share of it. */
+const ServerUsageLines: FC<{
+  item: InvoiceItem;
+  servers: ServerComponentUsage[];
+  showPrice?: boolean;
+  showVat?: boolean;
+}> = ({ item, servers, showPrice, showVat }) => {
+  const lineTotal = Number(showVat ? item.total : item.price);
+  const billed = Number(item.quantity);
+  return servers.map((server) => (
+    <TableRow key={server.uuid} hoverable={false}>
+      <TableCell className="ps-8 text-quaternary">
+        ↳ {server.server_name}
+      </TableCell>
+      <TableCell />
+      <TableCell className="text-quaternary">{item.measured_unit}</TableCell>
+      <TableCell className="text-quaternary">
+        {Number(Number(server.usage).toFixed(2))}
+      </TableCell>
+      {showPrice && (
+        <>
+          <TableCell />
+          {showVat && <TableCell />}
+          <TableCell className="text-quaternary">
+            {defaultCurrency(
+              billed ? (lineTotal * Number(server.usage)) / billed : 0,
+            )}
+          </TableCell>
+        </>
+      )}
+      <TableCell />
+    </TableRow>
+  ));
+};
+
 const InvoiceItemLine: FC<{
   item: InvoiceItem;
   invoice: Invoice;
+  servers: ServerComponentUsage[];
   showPrice?: boolean;
   showVat?: boolean;
   refresh;
-}> = ({ item, invoice, showPrice, showVat, refresh }) => {
+}> = ({ item, invoice, servers, showPrice, showVat, refresh }) => {
+  const [showServers, setShowServers] = useState(false);
   const dd = getDetails(item);
   const isDiscount = Boolean(dd.is_discount);
   const isCompensation =
@@ -97,141 +137,168 @@ const InvoiceItemLine: FC<{
   const componentLabel =
     dd.offering_component_name || dd.offering_component_type;
   return (
-    <TableRow
-      className={
-        isDiscount
-          ? 'bg-success-subtle'
-          : isCompensation
-            ? 'bg-tertiary dark:bg-quaternary'
-            : undefined
-      }
-    >
-      <TableCell>
-        {isDiscount ? (
+    <>
+      <TableRow
+        className={
+          isDiscount
+            ? 'bg-success-subtle'
+            : isCompensation
+              ? 'bg-tertiary dark:bg-quaternary'
+              : undefined
+        }
+      >
+        <TableCell>
+          {isDiscount ? (
+            <Tooltip
+              autoWidth={true}
+              label={
+                <>
+                  <div className="mb-1 font-medium">
+                    {translate('Volume discount')}
+                    {componentLabel ? ` — ${componentLabel}` : ''}
+                    {dd.discount_percent != null
+                      ? ` (${dd.discount_percent}%)`
+                      : ''}
+                  </div>
+                  {dd.is_estimate && (
+                    <div className="mb-1 text-quaternary">
+                      {translate(
+                        'Estimated on the usage so far. The final discount is set when the invoice is closed.',
+                      )}
+                    </div>
+                  )}
+                  {dd.aggregated_usage != null && (
+                    <div className="text-quaternary">
+                      {translate('Organization-aggregated usage')}:{' '}
+                      {dd.aggregated_usage}
+                    </div>
+                  )}
+                  {dd.discount_formula && (
+                    <div className="text-quaternary">
+                      {translate('Formula')}: {dd.discount_formula}
+                    </div>
+                  )}
+                </>
+              }
+            >
+              <span className="text-success ps-4">
+                ↳ {translate('Volume discount')}
+                {componentLabel ? ` — ${componentLabel}` : ''}
+                {dd.discount_percent != null
+                  ? ` (${dd.discount_percent}%)`
+                  : ''}
+                {dd.is_estimate ? `, ${translate('estimated')}` : ''}{' '}
+                <WarningCircleIcon
+                  weight="bold"
+                  size={16}
+                  className="text-quinary"
+                />
+              </span>
+            </Tooltip>
+          ) : isCompensation ? (
+            <span className="text-quaternary ps-4">
+              ↳ {translate('Credit compensation')}
+              {componentLabel ? ` — ${componentLabel}` : ''}
+            </span>
+          ) : (
+            <>
+              {/* Items not priced from an offering component (manual, imported
+                or integration items) carry their label in name only. */}
+              {item.details.offering_component_name || item.name}
+              {item.article_code && (
+                <small className="block">
+                  {translate('Article code')}: {item.article_code}
+                </small>
+              )}
+              {servers.length > 0 && (
+                <BaseButton
+                  variant="text-primary"
+                  size="sm"
+                  className="flex -ms-2"
+                  aria-expanded={showServers}
+                  onClick={() => setShowServers(!showServers)}
+                  label={
+                    showServers
+                      ? translate('Hide virtual machines')
+                      : translate('Show virtual machines')
+                  }
+                />
+              )}
+            </>
+          )}
+        </TableCell>
+        <TableCell className="whitespace-nowrap">
+          {isAdjustment
+            ? null
+            : `${formatDate(item.start)} – ${formatDate(item.end)}`}
+        </TableCell>
+        <TableCell className="whitespace-nowrap">
+          {item.measured_unit}
+          {getBillingUnitSuffix(item.unit) && (
+            <span className="text-quaternary">
+              {' '}
+              {getBillingUnitSuffix(item.unit)}
+            </span>
+          )}
+        </TableCell>
+        {item.details.resource_limit_periods ? (
           <Tooltip
             autoWidth={true}
             label={
-              <>
-                <div className="mb-1 font-medium">
-                  {translate('Volume discount')}
-                  {componentLabel ? ` — ${componentLabel}` : ''}
-                  {dd.discount_percent != null
-                    ? ` (${dd.discount_percent}%)`
-                    : ''}
-                </div>
-                {dd.is_estimate && (
-                  <div className="mb-1 text-quaternary">
-                    {translate(
-                      'Estimated on the usage so far. The final discount is set when the invoice is closed.',
-                    )}
-                  </div>
-                )}
-                {dd.aggregated_usage != null && (
-                  <div className="text-quaternary">
-                    {translate('Organization-aggregated usage')}:{' '}
-                    {dd.aggregated_usage}
-                  </div>
-                )}
-                {dd.discount_formula && (
-                  <div className="text-quaternary">
-                    {translate('Formula')}: {dd.discount_formula}
-                  </div>
-                )}
-              </>
+              <ResourceLimitPeriodsTable
+                periods={item.details.resource_limit_periods}
+                unit={item.unit}
+              />
             }
           >
-            <span className="text-success ps-4">
-              ↳ {translate('Volume discount')}
-              {componentLabel ? ` — ${componentLabel}` : ''}
-              {dd.discount_percent != null ? ` (${dd.discount_percent}%)` : ''}
-              {dd.is_estimate ? `, ${translate('estimated')}` : ''}{' '}
+            <TableCell>
+              {Number(item.factor || item.quantity)}{' '}
               <WarningCircleIcon
                 weight="bold"
                 size={16}
                 className="text-quinary"
               />
-            </span>
+            </TableCell>
           </Tooltip>
-        ) : isCompensation ? (
-          <span className="text-quaternary ps-4">
-            ↳ {translate('Credit compensation')}
-            {componentLabel ? ` — ${componentLabel}` : ''}
-          </span>
         ) : (
+          <TableCell>{Number(item.factor || item.quantity)}</TableCell>
+        )}
+        {showPrice && (
           <>
-            {/* Items not priced from an offering component (manual, imported
-                or integration items) carry their label in name only. */}
-            {item.details.offering_component_name || item.name}
-            {item.article_code && (
-              <small className="block">
-                {translate('Article code')}: {item.article_code}
-              </small>
-            )}
+            <TableCell className={isDiscount ? 'text-success' : undefined}>
+              {defaultCurrency(item.unit_price)}
+            </TableCell>
+            {showVat && <TableCell>{defaultCurrency(item.tax)}</TableCell>}
+            <TableCell className={isDiscount ? 'text-success' : undefined}>
+              {defaultCurrency(showVat ? item.total : item.price)}
+            </TableCell>
           </>
         )}
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        {isAdjustment
-          ? null
-          : `${formatDate(item.start)} – ${formatDate(item.end)}`}
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        {item.measured_unit}
-        {getBillingUnitSuffix(item.unit) && (
-          <span className="text-quaternary">
-            {' '}
-            {getBillingUnitSuffix(item.unit)}
-          </span>
-        )}
-      </TableCell>
-      {item.details.resource_limit_periods ? (
-        <Tooltip
-          autoWidth={true}
-          label={
-            <ResourceLimitPeriodsTable
-              periods={item.details.resource_limit_periods}
-              unit={item.unit}
+        <TableCell>
+          {!isAdjustment && (
+            <InvoiceItemActions
+              invoice={invoice}
+              item={item}
+              refreshInvoiceItems={refresh}
             />
-          }
-        >
-          <TableCell>
-            {Number(item.factor || item.quantity)}{' '}
-            <WarningCircleIcon
-              weight="bold"
-              size={16}
-              className="text-quinary"
-            />
-          </TableCell>
-        </Tooltip>
-      ) : (
-        <TableCell>{Number(item.factor || item.quantity)}</TableCell>
+          )}
+        </TableCell>
+      </TableRow>
+      {showServers && (
+        <ServerUsageLines
+          item={item}
+          servers={servers}
+          showPrice={showPrice}
+          showVat={showVat}
+        />
       )}
-      {showPrice && (
-        <>
-          <TableCell className={isDiscount ? 'text-success' : undefined}>
-            {defaultCurrency(item.unit_price)}
-          </TableCell>
-          {showVat && <TableCell>{defaultCurrency(item.tax)}</TableCell>}
-          <TableCell className={isDiscount ? 'text-success' : undefined}>
-            {defaultCurrency(showVat ? item.total : item.price)}
-          </TableCell>
-        </>
-      )}
-      <TableCell>
-        {!isAdjustment && (
-          <InvoiceItemActions
-            invoice={invoice}
-            item={item}
-            refreshInvoiceItems={refresh}
-          />
-        )}
-      </TableCell>
-    </TableRow>
+    </>
   );
 };
 
 export const InvoiceItemExpandableRow: FC<OwnProps> = (props) => {
   const orderedItems = orderItemsWithAdjustments(props.items);
+  const serverUsages = useServerUsages(props.invoice, props.items);
   // A resource billed by more than one plan this month reads best as one
   // block per plan, each with its own period and subtotal.
   const planGroups = props.row.hasPlanChange
@@ -268,6 +335,7 @@ export const InvoiceItemExpandableRow: FC<OwnProps> = (props) => {
       key={key}
       item={item}
       invoice={props.invoice}
+      servers={getItemServerUsages(item, serverUsages)}
       showPrice={props.showPrice}
       showVat={props.showVat}
       refresh={props.refresh}

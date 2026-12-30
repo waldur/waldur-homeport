@@ -12,6 +12,7 @@ import {
   getPlanLimitPeriod,
 } from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
+import { GpuBillingNotice } from '@/openstack/GpuBillingNotice';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
 import { createFetcher } from '@/table/api';
@@ -119,38 +120,51 @@ export const PlansSection: FC<OfferingSectionProps> = (props) => {
   );
 
   return (
-    <Table<Plan>
-      {...tableProps}
-      columns={columns}
-      title={translate('Accounting')}
-      verboseName={translate('plans')}
-      tabs={tableTabs}
-      tableActions={
-        <>
-          <FilteredEventsButton
-            filter={{
-              feature: 'offering_accounting',
-              scope: props.offering.url,
-            }}
-          />
-
-          {canCreatePlan && (
-            <AddPlanButton
-              refetch={tableProps.fetch}
-              offering={props.offering}
-            />
-          )}
-        </>
-      }
-      rowActions={({ row }) => (
-        <PlanActions
+    <>
+      {!tableProps.loading && (
+        <GpuBillingNotice
           offering={props.offering}
-          plan={row}
-          refetch={tableProps.fetch}
-          user={user}
+          // The rows are fresher after an edit, but only one page of plans.
+          plans={
+            tableProps.rows.length === tableProps.pagination.resultCount
+              ? tableProps.rows
+              : undefined
+          }
         />
       )}
-      expandableRow={ExpandableRow}
-    />
+      <Table<Plan>
+        {...tableProps}
+        columns={columns}
+        title={translate('Accounting')}
+        verboseName={translate('plans')}
+        tabs={tableTabs}
+        tableActions={
+          <>
+            <FilteredEventsButton
+              filter={{
+                feature: 'offering_accounting',
+                scope: props.offering.url,
+              }}
+            />
+
+            {canCreatePlan && (
+              <AddPlanButton
+                refetch={tableProps.fetch}
+                offering={props.offering}
+              />
+            )}
+          </>
+        }
+        rowActions={({ row }) => (
+          <PlanActions
+            offering={props.offering}
+            plan={row}
+            refetch={tableProps.fetch}
+            user={user}
+          />
+        )}
+        expandableRow={ExpandableRow}
+      />
+    </>
   );
 };

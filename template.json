@@ -12468,6 +12468,16 @@
       "primary_ui_type": "label"
     }
   },
+  "Bill GPUs by flavor": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Bill GPUs by usage, also while an instance is stopped. The GPU model and count are read from pci_passthrough:alias in the instance's flavor, for example B200_180G:1. For each model, add a usage-based component with that name (B200_180G) as its internal name.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
   "Bill stopped instances": {
     "context": {
       "feature_area": "openstack"
@@ -36233,6 +36243,12 @@
       "feature_area": "integration"
     }
   },
+  "GPU": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "deploy"
+    }
+  },
   "GPU Hour": {
     "context": {
       "primary_ui_type": "label"
@@ -36287,6 +36303,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "hpc"
+    }
+  },
+  "GPUs are charged by the hour while the virtual machine holds them, also when it is stopped.": {
+    "context": {
+      "feature_area": "deploy"
     }
   },
   "GPUs per node": {
@@ -37974,6 +37995,11 @@
   "Hide token": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "Hide virtual machines": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Hide workflow": {
@@ -39974,6 +40000,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "project-groups"
+    }
+  },
+  "In use now": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "In your Matrix client, enter the homeserver and sign in with single sign-on.": {},
@@ -82503,6 +82534,11 @@
       "feature_area": "features"
     }
   },
+  "Show virtual machines": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Show volumes ({count})": {
     "context": {
       "variables": {
@@ -83408,6 +83444,11 @@
   "Solution / Guidance": {
     "context": {
       "feature_area": "questions"
+    }
+  },
+  "Some GPUs are not charged for": {
+    "context": {
+      "feature_area": "openstack"
     }
   },
   "Some affiliations could not be removed.": {
@@ -88795,6 +88836,16 @@
       "feature_area": "options"
     }
   },
+  "The component {model} is not usage-based, so its hours are not charged.": {
+    "context": {
+      "variables": {
+        "model": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "openstack"
+    }
+  },
   "The components have been added.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -90752,6 +90803,40 @@
   "The models each service lists for this project, and which of your keys may call them.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "The monthly fee of \"{current}\" ({currentFee}) stays on this month's invoice, and the full monthly fee of \"{target}\" ({targetFee}) is added to it, unless the resource was on that plan earlier this month. From next month only \"{target}\" is charged.": {
+    "context": {
+      "variables": {
+        "current": {
+          "type": "unknown"
+        },
+        "currentFee": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        },
+        "targetFee": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "change-plan",
+      "action_type": "read"
+    }
+  },
+  "The monthly fee of \"{current}\" stays on this month's invoice, and the full monthly fee of \"{target}\" is added to it, unless the resource was on that plan earlier this month. From next month only \"{target}\" is charged.": {
+    "context": {
+      "variables": {
+        "current": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "change-plan",
+      "action_type": "read"
     }
   },
   "The most the rows may add up to in a number column. With \"Exactly\", the group counts as answered only when they add up to it; a draft may fall short.": {
@@ -95539,6 +95624,11 @@
   "This month's credit consumption": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "This month's fee is charged under both plans": {
+    "context": {
+      "feature_area": "change-plan"
     }
   },
   "This month, not covered": {
@@ -124730,6 +124820,29 @@
       }
     }
   },
+  "{model} has no component. Add a usage-based component with {model} as its internal name.": {
+    "context": {
+      "variables": {
+        "model": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "openstack"
+    }
+  },
+  "{model} has no price on: {plans}.": {
+    "context": {
+      "variables": {
+        "model": {
+          "type": "unknown"
+        },
+        "plans": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "openstack"
+    }
+  },
   "{month} invoice": {
     "context": {
       "variables": {
@@ -126863,6 +126976,15 @@
       "feature_area": "plan"
     }
   },
+  "{price} + usage": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{price} / month": {
     "context": {
       "variables": {
@@ -126931,6 +127053,18 @@
       "feature_area": "calculator"
     }
   },
+  "{price} from {date}": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      }
+    }
+  },
   "{price} once": {
     "context": {
       "primary_ui_type": "text_content",
@@ -126940,6 +127074,15 @@
         }
       },
       "feature_area": "plans"
+    }
+  },
+  "{price} per hour": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{price} per year": {
@@ -127456,6 +127599,21 @@
         }
       },
       "feature_area": "my-infrastructure"
+    }
+  },
+  "{rate} (from {date}: {scheduledRate})": {
+    "context": {
+      "variables": {
+        "rate": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        },
+        "scheduledRate": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{rate} ({accepted} of {decided} decided)": {
@@ -129356,6 +129514,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{unit} in use": {
+    "context": {
+      "variables": {
+        "unit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "details"
     }
   },
   "{unit}, counted over each award’s length": {

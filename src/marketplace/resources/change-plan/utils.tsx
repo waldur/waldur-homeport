@@ -3,13 +3,16 @@ import {
   marketplaceResourcesOfferingRetrieve,
   marketplaceResourcesRetrieve,
   Offering,
+  OfferingComponent,
   OrderDetails,
   projectsRetrieve,
   PublicOfferingDetails,
   Resource,
 } from 'waldur-js-client';
 
-import { defaultCurrency } from '@/core/formatCurrency';
+import { ENV } from '@/core/config';
+import { formatDate } from '@/core/dateUtils';
+import { defaultCurrency, formatCurrency } from '@/core/formatCurrency';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { SelectDialogFieldColumn, SelectDialogFieldChoice } from '@/form/types';
@@ -25,6 +28,10 @@ import {
   PlanBilling,
 } from '@/marketplace/details/plan/billingMode';
 import { getEffectiveComponents } from '@/marketplace/details/plan/effectiveComponents';
+import {
+  getScheduledPrice,
+  getScheduledPriceDate,
+} from '@/marketplace/details/plan/scheduledPrice';
 import {
   canSeeProjectBilling,
   PROJECT_BILLING_FIELDS,
@@ -86,7 +93,15 @@ const sortPlans = (plans: BasePublicPlan[]) =>
     }))
     .sort((a, b) => a.unit_price - b.unit_price);
 
-const getPlanSwitchPrice = (plan: BasePublicPlan) => {
+const getLimitsFee = (limits: BilledLimit[]) =>
+  limits.reduce((sum, limit) => sum + limit.subTotal, 0);
+
+/** What a plan charges for the resource as it is now. */
+const getPlanSwitchPrice = (
+  offering: PublicOfferingDetails,
+  plan: BasePublicPlan,
+  limits: BilledLimit[],
+) => {
   const fixedPart =
     typeof plan.unit_price === 'string'
       ? parseFloat(plan.unit_price)
@@ -95,15 +110,74 @@ const getPlanSwitchPrice = (plan: BasePublicPlan) => {
     typeof plan.switch_price === 'string'
       ? parseFloat(plan.switch_price)
       : plan.switch_price;
-  return defaultCurrency(fixedPart + switchPart);
+  const price = defaultCurrency(fixedPart + switchPart + getLimitsFee(limits));
+  const hasUsagePrice = getEffectiveComponents(offering, plan).some(
+    (component) =>
+      component.billing_type === 'usage' &&
+      Number(plan.prices?.[component.type]) > 0,
+  );
+  return hasUsagePrice ? translate('{price} + usage', { price }) : price;
 };
 
-const getChoices = (
+const formatRate = (component: OfferingComponent, price: number): string =>
+  price
+    ? translate('{price} per {unit}', {
+        price: formatCurrency(price, ENV.plugins.WALDUR_CORE.CURRENCY_NAME, 4),
+        unit: component.measured_unit,
+      })
+    : translate('No charge');
+
+const getUsageRate = (
+  component: OfferingComponent,
+  plan: Pick<BasePublicPlan, 'prices' | 'future_prices'>,
+): string => {
+  const rate = formatRate(
+    component,
+    Number(plan.prices?.[component.type]) || 0,
+  );
+  const scheduled = getScheduledPrice(plan, component.type);
+  return scheduled === undefined
+    ? rate
+    : translate('{rate} (from {date}: {scheduledRate})', {
+        rate,
+        date: formatDate(getScheduledPriceDate()),
+        scheduledRate: formatRate(component, scheduled),
+      });
+};
+
+/**
+ * What each component means under a plan: the resource's own limit where the
+ * plan bills limits, the rate where it bills usage. Other components keep the
+ * amount the plan includes.
+ */
+const getComponentCells = (
+  offering: PublicOfferingDetails,
+  plan: Pick<BasePublicPlan, 'components' | 'prices' | 'future_prices'>,
+  limits: BilledLimit[],
+  shouldConcealPrices: boolean,
+): Record<string, string | number> => {
+  const limitByType = new Map(limits.map((limit) => [limit.type, limit.limit]));
+  const cells: Record<string, string | number> = {};
+  for (const component of getEffectiveComponents(offering, plan)) {
+    if (component.billing_type === 'limit') {
+      cells[component.type] = limitByType.get(component.type);
+    } else if (component.billing_type === 'usage') {
+      cells[component.type] = shouldConcealPrices
+        ? translate('Metered')
+        : getUsageRate(component, plan);
+    }
+  }
+  return cells;
+};
+
+export const getChoices = (
   offering: PublicOfferingDetails,
   resource: Resource,
   currentPlan?: BasePublicPlan,
+  shouldConcealPrices = false,
 ): SelectDialogFieldChoice[] =>
   sortPlans(offering.plans).map((plan) => {
+    const limits = getBilledLimits(offering, plan, resource.limits);
     const unitMismatch = Boolean(currentPlan && plan.unit !== currentPlan.unit);
     return {
       url: plan.url,
@@ -111,9 +185,10 @@ const getChoices = (
       name: plan.name,
       billing_mode: getPlanBillingLabel(offering, plan),
       ...plan.quotas,
+      ...getComponentCells(offering, plan, limits, shouldConcealPrices),
       archived: plan.archived,
       // @ts-ignore
-      price: getPlanSwitchPrice(plan),
+      price: getPlanSwitchPrice(offering, plan, limits),
       disabled: plan.url === resource.plan || !plan.is_active || unitMismatch,
       disabledReason: !plan.is_active
         ? translate('Plan capacity is full.')
@@ -160,7 +235,12 @@ export async function loadData(resource_uuid): Promise<FetchedData> {
     (plan) => plan.uuid === resource.plan_uuid,
   );
   const columns = getColumns(offering, shouldConcealPrices);
-  const choices = getChoices(offering, resource, currentPlan);
+  const choices = getChoices(
+    offering,
+    resource,
+    currentPlan,
+    shouldConcealPrices,
+  );
   const validPlan = choices.find((choice) => !choice.disabled);
   const initialValues = validPlan ? { plan: validPlan } : undefined;
   return {
@@ -180,7 +260,7 @@ export async function loadData(resource_uuid): Promise<FetchedData> {
  */
 export const getBilledLimits = (
   offering: Pick<PublicOfferingDetails, 'type' | 'components'>,
-  plan: BasePublicPlan,
+  plan: Pick<BasePublicPlan, 'components' | 'prices'>,
   limits: Record<string, number> | null | undefined,
 ): BilledLimit[] => {
   const parsedLimits = getFormLimitParser(offering.type)(limits || {});
@@ -190,6 +270,7 @@ export const getBilledLimits = (
       const limit = parsedLimits[component.type] || 0;
       const price = Number(plan.prices[component.type]) || 0;
       return {
+        type: component.type,
         name: component.name,
         limit,
         measured_unit: component.measured_unit,
@@ -197,6 +278,30 @@ export const getBilledLimits = (
         subTotal: price * limit,
       };
     });
+};
+
+/**
+ * What a plan charges for the limits of a resource in every month, in full
+ * whichever day the resource joins the plan. Zero for a plan without such a fee.
+ */
+export const getMonthlyLimitsFee = (
+  offering: Pick<PublicOfferingDetails, 'type' | 'components'>,
+  plan: Pick<BasePublicPlan, 'components' | 'prices' | 'unit'>,
+  limits: Record<string, number> | null | undefined,
+): number => {
+  if (plan.unit !== 'month') {
+    return 0;
+  }
+  const monthly = new Set(
+    getEffectiveComponents(offering, plan)
+      .filter((component) => (component.limit_period ?? 'month') === 'month')
+      .map((component) => component.type),
+  );
+  return getLimitsFee(
+    getBilledLimits(offering, plan, limits).filter((limit) =>
+      monthly.has(limit.type),
+    ),
+  );
 };
 
 export const getPlanSwitchData = (order: OrderDetails, offering: Offering) => {

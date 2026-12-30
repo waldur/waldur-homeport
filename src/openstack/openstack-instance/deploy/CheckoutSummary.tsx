@@ -3,6 +3,8 @@ import { DeployPageTotalCard } from '@/marketplace/deploy/DeployPageTotalCard';
 import { CheckoutSummaryProps } from '@/marketplace/deploy/types';
 import { OrderSubmitButton } from '@/marketplace/details/OrderSubmitButton';
 
+import { GpuPriceNotice } from './GpuPriceNotice';
+
 export const CheckoutSummary = ({ offering }: CheckoutSummaryProps) => (
   <DeployPageTotalCard
     offering={offering}
@@ -21,6 +23,7 @@ export const CheckoutSummary = ({ offering }: CheckoutSummaryProps) => (
       </h5>
     }
   >
+    <GpuPriceNotice offering={offering} />
     <OrderSubmitButton />
   </DeployPageTotalCard>
 );
