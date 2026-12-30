@@ -87,6 +87,15 @@ describe('ResourceRequestsStep', () => {
     );
   });
 
+  // It listed every request whichever offering was chosen.
+  it('offers no filter', async () => {
+    renderStep();
+    await screen.findByText('HPC');
+    expect(
+      screen.queryByRole('button', { name: /filter/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it('opens the dialog it is given, to add and to edit', async () => {
     renderStep();
     await userEvent.click(

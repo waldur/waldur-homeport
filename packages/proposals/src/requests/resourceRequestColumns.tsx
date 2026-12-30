@@ -61,13 +61,10 @@ const RequestOfferingCell = ({
  * which goes around the table.
  */
 export const resourceRequestColumns = ({
-  offeringFilter,
   showMissingOptions,
   proposalUuid,
   pricesConcealed,
 }: {
-  /** Adds the inline offering filter the applicant's table supports. */
-  offeringFilter?: boolean;
   /** Names the required options a request lacks: only where it can be
    * edited. A reviewer or call manager reading a submitted proposal cannot
    * answer them. */
@@ -87,15 +84,6 @@ export const resourceRequestColumns = ({
         proposalUuid={proposalUuid}
       />
     ),
-    ...(offeringFilter
-      ? {
-          filter: 'offering',
-          inlineFilter: (row) => ({
-            offering_name: row.requested_offering.offering_name,
-            offering_uuid: row.requested_offering.offering_uuid,
-          }),
-        }
-      : {}),
   },
   // Estimated, not billed. Recurring and subscription charges get a column
   // each: they are paid differently.
