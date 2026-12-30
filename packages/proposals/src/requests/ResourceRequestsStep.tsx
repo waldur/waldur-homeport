@@ -177,7 +177,6 @@ export const ResourceRequestsStep: FC<ResourceRequestsStepProps> = ({
       ) : (
         <ResourceRequestsTable
           proposal={proposal}
-          offerings={call?.offerings}
           onFetch={handleFetch}
           readOnly={readOnly}
           onTableReady={handleTableReady}

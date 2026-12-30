@@ -1,5 +1,4 @@
 import { FC, ReactNode, useEffect, useMemo } from 'react';
-import { Form, useFormState } from 'react-final-form';
 import { translate } from 'waldur-i18n-runtime';
 import { Proposal, proposalProposalsResourcesList } from 'waldur-js-client';
 import { createFetcher, Fetcher, Table, useTable } from 'waldur-table';
@@ -7,22 +6,14 @@ import { createFetcher, Fetcher, Table, useTable } from 'waldur-table';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '../flushTable';
 
 import { RequestChangeProps } from './applicantChange';
-import { CallOfferingFilter } from './CallOfferingFilter';
 import { useRequestPresentation } from './requestPresentation';
 import { resourceRequestColumns } from './resourceRequestColumns';
 import { requestExpandableRowFor } from './ResourceRequestExpandableRow';
 import { ResourceRequestItemActions } from './ResourceRequestItemActions';
 import { ProposalResource } from './types';
 
-const FILTER_FORM_ID = 'ProposalResourcesFilter';
-
-// Stable identity so the inert filter form does not reinitialise on every render.
-const NOOP_SUBMIT = () => undefined;
-
 interface ResourceRequestsTableProps extends RequestChangeProps {
   proposal: Proposal;
-  /** The call's offerings the filter can choose between. */
-  offerings?: Parameters<typeof CallOfferingFilter>[0]['options'];
   readOnly?: boolean;
   onFetch(rows: ProposalResource[]): void;
   /** Hands over the table's reload, for what changes requests outside it. */
@@ -33,9 +24,9 @@ interface ResourceRequestsTableProps extends RequestChangeProps {
   children?: ReactNode;
 }
 
-const RequestsTable: FC<ResourceRequestsTableProps> = ({
+/** The resources a proposal asks for, with a menu to change each. */
+export const ResourceRequestsTable: FC<ResourceRequestsTableProps> = ({
   proposal,
-  offerings,
   readOnly,
   onFetch,
   onTableReady,
@@ -44,24 +35,12 @@ const RequestsTable: FC<ResourceRequestsTableProps> = ({
   ...changeProps
 }) => {
   const { pricesConcealed } = useRequestPresentation();
-  // The filter form lives in the surrounding <Form>; its selected offering
-  // narrows the query the table runs.
-  const { values } = useFormState();
-  const filter = useMemo(
-    () =>
-      values?.offering
-        ? { offering_uuid: values.offering.offering_uuid }
-        : undefined,
-    [values],
-  );
-
   const tableProps = useTable({
     table: 'ProposalResourcesList',
     fetchData: createFetcher(proposalProposalsResourcesList, {
       path: { uuid: proposal.uuid },
       // The rows as the columns read them: the API's type leaves more open.
     }) as unknown as Fetcher<ProposalResource>,
-    filter,
     onFetch,
   });
 
@@ -72,7 +51,6 @@ const RequestsTable: FC<ResourceRequestsTableProps> = ({
   const columns = useMemo(
     () =>
       resourceRequestColumns({
-        offeringFilter: true,
         // A read-only view cannot fix a missing option, so it is not pointed
         // out there.
         showMissingOptions: !readOnly,
@@ -101,8 +79,8 @@ const RequestsTable: FC<ResourceRequestsTableProps> = ({
         // repeating both gave the panel a second "Resource requests" title inside
         // a nested box. Same treatment the project team step gives its table.
         hideTitle
-        // Read-only, the bar has no filter to hold and only left a blank band.
-        hasActionBar={!readOnly}
+        // Nothing to put in it: Add is on the card's title row.
+        hasActionBar={false}
         cardBordered={false}
         // The step is already a card: this table adds no card and no insets of
         // its own, so it sits flush inside the step rather than reading as a
@@ -111,8 +89,6 @@ const RequestsTable: FC<ResourceRequestsTableProps> = ({
         bodyClassName="p-0"
         headerClassName="mx-0"
         fullWidth
-        filters={readOnly ? null : <CallOfferingFilter options={offerings} />}
-        formId={FILTER_FORM_ID}
         verboseName={translate('Resources')}
         emptyMessage={
           readOnly
@@ -143,12 +119,3 @@ const RequestsTable: FC<ResourceRequestsTableProps> = ({
     </div>
   );
 };
-
-/** The resources a proposal asks for, with a menu to change each. */
-export const ResourceRequestsTable: FC<ResourceRequestsTableProps> = (
-  props,
-) => (
-  <Form onSubmit={NOOP_SUBMIT} subscription={{ values: true }}>
-    {() => <RequestsTable {...props} />}
-  </Form>
-);
