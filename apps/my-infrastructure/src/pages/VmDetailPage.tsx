@@ -7,7 +7,6 @@ import {
   ReceiptIcon,
   StopIcon,
   TerminalWindowIcon,
-  TrashIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -42,6 +41,7 @@ import {
   Progress,
   PropertyItem,
   PropertyList,
+  RemovalMenuItem,
   StatCardGrid,
   Tabs,
   TextLink,
@@ -175,11 +175,8 @@ const HeaderActions = ({
           />
           {canDelete ? <Menu.Separator /> : null}
           {canDelete ? (
-            <MenuActionItem
+            <RemovalMenuItem
               label={translate('Delete…')}
-              iconNode={<TrashIcon weight="bold" />}
-              iconColor="danger"
-              className="text-danger"
               action={onDelete}
               disabled={vm.state !== 'OK'}
               tooltip={

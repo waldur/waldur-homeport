@@ -11,7 +11,7 @@ import { BaseButton, Card } from 'waldur-ui';
 // ErrorBoundary is a real React error boundary on its own (catches the
 // render error and shows this fallback) regardless of whether initSentry()
 // ran — it only *reports* to Sentry when the SDK is actually initialized.
-const renderFallback: FallbackRender = ({ error }) => (
+export const renderErrorFallback: FallbackRender = ({ error }) => (
   <Card className="m-6 flex flex-col items-center gap-3 p-8 text-center">
     <p className="text-lg font-semibold">{translate('Something went wrong')}</p>
     <p className="text-sm text-quinary">{(error as Error)?.message}</p>
@@ -35,5 +35,7 @@ const renderFallback: FallbackRender = ({ error }) => (
  * Suspense/QueryClient layer to protect separately.
  */
 export function ShellErrorBoundary({ children }: { children: ReactNode }) {
-  return <ErrorBoundary fallback={renderFallback}>{children}</ErrorBoundary>;
+  return (
+    <ErrorBoundary fallback={renderErrorFallback}>{children}</ErrorBoundary>
+  );
 }

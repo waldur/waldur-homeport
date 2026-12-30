@@ -1,4 +1,3 @@
-import { TrashIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { formatJsxTemplate, translate } from 'waldur-i18n-runtime';
@@ -8,7 +7,7 @@ import {
 } from 'waldur-js-client';
 import type { ProtectedCall as Call } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
-import { MenuActionItem } from 'waldur-ui';
+import { RemovalMenuItem } from 'waldur-ui';
 
 import { stepName } from '../workflow/constants';
 import { callWorkflowStepsKey } from '../workflow/queries';
@@ -123,13 +122,5 @@ export const WorkflowStepDeleteAction = ({
   // The allocation decision cannot be removed.
   if (row.is_mandatory) return null;
 
-  return (
-    <MenuActionItem
-      label={translate('Remove')}
-      action={action}
-      iconNode={<TrashIcon weight="bold" />}
-      iconColor="danger"
-      className="text-danger"
-    />
-  );
+  return <RemovalMenuItem label={translate('Remove')} action={action} />;
 };

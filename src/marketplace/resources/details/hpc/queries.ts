@@ -10,6 +10,8 @@ import {
   hpcWorkspacesUsageRetrieve,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
+
 import { OWN_ERROR_STATE, retryServerErrors } from '@/core/queryRetry';
 import { saveFile } from '@/core/saveFile';
 
@@ -118,9 +120,6 @@ export const useHpcOutputSeries = (uuid: string, path: string) =>
       }).then((response) => response.data),
     ...HPC_QUERY_OPTIONS,
   });
-
-const normalizeUuid = (uuid?: string) =>
-  (uuid || '').replace(/-/g, '').toLowerCase();
 
 /**
  * The workspace runs jobs, cancels them and opens files through FirecREST;

@@ -22,7 +22,15 @@ import { createFetcher } from 'waldur-table';
 import { Column } from 'waldur-table';
 import { useTable } from 'waldur-table';
 import { renderFieldOrDash } from 'waldur-table';
-import { Badge, HelpIcon, Tabs, TabsList, TabsTrigger } from 'waldur-ui';
+import {
+  Badge,
+  DISABLED_STEP_ROW_CLASS,
+  DisabledStepBadge,
+  HelpIcon,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from 'waldur-ui';
 
 import { getCallReadOnlyReason } from '../configuration/callReadOnly';
 import { StaffingWarning } from '../roles/StaffingWarning';
@@ -37,8 +45,6 @@ import {
 import { useWorkflowStepKinds } from '../workflow/queries';
 import { stagePositions, WorkflowPhaseKey } from '../workflow/stages';
 import {
-  DISABLED_STEP_ROW_CLASS,
-  DisabledStepBadge,
   parallelRowClass,
   ParallelStepNote,
   stepGroupHeader,

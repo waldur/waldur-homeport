@@ -1,7 +1,6 @@
 import { ArrowsSplitIcon } from '@phosphor-icons/react';
 import { FC, ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { Badge } from 'waldur-ui';
 
 import { parallelRunAt, phaseOpenedAt, WorkflowPhaseKey } from './stages';
 
@@ -81,20 +80,6 @@ export const parallelRowClass = <T,>(
     (index < rows.length - 1 && stageKey(rows[index + 1]) === key);
   return inRun ? 'step-row--parallel' : '';
 };
-
-/**
- * The class of a disabled step's row, the same in every steps table. It reads
- * quieter by style (italic), not by fading: an opacity takes the muted text
- * under 4.5:1. The "Disabled" badge beside the name says it in words.
- */
-export const DISABLED_STEP_ROW_CLASS = 'step-row--disabled';
-
-/** Beside a disabled step's name, in every steps table. */
-export const DisabledStepBadge: FC = () => (
-  <Badge variant="neutral" size="sm" shape="pill" tone="outline">
-    {translate('Disabled')}
-  </Badge>
-);
 
 /** Read with a parallel step's name, as the table's header row is not. */
 export const ParallelStepNote: FC = () => (

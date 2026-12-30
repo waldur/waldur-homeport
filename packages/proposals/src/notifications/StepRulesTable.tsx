@@ -2,7 +2,6 @@ import {
   EnvelopeSimpleIcon,
   PaintBrushIcon,
   PencilSimpleIcon,
-  TrashIcon,
 } from '@phosphor-icons/react';
 import { FC, ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -11,7 +10,7 @@ import {
   WorkflowDescription,
 } from 'waldur-js-client';
 import { ActionsDropdown, Column, Table, useTable } from 'waldur-table';
-import { Badge, MenuActionItem } from 'waldur-ui';
+import { Badge, MenuActionItem, RemovalMenuItem } from 'waldur-ui';
 
 import { splitEmailList } from '../emailList';
 import { useCallWorkflowDescription } from '../workflow-description/queries';
@@ -192,12 +191,9 @@ export const StepRulesTable: FC<{
             />
           )}
           {canEdit && (
-            <MenuActionItem
+            <RemovalMenuItem
               label={translate('Delete')}
               action={() => remove(row)}
-              iconNode={<TrashIcon weight="bold" />}
-              iconColor="danger"
-              className="text-danger"
             />
           )}
         </ActionsDropdown>

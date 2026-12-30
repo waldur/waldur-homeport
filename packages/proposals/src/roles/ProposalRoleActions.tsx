@@ -1,4 +1,4 @@
-import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react';
+import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { useCallback } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -7,7 +7,7 @@ import {
 } from 'waldur-js-client';
 import type { ProtectedCall as Call } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
-import { MenuActionItem, useModal } from 'waldur-ui';
+import { MenuActionItem, RemovalMenuItem, useModal } from 'waldur-ui';
 
 import { ProposalRoleFormDialog } from './ProposalRoleFormDialog';
 
@@ -66,13 +66,10 @@ export const ProposalRoleDeleteAction = ({
     errorMessage: translate('Unable to delete the evaluator role.'),
   });
   return (
-    <MenuActionItem
+    <RemovalMenuItem
       label={translate('Delete')}
       action={() => mutate()}
       disabled={isPending}
-      iconNode={<TrashIcon weight="bold" />}
-      iconColor="danger"
-      className="text-danger"
     />
   );
 };

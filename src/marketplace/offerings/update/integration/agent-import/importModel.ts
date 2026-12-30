@@ -1,6 +1,8 @@
 import * as yaml from 'js-yaml';
 import { AgentPlugin } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
+
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
@@ -298,9 +300,6 @@ export const describeImportRefusal = (
     ],
   };
 };
-
-const normalizeUuid = (value: unknown) =>
-  typeof value === 'string' ? value.replace(/-/g, '').toLowerCase() : '';
 
 /**
  * The offering blocks of an agent configuration file, read here when the

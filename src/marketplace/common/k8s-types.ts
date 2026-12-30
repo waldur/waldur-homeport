@@ -20,6 +20,8 @@ import type {
   K8sSitesTopologyEnum,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
+
 import { translate } from '@/i18n';
 
 import { K8sEgressRule } from './k8sEgressRules';
@@ -868,9 +870,6 @@ export const filterCommonFlavors = (
           'fits',
       )
     : flavors;
-
-export const normalizeUuid = (uuid: string | undefined) =>
-  (uuid || '').replace(/-/g, '').toLowerCase();
 
 /**
  * How a cluster's sites relate to the provider's current ones: none set yet

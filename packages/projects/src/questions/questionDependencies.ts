@@ -1,4 +1,5 @@
 import { isEmptyObject, isEqual } from 'es-toolkit';
+import { normalizeUuid } from 'waldur-api-client';
 import type { DependencyLogicOperatorEnum } from 'waldur-js-client';
 
 export interface DependencyCondition {
@@ -200,9 +201,6 @@ interface QuestionWithDependencies {
   /** The section the question is shown under. */
   section?: string | null;
 }
-
-// The API sends UUIDs as hex; compare them in one form whatever the source.
-const normalizeUuid = (uuid: string) => uuid.replace(/-/g, '').toLowerCase();
 
 /**
  * Whether a question's dependencies are met for the current form values: its

@@ -17,15 +17,18 @@ import {
   WorkflowDescriptionStep,
 } from 'waldur-js-client';
 
-import { Badge, HelpIcon, Tooltip, useNoHover } from 'waldur-ui';
+import {
+  Badge,
+  DISABLED_STEP_ROW_CLASS,
+  DisabledStepBadge,
+  HelpIcon,
+  Tooltip,
+  useNoHover,
+} from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { StepFormPage } from '@/proposals/update/workflow-steps/stepForm';
-import {
-  DISABLED_STEP_ROW_CLASS,
-  DisabledStepBadge,
-  ParallelStepNote,
-} from '@/proposals/workflow/StepGroupHeader';
+import { ParallelStepNote } from '@/proposals/workflow/StepGroupHeader';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';

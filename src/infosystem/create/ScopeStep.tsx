@@ -5,6 +5,7 @@ import type {
   Resource,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
 import { AlertItem, NoResult } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -15,7 +16,6 @@ import {
   canShareHere,
   getKindTitle,
   getResourceKind,
-  normalizeUuid,
   RESOURCE_KINDS,
   syncReferences,
   WizardDraft,

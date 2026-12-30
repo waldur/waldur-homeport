@@ -39,9 +39,8 @@ import {
   FormText,
   Input,
   ModalDialog,
+  RemovalMenuItem,
 } from 'waldur-ui';
-
-import { RemovalActionItem } from '../parts';
 
 import { openValidationReport } from './validation';
 
@@ -71,8 +70,8 @@ const RevokeLinkAction: FC<{ row: DrStatusLink; refetch(): void }> = ({
     },
   });
   return (
-    <RemovalActionItem
-      title={translate('Revoke')}
+    <RemovalMenuItem
+      label={translate('Revoke')}
       action={() => revoke.mutate()}
       disabled={revoke.isPending}
     />

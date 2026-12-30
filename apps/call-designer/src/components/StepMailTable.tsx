@@ -15,8 +15,6 @@ import {
 } from 'waldur-js-client';
 import {
   CustomisedMark,
-  DISABLED_STEP_ROW_CLASS,
-  DisabledStepBadge,
   recipientLabel,
   RECIPIENTS,
   severityVariant,
@@ -31,7 +29,13 @@ import {
   Table,
   useRowsTable,
 } from 'waldur-table';
-import { AlertItem, Badge, MenuActionItem } from 'waldur-ui';
+import {
+  AlertItem,
+  Badge,
+  DISABLED_STEP_ROW_CLASS,
+  DisabledStepBadge,
+  MenuActionItem,
+} from 'waldur-ui';
 
 import { useOpenStepMail } from './StepMailDialog';
 

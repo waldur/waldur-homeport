@@ -2,12 +2,12 @@ import { FC, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { WorkflowDescriptionRule } from 'waldur-js-client';
 import { Column, Table, TableProps, useRowsTable } from 'waldur-table';
-import { LinkButton, Tooltip } from 'waldur-ui';
-
 import {
   DISABLED_STEP_ROW_CLASS,
   DisabledStepBadge,
-} from '../workflow/StepGroupHeader';
+  LinkButton,
+  Tooltip,
+} from 'waldur-ui';
 
 import { CustomisedMark } from './CustomisedMark';
 import { RECIPIENTS, recipientLabel, triggerLabel } from './labels';

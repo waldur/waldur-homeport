@@ -56,6 +56,7 @@ export {
   type ListFormatOptions,
   type ListValue,
 } from './formats/list';
+export { formatMarkdownValue } from './formats/markdown';
 export {
   formatDurationText,
   formatDurationValue,

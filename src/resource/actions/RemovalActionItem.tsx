@@ -1,5 +1,6 @@
-import { TrashIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
+
+import { REMOVAL_ITEM_LOOK } from 'waldur-ui';
 
 import { ActionItem, ActionItemProps } from './ActionItem';
 
@@ -9,10 +10,5 @@ type RemovalActionItemProps = Omit<
 >;
 
 export const RemovalActionItem: FC<RemovalActionItemProps> = (props) => (
-  <ActionItem
-    {...props}
-    iconNode={<TrashIcon weight="bold" />}
-    className="text-danger"
-    iconColor="danger"
-  />
+  <ActionItem {...props} {...REMOVAL_ITEM_LOOK} />
 );

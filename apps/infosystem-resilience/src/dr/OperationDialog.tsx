@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
+import { normalizeUuid } from 'waldur-api-client';
 import { formatDateTime, translate } from 'waldur-i18n-runtime';
 import { LoadingErred } from 'waldur-infosystem';
 import {
@@ -13,6 +14,7 @@ import { DrOperation, infosystemDrOperationsRetrieve } from 'waldur-js-client';
 import {
   AlertItem,
   CloseDialogButton,
+  formatFileSizeValue,
   LoadingSpinner,
   ModalDialog,
   PropertyItem,
@@ -21,7 +23,6 @@ import {
 } from 'waldur-ui';
 
 import { Link } from '../links';
-import { normalizeUuid, propVal } from '../parts';
 
 import { FailureLine } from './events';
 import { useGates } from './gates';
@@ -203,7 +204,7 @@ const BackupPackage: FC<{ op: DrOperation }> = ({ op }) => {
           />
           <PropertyItem
             label={translate('Size')}
-            value={propVal.fileSize(item.size_bytes)}
+            value={formatFileSizeValue(item.size_bytes)}
           />
           <PropertyItem label={translate('Store')} value={item.store_name} />
         </PropertyList>

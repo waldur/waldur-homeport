@@ -21,7 +21,12 @@ import {
   projectsRetrieve,
 } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
-import { BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  BaseButton,
+  formatListValue,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 import {
   Wizard,
   WizardFooterRenderProps,
@@ -32,7 +37,6 @@ import {
   projectAutocomplete,
   publicOfferingsAutocomplete,
 } from '../../autocompletes';
-import { propVal } from '../../parts';
 
 import { RefusalJump, StepModal, toSubmitErrors } from './wizardErrors';
 
@@ -282,13 +286,13 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
           label={translate('Landing zones')}
           value={
             values.platform?.trim()
-              ? propVal.list(namesOf(values.platform))
+              ? formatListValue(namesOf(values.platform))
               : translate('An OpenStack zone named vm')
           }
         />
         <PropertyItem
           label={translate('Network mappings')}
-          value={propVal.list(namesOf(values.networks))}
+          value={formatListValue(namesOf(values.networks))}
         />
       </PropertyList>
     </StepModal>

@@ -4,6 +4,8 @@ export type { AppShellBackLink, AppShellProps } from './AppShell';
 export { bootstrapMicroApp, whenMicroAppBootstrapped } from './bootstrap';
 export type { MicroAppBootstrapConfig } from './bootstrap';
 
+export { createLazyComponent, lazyComponent } from './lazyComponent';
+
 export { createSharedStorage } from './sharedStorage';
 
 export { useShellTheme } from './useShellTheme';

@@ -9,6 +9,7 @@ import {
   marketplaceResourcesRetrieve,
 } from 'waldur-js-client';
 
+import { normalizeUuid } from 'waldur-api-client';
 import { IBreadcrumbItem, useBreadcrumbs, useBreakpointUp } from 'waldur-ui';
 
 import { ANNOUNCEMENT_ICON } from '@/administration/utils';
@@ -56,9 +57,6 @@ import { ResourceDetailsHero } from './ResourceDetailsHero';
 import { ServiceProviderCommentWarningBar } from './ServiceProviderCommentWarningBar';
 import { TosConsentWarningBanner } from './TosConsentWarningBanner';
 import { useIsResourceProjectOnlyViewer } from './useIsResourceProjectOnlyViewer';
-
-const normalizeUuid = (uuid?: string) =>
-  (uuid || '').replace(/-/g, '').toLowerCase();
 
 const ResourceTeamDialog = lazyComponent(() =>
   import('./ResourceTeamDialog').then((module) => ({

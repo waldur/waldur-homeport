@@ -38,7 +38,7 @@ import {
   infosystemDrOperationsGateConfirm,
   infosystemEnvironmentsListUsersList,
 } from 'waldur-js-client';
-import { useManagedMutation } from 'waldur-shell';
+import { lazyComponent, useManagedMutation } from 'waldur-shell';
 import {
   AlertItem,
   Badge,
@@ -59,7 +59,6 @@ import {
   useModal,
 } from 'waldur-ui';
 
-import { lazyComponent } from '../parts';
 import { getRoles, PermissionEnum } from '../session';
 
 import {
