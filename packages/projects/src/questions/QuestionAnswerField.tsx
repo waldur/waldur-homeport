@@ -33,6 +33,9 @@ import {
   getMaxSelections,
   getSelectionCountError,
   getSelectionCountHint,
+  getTextLengthError,
+  getTextLengthHint,
+  getWholeNumberError,
   isDisplayOnlyQuestionType,
   isQuestionFileType,
   isQuestionLikertType,
@@ -82,13 +85,20 @@ const TEXT_QUESTION_TYPES: string[] = [
   'number',
 ];
 
-/** A rich text answer's length against its limit, under the field, kept up
- * to date while the respondent types. */
-const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
-  name,
-  question,
-}) => {
-  const { input } = useField(name, { subscription: { value: true } });
+/** A text answer's length against its limits, under the field, kept up to
+ * date while the respondent types. */
+const CharacterCount: FC<{
+  name: string;
+  question: QuestionAdmin;
+  hint: (question: QuestionAdmin, value: unknown) => string | undefined;
+  /** Why the length is refused: once it shows under the field, it takes the
+   * count's place, as it says the count itself. */
+  error?: (question: QuestionAdmin, value: unknown) => string | undefined;
+}> = ({ name, question, hint, error }) => {
+  const { input, meta } = useField(name, {
+    subscription: { value: true, touched: true },
+  });
+  if (meta.touched && error?.(question, input.value)) return null;
   return (
     <FormText
       as="div"
@@ -96,7 +106,7 @@ const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
       className="mt-1"
       data-testid="question-character-count"
     >
-      {getCharacterLimitHint(question, input.value)}
+      {hint(question, input.value)}
     </FormText>
   );
 };
@@ -115,6 +125,10 @@ type OwnProps = {
    * draft be saved without it, turns this off; the answer's own checks (its
    * range, its form) still run. */
   validateRequired?: boolean;
+  /** Whether the question must be answered for the form's values as they
+   * are when it is checked: for a question required only under a condition,
+   * which `question.required` reads as it was at the last render. */
+  isRequired?: (allValues: unknown) => boolean;
 } & Record<string, any>;
 
 /** One checklist question as a form field, by its type, with its required
@@ -125,6 +139,7 @@ export const QuestionAnswerField = ({
   components,
   validate: extraValidate,
   validateRequired = true,
+  isRequired,
   ...props
 }: OwnProps) => {
   const type = question.question_type;
@@ -132,13 +147,15 @@ export const QuestionAnswerField = ({
   const numberValidator = useQuestionNumberValidator(question);
   const formComponents = useContext(AnswerComponentsContext);
 
+  // An unticked confirmation is no answer, while a boolean's "No" is one.
+  const requiredCheck =
+    type === 'confirmation' ? (value) => required(value || null) : required;
+  const checksRequired =
+    validateRequired && (isRequired !== undefined || question.required);
+  const requiredValidator = (value, allValues?) =>
+    !isRequired || isRequired(allValues) ? requiredCheck(value) : undefined;
   const validators = [];
-  if (question.required && validateRequired) {
-    // An unticked confirmation is no answer, while a boolean's "No" is one.
-    validators.push(
-      type === 'confirmation' ? (value) => required(value || null) : required,
-    );
-  }
+  if (checksRequired) validators.push(requiredValidator);
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
   if (type === 'phone_number') validators.push(internationalPhoneNumber);
   const maxSelections = getMaxSelections(question);
@@ -149,6 +166,14 @@ export const QuestionAnswerField = ({
     getCharacterLimitHint(question, undefined) !== undefined;
   if (hasCharacterLimit) {
     validators.push((value) => getCharacterLimitError(question, value));
+  }
+  const hasTextLength = getTextLengthHint(question, undefined) !== undefined;
+  if (hasTextLength) {
+    validators.push((value) => getTextLengthError(question, value));
+  }
+  const integerOnly = type === 'number' && Boolean(question.integer_only);
+  if (integerOnly) {
+    validators.push((value) => getWholeNumberError(question, value));
   }
   if (extraValidate) validators.push(extraValidate);
   const validate =
@@ -168,9 +193,9 @@ export const QuestionAnswerField = ({
       <Field
         name={name}
         validate={
-          question.required && validateRequired
+          checksRequired
             ? composeValidators(
-                required,
+                requiredValidator,
                 ...(extraValidate ? [extraValidate] : []),
               )
             : extraValidate
@@ -237,12 +262,13 @@ export const QuestionAnswerField = ({
         (components?.[type] || formComponents[type]) === undefined)
         ? { question }
         : {})}
-      {...(type === 'number' && ratingScale(question).step !== null
+      {...(type === 'number' &&
+      (ratingScale(question).step !== null || integerOnly)
         ? // The box's carets move by the question's step, counted from its
           // minimum as the backend counts it: the browser counts a step
-          // from `min`, else from 0.
+          // from `min`, else from 0. Whole numbers go by 1.
           {
-            step: ratingScale(question).step,
+            step: ratingScale(question).step ?? 1,
             min: ratingScale(question).min ?? undefined,
             max: ratingScale(question).max ?? undefined,
           }
@@ -288,8 +314,13 @@ export const QuestionAnswerField = ({
     />
   );
   const characterCount =
-    hasCharacterLimit && !props.disabled ? (
-      <CharacterCount name={name} question={question} />
+    (hasCharacterLimit || hasTextLength) && !props.disabled ? (
+      <CharacterCount
+        name={name}
+        question={question}
+        hint={hasCharacterLimit ? getCharacterLimitHint : getTextLengthHint}
+        error={hasCharacterLimit ? undefined : getTextLengthError}
+      />
     ) : null;
   if (!countHint) {
     return characterCount ? (

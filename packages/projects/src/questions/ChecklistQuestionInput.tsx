@@ -1,6 +1,6 @@
 import { isEqual } from 'es-toolkit';
 import { FC, useContext, useMemo } from 'react';
-import { Field } from 'react-final-form';
+import { Field, FieldMetaState } from 'react-final-form';
 import {
   FieldError,
   FieldWarning,
@@ -19,7 +19,7 @@ import {
 } from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { QuestionAnswerField } from './QuestionAnswerField';
-import { DependencyCheck } from './questionDependencies';
+import { DependencyCheck, isRequiredNow } from './questionDependencies';
 import { QuestionDependencyHint } from './QuestionDependencyHint';
 import {
   answerErrorId,
@@ -71,6 +71,21 @@ const isBlank = (value: unknown) =>
 const sameAnswer = (a: unknown, b: unknown) =>
   (isBlank(a) && isBlank(b)) || isEqual(a, b);
 
+/** The error AnswerError shows under the field, if any: the field's own
+ * check once the respondent has left it (at once for an answer loaded that
+ * way), or the server's on the last save until the answer is edited. */
+const shownAnswerError = (
+  meta: FieldMetaState<unknown>,
+  showValidation: boolean,
+): string | undefined =>
+  showValidation &&
+  typeof meta.error === 'string' &&
+  (meta.touched || !meta.active)
+    ? meta.error
+    : !meta.dirtySinceLastSubmit
+      ? meta.submitError
+      : undefined;
+
 /**
  * Why the answer is refused, under its field: by the field's own check once
  * the respondent has left it (at once for an answer loaded that way), or by
@@ -112,14 +127,7 @@ const AnswerError: FC<{
       ) {
         return <FieldWarning error={legacyPhoneNumberHint()} />;
       }
-      const error =
-        showValidation &&
-        typeof meta.error === 'string' &&
-        (meta.touched || !meta.active)
-          ? meta.error
-          : !meta.dirtySinceLastSubmit
-            ? meta.submitError
-            : undefined;
+      const error = shownAnswerError(meta, showValidation);
       if (!error) return null;
       return (
         <>
@@ -134,6 +142,33 @@ const AnswerError: FC<{
         </>
       );
     }}
+  />
+);
+
+/** The range a number takes, under its field, until an error under the
+ * field takes its place (see AnswerError). */
+const RangeHint: FC<{
+  name: string;
+  hint: string;
+  showValidation: boolean;
+}> = ({ name, hint, showValidation }) => (
+  <Field
+    name={name}
+    isEqual={sameAnswer}
+    subscription={{
+      error: true,
+      active: true,
+      touched: true,
+      submitError: true,
+      dirtySinceLastSubmit: true,
+    }}
+    render={({ meta }) =>
+      shownAnswerError(meta, showValidation) ? null : (
+        <FormText as="div" variant="muted" data-testid="question-range">
+          {hint}
+        </FormText>
+      )
+    }
   />
 );
 
@@ -187,12 +222,19 @@ export const ChecklistQuestionInput: FC<{
    */
   meetsDependencies?: DependencyCheck;
 }> = ({
-  question,
+  question: stored,
   name,
   disabled = false,
   strictPhoneNumbers = false,
   meetsDependencies,
 }) => {
+  // Required always, or for the form's current answers (see isRequiredNow).
+  const required = isRequiredNow(stored, meetsDependencies);
+  const question = useMemo(
+    () =>
+      required === Boolean(stored.required) ? stored : { ...stored, required },
+    [stored, required],
+  );
   const type = question.question_type;
   const strictPhoneNumber = strictPhoneNumbers && type === 'phone_number';
   const numberValidator = useQuestionNumberValidator(question);
@@ -274,9 +316,7 @@ export const ChecklistQuestionInput: FC<{
           <PrefilledNote name={name} prefill={question.prefill} />
         )}
         {rangeHint && !isSumQuestion(question) && (
-          <FormText as="div" variant="muted" data-testid="question-range">
-            {rangeHint}
-          </FormText>
+          <RangeHint name={name} hint={rangeHint} showValidation={!disabled} />
         )}
         {question.user_guidance && (
           <FormText as="div" variant="muted">

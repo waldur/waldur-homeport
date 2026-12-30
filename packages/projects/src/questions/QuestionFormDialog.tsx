@@ -50,6 +50,7 @@ import {
   isDisplayOnlyQuestionType,
   PREFILL_QUESTION_TYPES,
   RANGE_QUESTION_TYPES,
+  TEXT_LENGTH_QUESTION_TYPES,
 } from './questionTypes';
 import { AtLeast, ChecklistQuestionForm } from './types';
 
@@ -255,6 +256,15 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       body.max_value = toBound(formData.max_value);
     }
 
+    // Kept only on their own types: the server refuses them anywhere else.
+    const textLength = TEXT_LENGTH_QUESTION_TYPES.includes(
+      formData.question_type,
+    );
+    body.min_length = textLength ? toCount(formData.min_length) : null;
+    body.max_length = textLength ? toCount(formData.max_length) : null;
+    body.integer_only =
+      formData.question_type === 'number' && Boolean(formData.integer_only);
+
     if (formData.question_type === 'likert') {
       body.likert_scale_length = formData.likert_scale_length ?? 5;
       body.likert_low_label = formData.likert_low_label || '';
@@ -359,6 +369,24 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
     if (body.sum_of.length) {
       body.required = false;
     }
+    // Required always or only under a condition, never both; a sum and a
+    // layout element never.
+    const requiredWhen =
+      !displayOnly &&
+      !body.required &&
+      !body.sum_of.length &&
+      Boolean(formData.required_when) &&
+      Boolean(formData.required_when_question);
+    body.required_when_question = requiredWhen
+      ? formData.required_when_question
+      : null;
+    body.required_when_operator = requiredWhen
+      ? formData.required_when_operator || ''
+      : '';
+    body.required_when_value =
+      requiredWhen && formData.required_when_operator !== 'not_empty'
+        ? (formData.required_when_value ?? null)
+        : [];
     // A layout element takes no answer, and a question of a repeating group
     // is answered and exported in the group's rows: the server refuses an
     // alias or a profile value for them.

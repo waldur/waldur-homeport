@@ -6,6 +6,7 @@ import {
   getDependencyCheck,
   getVisibleQuestions,
   isDisplayOnlyQuestionType,
+  isRequiredNow,
 } from 'waldur-projects';
 
 import {
@@ -165,7 +166,9 @@ export const getComplianceCards = (
     formName,
   ).map(({ id, title, subtitle, items: shown }) => {
     const answerable = shown.filter(isAnswerable);
-    const required = answerable.some((question) => question.required);
+    const required = answerable.some((question) =>
+      isRequiredNow(question, meetsDependencies),
+    );
     return {
       id,
       title,

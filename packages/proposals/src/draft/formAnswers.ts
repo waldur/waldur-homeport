@@ -5,13 +5,21 @@ import { translate } from 'waldur-i18n-runtime';
 import { isComplianceAnswerFilled } from '../stepForm/answers';
 
 /**
- * True when the checklist asks anything the applicant must answer. A
- * checklist without a required question is optional: the compliance section
- * neither blocks submitting nor ever reads as complete.
+ * True when the checklist asks anything the applicant must answer, always or
+ * for some answers. A checklist without a required question is optional: the
+ * compliance section neither blocks submitting nor ever reads as complete.
  */
 export const hasRequiredComplianceQuestion = (
-  questions?: ReadonlyArray<{ required?: boolean }> | null,
-): boolean => Boolean(questions?.some((question) => question.required));
+  questions?: ReadonlyArray<{
+    required?: boolean;
+    required_when_question?: string | null;
+  }> | null,
+): boolean =>
+  Boolean(
+    questions?.some(
+      (question) => question.required || question.required_when_question,
+    ),
+  );
 
 /** The proposal's checklist with every question, hidden ones included. */
 export const proposalChecklistKey = (proposalUuid: string | undefined) =>

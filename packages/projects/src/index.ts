@@ -69,6 +69,7 @@ export {
 export {
   breaksGroupRules,
   fitsTable,
+  getRowRequiredChildren,
   getRowShownChildren,
   getShownChildren,
   isGroupAnswerComplete,
@@ -121,6 +122,7 @@ export {
 export {
   getDependencyCheck,
   getVisibleQuestions,
+  isRequiredNow,
   readsAnotherForm,
 } from './questions/questionDependencies';
 export type {

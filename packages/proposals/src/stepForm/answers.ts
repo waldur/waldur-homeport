@@ -10,6 +10,7 @@ import {
   isDisplayOnlyQuestionType,
   isGroupAnswerComplete,
   isQuestionFileType,
+  isRequiredNow,
   isSumQuestion,
   RepeatingGroupQuestion,
 } from 'waldur-projects';
@@ -55,7 +56,10 @@ export const isComplianceQuestionAnswered = (
         value,
         meetsDependencies,
       )
-    : isComplianceAnswerFilled(value) && isAnswerCountMet(question, value);
+    : isComplianceAnswerFilled(value) &&
+      // Spaces alone are no answer, as the server trims them.
+      !(typeof value === 'string' && !value.trim()) &&
+      isAnswerCountMet(question, value);
 
 /** The proposal form's field holding a compliance question's answer. */
 export const complianceFieldName = (question: { uuid: string }) =>
@@ -152,7 +156,7 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
       }
       // A sum is worked out on the server from its inputs, never given.
       if (
-        question.required &&
+        isRequiredNow(question, meetsDependencies) &&
         !isSumQuestion(question) &&
         !isComplianceQuestionAnswered(question, value, meetsDependencies)
       ) {

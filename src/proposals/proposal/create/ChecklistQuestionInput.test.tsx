@@ -332,6 +332,15 @@ describe('a number question with limits on the proposal form', () => {
     expect(formValues().compliance_q1).toBe(1000000);
   });
 
+  it('puts the error in place of the limits', async () => {
+    renderQuestions([limited]);
+    await userEvent.type(await screen.findByRole('spinbutton'), '5');
+    await userEvent.tab();
+
+    await screen.findByText('Must be between 1000 and 100000.');
+    expect(screen.queryByText('Between 1000 and 100000')).toBeNull();
+  });
+
   it('shows a saved answer outside the limits as invalid at once', async () => {
     renderQuestions([limited], { compliance_q1: 5 });
     expect(

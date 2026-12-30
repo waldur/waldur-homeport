@@ -7,6 +7,7 @@ export type FormQuestion = Pick<
   | 'description'
   | 'question_type'
   | 'required'
+  | 'required_when_question'
   | 'order'
   | 'parent'
   | 'section'
