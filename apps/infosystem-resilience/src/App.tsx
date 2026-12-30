@@ -226,7 +226,7 @@ const linkTo = (href: string) => (content) => (
  * The organization's infosystems, each with its environments; the open
  * environment shows its two pages under it. DR settings close the list.
  */
-const Sidebar = () => {
+const InfosystemsSidebar = () => {
   useUserFeatures();
   const route = useRoute();
   const organization = useSelectedOrganization();
@@ -328,7 +328,7 @@ export const App = () => (
       }}
       logoutHref={portal.logout()}
       logo={<WaldurLogo />}
-      sidebarContent={<Sidebar />}
+      sidebarContent={<InfosystemsSidebar />}
       orgSwitcher={<OrganizationSwitcher />}
     >
       <SessionGate>

@@ -32,6 +32,7 @@ import noRawCodeElement from './rules/no-raw-code-element.js';
 import noRawStatusRamp from './rules/no-raw-status-ramp.js';
 import noRedundantViMock from './rules/no-redundant-vi-mock.js';
 import noRemLength from './rules/no-rem-length.js';
+import noSharedComponentCopy from './rules/no-shared-component-copy.js';
 import noStaticInlineStyle from './rules/no-static-inline-style.js';
 import noSuccessButton from './rules/no-success-button.js';
 import noTemplateInTranslate from './rules/no-template-in-translate.js';
@@ -56,6 +57,7 @@ export default {
     'enforce-badge-props-consistency': enforceBadgePropsConsistency,
     'no-literal-color': noLiteralColor,
     'no-rem-length': noRemLength,
+    'no-shared-component-copy': noSharedComponentCopy,
     'no-static-inline-style': noStaticInlineStyle,
     'no-lone-property-item-in-list': noLonePropertyItemInList,
     'no-close-icon-in-alert-actions': noCloseIconInAlertActions,

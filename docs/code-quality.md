@@ -142,6 +142,10 @@ Dynamic references (`state={variable}`, `router.stateService.go(name)`, computed
 
 `waldur-custom/no-static-inline-style` reports a property of a JSX `style` object whose value is entirely literal and that has a Tailwind utility, naming the utility: `style={{ maxWidth: '100%', maxHeight: '80px' }}` is `max-w-full max-h-20`. An inline style outranks every stylesheet, so one left there also opts the element out of dark mode, responsive variants and the token scales — the auth logo's inline `max-height` kept `.login-logo img`'s own 600px and 450px media queries from ever applying. The rule stays silent on a value computed at runtime, a CSS custom property, an object with a spread in it (merge order decides the winner there) and any declaration with no utility; `fontSize`, `fontWeight` and `borderRadius` belong to `require-font-size-scale`, `require-weight-scale` and `enforce-border-radius-tokens`. See "Inline styles" in [design-tokens.md](design-tokens.md) and how the existing ones were retired in [inline-style-retirement-plan.md](inline-style-retirement-plan.md).
 
+## Shared component guard
+
+`waldur-custom/no-shared-component-copy` reports a component or hook defined at the top level of a file in `apps/` under a name that a package already exports: a copy drifts from the shared one, and something else should not borrow its name. Use the shared one, or name yours for what it is. The rule reads the packages' `src/index.ts` on each run, so a new export counts at once; an editor's ESLint server picks it up when it restarts. Types, helpers, constants, tests and `apps/micro-app-poc` are not checked. Helpers were left out on purpose: when the rule was written, about half of those sharing a name with an export only shared the name. See "One shared component per kind of data" in [micro-apps.md](micro-apps.md).
+
 ## Unknown class guard
 
 Tailwind ignores a class it does not know, so a typo (`felx`, `text-teritary`, `md:hiden`) or a class whose stylesheet was retired renders as nothing, with no warning from the build, the type checker or the browser. `waldur-custom/no-unknown-class` reports every class that styles nothing.

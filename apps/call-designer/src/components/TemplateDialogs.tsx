@@ -363,7 +363,7 @@ export const NewTemplateDialog = ({
   </ModalShell>
 );
 
-interface SaveAsTemplateBodyProps {
+interface SaveFormAsTemplateBodyProps {
   /** The form the template is a copy of. */
   formUuid: string;
   formName: string;
@@ -373,13 +373,13 @@ interface SaveAsTemplateBodyProps {
   onCreated?(templateUuid: string): void;
 }
 
-const SaveAsTemplateBody = ({
+const SaveFormAsTemplateBody = ({
   formUuid,
   formName,
   customerUuid,
   onClose,
   onCreated,
-}: SaveAsTemplateBodyProps) => {
+}: SaveFormAsTemplateBodyProps) => {
   const defaultOwner = useDefaultOwner(customerUuid);
   const [owner, setOwner] = useState<string | null>(null);
   const [name, setName] = useState(formName);
@@ -468,12 +468,12 @@ const SaveAsTemplateBody = ({
 };
 
 /** Copies a call's form into a new template. */
-const SaveAsTemplateDialog = ({
+const SaveFormAsTemplateDialog = ({
   open,
   ...props
-}: SaveAsTemplateBodyProps & { open: boolean }) => (
+}: SaveFormAsTemplateBodyProps & { open: boolean }) => (
   <ModalShell open={open} onHide={props.onClose} size="md">
-    {open ? <SaveAsTemplateBody {...props} /> : null}
+    {open ? <SaveFormAsTemplateBody {...props} /> : null}
   </ModalShell>
 );
 
@@ -637,7 +637,7 @@ export const SaveAsTemplateButton = ({
         iconNode={<CopySimpleIcon weight="bold" />}
         onClick={() => setOpen(true)}
       />
-      <SaveAsTemplateDialog
+      <SaveFormAsTemplateDialog
         open={open}
         formUuid={formUuid}
         formName={formName}

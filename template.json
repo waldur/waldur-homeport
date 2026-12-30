@@ -115824,6 +115824,7 @@
   },
   "days": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "schedule"
     }
   },
@@ -116722,7 +116723,11 @@
     }
   },
   "hour": {},
-  "hours": {},
+  "hours": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "hypervisors": {
     "context": {
       "feature_area": "openstack-hypervisors"
@@ -117223,7 +117228,11 @@
       "feature_area": "proposal"
     }
   },
-  "minutes": {},
+  "minutes": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "mo": {
     "context": {
       "feature_area": "renew-allocation"
@@ -118393,6 +118402,7 @@
   },
   "seconds": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "email"
     }
   },
