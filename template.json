@@ -62403,6 +62403,11 @@
       "feature_area": "questions"
     }
   },
+  "People have answered this form, so the condition can only be removed.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "People have answered this form, so the conditions of this question cannot change.": {
     "context": {
       "feature_area": "questions"

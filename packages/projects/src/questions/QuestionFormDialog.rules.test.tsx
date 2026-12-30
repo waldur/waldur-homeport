@@ -10,10 +10,15 @@ import {
   checklistsAdminQuestionsPartialUpdate,
 } from 'waldur-js-client';
 
-import { QuestionFormDialog } from './QuestionFormDialog';
+import { QuestionEditor, QuestionFormDialog } from './QuestionFormDialog';
 import { questionInitialValues } from './questionInitialValues';
 
-const checklist = { uuid: 'checklist-uuid', url: '/checklists/1/' };
+// A call's form: only those apply "Required only when…" to their answers.
+const checklist = {
+  uuid: 'checklist-uuid',
+  url: '/checklists/1/',
+  checklist_type: 'proposal_compliance' as const,
+};
 const FUNDED = 'f0000000000000000000000000000000';
 const GROUP = 'a0000000000000000000000000000000';
 const ROLE = 'b0000000000000000000000000000000';
@@ -132,6 +137,21 @@ describe('the rules of a question in the editor', () => {
     });
   });
 
+  it('offers a conditional rule only on a call form', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'project_metadata' },
+        }}
+      />,
+    );
+    await typeQuestion(user, 'Funding source', 'Text input');
+    expect(
+      screen.queryByLabelText('Required only when…'),
+    ).not.toBeInTheDocument();
+  });
+
   it('sends the answer that makes a question required', async () => {
     const user = userEvent.setup();
     renderWithProviders(<QuestionFormDialog resolve={{ checklist }} />);
@@ -210,5 +230,34 @@ describe('the rules of a question in the editor', () => {
         },
       }),
     );
+  });
+
+  it('on an answered form, lets the condition only be removed', async () => {
+    renderWithProviders(
+      <QuestionEditor
+        checklist={checklist}
+        question={{ uuid: 'q1' } as any}
+        onDone={() => undefined}
+        answeredLock={{ answers: true, conditions: true, required: true }}
+        initialValues={questionInitialValues({
+          ...stored('q1', 'Funding source'),
+          question_type: 'text_input',
+          required: false,
+          required_when_question: FUNDED,
+          required_when_operator: 'not_empty',
+          required_when_value: [],
+          dependency_logic_operator: 'and',
+        } as any)}
+      />,
+    );
+
+    expect(
+      await screen.findByText(
+        'People have answered this form, so the condition can only be removed.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Required only when…')).toBeEnabled();
+    expect(screen.getByLabelText('Is required?')).toBeDisabled();
+    expect(screen.getByLabelText('Depends on question')).toBeDisabled();
   });
 });

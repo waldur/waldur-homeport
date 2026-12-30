@@ -14,6 +14,19 @@ const condition = (operator: string, required_value: unknown) => ({
 });
 
 describe('evaluateCondition', () => {
+  it('meets contains when the answer holds any of several values', () => {
+    const several = condition('contains', ['patients', 'genomics']);
+    expect(evaluateCondition(several, 'data on patients')).toBe(true);
+    expect(evaluateCondition(several, ['genomics'])).toBe(true);
+    expect(evaluateCondition(several, 'imaging')).toBe(false);
+    expect(
+      evaluateCondition(
+        condition('not_contains', ['patients', 'genomics']),
+        'patients',
+      ),
+    ).toBe(false);
+  });
+
   it('compares multi-select answers by value for equals', () => {
     expect(evaluateCondition(condition('equals', ['a']), ['a'])).toBe(true);
     expect(evaluateCondition(condition('equals', ['a', 'b']), ['b', 'a'])).toBe(

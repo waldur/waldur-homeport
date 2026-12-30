@@ -82,8 +82,10 @@ const answeredLockOf = (
     return { answers: false, conditions: false, required: true };
   }
   const { question } = selection;
+  // Required always or under a condition: showing it would leave forms
+  // answered without it incomplete.
   const keepsConditions = (item: FormQuestion) =>
-    item.has_answers || item.required;
+    item.has_answers || item.required || Boolean(item.required_when_question);
   return {
     answers: question.has_answers,
     conditions:

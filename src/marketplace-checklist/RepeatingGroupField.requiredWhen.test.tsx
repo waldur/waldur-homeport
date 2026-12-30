@@ -169,4 +169,47 @@ describe('a conditionally required question of a repeating group', () => {
       within(first).queryByText('This field is required.'),
     ).not.toBeInTheDocument();
   });
+
+  it('follows the row as its answer changes', async () => {
+    renderWithProviders(
+      <Form
+        onSubmit={() => undefined}
+        mutators={{ ...arrayMutators }}
+        initialValues={{ duration: 'short', rows: [{ role: 'PI' }] }}
+        render={({ handleSubmit, values }) => (
+          <form onSubmit={handleSubmit}>
+            <RepeatingGroupField
+              question={{
+                ...team,
+                children: [role, { ...other, question_type: 'text_area' }],
+              }}
+              name="rows"
+              meetsDependencies={checkFor(values)}
+            />
+          </form>
+        )}
+      />,
+    );
+    // The respondent passes the cell by, then picks the role.
+    await userEvent.click(
+      await screen.findByRole('textbox', { name: 'Other role' }),
+    );
+    const roleInput = screen.getByRole('textbox', { name: 'Role' });
+    await userEvent.click(roleInput);
+    expect(
+      screen.queryByText('This field is required.'),
+    ).not.toBeInTheDocument();
+
+    await userEvent.clear(roleInput);
+    await userEvent.type(roleInput, 'other');
+    expect(
+      await screen.findByText('This field is required.'),
+    ).toBeInTheDocument();
+
+    await userEvent.clear(roleInput);
+    await userEvent.type(roleInput, 'PI');
+    expect(
+      screen.queryByText('This field is required.'),
+    ).not.toBeInTheDocument();
+  });
 });

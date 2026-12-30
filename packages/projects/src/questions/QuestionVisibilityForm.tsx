@@ -107,7 +107,7 @@ export const questionGroupComponent: Record<
   section: CommaSeparatedListGroup,
 };
 
-const unavailableConditionMessage = () =>
+export const unavailableConditionMessage = () =>
   translate(
     'This condition names a question that this question cannot depend on where it is now. Remove the condition to save.',
   );

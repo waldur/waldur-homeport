@@ -150,6 +150,12 @@ export const QuestionGeneralForm = ({
     lock.required &&
     !initialValues?.required &&
     !initialValues?.required_when_question;
+  // One required only under a condition may lose it, and nothing more: a
+  // condition changed, or required always, would ask more of them.
+  const conditionLocked =
+    lock.required &&
+    !initialValues?.required &&
+    Boolean(initialValues?.required_when_question);
   // Answers given while hidden stay hidden: only staff can show them.
   const hiddenLocked =
     Boolean(lock.hidden) && Boolean(initialValues?.hidden_from_applicant);
@@ -202,9 +208,14 @@ export const QuestionGeneralForm = ({
     !local &&
     !values.parent;
   const isSum = sumOffered && Boolean(values.sum_of?.length);
-  // Required always or only under a condition, never both.
+  // Required always or only under a condition, never both; only a call's
+  // forms apply the condition to their answers.
   const requiredWhenOffered =
-    !displayOnly && !local && !isSum && !values.required;
+    isCallFormChecklistType(checklist?.checklist_type) &&
+    !displayOnly &&
+    !local &&
+    !isSum &&
+    !values.required;
   const form = useForm();
   // The switch reads as the save will leave it.
   useEffect(() => {
@@ -278,13 +289,13 @@ export const QuestionGeneralForm = ({
               ? translate('Is required in every row?')
               : translate('Is required?')
           }
-          disabled={requiredLocked || isSum}
+          disabled={requiredLocked || conditionLocked || isSum}
           description={
             isSum
               ? translate(
                   'A sum is worked out from its inputs, so it is never required: make its inputs required instead.',
                 )
-              : requiredLocked
+              : requiredLocked || conditionLocked
                 ? translate(
                     'People have answered this form, so a question cannot become required.',
                   )
@@ -301,9 +312,15 @@ export const QuestionGeneralForm = ({
               ? translate('Required only in rows where…')
               : translate('Required only when…')
           }
-          description={translate(
-            'The question is shown either way; it must be answered only while another answer meets a condition.',
-          )}
+          description={
+            conditionLocked
+              ? translate(
+                  'People have answered this form, so the condition can only be removed.',
+                )
+              : translate(
+                  'The question is shown either way; it must be answered only while another answer meets a condition.',
+                )
+          }
           disabled={requiredLocked}
           space={4}
         />
@@ -313,7 +330,7 @@ export const QuestionGeneralForm = ({
           values={values}
           checklistUuid={checklist?.uuid}
           questionUuid={questionUuid}
-          disabled={requiredLocked}
+          disabled={requiredLocked || conditionLocked}
         />
       )}
       {hidingOffered && (

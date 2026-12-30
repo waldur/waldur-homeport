@@ -232,6 +232,9 @@ interface GroupRow {
   /** The questions the row must answer, by UUID: some only for an answer
    * of the row or of the form. */
   required: Set<string>;
+  /** Whether the row must answer a question for the form's values as they
+   * are when its cell is checked, which may be before `required` is redrawn. */
+  requiredNow: (uuid: string, allValues: unknown) => boolean;
 }
 
 const isBlank = (value: unknown) =>
@@ -302,9 +305,14 @@ export const isGroupAnswerComplete = (
       row &&
       typeof row === 'object' &&
       getRowRequiredChildren(question, row, meetsDependencies).every(
-        (child) =>
-          !isBlank((row as Row)[child.uuid]) &&
-          isAnswerCountMet(child, (row as Row)[child.uuid]),
+        (child) => {
+          const value = (row as Row)[child.uuid];
+          // Spaces alone are no answer, as the server trims them.
+          const blankText = typeof value === 'string' && !value.trim();
+          return (
+            !isBlank(value) && !blankText && isAnswerCountMet(child, value)
+          );
+        },
       ),
   );
 };
@@ -407,6 +415,8 @@ const RowCell: FC<{
   duplicateOf?: number;
   /** Whether the row must answer it, always or for the answers given. */
   required: boolean;
+  /** The same for the form's values as they are when the cell is checked. */
+  requiredNow: GroupRow['requiredNow'];
 }> = ({
   child,
   rowName,
@@ -414,6 +424,7 @@ const RowCell: FC<{
   strictPhoneNumbers,
   duplicateOf,
   required,
+  requiredNow,
 }) => {
   const asked = useMemo(
     () =>
@@ -431,6 +442,7 @@ const RowCell: FC<{
         question={asked as any}
         name={`${rowName}.${child.uuid}`}
         disabled={disabled}
+        isRequired={(allValues) => requiredNow(child.uuid, allValues)}
         isEqual={sameCell}
         aria-label={child.description}
         validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
@@ -511,6 +523,7 @@ const getColumns = (
               strictPhoneNumbers={strictPhoneNumbers}
               duplicateOf={row.duplicates[child.uuid]}
               required={row.required.has(child.uuid)}
+              requiredNow={row.requiredNow}
             />
           </FieldScope>
         </div>
@@ -554,6 +567,7 @@ const CardCell: FC<{
   strictPhoneNumbers: boolean;
   duplicateOf?: number;
   required: boolean;
+  requiredNow: GroupRow['requiredNow'];
 }> = ({
   child,
   rowName,
@@ -561,6 +575,7 @@ const CardCell: FC<{
   strictPhoneNumbers,
   duplicateOf,
   required,
+  requiredNow,
 }) => {
   const labelId = useId();
   const grouped = SELF_LABELLED_TYPES.has(child.question_type);
@@ -580,6 +595,7 @@ const CardCell: FC<{
           strictPhoneNumbers={strictPhoneNumbers}
           duplicateOf={duplicateOf}
           required={required}
+          requiredNow={requiredNow}
         />
       </FieldScope>
     </div>
@@ -629,6 +645,7 @@ const RowCard: FC<{
                 strictPhoneNumbers={strictPhoneNumbers}
                 duplicateOf={row.duplicates[child.uuid]}
                 required={row.required.has(child.uuid)}
+                requiredNow={row.requiredNow}
               />
             ))}
         </div>
@@ -797,6 +814,12 @@ const GroupRows: FC<
     name,
     shown: rowShown[index] ?? new Set(),
     required: rowRequired[index] ?? new Set(),
+    requiredNow: (uuid, allValues) =>
+      getRowRequiredChildren(
+        question,
+        getIn(allValues as object, name),
+        meetsDependencies,
+      ).some((child) => child.uuid === uuid),
     remove: () => {
       keys.current.splice(index, 1);
       fields.remove(index);

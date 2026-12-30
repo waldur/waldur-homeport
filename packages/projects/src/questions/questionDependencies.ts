@@ -47,6 +47,16 @@ const valuesEqual = (a: unknown, b: unknown): boolean => {
   );
 };
 
+/** Whether an answer contains any of the values, as the backend checks
+ * `contains`: a list answer holds one, a text answer has one in it. */
+const containsAny = (answerValue: unknown, requiredValue: unknown) =>
+  (Array.isArray(requiredValue) ? requiredValue : [requiredValue]).some(
+    (value) =>
+      Array.isArray(answerValue)
+        ? answerValue.includes(value)
+        : String(answerValue).includes(String(value)),
+  );
+
 /**
  * Evaluate if a dependency condition is met based on current form values
  */
@@ -95,15 +105,9 @@ export const evaluateCondition = (
       }
       return true;
     case 'contains':
-      if (Array.isArray(answerValue)) {
-        return answerValue.includes(required_value);
-      }
-      return String(answerValue).includes(String(required_value));
+      return containsAny(answerValue, required_value);
     case 'not_contains':
-      if (Array.isArray(answerValue)) {
-        return !answerValue.includes(required_value);
-      }
-      return !String(answerValue).includes(String(required_value));
+      return !containsAny(answerValue, required_value);
     case 'greater_than':
       return Number(answerValue) > Number(required_value);
     case 'less_than':

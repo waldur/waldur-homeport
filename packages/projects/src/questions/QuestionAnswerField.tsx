@@ -125,6 +125,10 @@ type OwnProps = {
    * draft be saved without it, turns this off; the answer's own checks (its
    * range, its form) still run. */
   validateRequired?: boolean;
+  /** Whether the question must be answered for the form's values as they
+   * are when it is checked: for a question required only under a condition,
+   * which `question.required` reads as it was at the last render. */
+  isRequired?: (allValues: unknown) => boolean;
 } & Record<string, any>;
 
 /** One checklist question as a form field, by its type, with its required
@@ -135,6 +139,7 @@ export const QuestionAnswerField = ({
   components,
   validate: extraValidate,
   validateRequired = true,
+  isRequired,
   ...props
 }: OwnProps) => {
   const type = question.question_type;
@@ -142,13 +147,15 @@ export const QuestionAnswerField = ({
   const numberValidator = useQuestionNumberValidator(question);
   const formComponents = useContext(AnswerComponentsContext);
 
+  // An unticked confirmation is no answer, while a boolean's "No" is one.
+  const requiredCheck =
+    type === 'confirmation' ? (value) => required(value || null) : required;
+  const checksRequired =
+    validateRequired && (isRequired !== undefined || question.required);
+  const requiredValidator = (value, allValues?) =>
+    !isRequired || isRequired(allValues) ? requiredCheck(value) : undefined;
   const validators = [];
-  if (question.required && validateRequired) {
-    // An unticked confirmation is no answer, while a boolean's "No" is one.
-    validators.push(
-      type === 'confirmation' ? (value) => required(value || null) : required,
-    );
-  }
+  if (checksRequired) validators.push(requiredValidator);
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
   if (type === 'phone_number') validators.push(internationalPhoneNumber);
   const maxSelections = getMaxSelections(question);
@@ -186,9 +193,9 @@ export const QuestionAnswerField = ({
       <Field
         name={name}
         validate={
-          question.required && validateRequired
+          checksRequired
             ? composeValidators(
-                required,
+                requiredValidator,
                 ...(extraValidate ? [extraValidate] : []),
               )
             : extraValidate

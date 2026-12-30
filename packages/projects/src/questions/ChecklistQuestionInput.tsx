@@ -71,16 +71,6 @@ const isBlank = (value: unknown) =>
 const sameAnswer = (a: unknown, b: unknown) =>
   (isBlank(a) && isBlank(b)) || isEqual(a, b);
 
-/**
- * Why the answer is refused, under its field: by the field's own check once
- * the respondent has left it (at once for an answer loaded that way), or by
- * the server on the last save until the answer is edited.
- *
- * It carries the field's check too. A field only hears of the state after
- * its own first render, and this one renders before the input's check has
- * run: without its own, an answer loaded out of range would show no error
- * until it was edited.
- */
 /** The error AnswerError shows under the field, if any: the field's own
  * check once the respondent has left it (at once for an answer loaded that
  * way), or the server's on the last save until the answer is edited. */
@@ -96,6 +86,16 @@ const shownAnswerError = (
       ? meta.submitError
       : undefined;
 
+/**
+ * Why the answer is refused, under its field: by the field's own check once
+ * the respondent has left it (at once for an answer loaded that way), or by
+ * the server on the last save until the answer is edited.
+ *
+ * It carries the field's check too. A field only hears of the state after
+ * its own first render, and this one renders before the input's check has
+ * run: without its own, an answer loaded out of range would show no error
+ * until it was edited.
+ */
 const AnswerError: FC<{
   name: string;
   validate?: (value: unknown) => string | undefined;

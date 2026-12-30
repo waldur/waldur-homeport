@@ -72,7 +72,11 @@ const FormCards = ({ questions, formName, values, errors }: FormCardsProps) => {
     );
   }
   if (!parts) {
-    const required = questions.some((question) => question.required);
+    // Required always or for some answers: complete once nothing the
+    // answers given ask for is missing.
+    const required = questions.some(
+      (question) => question.required || question.required_when_question,
+    );
     return (
       <ComplianceFormCard
         questions={questions}

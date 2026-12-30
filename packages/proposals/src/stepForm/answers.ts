@@ -56,7 +56,10 @@ export const isComplianceQuestionAnswered = (
         value,
         meetsDependencies,
       )
-    : isComplianceAnswerFilled(value) && isAnswerCountMet(question, value);
+    : isComplianceAnswerFilled(value) &&
+      // Spaces alone are no answer, as the server trims them.
+      !(typeof value === 'string' && !value.trim()) &&
+      isAnswerCountMet(question, value);
 
 /** The proposal form's field holding a compliance question's answer. */
 export const complianceFieldName = (question: { uuid: string }) =>

@@ -17,6 +17,7 @@ import {
   getConditionOptions,
   isSelectQuestionType,
   questionGroupComponent,
+  unavailableConditionMessage,
 } from './QuestionVisibilityForm';
 import { ChecklistQuestionForm } from './types';
 
@@ -32,13 +33,20 @@ export const QuestionRequiredWhenFields: FC<{
   disabled?: boolean;
 }> = ({ values, checklistUuid, questionUuid, disabled }) => {
   const form = useForm();
-  const questions = getConditionCandidates(
-    useChecklistQuestions(checklistUuid) || [],
-    { uuid: questionUuid, parent: values.parent },
-  );
+  const loaded = useChecklistQuestions(checklistUuid);
+  const questions = getConditionCandidates(loaded || [], {
+    uuid: questionUuid,
+    parent: values.parent,
+  });
   const selected = questions.find(
     (q) => q.uuid === values.required_when_question,
   );
+  // Kept from before the question moved into or out of a group: the server
+  // refuses the save while the condition names it.
+  const isUnavailable = (value: unknown) =>
+    Boolean(loaded) &&
+    Boolean(value) &&
+    !questions.some((q) => q.uuid === value);
   const type = selected?.question_type;
   const isSelectType = isSelectQuestionType(type);
   const ValueGroup = questionGroupComponent[type] || CommaSeparatedListGroup;
@@ -55,9 +63,17 @@ export const QuestionRequiredWhenFields: FC<{
           id="required_when_question"
           required
         >
+          {isUnavailable(values.required_when_question) && (
+            <p className="mb-2 text-sm text-danger" role="alert">
+              {unavailableConditionMessage()}
+            </p>
+          )}
           <Field
             name="required_when_question"
-            validate={required}
+            validate={(value) =>
+              required(value) ||
+              (isUnavailable(value) ? unavailableConditionMessage() : undefined)
+            }
             render={({ input }) => (
               <SelectField
                 id="required_when_question"
