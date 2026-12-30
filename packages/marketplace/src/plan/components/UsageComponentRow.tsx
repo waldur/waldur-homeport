@@ -1,13 +1,14 @@
 import { PlusMinusIcon } from '@phosphor-icons/react';
-import { FC, useCallback } from 'react';
+import { FC, useRef, useState } from 'react';
 import { formatCurrency, translate } from 'waldur-i18n-runtime';
-import { BaseButton, PropertyItem, useModal } from 'waldur-ui';
+import { BaseButton, PropertyItem } from 'waldur-ui';
 
 import { useFormatPlanPrice, usePlanCurrency } from '../planCurrency';
 import { getPlanPeriodSuffix } from '../prices';
 import { Component, PlanPeriod } from '../types';
 
 import { EstimateUsageComponentDialog } from './EstimateUsageComponentDialog';
+import { InPlaceDialog } from './InPlaceDialog';
 
 interface UsageComponentRowProps {
   offeringComponent: Component;
@@ -16,22 +17,10 @@ interface UsageComponentRowProps {
 }
 
 export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
-  const { openDialog } = useModal();
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const currency = usePlanCurrency();
   const formatPrice = useFormatPlanPrice();
-  const onClick = useCallback(
-    () =>
-      openDialog(EstimateUsageComponentDialog, {
-        size: 'lg',
-        resolve: {
-          component: props.offeringComponent,
-          period: props.period,
-          hidePrices: props.hidePrices,
-          currency,
-        },
-      }),
-    [props, currency],
-  );
 
   const perPeriod = getPlanPeriodSuffix(props.period);
 
@@ -92,13 +81,24 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
             </div>
             <div>
               <BaseButton
+                ref={buttonRef}
                 variant="text-primary"
-                onClick={onClick}
+                onClick={() => setOpen(true)}
                 className="p-0"
                 iconNode={<PlusMinusIcon size={16} weight="bold" />}
                 label={translate('Calculate price')}
                 size="lg"
               />
+              <InPlaceDialog
+                open={open}
+                onHide={() => setOpen(false)}
+                buttonRef={buttonRef}
+              >
+                <EstimateUsageComponentDialog
+                  component={props.offeringComponent}
+                  period={props.period}
+                />
+              </InPlaceDialog>
             </div>
           </>
         )
