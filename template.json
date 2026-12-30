@@ -48894,7 +48894,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Mistakes in the workflow and the forms of {call}. Errors stop the call from being activated; warnings and notes show what may go wrong once people use it.": {
@@ -55222,7 +55222,7 @@
   },
   "Not requested": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Not required": {
@@ -68514,7 +68514,7 @@
   },
   "Questions to answer: edit the request": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Queue": {
@@ -69793,7 +69793,7 @@
   "Recurring": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Recurring charges over a year": {

@@ -6,6 +6,7 @@ import { AccordionCard } from 'waldur-ui';
 import { translate } from '@/i18n';
 import { AwardComparisonRow } from '@/proposals/awardedResources';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
+import { PortalRequestPresentation } from '@/proposals/PortalRequestPresentation';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { Proposal, ProposalResource, ProposalReview } from '@/proposals/types';
 import { createFetcher } from '@/table/api';
@@ -136,20 +137,22 @@ export const ResourceRequestsSummary = ({
       {...sectionOpenProps(openState, 'step-resource-requests', false)}
     >
       <OwnOfferingsNote proposal={proposal} />
-      <Table<ProposalResource>
-        {...tableProps}
-        className={PROPOSAL_FLUSH_TABLE_CLASS}
-        // A frame only to set it apart from the comments below it.
-        cardBordered={Boolean(
-          reviews?.some((review) => review?.comment_resource_requests),
-        )}
-        title={null}
-        hasActionBar={false}
-        columns={tableColumns}
-        hideRefresh
-        expandableRow={ExpandableRow}
-        minHeight="auto"
-      />
+      <PortalRequestPresentation>
+        <Table<ProposalResource>
+          {...tableProps}
+          className={PROPOSAL_FLUSH_TABLE_CLASS}
+          // A frame only to set it apart from the comments below it.
+          cardBordered={Boolean(
+            reviews?.some((review) => review?.comment_resource_requests),
+          )}
+          title={null}
+          hasActionBar={false}
+          columns={tableColumns}
+          hideRefresh
+          expandableRow={ExpandableRow}
+          minHeight="auto"
+        />
+      </PortalRequestPresentation>
       {/* About every request, not a row of them: below the table. */}
       <FieldReviewComments
         reviews={reviews}

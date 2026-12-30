@@ -117,7 +117,10 @@ Still in `src/` and next in line:
   `requests/`, and read the deployment's currency, hidden prices and wording
   from `RequestPresentationProvider`. The add and
   edit dialog and its pages are here too, and take a frontend's own option
-  fields and start date from `RequestFormPartsProvider`. The table and the
-  call's templates are next.
+  fields and start date from `RequestFormPartsProvider`. So are the table's
+  columns and expanded row (`resourceRequestColumns`,
+  `requestExpandableRowFor`); put `RequestPresentationProvider` around the
+  table. The row's actions, the step itself and the call's templates are
+  next.
 - Activity: needs a table. The portal's is now the `waldur-table` package,
   so it can move.

@@ -2,9 +2,6 @@ import { summarizeOptionValues as sharedSummarizeOptionValues } from 'waldur-mar
 
 import { ENV } from '@/core/config';
 
-export { formatOptionSummary } from 'waldur-marketplace';
-export type { OptionSummaryItem } from 'waldur-marketplace';
-
 /** The shared summary, with this portal's currency. */
 export const summarizeOptionValues = (
   offeringOptions: Parameters<typeof sharedSummarizeOptionValues>[0],

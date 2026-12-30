@@ -6,6 +6,12 @@ import {
   RequestedResource,
 } from 'waldur-js-client';
 
+import {
+  AwardChange,
+  AwardComparisonRow,
+  AwardOptionLine,
+} from 'waldur-proposals';
+
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import {
   getOptionKeys,
@@ -20,6 +26,9 @@ import {
   isAllocationDecisionStep,
   isAwardResponseStep,
 } from '@/proposals/workflow/constants';
+
+export { isAwardComparable } from 'waldur-proposals';
+export type { AwardComparisonRow, AwardOptionLine } from 'waldur-proposals';
 
 export const awardedResourcesKey = (proposalUuid: string) =>
   ['proposal-awarded-resources', proposalUuid] as const;
@@ -128,30 +137,6 @@ export const isAwardSectionShown = (
   awards: AwardedResource[] | null | undefined,
   editable: boolean,
 ) => Array.isArray(awards) && (editable || awards.length > 0);
-
-type AwardChange = 'unchanged' | 'changed' | 'moved' | 'added' | 'removed';
-
-/** One line of the award set against the request it came from, if any. */
-export interface AwardComparisonRow {
-  uuid: string;
-  requested?: RequestedResource;
-  awarded?: AwardedResource;
-  change: AwardChange;
-  /** Options the award answers differently from the request, if any. */
-  changedOptions?: string[];
-  /** The options the line answers, as shown; see getAwardOptionLines. */
-  optionLines?: AwardOptionLine[];
-}
-
-/**
- * Whether the line's awarded amounts can be read against the requested ones,
- * component by component: not for an item nobody requested, nor for one moved
- * to another offering, which has other components.
- */
-export const isAwardComparable = ({ requested, awarded }: AwardComparisonRow) =>
-  Boolean(requested) &&
-  (!awarded ||
-    awarded.requested_offering.uuid === requested.requested_offering.uuid);
 
 const sameLimits = (a: Record<string, number>, b: Record<string, number>) => {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
@@ -315,16 +300,6 @@ export const asCostRow = (awarded: AwardedResource) => {
     ? { ...awarded, requested_offering: { ...offering, plan_details: null } }
     : awarded;
 };
-
-/** One option of an award line: its awarded value, and the requested one where
- * the two differ. */
-export interface AwardOptionLine {
-  key: string;
-  label: string;
-  value: string | null;
-  /** Present only when the award answers the option differently. */
-  requested?: string | null;
-}
 
 /**
  * The options an award line answers, in the offering's order, with what was

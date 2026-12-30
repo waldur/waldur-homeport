@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { RequestPresentationProvider } from './requestPresentation';
 import { resourceRequestColumns } from './resourceRequestColumns';
 
 const row = {
@@ -40,5 +41,52 @@ describe('resourceRequestColumns offering cell', () => {
   it('keeps the hint out of read-only listings', () => {
     renderOfferingCell();
     expect(screen.queryByText(/Missing:/)).not.toBeInTheDocument();
+  });
+});
+
+describe('resourceRequestColumns prices', () => {
+  const titles = (options = {}) =>
+    resourceRequestColumns(options).map((column) => column.title);
+
+  it('leaves the cost columns out where prices are hidden', () => {
+    expect(titles()).toEqual([
+      'Offering',
+      'Recurring',
+      'Subscription',
+      'Period',
+      'Purchase order',
+    ]);
+    expect(titles({ pricesConcealed: true })).toEqual([
+      'Offering',
+      'Period',
+      'Purchase order',
+    ]);
+  });
+
+  it('shows an amount of money in the currency of the deployment', () => {
+    const Cell = resourceRequestColumns()[0].render as any;
+    render(
+      <RequestPresentationProvider
+        value={{
+          currency: 'EUR',
+          pricesConcealed: false,
+          callVocabulary: true,
+        }}
+      >
+        <Cell
+          row={{
+            requested_offering: {
+              offering_name: 'HPC',
+              options: {
+                order: ['budget'],
+                options: { budget: { type: 'money', label: 'Budget' } },
+              },
+            },
+            attributes: { budget: 25 },
+          }}
+        />
+      </RequestPresentationProvider>,
+    );
+    expect(screen.getByText(/Budget: .*€/)).toBeInTheDocument();
   });
 });

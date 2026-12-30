@@ -1,3 +1,6 @@
+import { DrawerProvider } from '@/drawer/DrawerContext';
+import { createTablesStore } from '@/table/store';
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,10 +8,6 @@ import {
   proposalProposalsResourceChecklistRetrieve,
   proposalProposalsResourcesList,
 } from 'waldur-js-client';
-
-import { DrawerProvider } from '@/drawer/DrawerContext';
-import { createTablesStore } from '@/table/store';
-import { renderWithProviders } from '@/test/harness';
 
 import { ResourceRequestExpandableRow } from './ResourceRequestExpandableRow';
 
