@@ -356,11 +356,15 @@ first paint, so the entry graph is kept deliberately small:
   `Check cold-path budget` CI job on every MR) fails when the entry script plus its
   `modulepreload`s exceed the gzip budget, or when echarts, matrix-js-sdk,
   livekit-client, monaco-editor,
-  @mdxeditor/editor or mermaid appear in that set. Each of those is loaded
-  lazily on purpose: `reporting/screens.ts` keeps the route flags chart-free,
-  `MatrixRoot` lazy-loads `MatrixProviders`, `MatrixCallHost` lazy-loads the
-  call view, the `@/form` barrel lazy-loads `MonacoGroup`/`MarkdownGroup`, and
-  the assistant registry lazy-loads the mermaid block.
+  @mdxeditor/editor, mermaid, markdown-to-jsx or the assistant's block
+  components (`src/ai-assistant/components/blocks/`) appear in that set. Each
+  of those is loaded lazily on purpose: `reporting/screens.ts` keeps the route
+  flags chart-free, `MatrixRoot` lazy-loads `MatrixProviders`,
+  `MatrixCallHost` lazy-loads the call view, the `@/form` barrel lazy-loads
+  `MonacoGroup`/`MarkdownGroup`, the assistant registry lazy-loads the mermaid
+  block, and the blocks are registered by `blockComponents.ts`, which only the
+  components that render replies import (never the runtime provider at the
+  app root).
 - `packages/proposals`, `marketplace`, `projects` and `infosystem` declare
   `"sideEffects": ["**/*.scss"]`, so one import from a package's index brings in
   only what it uses, not every module. A module in them must not do anything on

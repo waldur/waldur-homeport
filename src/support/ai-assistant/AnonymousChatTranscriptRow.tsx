@@ -16,7 +16,7 @@ import { OfflineBlockContext } from '@/ai-assistant/components/blocks/offlineBlo
 import { MessageDataInspector } from '@/ai-assistant/components/shared/MessageDataInspector';
 import { groupProcess } from '@/ai-assistant/lib/blocks/groupProcess';
 import { flattenToolBlocks } from '@/ai-assistant/lib/messages/messageUtils';
-import { uiRegistry } from '@/ai-assistant/lib/registry/uiRegistry';
+import { getBlockComponent } from '@/ai-assistant/lib/registry/blockComponents';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
@@ -226,7 +226,7 @@ const InteractionTurns: FunctionComponent<{
               </span>
             ) : (
               groupProcess(renderable).map((block) => {
-                const Component = uiRegistry.getComponent(block.key);
+                const Component = getBlockComponent(block.key);
                 return <Component key={block.id} block={block} />;
               })
             )}

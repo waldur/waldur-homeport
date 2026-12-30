@@ -11,7 +11,6 @@ import {
   getMessageText,
 } from '@/ai-assistant/lib/messages/messageFactories';
 import { convertMessage } from '@/ai-assistant/lib/messages/messageUtils';
-import '@/ai-assistant/lib/registry/registerComponents';
 
 import { useAnonymousThreadContext } from './AnonymousThreadProvider';
 import { parseAnonymousChatStream } from './parseAnonymousChatStream';
