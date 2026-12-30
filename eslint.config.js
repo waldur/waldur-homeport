@@ -585,6 +585,13 @@ export default tseslint
       },
     },
     {
+      // One shared component per kind of data (docs/micro-apps.md). The
+      // proof-of-concept app is left out, as from the rest of that rule.
+      files: ['apps/*/src/**/*.{ts,tsx}'],
+      ignores: ['apps/**/*.test.{ts,tsx}', 'apps/micro-app-poc/**'],
+      rules: { 'waldur-custom/no-shared-component-copy': 'error' },
+    },
+    {
       // A standalone app has its own Tailwind entry point.
       files: ['apps/micro-app-poc/**/*.{ts,tsx}'],
       rules: {

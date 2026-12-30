@@ -76,8 +76,8 @@ Pages and routing are shared as well; don't copy them from another app:
     and on a standalone dev server: `page(path)`, `resource(uuid)` (a
     resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
     `login(next)`. An app keeps one in its `links.ts`
-    (`export const portal = createPortalLinks('<app>')`). `portalUrl(appName,
-    path)` is what it builds on.
+    (`export const portal = createPortalLinks('<app>')`). It builds on
+    `portalUrl(appName, path)`.
   - `useFormatMoney()` formats amounts in the deployment's currency.
 
 `apps/ai-inference` is the reference for a project-scoped app, and
@@ -399,6 +399,61 @@ Settings are edited once the app has an operator setting: choose who gets
 the app first. The labels are shown as declared, untranslated: they are for
 the operator.
 
+## One shared component per kind of data
+
+The portal and every micro-app show one kind of data with one component. A
+second version drifts: opened side by side on the same proposals, the
+portal, the Expert workspace and the Provider call desk once showed different
+text for the same answers, steps and facts.
+
+Before drawing something an app shows, look for it here and in the packages'
+own lists ([proposals](../packages/proposals/README.md),
+[marketplace](../packages/marketplace/README.md),
+[charts](../packages/charts/README.md)):
+
+| Data                                             | Component                                                                                                          | Package              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| Application form answers, read-only              | `ComplianceAnswers`                                                                                                | `waldur-proposals`   |
+| A step's form and its answers                    | `StepChecklistForm`, `StepAnswerList`                                                                              | `waldur-proposals`   |
+| Any other form's questions and answers           | `ChecklistQuestionInput`, `ChecklistAnswerList`                                                                    | `waldur-projects`    |
+| A proposal's facts: call, round, dates, duration | `CallNameRow`, `RoundReferenceRow`, `RoundDeadlineRow`, `ProjectDurationRow`, `SubmittedRow`, …                    | `waldur-proposals`   |
+| A proposal's state                               | `ProposalBadge`                                                                                                    | `waldur-proposals`   |
+| Where a proposal is in its workflow              | `WorkflowTimeline`                                                                                                 | `waldur-proposals`   |
+| A step's contributions                           | `StepContributionsTable`, `ContributionRowDetails`, `ContributionRowActions`                                       | `waldur-proposals`   |
+| What earlier steps produced, released reports    | `StepInputsList`, `ReleasedReportBody`                                                                             | `waldur-proposals`   |
+| Resources a proposal asks for, and awards        | `useProposalResourceRows`, `RequestedLinesCell`, `AmountsComparison`, `OrderAwardLimits`                           | `waldur-proposals`   |
+| An expert's profile                              | `useReviewerProfile`, `ReviewerExpertiseList`, `ReviewerPublicationsList`                                          | `waldur-proposals`   |
+| A call's workflow steps, roles and mail rules    | `WorkflowStepsSection`, `CallProposalRolesSection`, `NotificationRulesTable`                                       | `waldur-proposals`   |
+| An offering's options                            | `OptionsForm`, `OptionValue`                                                                                       | `waldur-marketplace` |
+| A plan's amounts and prices                      | `TabbedPlanComponents`, `useOrderPrices`                                                                           | `waldur-marketplace` |
+| An order waiting for approval                    | `useOrderRequest`, `OrderRequestButtons`                                                                           | `waldur-marketplace` |
+| Creating a project                               | `AddProjectAction`, `ProjectCreateDialog`                                                                          | `waldur-projects`    |
+| An infosystem's parts, costs and recovery        | `TopologyGraph`, `EnvironmentKindBadge`, `ProtectionStatusBadge`, …                                                | `waldur-infosystem`  |
+| Buckets and objects                              | `S3Browser`                                                                                                        | `waldur-s3-browser`  |
+| Usage against a limit                            | `UsageMeter`, `UsageInline`                                                                                        | `waldur-layout`      |
+| A chart the backend describes                    | `ChartSpecView`                                                                                                    | `waldur-charts`      |
+| Money, dates, sizes, yes/no and lists in a row   | `useFormatMoney` (`waldur-shell`); `formatDateValue`, `formatFileSizeValue`, `formatBooleanValue`, … (`waldur-ui`) | see left             |
+| A status                                         | `StatusBadge` with a map, or `createStatusBadge`                                                                   | `waldur-ui`          |
+
+An app keeps its own pages, its navigation and the choice of which fields it
+shows. For the rest:
+
+- **It exists:** use it. If it lacks something, add that to the shared
+  component, so the portal gets it too. The portal's look is the default.
+- **It exists in the portal's `src/` only:** move it to the package that fits,
+  and have the portal render it from there in the same merge request. The
+  steps are in "Moving code here" in the
+  [proposals README](../packages/proposals/README.md).
+- **It is new, and another app or the portal could show it:** write it in a
+  package, and add it to the table above.
+
+A merge request that changes how something looks shows it before and after.
+
+`waldur-custom/no-shared-component-copy` reports a component or hook in an app
+that has the name of one a package exports (see "Shared component guard" in
+[code-quality.md](code-quality.md)). It cannot see a copy under another name,
+nor a copied helper or constant: those are for review.
+
 ## Adding a new micro-app
 
 1. Create `apps/<name>/` — `package.json` (with `dev`/`build`/`typecheck`
@@ -427,6 +482,9 @@ the operator.
    / `confirm()` from `waldur-ui`, as in the main app (see
    [modals.md](modals.md)). `mountMicroApp()` already provides the query
    client `useManagedMutation` and the tables need.
+   Data the portal or another app already shows is drawn by the shared
+   component: see
+   [One shared component per kind of data](#one-shared-component-per-kind-of-data).
 3. It ships in every image; nobody but staff and support can open it until
    an operator offers it or turns on `user.show_micro_apps` (see
    [Every image holds every app](#every-image-holds-every-app)).

@@ -1,20 +1,15 @@
-import { FC, useId, useState } from 'react';
+import { FC } from 'react';
 import { Field } from 'react-final-form';
 import { FieldError } from 'waldur-form';
 import { formatRelative, translate } from 'waldur-i18n-runtime';
-import {
-  parseDuration,
-  UNITS,
-  UnitSuffix,
-} from 'waldur-infosystem/src/dr/status';
 import type { DrPolicy, DrService } from 'waldur-js-client';
 import {
   AlertItem,
+  DurationInput,
+  DurationUnitOption,
   FormField,
   FormLabel,
   FormText,
-  Input,
-  NativeSelect,
 } from 'waldur-ui';
 
 import { Link } from '../links';
@@ -23,21 +18,15 @@ import { formatRole } from '../session';
 // Shared with the micro-apps (waldur-infosystem).
 export {
   formatObjective,
-  parseDuration,
   ProtectionStatusBadge,
 } from 'waldur-infosystem/src/dr/status';
 
-const getUnitLabel = (suffix: UnitSuffix) =>
-  ({
-    s: translate('seconds'),
-    m: translate('minutes'),
-    h: translate('hours'),
-    d: translate('days'),
-  })[suffix];
-
-/** "4h" from 4 and hours; empty for no amount. */
-export const formatDuration = (amount: string, unit: UnitSuffix) =>
-  amount.trim() ? `${amount.trim()}${unit}` : '';
+const getUnits = (): DurationUnitOption[] => [
+  { unit: 's', label: translate('seconds') },
+  { unit: 'm', label: translate('minutes') },
+  { unit: 'h', label: translate('hours') },
+  { unit: 'd', label: translate('days') },
+];
 
 /**
  * A duration entered as a number and a unit, saved as the API takes it
@@ -49,76 +38,28 @@ export const DurationField: FC<{
   description?: string;
 }> = ({ name, label, description }) => (
   <Field<string> name={name}>
-    {({ input, meta }) => (
-      <DurationInput
-        label={label}
-        description={description}
-        value={input.value}
-        onChange={input.onChange}
-        onBlur={input.onBlur}
-        error={
-          (!meta.dirtySinceLastSubmit && meta.submitError) ||
-          (meta.touched && meta.error)
-        }
-      />
-    )}
+    {({ input, meta }) => {
+      const error =
+        (!meta.dirtySinceLastSubmit && meta.submitError) ||
+        (meta.touched && meta.error);
+      return (
+        <FormField controlId={`duration-${name}`} className="mb-4">
+          <FormLabel>{label}</FormLabel>
+          <DurationInput
+            units={getUnits()}
+            unitLabel={translate('Unit of {field}', { field: label })}
+            value={input.value}
+            onChange={input.onChange}
+            onBlur={() => input.onBlur()}
+            invalid={Boolean(error)}
+          />
+          {description && <FormText>{description}</FormText>}
+          {error && <FieldError error={error} />}
+        </FormField>
+      );
+    }}
   </Field>
 );
-
-const DurationInput: FC<{
-  label: string;
-  description?: string;
-  value: string;
-  onChange(value: string): void;
-  onBlur(): void;
-  error?: string;
-}> = ({ label, description, value, onChange, onBlur, error }) => {
-  const id = useId();
-  const parsed = parseDuration(value);
-  // The unit is the field's own while the amount is empty: an empty value
-  // has none to read it back from.
-  const [chosenUnit, setChosenUnit] = useState<UnitSuffix>(parsed?.unit || 'h');
-  const unit = parsed?.unit || chosenUnit;
-  const amount = parsed?.amount || '';
-  return (
-    <FormField controlId={`${id}-amount`} className="mb-4">
-      <FormLabel>{label}</FormLabel>
-      <div className="flex gap-2">
-        <Input
-          id={`${id}-amount`}
-          className="w-28"
-          inputMode="numeric"
-          value={amount}
-          aria-invalid={Boolean(error)}
-          onChange={(event) =>
-            onChange(
-              formatDuration(event.target.value.replace(/\D/g, ''), unit),
-            )
-          }
-          onBlur={onBlur}
-        />
-        <NativeSelect
-          aria-label={translate('Unit of {field}', { field: label })}
-          value={unit}
-          fit
-          onChange={(event) => {
-            const next = event.target.value as UnitSuffix;
-            setChosenUnit(next);
-            onChange(formatDuration(amount, next));
-          }}
-        >
-          {UNITS.map((item) => (
-            <option key={item.suffix} value={item.suffix}>
-              {getUnitLabel(item.suffix)}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
-      {description && <FormText>{description}</FormText>}
-      {error && <FieldError error={error} />}
-    </FormField>
-  );
-};
 
 /**
  * The accounts that run the infosystem's DR operations, from its team, and

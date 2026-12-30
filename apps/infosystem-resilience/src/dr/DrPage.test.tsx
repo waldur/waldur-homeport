@@ -315,7 +315,7 @@ describe('Disaster recovery: policy dialog', () => {
     renderPolicyWizard();
     await toObjectives();
     const rpo = screen.getByLabelText('Recovery point objective');
-    expect(rpo).toHaveValue('24');
+    expect(rpo).toHaveValue(24);
     await userEvent.clear(rpo);
     await userEvent.type(rpo, '12');
     await saveFromObjectives();

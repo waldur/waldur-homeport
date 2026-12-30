@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LanguageUtilsService } from 'waldur-i18n-runtime';
-
-import { formatDuration, formatObjective, parseDuration } from './protection';
+import {
+  formatObjective,
+  parseDuration,
+} from 'waldur-infosystem/src/dr/status';
 
 describe('DR objective durations', () => {
   it('reads the API form back as a number and a unit', () => {
@@ -17,11 +19,6 @@ describe('DR objective durations', () => {
     expect(parseDuration('', 7200)).toEqual({ amount: '2', unit: 'h' });
     expect(parseDuration('5400')).toEqual({ amount: '90', unit: 'm' });
     expect(parseDuration('')).toBeNull();
-  });
-
-  it('writes a number and a unit as the API takes it, empty for none', () => {
-    expect(formatDuration('12', 'h')).toBe('12h');
-    expect(formatDuration(' ', 'd')).toBe('');
   });
 });
 

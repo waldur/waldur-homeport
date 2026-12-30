@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useEffect, useMemo, useRef } from 'react';
 import {
   formatDateTimeWithSeconds,
   formatDayMonthTime,
@@ -29,7 +29,14 @@ import {
   Table,
   useTable,
 } from 'waldur-table';
-import { Badge, LoadingSpinner, Progress, Tooltip } from 'waldur-ui';
+import {
+  LoadingSpinner,
+  Progress,
+  StatusBadge,
+  StatusBadgeMap,
+  Tooltip,
+  useNow,
+} from 'waldur-ui';
 
 /** How often an operation still going is asked about again. */
 export const POLL_INTERVAL = 10000;
@@ -286,17 +293,6 @@ export const EtaCell: FC<{ row: DrOperation }> = ({ row }) => {
   );
 };
 
-/** Now, ticking every second while `live`: a running stage's runtime grows. */
-const useNow = (live: boolean) => {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!live) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [live]);
-  return now;
-};
-
 /** The seconds from `start` to `end`, or to now while it has not ended. */
 const runtime = (start: string, end: string | null, now: number) =>
   Math.max(
@@ -305,16 +301,11 @@ const runtime = (start: string, end: string | null, now: number) =>
       1000,
   );
 
-const StatusBadge: FC<{ status: 'done' | 'running' | 'waiting' }> = ({
-  status,
-}) =>
-  status === 'done' ? (
-    <Badge variant="success">{translate('Done')}</Badge>
-  ) : status === 'running' ? (
-    <Badge variant="info">{translate('In progress')}</Badge>
-  ) : (
-    <Badge variant="neutral">{translate('Waiting')}</Badge>
-  );
+const getStageStatuses = (): StatusBadgeMap => ({
+  done: { variant: 'success', label: translate('Done') },
+  running: { variant: 'info', label: translate('In progress') },
+  waiting: { variant: 'neutral', label: translate('Waiting') },
+});
 
 /**
  * A table over rows held in memory, as any other list: refetched quietly
@@ -371,7 +362,10 @@ const StagesTable: FC<{
       {
         title: translate('Status'),
         render: ({ row }) => (
-          <StatusBadge status={row.finished_at ? 'done' : 'running'} />
+          <StatusBadge
+            status={row.finished_at ? 'done' : 'running'}
+            map={getStageStatuses}
+          />
         ),
       },
     ],
@@ -556,7 +550,9 @@ const DisksTable: FC<{ vm: VmRow; operationUuid: string }> = ({
       { title: translate('Disk'), render: ({ row }) => row.name },
       {
         title: translate('Status'),
-        render: ({ row }) => <StatusBadge status={row.status} />,
+        render: ({ row }) => (
+          <StatusBadge status={row.status} map={getStageStatuses} />
+        ),
       },
       {
         title: translate('Step'),
@@ -622,7 +618,9 @@ const VmTable: FC<{ rows: VmRow[]; operationUuid: string }> = ({
       { title: translate('Component'), render: ({ row }) => row.name },
       {
         title: translate('Status'),
-        render: ({ row }) => <StatusBadge status={row.status} />,
+        render: ({ row }) => (
+          <StatusBadge status={row.status} map={getStageStatuses} />
+        ),
       },
       {
         title: translate('Disks'),
@@ -732,7 +730,7 @@ const ManifestTotals: FC<{ manifest: ManifestComponent[] | undefined }> = ({
  * every event the executor reported.
  */
 export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
-  const now = useNow(isActive(row));
+  const now = useNow({ live: isActive(row) });
   const manifest = useManifestComponents(row.uuid);
   const vms = useMemo(
     () => buildVmRows(row, manifest.data || [], now),
