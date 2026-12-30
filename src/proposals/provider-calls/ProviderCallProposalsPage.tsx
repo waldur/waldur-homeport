@@ -5,12 +5,15 @@ import {
   ProviderRequestedResource,
 } from 'waldur-js-client';
 
-import { formatRequestedLimits, RequestedLinesCell } from 'waldur-proposals';
+import {
+  ProposalBadge,
+  formatRequestedLimits,
+  RequestedLinesCell,
+} from 'waldur-proposals';
 import { HelpIcon, PropertyItem } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
-import { ProposalBadge } from '@/proposals/proposal/ProposalBadge';
 import { OFFERING_TEAM_PROPOSAL_STATE } from '@/proposals/proposal/proposalView';
 import { formatProposalState } from '@/proposals/utils';
 import { createFetcher } from '@/table/api';

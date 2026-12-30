@@ -5,13 +5,12 @@ import {
   ProposalStatusLabel,
 } from 'waldur-js-client';
 
+import { ProposalBadge } from 'waldur-proposals';
 import { Badge } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
 import { HeldDecisionBadge } from '../manage/HeldDecisionBadge';
-
-import { ProposalBadge } from './ProposalBadge';
 
 /**
  * A proposal's state in a list. A decision held for the round's publication

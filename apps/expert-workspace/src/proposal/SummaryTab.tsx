@@ -5,7 +5,12 @@ import {
   ProposalRoleAssignment,
   RequestedResource,
 } from 'waldur-js-client';
-import { RequestedFromOffering } from 'waldur-proposals';
+import {
+  formatProjectDuration,
+  formatScienceFields,
+  RequestedFromOffering,
+  useProjectDuration,
+} from 'waldur-proposals';
 import { formatDateValue, PropertyList } from 'waldur-ui';
 
 import { describeRole } from '../roleLabel';
@@ -66,6 +71,7 @@ export const SummaryTab = ({
   requested: RequestedResource[];
 }) => {
   const due = describeDueTasks(tasks);
+  const duration = useProjectDuration(proposal);
   const offerings = groupByOffering(requested);
   return (
     <div className="flex flex-col gap-6">
@@ -98,25 +104,11 @@ export const SummaryTab = ({
         />
         <PropertyList.Item
           label={translate('Duration')}
-          value={
-            proposal.requested_duration_months === 1
-              ? translate('1 month')
-              : proposal.requested_duration_months
-                ? translate('{count} months', {
-                    count: proposal.requested_duration_months,
-                  })
-                : null
-          }
+          value={formatProjectDuration(duration)}
         />
         <PropertyList.Item
           label={translate('Science fields')}
-          value={
-            proposal.science_fields?.length
-              ? proposal.science_fields
-                  .map((field) => `${field.sub_domain_name} ${field.share}%`)
-                  .join('; ')
-              : null
-          }
+          value={formatScienceFields(proposal.science_fields)}
         />
         <PropertyList.Item
           label={translate('Panel')}

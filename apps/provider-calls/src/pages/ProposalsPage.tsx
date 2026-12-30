@@ -6,12 +6,11 @@ import {
   ProviderRequestedResource,
 } from 'waldur-js-client';
 import { Page, PageHeader } from 'waldur-layout';
-import { RequestedLinesCell } from 'waldur-proposals';
+import { ProposalBadge, RequestedLinesCell } from 'waldur-proposals';
 import { Column, Table, useStableColumns, useTable } from 'waldur-table';
-import { Badge } from 'waldur-ui';
 
 import { InternalLink, PAGE_TITLES } from '../components';
-import { DASH, proposalStateBadge } from '../format';
+import { DASH } from '../format';
 import { Provider } from '../providers';
 import { proposalHref } from '../router';
 
@@ -86,14 +85,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
       id: 'state',
       orderField: 'proposal__state',
       title: translate('State'),
-      render: ({ row }) => {
-        const badge = proposalStateBadge(row.proposal_state);
-        return (
-          <Badge variant={badge.variant} shape="pill">
-            {badge.label}
-          </Badge>
-        );
-      },
+      render: ({ row }) => <ProposalBadge state={row.proposal_state} />,
     },
   ];
 

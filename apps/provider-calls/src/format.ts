@@ -1,6 +1,5 @@
 import { translate } from 'waldur-i18n-runtime';
 import {
-  ProposalStates,
   RequestedOfferingStates,
   ResourceState,
   StepContributionStatus,
@@ -41,15 +40,3 @@ export const slotStatusBadge = (
     withdrawn: { label: translate('Withdrawn'), variant: 'neutral' },
     expired: { label: translate('Expired'), variant: 'danger' },
   })[status] as { label: string; variant: BadgeVariant };
-
-export const proposalStateBadge = (
-  state: ProposalStates,
-): { label: string; variant: BadgeVariant } =>
-  ({
-    draft: { label: translate('Draft'), variant: 'neutral' },
-    submitted: { label: translate('Submitted'), variant: 'blue' },
-    in_review: { label: translate('In review'), variant: 'warning' },
-    accepted: { label: translate('Accepted'), variant: 'success' },
-    rejected: { label: translate('Rejected'), variant: 'danger' },
-    canceled: { label: translate('Canceled'), variant: 'neutral' },
-  })[state] as { label: string; variant: BadgeVariant };

@@ -8,18 +8,14 @@ import {
 } from 'waldur-js-client';
 import { User } from 'waldur-js-client';
 
+import { formatProposalState, getProposalStateOptions } from 'waldur-proposals';
 import { BadgeVariant, IBreadcrumbItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { PermissionEnum, RoleEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
-import {
-  Call,
-  CallOfferingState,
-  CallState,
-  ProposalState,
-} from '@/proposals/types';
+import { Call, CallOfferingState, CallState } from '@/proposals/types';
 import { useUser } from '@/workspace/hooks';
 import {
   checkIsOwnerOrStaff,
@@ -48,34 +44,6 @@ export const formatCallOfferingState = (value: CallOfferingState) =>
   getCallOfferingStateOptions().find((option) => option.value === value)
     ?.label || value;
 
-export const getProposalStateOptions = () =>
-  [
-    {
-      label: translate('Draft'),
-      value: 'draft',
-    },
-    {
-      label: translate('Submitted'),
-      value: 'submitted',
-    },
-    {
-      label: translate('In review'),
-      value: 'in_review',
-    },
-    {
-      label: translate('Accepted'),
-      value: 'accepted',
-    },
-    {
-      label: translate('Rejected'),
-      value: 'rejected',
-    },
-    {
-      label: translate('Canceled'),
-      value: 'canceled',
-    },
-  ] as { value: ProposalState; label: string }[];
-
 export const getNonCanceledProposalStates = () => {
   const proposalStates = getProposalStateOptions();
   return proposalStates
@@ -83,9 +51,7 @@ export const getNonCanceledProposalStates = () => {
     .map((state) => state.value);
 };
 
-export const formatProposalState = (value: ProposalState) =>
-  getProposalStateOptions().find((option) => option.value === value)?.label ||
-  value;
+export { formatProposalState, getProposalStateOptions };
 
 export const getReviewStateOptions = () =>
   [

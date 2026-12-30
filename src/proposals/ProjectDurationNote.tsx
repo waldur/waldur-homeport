@@ -4,35 +4,10 @@ import { PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
-import { useCallFixedDuration } from './callQueries';
-import { getLongestPrepaidMonths } from './prepaidDuration';
 import { usesCallVocabulary } from './presentation';
-import {
-  formatProjectDuration,
-  getProjectDuration,
-  ProjectDuration,
-} from './projectDuration';
-import { useProposalResourceRows } from './useProposalResourceRows';
+import { formatProjectDuration, ProjectDuration } from './projectDuration';
 
-/**
- * The length the awarded project will have, from the same inputs allocation
- * reads: the call's fixed duration, else the length chosen from the call's
- * list, else the longest subscription requested. Both queries are shared with
- * the summary panel, so no extra requests.
- */
-export const useProjectDuration = (proposal: {
-  uuid: string;
-  call_uuid?: string;
-  requested_duration_months?: number | null;
-}): ProjectDuration => {
-  const { data: rows } = useProposalResourceRows(proposal.uuid);
-  const fixedDays = useCallFixedDuration(proposal.call_uuid);
-  return getProjectDuration(
-    getLongestPrepaidMonths(rows),
-    fixedDays,
-    proposal.requested_duration_months,
-  );
-};
+export { useProjectDuration } from 'waldur-proposals';
 
 /**
  * Why the figure is what it is — said only when the applicant's own choices
