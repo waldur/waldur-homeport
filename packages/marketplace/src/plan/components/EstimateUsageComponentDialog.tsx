@@ -1,5 +1,5 @@
 import { FC, useState } from 'react';
-import { formatAmount, translate } from 'waldur-i18n-runtime';
+import { translate } from 'waldur-i18n-runtime';
 import {
   CloseDialogButton,
   HelpIcon,
@@ -11,33 +11,30 @@ import {
   TableRow,
 } from 'waldur-ui';
 
+import { useFormatPlanPrice } from '../planCurrency';
 import { getPlanPeriodSuffix } from '../prices';
 import { Component, PlanPeriod } from '../types';
 
 import { MeasuredUnitInput } from './MeasuredUnitInput';
 
 interface OwnProps {
-  resolve: {
-    component: Component;
-    period?: PlanPeriod;
-    hidePrices?: boolean;
-    /** The dialog opens outside the plan's own tree, so it is told. */
-    currency: string;
-  };
+  component: Component;
+  period?: PlanPeriod;
 }
 
-export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
-  const [qty, setQty] = useState(props.resolve.component.amount);
+export const EstimateUsageComponentDialog: FC<OwnProps> = ({
+  component,
+  period,
+}) => {
+  const [qty, setQty] = useState(component.amount);
+  const formatPrice = useFormatPlanPrice();
 
-  const formatPrice = (value: number) =>
-    formatAmount(value, props.resolve.currency);
-
-  const perPeriod = getPlanPeriodSuffix(props.resolve.period);
+  const perPeriod = getPlanPeriodSuffix(period);
 
   return (
     <ModalDialog
       title={translate('Estimate usage of {component}', {
-        component: props.resolve.component.name,
+        component: component.name,
       })}
       footer={<CloseDialogButton label={translate('Close')} />}
     >
@@ -45,35 +42,33 @@ export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
         <TableBody>
           <TableRow divided={false}>
             <TableHead>
-              {props.resolve.component.name}
-              <HelpIcon label={props.resolve.component.type} className="mx-1" />
+              {component.name}
+              <HelpIcon label={component.type} className="mx-1" />
               <span className="font-normal italic">
                 (
-                {props.resolve.component.measured_unit
+                {component.measured_unit
                   ? translate('{price} per {unit}', {
-                      price: formatPrice(props.resolve.component.price),
-                      unit: props.resolve.component.measured_unit,
+                      price: formatPrice(component.price),
+                      unit: component.measured_unit,
                     })
-                  : formatPrice(props.resolve.component.price)}
+                  : formatPrice(component.price)}
                 )
               </span>
             </TableHead>
             <TableCell>X</TableCell>
             <TableCell>
               <MeasuredUnitInput
-                component={props.resolve.component}
+                component={component}
                 input={{ value: qty, onChange: setQty }}
               />
             </TableCell>
             <TableCell className="text-center" width="20px">
               =
             </TableCell>
-            {!props.resolve.hidePrices ? (
-              <TableCell>
-                {formatPrice(qty * props.resolve.component.price)}
-                {perPeriod}
-              </TableCell>
-            ) : null}
+            <TableCell>
+              {formatPrice(qty * component.price)}
+              {perPeriod}
+            </TableCell>
           </TableRow>
         </TableBody>
       </Table>
