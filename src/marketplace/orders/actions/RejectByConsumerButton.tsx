@@ -1,10 +1,10 @@
 import { XCircleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { marketplaceOrdersRejectByConsumer } from 'waldur-js-client';
+
+import { useDeclineOrder } from 'waldur-marketplace';
 
 import { LoadingSpinnerSimple } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
-import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasConsumerPermission } from '@/permissions/hasPermission';
 import { ActionItem } from '@/resource/actions/ActionItem';
@@ -17,12 +17,7 @@ export const RejectByConsumerButton: FC<
 > = ({ order, as, className, refetch, size }) => {
   const user = useUser();
 
-  const { mutate, isPending: isLoading } = useManagedMutation<any, any, any>({
-    mutationFn: (variables) =>
-      marketplaceOrdersRejectByConsumer({
-        path: { uuid: order.uuid },
-        body: { consumer_rejection_comment: variables?.input },
-      }),
+  const { mutate, isPending: isLoading } = useDeclineOrder(order.uuid, {
     confirmation: {
       title: translate('Reject order'),
       body: translate('Are you sure you want to reject this order?'),

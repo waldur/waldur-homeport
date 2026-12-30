@@ -2,8 +2,6 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
   ChartSpec,
-  marketplaceOrdersList,
-  marketplaceOrdersRetrieve,
   marketplacePublicOfferingsList,
   marketplacePublicOfferingsRetrieve,
   marketplaceResourceApiKeysList,
@@ -195,46 +193,6 @@ export const useProjectKeys = (projectUuid?: string) =>
       ),
     refetchInterval: (query) =>
       query.state.data?.some(isTransitionalKey) ? KEY_POLL_MS : false,
-  });
-
-/**
- * Whether the user may approve this service's order: the backend's own
- * answer (can_approve_as_consumer), which weighs roles, the offering and
- * approval rules, rather than a guess from role names.
- */
-export const useCanApproveOrder = (resourceUuid: string, enabled: boolean) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'can-approve', resourceUuid],
-    enabled,
-    queryFn: async () => {
-      const { data } = await marketplaceOrdersList({
-        query: {
-          can_approve_as_consumer: true,
-          resource_uuid: resourceUuid,
-          page_size: 1,
-        },
-      });
-      return (data ?? []).length > 0;
-    },
-  });
-
-/**
- * Whether the user can reach the order at all. A project member has no
- * ORDER.LIST, so cannot see, nor withdraw, an order they placed.
- */
-export const useCanSeeOrder = (orderUuid: string, enabled: boolean) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'can-see-order', orderUuid],
-    enabled,
-    queryFn: async () => {
-      try {
-        await marketplaceOrdersRetrieve({ path: { uuid: orderUuid } });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    retry: false,
   });
 
 /**
