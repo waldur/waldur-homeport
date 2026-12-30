@@ -7,6 +7,8 @@ interface DesktopNotification {
   silent: boolean;
   url: string;
   roomUuid: string;
+  // Lets the worker keep a push for the same event from sounding again.
+  eventId: string;
 }
 
 /**
@@ -119,10 +121,11 @@ export const useDesktopPermission = (): ReturnType<
 
 // Looked up rather than awaited through ready, which never settles when
 // nothing is registered (register refused, or a 404 for the worker script).
-const findRegistration = async (): Promise<ServiceWorkerRegistration | null> =>
-  isDesktopNotificationSupported()
-    ? ((await navigator.serviceWorker.getRegistration()) ?? null)
-    : null;
+export const findRegistration =
+  async (): Promise<ServiceWorkerRegistration | null> =>
+    isDesktopNotificationSupported()
+      ? ((await navigator.serviceWorker.getRegistration()) ?? null)
+      : null;
 
 export const notifyDesktop = async (
   notification: DesktopNotification,

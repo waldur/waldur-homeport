@@ -4,6 +4,7 @@ import type { MatrixRoom } from 'waldur-js-client';
 
 import { dismiss, show, toastStore } from 'waldur-notifications';
 
+import { ENV } from '@/core/config';
 import { useDrawer } from '@/drawer/actions';
 import { translate } from '@/i18n';
 import { openSupportDrawer } from '@/support/openSupportDrawer';
@@ -113,7 +114,6 @@ const notifyHidden = (
   title: string,
   titleEvent: MatrixEvent,
 ) => {
-  const projectName = waldurRoom.scope_name ?? waldurRoom.room_name ?? '';
   // Read when posted: either can change while the ask waits. A call
   // membership has no text.
   const text =
@@ -123,8 +123,8 @@ const notifyHidden = (
   void notifyDesktop({
     tag: roomTag(roomId),
     title,
-    // The title names the sender only; the project says where.
-    body: [projectName, text].filter(Boolean).join(': '),
+    // Never the project: it shows on a lock screen, as the push does.
+    body: text || ENV.plugins.WALDUR_CORE.SITE_NAME,
     silent: kind === 'room',
     // A discussion's scope is a workflow step, which has no communication tab.
     url:
@@ -132,6 +132,8 @@ const notifyHidden = (
         ? appUrl(`projects/${waldurRoom.scope_uuid}/communication/`)
         : appUrl(),
     roomUuid: waldurRoom.uuid,
+    // The event it shows, which is the one a push for this room would repeat.
+    eventId: titleEvent.getId(),
   });
   // Missed while away: the moment to offer desktop notifications.
   if (kind === 'mention' || kind === 'room') markHiddenAsk();

@@ -1,7 +1,8 @@
-import { FunctionComponent, useEffect } from 'react';
+import { FunctionComponent, useEffect, useRef } from 'react';
 
 import { useDrawer } from '@/drawer/actions';
 import { openSupportDrawer } from '@/support/openSupportDrawer';
+import { useUser } from '@/workspace/hooks';
 
 import { useLocalScreenSharing } from './call/localScreenShare';
 import { getShowMessageText } from './desktopNotificationPreferences';
@@ -12,6 +13,10 @@ import {
   isDesktopNotificationSupported,
   registerNotificationWorker,
 } from './desktopNotifications';
+import {
+  followPushRemovalInOtherTabs,
+  syncPushSubscription,
+} from './pushSubscription';
 import { useMatrixClient } from './useMatrixClient';
 
 /**
@@ -24,6 +29,8 @@ export const MatrixDesktopNotifications: FunctionComponent = () => {
   const { userId } = useMatrixClient();
   const { openDrawer } = useDrawer();
   const sharing = useLocalScreenSharing();
+  const userUuid = useUser()?.uuid;
+  const registered = useRef<Promise<unknown>>(Promise.resolve());
 
   // In every tab, before any permission: the worker counts only the tabs that
   // answer its ping, and the permission may be granted in another tab.
@@ -31,8 +38,23 @@ export const MatrixDesktopNotifications: FunctionComponent = () => {
     if (!isDesktopNotificationSupported()) return;
     installPingResponder();
     if (getDesktopPermission() === 'granted') {
-      void registerNotificationWorker();
+      registered.current = registerNotificationWorker();
     }
+  }, []);
+
+  // Per Waldur sign-in rather than per load: an in-app logout removed the
+  // subscription without a reload, and a signed-out page has no token to post
+  // with. Not the Matrix session, which starts only with a room. Without the
+  // permission it drops one left from before it was revoked.
+  useEffect(() => {
+    if (!userUuid || !isDesktopNotificationSupported()) return;
+    void registered.current.then(syncPushSubscription);
+  }, [userUuid]);
+
+  // A sync here must not undo a logout in another tab of this browser.
+  useEffect(() => {
+    if (!isDesktopNotificationSupported()) return;
+    return followPushRemovalInOtherTabs();
   }, []);
 
   useEffect(() => {

@@ -1,5 +1,10 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { removePushSubscription } from '@/matrix/chat/pushSubscription';
+
+import { explicitLogout } from '../authNavigation';
 
 import { AuthLogoutFailed } from './AuthLogoutFailed';
 
@@ -13,6 +18,12 @@ vi.mock('@/core/utils', () => ({
 
 vi.mock('../authNavigation', () => ({
   explicitLogout: vi.fn(),
+}));
+vi.mock('@/matrix/chat/pushSubscription', () => ({
+  removePushSubscription: vi.fn(() => Promise.resolve()),
+}));
+vi.mock('@/realtime/useRealtimeConnection', () => ({
+  teardownRealtimeConsumers: vi.fn(() => Promise.resolve()),
 }));
 
 const renderQuery = (query: string) => {
@@ -58,5 +69,28 @@ describe('AuthLogoutFailed', () => {
 
   it('shows a generic message for a repeated code', () => {
     expect(renderQuery('code=a&code=b')).toBe(GENERIC);
+  });
+
+  // An explicit logout like the logout page's: otherwise this browser keeps
+  // getting the signed-out user's notifications.
+  it('local logout removes the push subscription first', async () => {
+    const user = userEvent.setup();
+    let finishRemoval: () => void = () => undefined;
+    vi.mocked(removePushSubscription).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishRemoval = resolve;
+        }),
+    );
+    renderQuery('code=saml2_logout_wrong_session');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Perform local logout' }),
+    );
+
+    expect(removePushSubscription).toHaveBeenCalledTimes(1);
+    expect(explicitLogout).not.toHaveBeenCalled();
+    finishRemoval();
+    await vi.waitFor(() => expect(explicitLogout).toHaveBeenCalledTimes(1));
   });
 });

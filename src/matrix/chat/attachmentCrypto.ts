@@ -44,7 +44,10 @@ const toBase64Url = (bytes: Uint8Array) =>
 
 // Strict on purpose: these strings come from other people's events, and atob
 // alone skips whitespace and accepts lengths the spec's unpadded form can't have.
-const fromBase64 = (value: unknown, urlSafe: boolean): Uint8Array | null => {
+export const fromBase64 = (
+  value: unknown,
+  urlSafe: boolean,
+): Uint8Array<ArrayBuffer> | null => {
   if (typeof value !== 'string') return null;
   const alphabet = urlSafe
     ? /^[A-Za-z0-9_-]*={0,2}$/

@@ -54,10 +54,11 @@ const deferred = <T>() => {
 const ask = {
   tag: roomTag('!abc:example.org'),
   title: 'Alice mentioned you',
-  body: 'Project X',
+  body: 'Waldur',
   silent: false,
   url: 'https://portal.example.com/projects/p1/communication/',
   roomUuid: 'room-uuid',
+  eventId: '$ask',
 };
 
 afterEach(() => {

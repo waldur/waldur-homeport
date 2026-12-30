@@ -4,11 +4,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { apiAuthLogout } from 'waldur-js-client';
 
 import { closeDesktopNotifications } from '@/matrix/chat/desktopNotifications';
+import { removePushSubscription } from '@/matrix/chat/pushSubscription';
 
 import { LogoutPage } from './LogoutPage';
 
 vi.mock('@/matrix/chat/desktopNotifications', () => ({
   closeDesktopNotifications: vi.fn(() => Promise.resolve()),
+}));
+vi.mock('@/matrix/chat/pushSubscription', () => ({
+  removePushSubscription: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('@/realtime/useRealtimeConnection', () => ({
   teardownRealtimeConsumers: vi.fn(() => Promise.resolve()),
@@ -53,5 +57,34 @@ describe('LogoutPage', () => {
       sessionStorage.getItem('waldur/user-session/app/draft:u1:c1'),
     ).toBeNull();
     sessionStorage.clear();
+  });
+
+  // The DELETE needs the token the logout request revokes, and the realtime
+  // teardown finishing first must not let the logout go ahead without it.
+  it('test_logout_removes_subscription_before_logout_request', async () => {
+    let finishRemoval: () => void = () => undefined;
+    vi.mocked(removePushSubscription).mockClear();
+    vi.mocked(removePushSubscription).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishRemoval = resolve;
+        }),
+    );
+    vi.mocked(apiAuthLogout).mockClear();
+    vi.mocked(apiAuthLogout).mockResolvedValue({ data: {} } as Awaited<
+      ReturnType<typeof apiAuthLogout>
+    >);
+
+    render(<LogoutPage />);
+
+    await vi.waitFor(() =>
+      expect(removePushSubscription).toHaveBeenCalledTimes(1),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(apiAuthLogout).not.toHaveBeenCalled();
+
+    finishRemoval();
+
+    await vi.waitFor(() => expect(apiAuthLogout).toHaveBeenCalledTimes(1));
   });
 });
