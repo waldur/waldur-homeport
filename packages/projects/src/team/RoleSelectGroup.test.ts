@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { renderRoleType } from './RoleGroup';
+import { renderRoleType } from './RoleSelectGroup';
 
 describe('renderRoleType', () => {
   it('labels every scope that roles can be offered in', () => {

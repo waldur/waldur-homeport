@@ -23152,7 +23152,7 @@
   },
   "Custom role": {
     "context": {
-      "feature_area": "permissions"
+      "feature_area": "team"
     }
   },
   "Custom role offered everywhere": {
@@ -35405,7 +35405,7 @@
   },
   "For example, contract EHPC-2026-123": {
     "context": {
-      "feature_area": "permissions"
+      "feature_area": "team"
     }
   },
   "For example, the board changed the outcome when adopting the list": {
@@ -59543,7 +59543,7 @@
   },
   "Optional. Why the role is granted, such as the reference of the signed contract. Shown in the team list and kept in the audit log.": {
     "context": {
-      "feature_area": "permissions"
+      "feature_area": "team"
     }
   },
   "Optional. Without one, a deadline that has passed is cleared and one still ahead is kept.": {
@@ -83087,11 +83087,7 @@
       "feature_area": "analysis"
     }
   },
-  "Site-wide": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Site-wide": {},
   "Site-wide burst cap across all assistant traffic.": {},
   "Site-wide daily token cap across all assistant traffic (auth + anonymous). -1 means unlimited.": {},
   "Sites": {

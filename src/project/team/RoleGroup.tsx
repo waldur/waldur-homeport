@@ -1,76 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { FunctionComponent } from 'react';
 import { useField } from 'react-final-form';
-import { OptionProps } from 'react-select';
 import { User, rolesList } from 'waldur-js-client';
 
-import { SelectOption } from 'waldur-ui';
+import { RoleSelectGroup } from 'waldur-projects';
 
 import { getAllPages } from '@/core/api';
 import { ENV } from '@/core/config';
-import { required } from '@/core/validators';
-import { SelectGroup } from '@/form';
 import { translate } from '@/i18n';
 import { PermissionRequest, Role, RoleType } from '@/permissions/types';
-import {
-  filterGrantableRoles,
-  filterRolesByType,
-  formatRoleLabel,
-  getRoleQualifier,
-  getRoleQualifiers,
-} from '@/permissions/utils';
+import { filterGrantableRoles, filterRolesByType } from '@/permissions/utils';
 import { SramRoleBadge } from '@/sram/SramBadge';
-
-export const renderRoleType = (roleType: RoleType) =>
-  ({
-    customer: 'O',
-    project: 'P',
-    service_provider: 'SP',
-    call: 'C',
-    call_organizer: 'CO',
-    proposal: 'PR',
-    global: 'S',
-  })[roleType] || '';
-
-// Every option of one open dropdown shares the same options array, so the
-// qualifiers are worked out once per list rather than once per option.
-const qualifiersByOptions = new WeakMap<
-  readonly unknown[],
-  Map<string, string>
->();
-
-const getOptionQualifiers = (options: readonly unknown[]) => {
-  let qualifiers = qualifiersByOptions.get(options);
-  if (!qualifiers) {
-    qualifiers = getRoleQualifiers(options as Role[]);
-    qualifiersByOptions.set(options, qualifiers);
-  }
-  return qualifiers;
-};
-
-const RoleOption: FunctionComponent<OptionProps<Role>> = (props) => {
-  const label = props.data.description || props.data.name;
-  const qualifier = getRoleQualifier(
-    props.data,
-    getOptionQualifiers(props.options ?? []),
-  );
-  return (
-    <SelectOption {...props}>
-      <div className="flex justify-between">
-        <span>
-          {label}
-          {qualifier && (
-            <span className="text-quaternary ms-1.5 small">{qualifier}</span>
-          )}
-          <SramRoleBadge roleName={props.data.name} className="ms-1.5" />
-        </span>
-        <span className="self-center ms-auto">
-          {renderRoleType(props.data.content_type)}
-        </span>
-      </div>
-    </SelectOption>
-  );
-};
 
 export const RoleGroup: FunctionComponent<{
   types: RoleType[];
@@ -124,7 +64,6 @@ export const RoleGroup: FunctionComponent<{
     heldRole && !offered.some((role) => role.name === heldRole.name)
       ? [...offered, heldRole]
       : offered;
-  const qualifiers = getRoleQualifiers(options);
   // Counted before the grant and name filters: a user who may not grant the
   // organization's roles would otherwise be told to reveal or reactivate one.
   // Waiting for the fetch keeps the message from flashing while roles load.
@@ -142,8 +81,7 @@ export const RoleGroup: FunctionComponent<{
         'No roles are available in this organization. Ask staff to reveal a concealed role or reactivate one.',
       );
   return (
-    <SelectGroup
-      name="role"
+    <RoleSelectGroup
       options={options}
       description={
         isError ? (
@@ -154,12 +92,7 @@ export const RoleGroup: FunctionComponent<{
           emptyMessage
         ) : undefined
       }
-      getOptionLabel={(role: Role) => formatRoleLabel(role, qualifiers)}
-      getOptionValue={({ name }) => name}
-      required
-      validate={required}
-      components={{ Option: RoleOption }}
-      label={translate('Role')}
+      Mark={SramRoleBadge}
     />
   );
 };

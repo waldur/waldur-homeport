@@ -1,16 +1,14 @@
 import { DateTime } from 'luxon';
 import { FC } from 'react';
 import { useFormState } from 'react-final-form';
-
+import { formatDate, translate } from 'waldur-i18n-runtime';
 import { AlertItem } from 'waldur-ui';
 
-import { formatDate } from '@/core/dateUtils';
-import { translate } from '@/i18n';
 import {
   formatProjectDuration,
   ProjectDuration,
-} from '@/proposals/projectDuration';
-import { useProjectDuration } from '@/proposals/ProjectDurationNote';
+  useProjectDuration,
+} from '../facts/projectDuration';
 
 /** Counted from today, so a lower bound: allocation starts the clock later. */
 export const earliestProjectEnd = (

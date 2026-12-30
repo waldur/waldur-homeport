@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
 
+import { getRefusals } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { getRefusals } from '@/proposals/team/refusals';
 import { Call } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
 

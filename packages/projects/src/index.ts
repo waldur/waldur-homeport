@@ -159,3 +159,14 @@ export type { TeamRole } from './team/roles';
 export { ServiceAccountBadge } from './team/ServiceAccountBadge';
 export { renderRoleExpirationDate, TeamTable } from './team/TeamTable';
 export type { TeamTableProps } from './team/TeamTable';
+export { RoleExpirationGroup } from './team/RoleExpirationGroup';
+export {
+  filterRolesByType,
+  formatRoleLabel,
+  formatRoleType,
+  getRoleQualifier,
+  getRoleQualifiers,
+} from './team/roleLabels';
+export { RoleSelectGroup } from './team/RoleSelectGroup';
+export { UserOption } from './team/UserOption';
+export { usersAutocomplete } from './team/usersAutocomplete';

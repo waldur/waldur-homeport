@@ -4,11 +4,16 @@ import { Badge, BadgeVariant } from 'waldur-ui';
 /** What a team list shows of a role: the deployment's roles, as
  * /api/roles/ lists them. */
 export interface TeamRole {
+  uuid?: string;
   name: string;
   description?: string | null;
   content_type?: string;
   /** The built-in role a custom one, or an organization's copy, is based on. */
   template_name?: string | null;
+  is_active?: boolean;
+  is_system_role?: boolean;
+  /** The organization a copy belongs to. */
+  customer_name?: string | null;
 }
 
 const ROLE_COLORS: Record<string, BadgeVariant> = {

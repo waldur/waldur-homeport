@@ -1,23 +1,26 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { proposalProtectedCallsAddUser } from 'waldur-js-client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { proposalProtectedCallsAddUser, usersList } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import { AddUserDialog } from './AddUserDialog';
 
-vi.mock('@/customer/team/utils', () => ({
-  usersAutocomplete: vi.fn((query: string) =>
-    Promise.resolve({
-      options: query?.startsWith('expert')
-        ? [{ uuid: 'expert-uuid', full_name: 'Expert Example' }]
-        : [],
-      hasMore: false,
-    }),
-  ),
-}));
+/** The user search finds the expert, and nobody else. */
+const mockUserSearch = () =>
+  vi.mocked(usersList).mockImplementation((({ query }) => {
+    const data = query.query?.startsWith('expert')
+      ? [{ uuid: 'expert-uuid', full_name: 'Expert Example' }]
+      : [];
+    return Promise.resolve({
+      data,
+      response: new Response(null, {
+        headers: { 'x-result-count': String(data.length) },
+      }),
+    });
+  }) as any);
 
 /** Picks the expert, gives a reason and submits. */
 const addExpertWithReason = async (user, reason: string) => {
@@ -39,12 +42,15 @@ const searchForUnknownUser = async (user) => {
   await user.type(input, 'newcomer');
 };
 
-vi.mock('./ProposalExpiryHint', () => ({
+vi.mock('waldur-proposals/src/team/ProposalExpiryHint', () => ({
   ProposalExpiryHint: () => <span data-testid="expiry-hint" />,
 }));
 
 describe('AddUserDialog', () => {
   const features = ENV.FEATURES;
+  beforeEach(() => {
+    mockUserSearch();
+  });
   afterEach(() => {
     ENV.FEATURES = features;
   });

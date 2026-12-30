@@ -1,5 +1,4 @@
 export {
-  addTeamUser,
   getTeamScopeType,
   isAccessDenied,
   listTeamUsersApi,
