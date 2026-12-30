@@ -1,38 +1,17 @@
-import { formatOptionValue } from '@/marketplace/resources/options/OptionValue';
+import { summarizeOptionValues as sharedSummarizeOptionValues } from 'waldur-marketplace';
 
-import { getHiddenOptionKeys } from './optionVisibility';
-import { getOptionKeys, OfferingOptionsLike } from './requiredOptions';
+import { ENV } from '@/core/config';
 
-export interface OptionSummaryItem {
-  key: string;
-  label: string;
-  value: string;
-}
+export { formatOptionSummary } from 'waldur-marketplace';
+export type { OptionSummaryItem } from 'waldur-marketplace';
 
-/**
- * The answered options of an order or request, in the offering's order, as
- * label and plain-text value. Options hidden by their `visible_if` rules, and
- * those with no value, are left out.
- */
+/** The shared summary, with this portal's currency. */
 export const summarizeOptionValues = (
-  offeringOptions: OfferingOptionsLike | null | undefined,
-  attributes: Record<string, unknown> | null | undefined,
-): OptionSummaryItem[] => {
-  const fields = offeringOptions?.options;
-  if (!fields || !attributes) {
-    return [];
-  }
-  const hidden = getHiddenOptionKeys(fields, attributes);
-  return getOptionKeys(offeringOptions).flatMap((key) => {
-    const option = fields[key];
-    if (!option || hidden.has(key)) {
-      return [];
-    }
-    const value = formatOptionValue(option as any, attributes[key]);
-    return value === null ? [] : [{ key, label: option.label || key, value }];
-  });
-};
-
-/** The summary on one line: "QoS: parallel · Partition: cpu". */
-export const formatOptionSummary = (items: OptionSummaryItem[]): string =>
-  items.map((item) => `${item.label}: ${item.value}`).join(' · ');
+  offeringOptions: Parameters<typeof sharedSummarizeOptionValues>[0],
+  attributes: Parameters<typeof sharedSummarizeOptionValues>[1],
+) =>
+  sharedSummarizeOptionValues(
+    offeringOptions,
+    attributes,
+    ENV.plugins?.WALDUR_CORE?.CURRENCY_NAME,
+  );

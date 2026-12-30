@@ -75,7 +75,50 @@ export {
   networksOverlap,
   parseIpAddress,
 } from './options/ipNetworks';
+export { validateIPv4CIDR, validateIPv6CIDR } from './options/cidrSyntax';
+export {
+  DH_GROUPS,
+  ENCRYPTION_ALGORITHMS,
+  getDefaultIpsecValue,
+  getDpdActionOptions,
+  getPolicyProviderEnd,
+  groupKey,
+  INTEGRITY_ALGORITHMS,
+  PHASE_DEFAULTS,
+  resolvePhasePolicy,
+  validateIpsecPolicy,
+  validateIpsecValue,
+} from './options/ipsecVpn';
+export type {
+  DpdAction,
+  IpsecDpd,
+  IpsecErrors,
+  IpsecGroup,
+  IpsecPhase,
+  IpsecPolicy,
+  IpsecProviderEnd,
+  IpsecVpnConfig,
+} from './options/ipsecVpn';
+export {
+  createEgressRule,
+  formatEgressPorts,
+  getDestinationTypeOptions,
+  getProtocolOptions,
+  validateEgressDestination,
+  validateEgressRule,
+  validateEgressRules,
+} from './options/k8sEgressRules';
+export type { K8sEgressPolicy, K8sEgressRule } from './options/k8sEgressRules';
 export { flattenErrors } from './options/flattenErrors';
+export {
+  formatOptionValue,
+  OptionValue,
+} from './options/components/OptionValue';
+export {
+  formatOptionSummary,
+  summarizeOptionValues,
+} from './options/optionSummary';
+export type { OptionSummaryItem } from './options/optionSummary';
 export { CidrListEditor } from './options/components/CidrListEditor';
 export { getOptionField } from './options/components/optionFields';
 export type { OptionFieldRegistry } from './options/components/optionFields';

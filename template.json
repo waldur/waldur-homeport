@@ -16553,7 +16553,7 @@
   },
   "Choose what to do when the peer is lost.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Choose what your feedback is about.": {
@@ -29315,7 +29315,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Egress rule {position}": {
@@ -30470,7 +30470,7 @@
   "Enter a destination.": {},
   "Enter a domain name, such as registry.example.com, or a wildcard such as *.example.com.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a keyword or phrase describing your expertise": {
@@ -30488,7 +30488,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a message for the customer...": {
@@ -30610,7 +30610,7 @@
   "Enter a valid CIDR address.": {},
   "Enter a valid IPv4 or IPv6 address.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a valid email address.": {
@@ -30634,7 +30634,7 @@
   "Enter a whole number of pages, at least 1.": {},
   "Enter a whole number of seconds, 1 or more.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter a whole number, 1 or more.": {
@@ -30659,7 +30659,7 @@
   },
   "Enter an IP address, a domain name or an identity such as vpn@example.com.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter an IPv4 or IPv6 network, such as 10.0.0.0/8 or 2001:db8::/32.": {},
@@ -30844,7 +30844,7 @@
   },
   "Enter the IP address of your VPN gateway, such as 198.51.100.10.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Enter the capacity an environment needs to price it.": {
@@ -62126,7 +62126,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common",
+      "feature_area": "options",
       "action_type": "create"
     }
   },
@@ -63023,7 +63023,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Phase 2 (IPsec)": {
@@ -63043,7 +63043,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Philosophy, ethics and religion": {
@@ -64599,7 +64599,7 @@
   },
   "Ports go from 1 to 65535.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "Portugal": {},
@@ -89318,12 +89318,12 @@
   },
   "The default lifetime must be within the lifetime limits.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The default must be one of the allowed values.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The default must not exceed the maximum.": {
@@ -90335,7 +90335,7 @@
   },
   "The longest lifetime must not be shorter than the shortest.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The longest token lifetime you can choose is {duration}.": {
@@ -93546,7 +93546,7 @@
   },
   "The timeout must not be shorter than the interval.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "The token acts as you. It stops working if you lose the role that grants its permissions.": {},
@@ -95542,7 +95542,7 @@
   },
   "This offering accepts IKEv2 only.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "This offering accepts network destinations only.": {
@@ -95567,7 +95567,7 @@
   },
   "This offering does not accept egress rules.": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "This offering has been archived.": {
@@ -115088,12 +115088,12 @@
   "any port": {},
   "any protocol": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "any traffic": {
     "context": {
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "any {protocol} port": {
@@ -119424,7 +119424,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common",
+      "feature_area": "options",
       "action_type": "create"
     }
   },
@@ -126554,7 +126554,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{outside} is in months outside “Earlier invoices from” and “Earlier invoices until”, which this credit does not pay.": {
@@ -128925,7 +128925,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{subnet} overlaps {network} of {option}.": {
@@ -128941,7 +128941,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{successCount} permissions have been successfully revoked.": {
@@ -129814,7 +129814,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "common"
+      "feature_area": "options"
     }
   },
   "{value} kWh": {
