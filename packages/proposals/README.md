@@ -100,8 +100,9 @@ Still in `src/` and next in line:
 - The workflow timeline: needs `FormSteps`/`ProgressSteps` in `waldur-ui`.
 - Resource requests: their prices, purchase order and amounts are in
   `requests/`, and read the deployment's currency, hidden prices and wording
-  from `RequestPresentationProvider`. So far the dialog's
-  offering and questions pages are here too; its amounts and options pages,
-  the dialog itself and the table are next.
+  from `RequestPresentationProvider`. The add and
+  edit dialog and its pages are here too, and take a frontend's own option
+  fields and start date from `RequestFormPartsProvider`. The table and the
+  call's templates are next.
 - Activity: needs a table. The portal's is now the `waldur-table` package,
   so it can move.

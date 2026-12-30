@@ -1,3 +1,4 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
@@ -9,11 +10,8 @@ import {
   proposalProposalsResourceSubmitAnswers,
   proposalPublicCallsOfferingRequestChecklistRetrieve,
 } from 'waldur-js-client';
-
+import { useModal } from 'waldur-ui';
 import { WizardForm } from 'waldur-wizard';
-
-import { useModal } from '@/modal/actions';
-import { renderWithProviders } from '@/test/harness';
 
 import { ResourceRequestFormDialog } from './ResourceRequestFormDialog';
 
@@ -25,8 +23,8 @@ const askingOffering = {
   request_checklist: 'form-1',
 };
 
-vi.mock('./ResourceRequestWizardFormFirstPage', () => ({
-  ResourceRequestWizardFormFirstPage: (props) => {
+vi.mock('./RequestOfferingPage', () => ({
+  RequestOfferingPage: (props) => {
     const form = useForm();
     useEffect(() => {
       form.change('offering', askingOffering);
@@ -34,10 +32,8 @@ vi.mock('./ResourceRequestWizardFormFirstPage', () => ({
     return <WizardForm {...props}>first</WizardForm>;
   },
 }));
-vi.mock('./ResourceRequestWizardFormSecondPage', () => ({
-  ResourceRequestWizardFormSecondPage: (props) => (
-    <WizardForm {...props}>second</WizardForm>
-  ),
+vi.mock('./RequestAmountsPage', () => ({
+  RequestAmountsPage: (props) => <WizardForm {...props}>second</WizardForm>,
 }));
 
 const proposal = { uuid: 'p1', call_uuid: 'call-1', call_name: 'Call' };

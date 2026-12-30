@@ -1,3 +1,4 @@
+import { renderWithProviders } from '@/test/harness';
 import { waitFor } from '@testing-library/react';
 import { Form, FormSpy } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,15 +7,12 @@ import {
   proposalPublicCallsRetrieve,
 } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { ResourceRequestWizardFormSecondPage } from './ResourceRequestWizardFormSecondPage';
+import { RequestAmountsPage } from './RequestAmountsPage';
 
 // Not what is under test, and they want a fully priced offering.
-vi.mock('@/marketplace/details/plan/TabbedPlanComponents', () => ({
+vi.mock('waldur-marketplace', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-marketplace')>()),
   TabbedPlanComponents: () => null,
-}));
-vi.mock('@/marketplace/details/plan/PlanDescriptionButton', () => ({
   PlanDescriptionButton: () => null,
 }));
 
@@ -61,7 +59,7 @@ const renderPage = (initialValues: Record<string, unknown>) => {
               return null;
             }}
           </FormSpy>
-          <ResourceRequestWizardFormSecondPage
+          <RequestAmountsPage
             title="New resource"
             step={1}
             steps={[]}
@@ -76,7 +74,7 @@ const renderPage = (initialValues: Record<string, unknown>) => {
   return { state, resolveOffering: (data) => resolveOffering({ data }) };
 };
 
-describe('ResourceRequestWizardFormSecondPage', () => {
+describe('RequestAmountsPage', () => {
   // waldur/waldur-homeport#129 on GitHub: on a first open the fallback built
   // from the call offering was stored while the offering loaded, and never
   // replaced — so the options step, and its required QoS, never appeared.

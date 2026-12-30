@@ -20168,7 +20168,7 @@
   },
   "Correct the highlighted fields to continue.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Correct the limits and the name.": {
@@ -28910,7 +28910,7 @@
   },
   "Edit resource request": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Edit resource template": {
@@ -50722,7 +50722,7 @@
   },
   "New resource": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "New resources": {
@@ -57275,7 +57275,7 @@
   },
   "Ok": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "actions"
     }
   },
   "Old": {
@@ -59347,7 +59347,7 @@
   },
   "Optional note on why the award differs from the request": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Optional override": {
@@ -73583,13 +73583,13 @@
   "Resource request has been submitted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Resource request has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Resource requests": {
@@ -92138,7 +92138,7 @@
   "The request is saved, but its answers were not.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "The request was refused.": {
@@ -103199,7 +103199,7 @@
   "Unable to save the answers.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "reports"
     }
   },
   "Unable to save the availability promise.": {

@@ -7,6 +7,7 @@ import {
   proposalProposalsResourceUploadAnswerFile,
 } from 'waldur-js-client';
 
+import { missingAnswersReason } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { formDataOptions } from '@/core/api';
@@ -32,7 +33,6 @@ import {
   requestAnswersToSend,
   requestChecklistKey,
 } from './requestAnswers';
-import { missingAnswersReason } from './ResourceRequestWizardFormDetailsPage';
 
 const ARRAY_MUTATORS = { ...arrayMutators };
 

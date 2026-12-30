@@ -166,6 +166,12 @@ export { RequestBudgetBounds } from './requests/RequestBudgetBounds';
 export { saveResourceRequest } from './requests/saveResourceRequest';
 export { usePublicCall } from './publicCall';
 export { RequestOfferingPage } from './requests/RequestOfferingPage';
+export { RequestAmountsPage } from './requests/RequestAmountsPage';
+export { RequestOptionsPage } from './requests/RequestOptionsPage';
+export { RequestFormPartsProvider } from './requests/requestFormParts';
+export type { RequestOptionsProps } from './requests/requestFormParts';
+export { ResourceRequestFormDialog } from './requests/ResourceRequestFormDialog';
+export type { ResourceRequestFormDialogProps } from './requests/ResourceRequestFormDialog';
 export {
   missingAnswersReason,
   RequestQuestionsPage,
