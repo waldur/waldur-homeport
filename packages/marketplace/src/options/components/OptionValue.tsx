@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from 'react';
+import { isValidElement, ReactNode, useMemo } from 'react';
 import {
   formatAmount,
   formatDate,
@@ -224,7 +224,11 @@ export const OptionValue = ({
   const Renderer = OptionValueRenders[option.type];
   if (Renderer) {
     const renderedValue = Renderer(value, currency);
-    if (typeof renderedValue === 'object' && renderedValue !== null) {
+    if (
+      typeof renderedValue === 'object' &&
+      renderedValue !== null &&
+      !isValidElement(renderedValue)
+    ) {
       return JSON.stringify(renderedValue);
     }
     return renderedValue;

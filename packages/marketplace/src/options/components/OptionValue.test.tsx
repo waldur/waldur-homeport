@@ -1,3 +1,4 @@
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { formatOptionValue, OptionValue } from './OptionValue';
@@ -9,6 +10,17 @@ describe('OptionValue', () => {
     expect(OptionValue({ option: MULTI, value: ['*'] })).toBe('All models');
     expect(OptionValue({ option: MULTI, value: [] })).toBe('None');
     expect(OptionValue({ option: MULTI, value: ['a', 'b'] })).toBe('a, b');
+  });
+
+  it('shows an HTML text formatted, without its scripts', () => {
+    render(
+      <OptionValue
+        option={{ type: 'html_text', label: 'Notes' } as any}
+        value='<p>Use <b>GPUs</b></p><img src="x" alt="chart" onerror="alert(1)">'
+      />,
+    );
+    expect(screen.getByText('GPUs').tagName).toBe('B');
+    expect(screen.getByAltText('chart')).not.toHaveAttribute('onerror');
   });
 });
 
