@@ -20,7 +20,8 @@ vi.mock('waldur-table/src/useRowsTable', () => ({
     pagination: {},
   }),
 }));
-vi.mock('@/table/Table', () => ({
+// waldur-table's own, which the portal's Table draws too.
+vi.mock('waldur-table/src/BaseTable', () => ({
   default: (props: any) => (
     <div>
       <div>

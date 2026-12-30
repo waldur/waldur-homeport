@@ -60,6 +60,14 @@ export const scheduleSourceLabel = (source: ScheduleSource | null) =>
     fixed: translate('Fixed date'),
   })[source ?? ''] ?? '';
 
+/** Where a step's deadline comes from, in words. */
+export const deadlineSourceLabel = (source: string | null | undefined) => {
+  if (source === 'fixed') return translate("the round's fixed due date");
+  if (source === 'round_duration') return translate("the round's duration");
+  if (source === 'call') return translate("the call's duration");
+  return null;
+};
+
 /** Short form of the source, on a bar of the timeline. */
 export const scheduleSourceMark = (source: ScheduleSource | null) =>
   ({

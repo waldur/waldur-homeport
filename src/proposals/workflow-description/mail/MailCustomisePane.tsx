@@ -173,7 +173,7 @@ const DraftPreview: FC<{
           body={Object.values(errors).join(' ')}
         />
       ) : data ? (
-        <MailView mail={data} htmlOnly />
+        <MailView mail={data} />
       ) : (
         <p className="text-quaternary text-sm">
           {translate('Give a subject and a text body to see the mail.')}

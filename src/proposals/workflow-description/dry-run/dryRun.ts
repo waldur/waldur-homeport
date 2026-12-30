@@ -8,6 +8,8 @@ import {
   WorkflowDryRunParametersRequest,
 } from 'waldur-js-client';
 
+import { deadlineSourceLabel } from 'waldur-proposals';
+
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 
@@ -248,14 +250,6 @@ export const runDate = (run: RunCalendar, day: number) =>
 /** "18 · 11 Jan 2027": a day of the run and its date. */
 export const runDayLabel = (run: RunCalendar, day: number) =>
   [String(day), runDate(run, day)].filter(Boolean).join(' · ');
-
-/** Where a step's deadline comes from, in words. */
-export const deadlineSourceLabel = (source: string | null | undefined) => {
-  if (source === 'fixed') return translate("the round's fixed due date");
-  if (source === 'round_duration') return translate("the round's duration");
-  if (source === 'call') return translate("the call's duration");
-  return null;
-};
 
 /** "Day 18 · 11 Jan 2027, 23:59 · 10 working days, the call's duration":
  * when a running step is due, and why. */

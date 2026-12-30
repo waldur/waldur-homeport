@@ -3452,7 +3452,7 @@
   },
   "Add a rule": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Add a rule, or nobody is in the audience.": {},
@@ -5697,7 +5697,7 @@
   },
   "All mails": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "All messages": {
@@ -5803,7 +5803,7 @@
   },
   "All pool reviewers": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "All ports": {
@@ -5929,7 +5929,7 @@
   },
   "All team roles": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "All the user's citizenships": {
@@ -10315,7 +10315,7 @@
   },
   "Assigned reviewers": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Assigned tickets": {
@@ -13523,6 +13523,12 @@
       "feature_area": "api-key"
     }
   },
+  "By step": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "call-designer"
+    }
+  },
   "By submitting the form you are agreeing to the <tos>Terms of Service</tos> and <pp>Privacy policy</pp>.": {},
   "By the names components use as their target: the provider and region of each, as a JSON object. Empty for an OpenStack zone named vm.": {
     "context": {
@@ -15125,7 +15131,7 @@
   "Change a value to enable saving.": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "mail",
+      "feature_area": "notifications",
       "action_type": "create"
     }
   },
@@ -15350,7 +15356,12 @@
   },
   "Change the wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
+    }
+  },
+  "Change the wording in the portal": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Change the wording to enable saving.": {
@@ -17494,12 +17505,12 @@
   },
   "Comma-separated addresses copied (Cc) on the mail to the applicant, such as a shared mailbox. An address the mail already reaches is not added again. Nothing is sent when the rule reaches nobody.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Comma-separated addresses that each receive their own copy of the mail, such as a shared mailbox. An address the mail already reaches is not mailed again. Nothing is sent when the rule reaches nobody.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.": {
@@ -19749,7 +19760,7 @@
   "Contribution approved": {},
   "Contribution declined": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Contribution handed on": {
@@ -19760,12 +19771,12 @@
   "Contribution handed to someone": {},
   "Contribution reopened": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Contribution submitted": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Contribution submitted.": {
@@ -19903,7 +19914,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail",
+      "feature_area": "notifications",
       "action_type": "create"
     }
   },
@@ -20789,6 +20800,11 @@
   "Could not load the inference services": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Could not load the notifications": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Could not load the object storage": {
@@ -23436,12 +23452,12 @@
   },
   "Customized for this call": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Customized for this step": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Custom…": {
@@ -24034,7 +24050,7 @@
   "Days before a resource's end date on which its project users are emailed that it is ending, for offerings without their own resource_expiration_reminders. An offering's own schedule wins over this setting; when both are empty or invalid, the email goes out 7 days and 1 day before the end. Whole days from 1 to 3650, at most 10 of them. The dashboard does not follow this setting: it uses USER_ACTIONS_DEFAULT_EXPIRATION_REMINDERS.": {},
   "Days before the deadline": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Days before the project ends": {
@@ -24173,7 +24189,7 @@
   },
   "Deadline approaching": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Deadline extended successfully.": {
@@ -24896,7 +24912,7 @@
   },
   "Default wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Default: \"Default\"": {
@@ -25482,7 +25498,7 @@
   },
   "Delete rule": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Delete rules without effect": {
@@ -29102,7 +29118,7 @@
   },
   "Edit the rule": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Edit them in the portal": {
@@ -29569,7 +29585,7 @@
   },
   "Empty tells the proposal creator and its whole team.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Empty text": {
@@ -31611,7 +31627,7 @@
   },
   "Evaluator role": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Evaluator role assigned": {},
@@ -31622,12 +31638,12 @@
   },
   "Evaluator role holders": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Evaluator role lead": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Evaluator role removed": {},
@@ -33147,7 +33163,7 @@
   },
   "Extra email addresses": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Extra fields": {
@@ -37286,12 +37302,6 @@
       "feature_area": "settings"
     }
   },
-  "HTML": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "mail"
-    }
-  },
   "HTML message": {
     "context": {
       "primary_ui_type": "title",
@@ -37831,6 +37841,11 @@
     }
   },
   "Hidden for these answers": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
+  "Hidden from applicants": {
     "context": {
       "feature_area": "call-designer"
     }
@@ -45760,7 +45775,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Mail: {filter}": {
@@ -46995,6 +47010,12 @@
   "Mathematics": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Matrix": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "call-designer"
     }
   },
   "Matrix ID": {
@@ -53671,6 +53692,11 @@
       "feature_area": "topology"
     }
   },
+  "No rules: nobody is mailed about this step.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "No run was recorded for this validation.": {
     "context": {
       "feature_area": "dr"
@@ -55958,12 +55984,12 @@
   "Notification rule updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Notification rules": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "hooks"
     }
   },
   "Notification settings": {
@@ -56012,7 +56038,17 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
+    }
+  },
+  "Notifications: {summary}.": {
+    "context": {
+      "variables": {
+        "summary": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "Notified": {},
@@ -57028,7 +57064,7 @@
   },
   "Offering teams": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Offering teams' lists, for steps they work on.": {
@@ -58107,6 +58143,11 @@
       "feature_area": "api-keys"
     }
   },
+  "Only the audiences this phase mails have a column. Each entry opens its mail; one with a name is a rule for that evaluator role.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Only the call manager takes a role away from someone else.": {},
   "Only the calls of this organization start their forms from the template.": {
     "context": {
@@ -58678,7 +58719,7 @@
   },
   "Open the mail": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Open the project": {
@@ -61352,7 +61393,7 @@
   },
   "Panel chair and vice-chair": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Panel chair or vice-chair": {},
@@ -62960,6 +63001,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Phase": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Phase 1 (IKE)": {
     "context": {
       "feature_area": "common"
@@ -64536,7 +64582,7 @@
   },
   "Portal's wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Portals accept call files up to 2 MB. Export again without documents and attach them to the imported call.": {
@@ -66897,7 +66943,7 @@
   },
   "Proposal roles told": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Proposal saved, except:": {
@@ -73148,7 +73194,7 @@
   "Resolves to": {},
   "Resolves to nobody on this call.": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "notifications"
     }
   },
   "Resource": {
@@ -76530,7 +76576,7 @@
   "Rule added.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Rule changes": {
@@ -76547,7 +76593,7 @@
   "Rule deleted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Rule edited successfully": {
@@ -77525,7 +77571,7 @@
   },
   "Save rule": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Save script": {
@@ -78571,7 +78617,7 @@
   },
   "See the mail": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "See the proposals open to you": {
@@ -84486,7 +84532,7 @@
   },
   "Step completed": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Step completed without a review": {
@@ -84512,7 +84558,7 @@
   },
   "Step expired": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Step form": {},
@@ -84527,9 +84573,14 @@
       "feature_area": "dry-run"
     }
   },
+  "Step mail": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Step rejected": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Step sequence": {
@@ -84539,7 +84590,7 @@
   },
   "Step started": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Step to go back to": {
@@ -84788,7 +84839,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Stop the {operation} started {created}? A running one stops at its next step.": {
@@ -86003,7 +86054,7 @@
   },
   "Switched off: not sent": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Switching from limit-based to usage-based billing. The fee of \"{current}\" is charged for its current billing period: a monthly plan keeps this month's fee, a daily plan is charged for the days used. From then on you are billed for actual consumption at the rates of \"{target}\"; nothing is charged in advance. Your quotas stay unchanged and now cap usage instead of being billed.": {
@@ -88577,7 +88628,7 @@
   },
   "The changes on this page are not saved: leaving discards them.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The chat room for this project is currently unavailable.": {
@@ -90325,6 +90376,7 @@
       "feature_area": "sent-emails"
     }
   },
+  "The mail's subject and text are changed in the portal, for this step alone or for every step of the call.": {},
   "The maintenance will be marked completed immediately. Please provide a reason that will be recorded in internal notes.": {
     "context": {
       "feature_area": "actions"
@@ -92533,17 +92585,12 @@
   },
   "The rule was refused.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The rules of a step's mail are changed from the step's Notifications action, on the call's workflow steps.": {
     "context": {
       "feature_area": "mail"
-    }
-  },
-  "The rules of the mail each step sends, in the portal.": {
-    "context": {
-      "feature_area": "call-designer"
     }
   },
   "The run has been withdrawn.": {
@@ -96110,7 +96157,7 @@
   },
   "This rule is switched off: the mail is not sent.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This rule resolves the organization from the user IdP claim, but no protected registration methods are configured. No user will currently pass the protection check.": {
@@ -101782,7 +101829,7 @@
   },
   "Unable to load the step's notifications.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to load the suggested reviewers.": {
@@ -111822,9 +111869,19 @@
     }
   },
   "Who is mailed on each event of each step.": {},
+  "Who is mailed on which event of each step. Open a mail to see it as it would be sent, or to change its rule.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
+  "Who is mailed on which event of each step. Open a mail to see it as it would be sent.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Who is mailed on which event of this step. Open a mail to see it as it would be sent, change its rule, or word it for this step or the whole call.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Who is the token for?": {
@@ -111893,6 +111950,16 @@
       "feature_area": "activity"
     }
   },
+  "Who {call} mails, and when. Previews use an example proposal; nothing is sent from this page.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
   "Whoever acts on the step may send the proposal back to the applicant to change the parts they unlock, as often as needed. The proposal stays in review on the step meanwhile.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -111905,7 +111972,7 @@
   },
   "Whoever completes the step": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Whoever completes the step puts the proposal on one of these tracks. Later steps can run on some tracks only. The applicant does not see the track.": {
@@ -117240,7 +117307,7 @@
   },
   "notification rules": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "notifications": {
@@ -123517,7 +123584,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "{exercised}/1 step": {

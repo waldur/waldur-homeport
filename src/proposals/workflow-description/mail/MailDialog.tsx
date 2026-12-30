@@ -3,7 +3,6 @@ import { FC } from 'react';
 
 import { AlertItem, BaseButton } from 'waldur-ui';
 
-import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -11,6 +10,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { canUpdateCall } from '@/proposals/utils';
 import { useUser } from '@/workspace/hooks';
 
+import { previewErrorText } from './errors';
 import { CALL_MAIL_STATE, mailPageParams, mailTitle } from './mailPage';
 import { MailView } from './MailView';
 import {
@@ -19,18 +19,6 @@ import {
   useMailPreview,
   useMailTypes,
 } from './queries';
-
-export const previewErrorText = (error: unknown): string => {
-  const body = getErrorBody(error);
-  const messages = body
-    ? Object.values(body)
-        .flat()
-        .map((value) => String(value))
-    : [];
-  return messages.length
-    ? messages.join(' ')
-    : translate('The mail cannot be previewed.');
-};
 
 /** Whether the user may change a call's mails: its rules and wording. */
 export const canEditMailOf = (user, call): boolean =>
@@ -97,7 +85,7 @@ export const MailDialog: FC<Props> = ({ resolve }) => {
           title={previewErrorText(preview.error)}
         />
       ) : preview.data ? (
-        <MailView mail={preview.data} htmlOnly />
+        <MailView mail={preview.data} />
       ) : null}
     </ModalDialog>
   );

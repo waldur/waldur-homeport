@@ -34,6 +34,7 @@ export const useOpenMailDialog = (callUuid?: string) => {
               trigger: target.trigger,
               recipient: target.recipient,
               daysBefore: target.daysBefore,
+              proposalRole: target.proposalRole,
             },
           },
           size: 'xl',

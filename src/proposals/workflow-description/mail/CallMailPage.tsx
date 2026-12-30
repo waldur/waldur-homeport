@@ -16,8 +16,9 @@ import { useCallBreadcrumbItems } from '@/proposals/utils';
 import { CALL_VALIDATION_STATE } from '@/proposals/workflow-check/WorkflowCheckPanel';
 import { useUser } from '@/workspace/hooks';
 
+import { previewErrorText } from './errors';
 import { MailCustomisePane } from './MailCustomisePane';
-import { canEditMailOf, previewErrorText } from './MailDialog';
+import { canEditMailOf } from './MailDialog';
 import { mailTargetFromParams, mailTitle } from './mailPage';
 import { MailTarget, useCallForMail, useMailPreview } from './queries';
 
@@ -52,6 +53,9 @@ const WordingTab: FC = () => {
           target={target}
           footerSlot={footer}
           statusSlot={status}
+          // As from the step's own notifications: the step alone, not the
+          // mail of every other step too.
+          defaultScope={target.step ? 'step' : 'call'}
         />
       ) : preview.isLoading ? (
         <LoadingSpinner />

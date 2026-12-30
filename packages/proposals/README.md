@@ -53,6 +53,7 @@ proposal domain built from them.
 | `workflow/constants`, `stages`, `statusLabels`  | Step kinds, roles, transition modes and their wording; which steps run together; status labels               |
 | `workflow/StepGroupHeader`, `WorkflowStepLabel` | The phase and parallel-stage headers of a steps table; a step's name with its details                        |
 | `workflow-description/`                         | The call's workflow description, check and history queries; a step in words (`summary`, `explain`)           |
+| `notifications/`                                | The mail a call's steps send: a step's rules and previews (`StepNotificationsDialog`), the rules matrix      |
 | `workflow-check/`                               | What the workflow check found: where each finding is fixed (`findingTarget`), and its summary alert          |
 | `review/criteriaScore`                          | Weighted review criteria: each one's share and label                                                         |
 | `roles/`                                        | A call's evaluator roles (`useCallProposalRoles`), and the warning that a role or step lacks people          |
@@ -83,10 +84,11 @@ the portal does around a moved piece stays in `src/`: the step's form there
 (`StepChecklistSection.tsx`) adds its accordion card, the rich-text editor
 and the navigation guard around `StepChecklistForm`.
 
-The workflow steps keep two pieces in `src/`, which the portal's
+The workflow steps keep one piece in `src/`, which the portal's
 `WorkflowStepsSection` passes in: the people on each step (`StepEvaluators`,
-the call's team, invitations and reviewer pool) and the step's mail dialog
-(`StepNotificationsDialog`).
+the call's team, invitations and reviewer pool). The step's mail dialog is
+here (`StepNotificationsDialog`); the portal passes it the editor of its
+Wording page (`MailCustomisePane`) and the user's rights.
 
 Still in `src/` and next in line:
 

@@ -1,4 +1,4 @@
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
+import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { useCallback } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { CallWorkflowStep } from 'waldur-js-client';
@@ -9,22 +9,20 @@ import {
 } from 'waldur-proposals';
 import { AppLink, buttonVariants, MenuActionItem } from 'waldur-ui';
 
-import { callValidationUrl } from '../links';
 import { EditableCall, isArchived, useCall } from '../queries';
-import { checksHref, stepFormHref } from '../router';
+import {
+  checksHref,
+  leaveTo,
+  notificationsHref,
+  stepFormHref,
+} from '../router';
 
-/**
- * The step's mail is set in the portal until the app has a page for it: its
- * Validation page lists the rules of every step's mail.
- */
-const NotificationsInPortal = ({ call }: StepNotificationsActionProps) => (
+/** Opens the rules of the step's mail on the Notifications page. */
+const OpenNotifications = ({ row, call }: StepNotificationsActionProps) => (
   <MenuActionItem
     label={translate('Notifications')}
-    action={() =>
-      window.location.assign(callValidationUrl(call.uuid, 'notifications'))
-    }
-    iconNode={<ArrowSquareOutIcon weight="bold" />}
-    tooltip={translate('The rules of the mail each step sends, in the portal.')}
+    action={() => void leaveTo(notificationsHref(call.uuid, row.key))}
+    iconNode={<EnvelopeSimpleIcon weight="bold" />}
   />
 );
 
@@ -54,7 +52,7 @@ export const StepsPage = ({ call }: { call: EditableCall }) => {
             isReadOnly={isArchived(full.data)}
             hideTitle
             stepFormHref={formHref}
-            notificationsAction={NotificationsInPortal}
+            notificationsAction={OpenNotifications}
             checkAction={
               <AppLink
                 to={checksHref(call.uuid)}
