@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CSSProperties, useMemo } from 'react';
+import { useMemo } from 'react';
 import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
   ProposalWorkflowStepInstance,
@@ -22,8 +22,10 @@ import {
   RoundReferenceRow,
   ScienceFieldsRow,
   SubmittedRow,
+  useCallEvaluationStart,
   useProjectDuration,
   useProposalContributions,
+  WorkflowTimeline,
 } from 'waldur-proposals';
 import {
   AccordionCard,
@@ -35,8 +37,6 @@ import {
   NoResult,
   Panel,
   PropertyList,
-  ProgressStep,
-  ProgressSteps,
   SingleProperty,
   StepCard,
   StepNav,
@@ -49,90 +49,6 @@ import { ContributionsTable } from '../ContributionsTable';
 import { offeringTeamProposalUrl } from '../links';
 import { Provider } from '../providers';
 import { pageHref, useScrollToHash } from '../router';
-
-/**
- * The workflow as the portal's proposal page draws it (WorkflowTimeline): a
- * step the call disabled is left out; one whose condition did not hold reads
- * "Not needed" and counts as passed; the step a rejected proposal stopped
- * at reads "Rejected", every step after it "Not reached". Steps of one stage
- * run at the same time and share a checkpoint. Submission comes first.
- */
-const isConditionSkipped = (step: ProposalWorkflowStepInstance) =>
-  step.status === 'skipped' && step.skipped_reason === 'condition_not_met';
-
-const STATUS_LABELS: Record<string, () => string> = {
-  completed: () => translate('Completed'),
-  active: () => translate('In progress'),
-  expired: () => translate('Overdue'),
-  pending: () => translate('Pending'),
-  withdrawn: () => translate('Withdrawn'),
-};
-
-const workflowCheckpoints = (
-  all: ProposalWorkflowStepInstance[],
-  proposalState: string,
-): ProgressStep[] => {
-  const steps = all.filter(
-    (step) => step.status !== 'skipped' || isConditionSkipped(step),
-  );
-  let failure = steps.findIndex((step) => step.rejection_reason !== null);
-  if (failure === -1 && proposalState === 'rejected') {
-    failure = steps.findIndex(
-      (step) => step.status !== 'completed' && !isConditionSkipped(step),
-    );
-  }
-  const read = (step: ProposalWorkflowStepInstance, index: number) => ({
-    step,
-    failed: index === failure,
-    line:
-      failure !== -1 && index > failure
-        ? translate('Not reached')
-        : index === failure
-          ? translate('Rejected')
-          : isConditionSkipped(step)
-            ? translate('Not needed')
-            : (STATUS_LABELS[step.status]?.() ?? step.status),
-    done:
-      step.status === 'completed' ||
-      index === failure ||
-      isConditionSkipped(step),
-  });
-  const groups: ReturnType<typeof read>[][] = [];
-  steps.forEach((step, index) => {
-    const last = groups[groups.length - 1];
-    const stage = step.stage ?? step.order;
-    if (last && (last[0].step.stage ?? last[0].step.order) === stage) {
-      last.push(read(step, index));
-    } else {
-      groups.push([read(step, index)]);
-    }
-  });
-  return [
-    { key: 'submission', label: translate('Submission'), completed: true },
-    ...groups.map((group) => ({
-      key: group[0].step.uuid,
-      label: (
-        <div className="flex flex-col gap-1">
-          {group.map(({ step }) => (
-            <span key={step.uuid}>{step.status_label || step.step_name}</span>
-          ))}
-        </div>
-      ),
-      description: group.map(({ step, line }) => (
-        <span key={step.uuid} className="block px-1.5">
-          {line}
-        </span>
-      )),
-      completed: group.every(({ done }) => done),
-      variant: group.some(({ failed }) => failed)
-        ? ('danger' as const)
-        : undefined,
-    })),
-  ];
-};
-
-/** A checkpoint keeps this width; past what the card holds, the row scrolls. */
-const STEP_MIN_WIDTH = 120;
 
 /** The page's sections, for the "Progress" links. */
 const SECTIONS = {
@@ -202,6 +118,7 @@ export const ProposalPage = ({
     queryFn: () => fetchProposalWorkflowStates(proposalUuid),
   });
   const duration = useProjectDuration(proposal.data);
+  const evaluationStart = useCallEvaluationStart(proposal.data?.call_uuid);
   const contributions = useProposalContributions(proposalUuid);
   const requests = useOwnRequests(proposalUuid, provider?.uuid);
   useScrollToHash();
@@ -283,7 +200,6 @@ export const ProposalPage = ({
   }
 
   const data = proposal.data;
-  const checkpoints = workflowCheckpoints(steps, data.state);
   const stepsWithWork = steps.filter((step) => byStep.has(step.uuid));
 
   return (
@@ -308,23 +224,13 @@ export const ProposalPage = ({
         }
       />
 
-      {/* The workflow as the portal's proposal page shows it. */}
-      {/* As the portal's proposal page (WorkflowTimeline): the tracker in a
-          bordered Panel, scrolling when its steps outgrow it. */}
-      <Panel cardBordered className="overflow-hidden">
-        <div className="overflow-x-auto py-1.5">
-          <div
-            className="min-w-[var(--steps-width)]"
-            style={
-              {
-                '--steps-width': `${checkpoints.length * STEP_MIN_WIDTH}px`,
-              } as CSSProperties
-            }
-          >
-            <ProgressSteps steps={checkpoints} bgClass="bg-primary" />
-          </div>
-        </div>
-      </Panel>
+      {/* The tracker the portal shows an offering's team: the call's real
+          steps, each with its details. */}
+      <WorkflowTimeline
+        proposal={data}
+        showDetails
+        evaluationStart={evaluationStart}
+      />
 
       {/* The portal's proposal page layout (SidebarLayout): the body, and a
           fixed-width side column from xl. */}

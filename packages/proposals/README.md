@@ -7,62 +7,65 @@ proposal domain built from them.
 
 ## What is here
 
-| Module                                          | What it holds                                                                                                |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `contributions/queries.ts`                      | Query hooks and keys for a proposal's contributions, their form answers, offering assessments and reopenings |
-| `workflow/queries.ts`                           | Workflow state and step queries, `latestInstanceOfEachStep`                                                  |
-| `outcomes.ts`                                   | Wording of step and contribution outcomes and statuses                                                       |
-| `CoiDeclaration`                                | The conflict-of-interest declaration a contributor confirms                                                  |
-| `conflicts/ConflictCheckCard`                   | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
-| `conflicts/ReportConflictDialog`                | Report a conflict of interest with a proposal one holds a role on, or is asked to review                     |
-| `conflicts/AcceptAssignmentDialog`              | Accept a review assignment with the conflict-of-interest declaration, or report a conflict instead           |
-| `conflicts/coiTypes`                            | The types of conflict of interest, for a call's settings and a report                                        |
-| `contributions/ContributionOutcomeBadge`        | An outcome as a badge                                                                                        |
-| `contributions/SubmitContributionDialog`        | Submit a contribution with its outcome, conditions and comment                                               |
-| `contributions/DelegateContributionDialog`      | Hand a contribution on to one of its candidates                                                              |
-| `contributions/useContributionActions`          | Accept, decline and take back a handed-on contribution                                                       |
-| `contributions/ContributionCard`                | One contribution with the actions its holder may take                                                        |
-| `configuration/ProposalFieldsSection`           | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
-| `inputs/queries.ts`                             | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
-| `inputs/StepOutputs`                            | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
-| `inputs/StepAnswerValue`                        | A step answer as its reader sees it, a stored file as a download                                             |
-| `facts/ProposalFactRows`                        | A proposal's facts as `PropertyList` rows, each with its one label                                           |
-| `facts/EndingField`, `facts/roundCutoff`        | A deadline as text, and a round without a cut-off                                                            |
-| `facts/ProposalBadge`                           | A proposal's state as a badge, and its name                                                                  |
-| `facts/projectDuration`                         | How long the awarded project will run: `useProjectDuration`, `formatProjectDuration`                         |
-| `applicationForm/answeredForm`                  | A form as its saved answers show it: hidden questions left out, a group's too                                |
-| `applicationForm/ComplianceAnswers`             | The application form's answers read-only, under its headings                                                 |
-| `review/reviewScale.ts`                         | The scale a call scores reviews on, and a score written against it                                           |
-| `files`                                         | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
-| `expert/proposalRoles.ts`                       | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
-| `stepForm/StepChecklistForm`                    | A step's form (`step_checklist`) with Save, and the actions an app adds below it (`renderActions`)           |
-| `stepForm/answers.ts`                           | A form's answers: which are filled, which required ones are missing, what to send                            |
-| `stepForm/answerFileUploader.ts`                | Upload of a file answer, and its error wording                                                               |
-| `requestedLines.ts`                             | What a proposal asks of an offering, named and in units with their period (`getRequestedLines`)              |
-| `RequestedLinesCell`                            | Those lines in a table cell, one compact line per component                                                  |
-| `demand/offeringDemand.ts`                      | Demand rows: pending, accepted and closed groups of a round side by side, per component, with pools          |
-| `demand/DemandComponentsRow`                    | A demand row opened: each component's asks, awards and what the call's pools have left                       |
-| `offering-requests/OfferingRequestCommitments`  | What a provider commits to by accepting a call's request: plan, per-proposal bounds, pools                   |
-| `offering-requests/AcceptOfferingRequestDialog` | Accept a call's request with those commitments, warning when the offering has no managers                    |
-| `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
-| `draft/formAnswers.ts`                          | What a draft's save leaves out or refuses, and a refused save or submit as errors on the form's fields       |
-| `draft/changeRequests.ts`                       | The changes asked of an applicant, and which parts of the proposal they may edit now (`isPartEditable`)      |
-| `draft/saveDraft.ts`                            | What saving a draft sends, one part at a time, and what the backend refused of each part                     |
-| `draft/useProposalCanSubmit`                    | The backend's verdict on submitting, reloaded apart from the proposal                                        |
-| `draft/useProposalDraft`                        | A proposal as its applicant edits it: the form's answers, its starting values, the parts open for editing    |
-| `draft/useSaveProposalDraft`                    | Saving and submitting it, with each refusal reported and marked on its field                                 |
-| `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
-| `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
-| `workflow-steps/WorkflowStepsSection`           | A call's workflow steps: phases, stages, row actions, expanded rows, Add/Configure dialogs, sequence         |
-| `workflow-steps/WorkflowStepsContext`           | What a page adds to the steps: the evaluators under a step (`renderEvaluators`), the link to its form        |
-| `workflow-steps/stepForm.ts`                    | A step's settings as a form: pages, fields, values, request body; `setMatrixChatCheck` for chat              |
-| `workflow/constants`, `stages`, `statusLabels`  | Step kinds, roles, transition modes and their wording; which steps run together; status labels               |
-| `workflow/StepGroupHeader`, `WorkflowStepLabel` | The phase and parallel-stage headers of a steps table; a step's name with its details                        |
-| `workflow-description/`                         | The call's workflow description, check and history queries; a step in words (`summary`, `explain`)           |
-| `notifications/`                                | The mail a call's steps send: a step's rules and previews (`StepNotificationsDialog`), the rules matrix      |
-| `workflow-check/`                               | What the workflow check found: where each finding is fixed (`findingTarget`), and its summary alert          |
-| `review/criteriaScore`                          | Weighted review criteria: each one's share and label                                                         |
-| `roles/`                                        | A call's evaluator roles (`useCallProposalRoles`), and the warning that a role or step lacks people          |
+| Module                                             | What it holds                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `contributions/queries.ts`                         | Query hooks and keys for a proposal's contributions, their form answers, offering assessments and reopenings |
+| `workflow/queries.ts`                              | Workflow state and step queries, `latestInstanceOfEachStep`                                                  |
+| `outcomes.ts`                                      | Wording of step and contribution outcomes and statuses                                                       |
+| `CoiDeclaration`                                   | The conflict-of-interest declaration a contributor confirms                                                  |
+| `conflicts/ConflictCheckCard`                      | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
+| `conflicts/ReportConflictDialog`                   | Report a conflict of interest with a proposal one holds a role on, or is asked to review                     |
+| `conflicts/AcceptAssignmentDialog`                 | Accept a review assignment with the conflict-of-interest declaration, or report a conflict instead           |
+| `conflicts/coiTypes`                               | The types of conflict of interest, for a call's settings and a report                                        |
+| `contributions/ContributionOutcomeBadge`           | An outcome as a badge                                                                                        |
+| `contributions/SubmitContributionDialog`           | Submit a contribution with its outcome, conditions and comment                                               |
+| `contributions/DelegateContributionDialog`         | Hand a contribution on to one of its candidates                                                              |
+| `contributions/useContributionActions`             | Accept, decline and take back a handed-on contribution                                                       |
+| `contributions/ContributionCard`                   | One contribution with the actions its holder may take                                                        |
+| `configuration/ProposalFieldsSection`              | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
+| `inputs/queries.ts`                                | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
+| `inputs/StepOutputs`                               | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
+| `inputs/StepAnswerValue`                           | A step answer as its reader sees it, a stored file as a download                                             |
+| `facts/ProposalFactRows`                           | A proposal's facts as `PropertyList` rows, each with its one label                                           |
+| `facts/EndingField`, `facts/roundCutoff`           | A deadline as text, and a round without a cut-off                                                            |
+| `facts/ProposalBadge`                              | A proposal's state as a badge, and its name                                                                  |
+| `facts/projectDuration`                            | How long the awarded project will run: `useProjectDuration`, `formatProjectDuration`                         |
+| `applicationForm/answeredForm`                     | A form as its saved answers show it: hidden questions left out, a group's too                                |
+| `applicationForm/ComplianceAnswers`                | The application form's answers read-only, under its headings                                                 |
+| `review/reviewScale.ts`                            | The scale a call scores reviews on, and a score written against it                                           |
+| `files`                                            | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
+| `expert/proposalRoles.ts`                          | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
+| `stepForm/StepChecklistForm`                       | A step's form (`step_checklist`) with Save, and the actions an app adds below it (`renderActions`)           |
+| `stepForm/answers.ts`                              | A form's answers: which are filled, which required ones are missing, what to send                            |
+| `stepForm/answerFileUploader.ts`                   | Upload of a file answer, and its error wording                                                               |
+| `requestedLines.ts`                                | What a proposal asks of an offering, named and in units with their period (`getRequestedLines`)              |
+| `RequestedLinesCell`                               | Those lines in a table cell, one compact line per component                                                  |
+| `demand/offeringDemand.ts`                         | Demand rows: pending, accepted and closed groups of a round side by side, per component, with pools          |
+| `demand/DemandComponentsRow`                       | A demand row opened: each component's asks, awards and what the call's pools have left                       |
+| `offering-requests/OfferingRequestCommitments`     | What a provider commits to by accepting a call's request: plan, per-proposal bounds, pools                   |
+| `offering-requests/AcceptOfferingRequestDialog`    | Accept a call's request with those commitments, warning when the offering has no managers                    |
+| `offering-requests/offeringManagers.ts`            | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
+| `draft/formAnswers.ts`                             | What a draft's save leaves out or refuses, and a refused save or submit as errors on the form's fields       |
+| `draft/changeRequests.ts`                          | The changes asked of an applicant, and which parts of the proposal they may edit now (`isPartEditable`)      |
+| `draft/saveDraft.ts`                               | What saving a draft sends, one part at a time, and what the backend refused of each part                     |
+| `draft/useProposalCanSubmit`                       | The backend's verdict on submitting, reloaded apart from the proposal                                        |
+| `draft/useProposalDraft`                           | A proposal as its applicant edits it: the form's answers, its starting values, the parts open for editing    |
+| `draft/useSaveProposalDraft`                       | Saving and submitting it, with each refusal reported and marked on its field                                 |
+| `reviewer/`                                        | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
+| `awards/awardLimits`                               | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
+| `workflow-steps/WorkflowStepsSection`              | A call's workflow steps: phases, stages, row actions, expanded rows, Add/Configure dialogs, sequence         |
+| `workflow-steps/WorkflowStepsContext`              | What a page adds to the steps: the evaluators under a step (`renderEvaluators`), the link to its form        |
+| `workflow-steps/stepForm.ts`                       | A step's settings as a form: pages, fields, values, request body; `setMatrixChatCheck` for chat              |
+| `workflow/constants`, `stages`, `statusLabels`     | Step kinds, roles, transition modes and their wording; which steps run together; status labels               |
+| `workflow/StepGroupHeader`, `WorkflowStepLabel`    | The phase and parallel-stage headers of a steps table; a step's name with its details                        |
+| `workflow/WorkflowTimeline`                        | The tracker of a proposal's steps, for the call team, an offering's team, the applicant or an evaluator      |
+| `workflow/resultsPublication`, `applicantTimeline` | What the applicant is told of a step, and when                                                               |
+| `workflow/StepScore`, `heldDecision`, `runPhase`   | A step's score and passing line; a decision held for the round; what a step after the award belongs to       |
+| `workflow-description/`                            | The call's workflow description, check and history queries; a step in words (`summary`, `explain`)           |
+| `notifications/`                                   | The mail a call's steps send: a step's rules and previews (`StepNotificationsDialog`), the rules matrix      |
+| `workflow-check/`                                  | What the workflow check found: where each finding is fixed (`findingTarget`), and its summary alert          |
+| `review/criteriaScore`                             | Weighted review criteria: each one's share and label                                                         |
+| `roles/`                                           | A call's evaluator roles (`useCallProposalRoles`), and the warning that a role or step lacks people          |
 
 ## Rules
 

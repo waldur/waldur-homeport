@@ -1,12 +1,10 @@
+import { translate } from 'waldur-i18n-runtime';
 import { OfferingAssessment } from 'waldur-js-client';
 
-import { assessedOfferingName, isOverruled } from 'waldur-proposals';
+import { isOverruled } from '../contributions/assessments';
+import { assessedOfferingName } from '../contributions/contributionText';
 
-import { translate } from '@/i18n';
-import {
-  contributionOutcomeLabel,
-  contributionStatusLabel,
-} from '@/proposals/workflow/constants';
+import { contributionOutcomeLabel, contributionStatusLabel } from './constants';
 
 type Assessment = Pick<
   OfferingAssessment,

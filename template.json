@@ -11555,7 +11555,7 @@
   },
   "Awaiting call manager approval to advance.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Awaiting confirmation": {
@@ -11592,7 +11592,7 @@
   "Awaiting the provider": {},
   "Awaiting your response": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Award": {
@@ -11692,7 +11692,7 @@
   },
   "Awarded (tentative)": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "workflow"
     }
   },
   "Awarded allocations": {},
@@ -18023,7 +18023,7 @@
   "Completed by": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Completed by {name}": {
@@ -18050,7 +18050,7 @@
   "Completed with": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Completed {date}": {
@@ -20869,7 +20869,7 @@
   },
   "Could not load workflow progress.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Could not load your availability": {
@@ -24366,17 +24366,17 @@
           "type": "date"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Decision held": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "workflow"
     }
   },
   "Decision lapsed (tentative)": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "workflow"
     }
   },
   "Decision on a reviewed proposal": {
@@ -37696,7 +37696,7 @@
   },
   "Held until the round publishes results": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Hello": {
@@ -54260,7 +54260,7 @@
   },
   "No: the proposal ended before the results": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Nobody": {
@@ -54829,7 +54829,7 @@
   "Not awarded": {},
   "Not awarded (tentative)": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "workflow"
     }
   },
   "Not backed by a provider account": {
@@ -55048,7 +55048,7 @@
   },
   "Not needed": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Not now": {
@@ -55175,7 +55175,7 @@
   },
   "Not reached": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Not reached: an earlier rule decides": {},
@@ -55186,7 +55186,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Not read while the instance is not running.": {
@@ -62470,7 +62470,7 @@
   "Per offering": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Per offering: each offering holds its own account for a person. Per service provider: one account per person, shared across all offerings of this service provider. Switching to per service provider links existing offering accounts and is refused while a person has different usernames on different offerings. Offerings can override this setting.": {
@@ -69434,7 +69434,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Reasoning": {
@@ -82694,7 +82694,7 @@
   "Shown to the applicant": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Shown to the applicant when the results are published": {},
@@ -85132,7 +85132,7 @@
   "Submission": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "contributions"
     }
   },
   "Submission closes": {
@@ -85416,7 +85416,7 @@
   "Submitted — evaluation starts after the round cut-off.": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Submitting...": {
@@ -86360,7 +86360,7 @@
   },
   "System (decided automatically)": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "System CPU time": {
@@ -110074,7 +110074,7 @@
   "Waiting for": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Waiting for a worker…": {
@@ -111561,7 +111561,7 @@
   },
   "When the results are published": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "When the round is completed": {
@@ -112118,7 +112118,7 @@
   "Why it was completed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Why relevant": {
@@ -114429,7 +114429,7 @@
   "Your confirmation is needed before resources are set up.": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Your confirmation is needed.": {},
@@ -114716,7 +114716,7 @@
   "Your proposal is being reviewed.": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Your proposal is reviewed under the call and round you pick.": {
@@ -114753,7 +114753,7 @@
   "Your request is being reviewed.": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Your request to join the organization {name} has been submitted. You'll receive a notification once it's reviewed and approved.": {
@@ -114792,13 +114792,13 @@
           "type": "date"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Your response is needed.": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "Your review": {
@@ -115360,7 +115360,7 @@
   },
   "automatically": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "available": {
@@ -115920,7 +115920,7 @@
           "type": "date"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "due {days} days after it starts": {
@@ -117276,7 +117276,7 @@
   },
   "needs attention": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "network": {
@@ -119349,7 +119349,7 @@
   },
   "waiting for a lead": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "waiting for contract": {
@@ -119915,7 +119915,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{assessment}, picked": {
@@ -119925,7 +119925,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{audience} ({role})": {
@@ -120580,7 +120580,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "reports"
     }
   },
   "{count} accounts are hidden because their users have incomplete profiles.": {
@@ -120882,7 +120882,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{count} configured": {
@@ -122130,7 +122130,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{count} pending changes": {
@@ -122560,7 +122560,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{count} releases with breaking changes": {
@@ -125726,7 +125726,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "workflow"
     }
   },
   "{name}: {price} / month": {

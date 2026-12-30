@@ -4,9 +4,12 @@ import {
   proposalProposalsWorkflowStatesList,
   proposalProtectedCallsWorkflowStepKindsList,
   proposalProtectedCallsWorkflowStepsList,
+  proposalPublicCallsRetrieve,
   ProposalWorkflowStepInstance,
   StepKind,
 } from 'waldur-js-client';
+
+import { publicCallKey } from '../facts/projectDuration';
 
 export const proposalWorkflowStatesKey = (proposalUuid: string) =>
   ['proposalWorkflowStates', proposalUuid] as const;
@@ -62,3 +65,20 @@ export const useWorkflowStepKinds = () =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   });
+
+const EVALUATION_START_FIELDS = ['evaluation_start'] as const;
+
+/** When the call starts evaluating: at once, or at the round's cut-off. */
+export const useCallEvaluationStart = (callUuid?: string) => {
+  const { data } = useQuery({
+    queryKey: publicCallKey(callUuid, EVALUATION_START_FIELDS),
+    queryFn: () =>
+      proposalPublicCallsRetrieve({
+        path: { uuid: callUuid },
+        query: { field: EVALUATION_START_FIELDS },
+      }).then((response) => response.data),
+    enabled: Boolean(callUuid),
+    refetchOnWindowFocus: false,
+  });
+  return data?.evaluation_start;
+};

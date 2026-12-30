@@ -35,6 +35,7 @@ import {
   WorkflowDryRun,
 } from 'waldur-js-client';
 
+import { STEP_MIN_WIDTH } from 'waldur-proposals';
 import {
   AlertItem,
   BaseButton,
@@ -55,7 +56,6 @@ import { LoadingSpinner, LoadingSpinnerSimple } from '@/core/LoadingSpinner';
 import { Panel } from '@/core/Panel';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { STEP_MIN_WIDTH } from '@/proposals/proposal/WorkflowTimeline';
 import { Call } from '@/proposals/types';
 import { outcomeLabel } from '@/proposals/workflow/constants';
 import { RoundScopedBadge } from '@/proposals/workflow/RoundScopedBadge';
