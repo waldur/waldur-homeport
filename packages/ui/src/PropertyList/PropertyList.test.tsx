@@ -527,6 +527,34 @@ describe('PropertyList', () => {
     expect(screen.getByText('How accounts are set up')).toBeInTheDocument();
   });
 
+  it('renders PropertyCard actions when the card has no title', () => {
+    render(
+      <PropertyCard
+        bordered
+        actions={<BaseButton label="Register as service provider" />}
+      >
+        <p>You can register organization as a service provider</p>
+      </PropertyCard>,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Register as service provider' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+
+  it('omits the PropertyCard header when there is no title or actions', () => {
+    render(
+      <PropertyCard bordered>
+        <p>Contact details</p>
+      </PropertyCard>,
+    );
+
+    expect(screen.getByText('Contact details')).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('reports a copy, named by the row, to the CopyFeedbackProvider', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
