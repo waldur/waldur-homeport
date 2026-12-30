@@ -1,12 +1,12 @@
 import { CheckCircleIcon } from '@phosphor-icons/react';
 import { FC, useCallback } from 'react';
-import { marketplaceOrdersApproveByConsumer } from 'waldur-js-client';
+
+import { useApproveOrder } from 'waldur-marketplace';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingSpinnerSimple } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasConsumerPermission } from '@/permissions/hasPermission';
 import { ActionItem } from '@/resource/actions/ActionItem';
@@ -26,11 +26,7 @@ export const ApproveByConsumerButton: FC<
   const user = useUser();
   const { openDialog } = useModal();
 
-  const { mutate, isPending: isLoading } = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      marketplaceOrdersApproveByConsumer({
-        path: { uuid: order.uuid },
-      }),
+  const { mutate, isPending: isLoading } = useApproveOrder(order.uuid, {
     refetch,
     successMessage: translate('Order has been approved.'),
     errorMessage: translate('Unable to approve order.'),

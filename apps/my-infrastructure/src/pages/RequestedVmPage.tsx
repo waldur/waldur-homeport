@@ -1,13 +1,8 @@
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import {
-  marketplaceOrdersApproveByConsumer,
-  marketplaceOrdersRejectByConsumer,
-  OrderState,
-  Project,
-} from 'waldur-js-client';
+import { OrderState, Project } from 'waldur-js-client';
 import { Page, SectionCard } from 'waldur-layout';
-import { useManagedMutation } from 'waldur-shell';
+import { OrderRequestButtons, useOrderRequest } from 'waldur-marketplace';
 import {
   AlertItem,
   Badge,
@@ -26,8 +21,6 @@ import { formatGb, formatSize, formatWhen } from '../format';
 import {
   QUERY_KEY,
   useApprovalRules,
-  useCanApproveOrder,
-  useCanSeeOrder,
   useMarketplaceResource,
   useMyRoles,
   useRequestedVmChoices,
@@ -36,18 +29,6 @@ import {
 } from '../queries';
 import { navigate, replace, sectionHref, vmHref } from '../router';
 import { waitingFor } from '../vm';
-
-/**
- * Whether the person who asked can still withdraw a VM request: only while it
- * waits for approval, and only if they can see the order. The backend has no
- * cancel for VM orders; the creator may reject their own order in that
- * state, but a role without ORDER.LIST cannot reach the order to do it.
- */
-export const canWithdrawRequest = (
-  state: OrderState | undefined,
-  isRequester: boolean,
-  canSeeOrder = true,
-) => isRequester && canSeeOrder && state === 'pending-consumer';
 
 type StepState = 'done' | 'current' | 'next';
 
@@ -103,10 +84,8 @@ export const RequestedVmPage = ({
 }) => {
   const resource = useMarketplaceResource(resourceUuid, true);
   const me = useMyRoles();
-  const canApprove = useCanApproveOrder(resourceUuid);
   const rules = useApprovalRules(project);
   const order = resource.data?.order_in_progress;
-  const canSeeOrder = useCanSeeOrder(order?.uuid);
   const waiting = !!resource.data && isNotBuilt(resource.data);
   const settingUp = order?.state === 'executing';
   const choices = useRequestedVmChoices(
@@ -128,90 +107,26 @@ export const RequestedVmPage = ({
     }
   }, [instanceUuid, project.uuid]);
 
-  const invalidateQueries = [
-    { queryKey: [QUERY_KEY] },
-    { queryKey: ['table'] },
-  ];
   const name = resource.data?.name ?? '';
   const backToList = () => navigate(sectionHref(project.uuid, 'vms'));
 
-  const approve = useManagedMutation({
-    mutationFn: () =>
-      marketplaceOrdersApproveByConsumer({ path: { uuid: order.uuid } }),
-    confirmation: {
-      title: translate('Create {name}?', { name }),
-      body: translate(
+  const request = useOrderRequest({
+    resourceUuid,
+    order,
+    name,
+    username: me.data?.username,
+    queryKey: [QUERY_KEY],
+    texts: {
+      approveTitle: translate('Create {name}?', { name }),
+      approveBody: translate(
         'It is created on {quota} and billed from when it is running.',
         { quota: tenant?.name ?? resource.data?.parent_name ?? '' },
       ),
-      options: {
-        type: 'success',
-        positiveButton: translate('Approve'),
-        negativeButton: translate('Not now'),
-      },
+      approved: translate('{name} is approved and being set up.', { name }),
+      withdrawBody: translate('Nothing has been created or billed for it.'),
     },
-    invalidateQueries,
-    closeModal: false,
-    successMessage: translate('{name} is approved and being set up.', {
-      name,
-    }),
-    errorMessage: translate('Could not approve {name}.', { name }),
-  });
-  const decline = useManagedMutation<unknown, unknown, { input?: string }>({
-    mutationFn: ({ input }) =>
-      marketplaceOrdersRejectByConsumer({
-        path: { uuid: order.uuid },
-        body: { consumer_rejection_comment: input ?? '' },
-      }),
-    confirmation: {
-      title: translate('Decline {name}?', { name }),
-      body: translate('Whoever asked for it sees your reason.'),
-      options: {
-        type: 'danger',
-        positiveButton: translate('Decline'),
-        positiveButtonVariant: 'danger',
-        negativeButton: translate('Not now'),
-        showInput: true,
-        inputLabel: translate('Reason'),
-      },
-    },
-    invalidateQueries,
-    closeModal: false,
-    successMessage: translate('{name} is declined.', { name }),
-    errorMessage: translate('Could not decline {name}.', { name }),
-    onSuccess: backToList,
-  });
-  // The orders API cancels only Basic and Support orders. The person who
-  // asked withdraws a VM request by rejecting it as consumer, which the
-  // backend allows its creator while it waits for approval.
-  const cancel = useManagedMutation({
-    mutationFn: () =>
-      marketplaceOrdersRejectByConsumer({
-        path: { uuid: order.uuid },
-        body: {
-          consumer_rejection_comment: translate('Withdrawn by {name}.', {
-            name: order.created_by_full_name || order.created_by_username,
-          }),
-        },
-      }),
-    confirmation: {
-      title: translate('Cancel the request for {name}?', { name }),
-      body: translate('Nothing has been created or billed for it.'),
-      options: {
-        type: 'warning',
-        positiveButton: translate('Cancel request'),
-        negativeButton: translate('Keep it'),
-      },
-    },
-    invalidateQueries,
-    closeModal: false,
-    successMessage: translate('The request for {name} is canceled.', {
-      name,
-    }),
-    errorMessage: translate('Could not cancel the request for {name}.', {
-      name,
-    }),
-    onSuccess: backToList,
+    invalidateQueries: [{ queryKey: [QUERY_KEY] }, { queryKey: ['table'] }],
+    onClosed: backToList,
   });
 
   if (resource.isLoading || instanceUuid) {
@@ -232,7 +147,7 @@ export const RequestedVmPage = ({
         <NoResult
           title={translate('This request is no longer waiting')}
           message={translate(
-            'It was approved, declined or canceled. The list of virtual machines shows where it is now.',
+            'It was approved, declined or withdrawn. The list of virtual machines shows where it is now.',
           )}
           actions={
             <BaseButton
@@ -247,7 +162,6 @@ export const RequestedVmPage = ({
     );
   }
 
-  const isManager = !!canApprove.data;
   const approvers = rules.data
     ? nameList(
         rules.data.approverNames,
@@ -255,8 +169,6 @@ export const RequestedVmPage = ({
         translate('and {count} more'),
       )
     : '';
-  const isRequester =
-    !!me.data && order.created_by_username === me.data.username;
   const atApproval =
     order.state === 'pending-consumer' || order.state === 'pending-project';
   const { flavor, image, subnet, key } = choices.data ?? {};
@@ -325,55 +237,21 @@ export const RequestedVmPage = ({
         ]
           .filter(Boolean)
           .join(' · ')}
-        actions={
-          <>
-            {isManager && atApproval ? (
-              <>
-                <BaseButton
-                  size="lg"
-                  variant="tertiary"
-                  label={translate('Decline…')}
-                  onClick={() => decline.mutate({})}
-                  pending={decline.isPending}
-                />
-                <BaseButton
-                  size="lg"
-                  variant="primary"
-                  label={translate('Approve')}
-                  onClick={() => approve.mutate(undefined)}
-                  pending={approve.isPending}
-                />
-              </>
-            ) : null}
-            {canWithdrawRequest(
-              order.state,
-              isRequester,
-              !!canSeeOrder.data,
-            ) ? (
-              <BaseButton
-                size="lg"
-                variant="tertiary"
-                label={translate('Cancel request')}
-                onClick={() => cancel.mutate(undefined)}
-                pending={cancel.isPending}
-              />
-            ) : null}
-          </>
-        }
+        actions={<OrderRequestButtons request={request} look="page" />}
       />
 
       <AlertItem
         type="floating"
         variant={settingUp ? 'info' : 'warning'}
         title={
-          isManager && atApproval
+          request.canApprove
             ? translate('{name} asked for this virtual machine', {
                 name: order.created_by_full_name || order.created_by_username,
               })
             : waitingFor(order.state)
         }
         body={
-          isManager && atApproval
+          request.canApprove
             ? translate(
                 'Approving it creates the VM on {quota}, which it is billed as part of: it has no charge of its own.',
                 { quota: quotaName ?? '' },
@@ -389,13 +267,9 @@ export const RequestedVmPage = ({
                   )
               : waitingForApprovalText({
                   approvers,
-                  isRequester,
+                  isRequester: request.isRequester,
                   atApproval,
-                  canWithdraw: canWithdrawRequest(
-                    order.state,
-                    isRequester,
-                    !!canSeeOrder.data,
-                  ),
+                  canWithdraw: request.canWithdraw,
                 })
         }
       />

@@ -4513,7 +4513,6 @@
   },
   "Add {name} to the project?": {
     "context": {
-      "primary_ui_type": "title",
       "variables": {
         "name": {
           "type": "string"
@@ -14646,17 +14645,6 @@
       "feature_area": "proposal"
     }
   },
-  "Cancel the request for {name}?": {
-    "context": {
-      "primary_ui_type": "title",
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "my-infrastructure"
-    }
-  },
   "Cancel upload": {
     "context": {
       "feature_area": "upload"
@@ -20592,21 +20580,10 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Could not be saved.": {},
-  "Could not cancel the request for {name}.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "my-infrastructure"
-    }
-  },
   "Could not check the call": {
     "context": {
       "feature_area": "call-designer"
@@ -20666,7 +20643,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Could not delete the message ({detail}).": {
@@ -21092,10 +21069,15 @@
       "feature_area": "chat"
     }
   },
-  "Could not withdraw the request.": {
+  "Could not withdraw the request for {name}.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "ai-inference"
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "orders"
     }
   },
   "Couldn't capture the page.": {
@@ -22079,7 +22061,6 @@
   },
   "Create {name}?": {
     "context": {
-      "primary_ui_type": "title",
       "variables": {
         "name": {
           "type": "string"
@@ -24556,7 +24537,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Declined": {
@@ -24596,11 +24577,6 @@
         }
       },
       "feature_area": "assignments"
-    }
-  },
-  "Decline…": {
-    "context": {
-      "feature_area": "my-infrastructure"
     }
   },
   "Decommission": {
@@ -42221,7 +42197,7 @@
       "feature_area": "email"
     }
   },
-  "It was approved, declined or canceled. The list of virtual machines shows where it is now.": {
+  "It was approved, declined or withdrawn. The list of virtual machines shows where it is now.": {
     "context": {
       "feature_area": "my-infrastructure"
     }
@@ -42713,7 +42689,7 @@
   },
   "Keep it": {
     "context": {
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Keep it secret. Each reveal is recorded in the resource’s events.": {
@@ -55069,7 +55045,7 @@
   },
   "Not now": {
     "context": {
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Not observed": {
@@ -92267,17 +92243,6 @@
       "feature_area": "proposal"
     }
   },
-  "The request for {name} is canceled.": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "my-infrastructure"
-    }
-  },
   "The request for {name} is withdrawn": {
     "context": {
       "primary_ui_type": "success_message",
@@ -92286,7 +92251,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "The request is being processed": {
@@ -112084,7 +112049,7 @@
   },
   "Whoever asked for it sees your reason.": {
     "context": {
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Whoever completes the step": {
@@ -112469,7 +112434,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Withdraw the ticket from the current provider (and remove it from their system where supported).": {
@@ -112537,7 +112502,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
+      "feature_area": "orders"
     }
   },
   "Withdrawn or canceled": {
@@ -125394,7 +125359,6 @@
   },
   "{name} is approved": {
     "context": {
-      "primary_ui_type": "success_message",
       "variables": {
         "name": {
           "type": "string"
@@ -125405,7 +125369,6 @@
   },
   "{name} is approved and being set up.": {
     "context": {
-      "primary_ui_type": "success_message",
       "variables": {
         "name": {
           "type": "string"
@@ -125444,18 +125407,7 @@
           "type": "string"
         }
       },
-      "feature_area": "ai-inference"
-    }
-  },
-  "{name} is declined.": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "my-infrastructure"
+      "feature_area": "orders"
     }
   },
   "{name} is now the lead.": {

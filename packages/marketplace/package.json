@@ -14,10 +14,12 @@
   },
   "peerDependencies": {
     "@phosphor-icons/react": "^2.1.7",
+    "@tanstack/react-query": "^5.80.6",
     "react": "^18.3.0",
     "react-final-form": "^6.5.9",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
+    "waldur-shell": "workspace:*",
     "waldur-table": "workspace:*",
     "waldur-ui": "workspace:*"
   },

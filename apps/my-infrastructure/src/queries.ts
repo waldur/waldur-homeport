@@ -7,8 +7,6 @@ import {
   keysList,
   keysRetrieve,
   marketplacePublicOfferingsRetrieve,
-  marketplaceOrdersList,
-  marketplaceOrdersRetrieve,
   marketplaceResourcesList,
   marketplaceResourcesOfferingForSubresourcesList,
   marketplaceResourcesRetrieve,
@@ -437,27 +435,6 @@ export const useRequestedVmChoices = (
   });
 
 /**
- * Whether the current user may approve the order waiting on a resource. The
- * backend answers it: who approves is a permission each deployment hands to
- * its own roles (an organisation owner here, a project manager there).
- */
-export const useCanApproveOrder = (resourceUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'can-approve', resourceUuid],
-    queryFn: async () => {
-      const { data } = await marketplaceOrdersList({
-        query: {
-          can_approve_as_consumer: true,
-          resource_uuid: resourceUuid,
-          page_size: 1,
-        },
-      });
-      return (data ?? []).length > 0;
-    },
-    enabled: !!resourceUuid,
-  });
-
-/**
  * Who approves new VMs in a project, and whether the current user's own
  * requests skip approval: the backend's rule, from the roles' permissions
  * and the people holding them in the project and its organisation.
@@ -518,26 +495,6 @@ export const useMonthCost = (
     ),
   };
 };
-
-/**
- * Whether the current user can see an order at all. A role without
- * ORDER.LIST (a project member, in the demo) cannot, not even an order they
- * placed, so no action on it can work for them.
- */
-export const useCanSeeOrder = (orderUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'can-see-order', orderUuid],
-    queryFn: async () => {
-      try {
-        await marketplaceOrdersRetrieve({ path: { uuid: orderUuid } });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    enabled: !!orderUuid,
-    retry: false,
-  });
 
 /**
  * Every VM of a project, in one list the page searches and filters itself.
