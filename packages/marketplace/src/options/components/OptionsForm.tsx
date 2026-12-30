@@ -1,4 +1,4 @@
-import { Fragment, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
 import {
   FormFieldError,
@@ -47,14 +47,11 @@ export interface OptionsFormProps {
   // inputs are hidden is still worked out over all of them, as a rule may
   // refer to an input of another group.
   group?: OptionGroupEnum;
-  // The fields of the types this package has none for.
+  // The fields of the types this package has none for. A type missing here too
+  // is a line of text: see getUnsupportedOptions.
   fields?: OptionFieldRegistry;
   // Types this form does not ask for: their options are left out.
   omittedTypes?: string[];
-  // Shown in place of an option whose type has no field, such as a link to
-  // where it can be answered. It has no check, so it does not hold back a
-  // submission, not even when required. Without this, it is a line of text.
-  renderUnsupported?: (option: any, key: string) => ReactNode;
 }
 
 /** The inputs of an offering's options, kept in the form's `attributes`. */
@@ -65,7 +62,6 @@ export const OptionsForm = ({
   group,
   fields,
   omittedTypes,
-  renderUnsupported,
 }: OptionsFormProps) => {
   const { values } = useFormState({ subscription: { values: true } });
   const form = useForm();
@@ -121,11 +117,6 @@ export const OptionsForm = ({
             return null;
           }
           const spec = getOptionField(option, key, fields, allModelsOption);
-          if (!spec && renderUnsupported) {
-            return (
-              <Fragment key={key}>{renderUnsupported(option, key)}</Fragment>
-            );
-          }
           const { OptionField, params, withFormRules } = spec ?? TEXT_LINE;
 
           const orderedModels = orderForm && key === allModelsOption;

@@ -120,7 +120,10 @@ export {
 } from './options/optionSummary';
 export type { OptionSummaryItem } from './options/optionSummary';
 export { CidrListEditor } from './options/components/CidrListEditor';
-export { getOptionField } from './options/components/optionFields';
+export {
+  getOptionField,
+  getUnsupportedOptions,
+} from './options/components/optionFields';
 export type { OptionFieldRegistry } from './options/components/optionFields';
 export { OptionsForm } from './options/components/OptionsForm';
 export { getOfferingForOrderForm } from './options/orderFormOffering';

@@ -117,7 +117,9 @@ Still in `src/` and next in line:
   `requests/`, and read the deployment's currency, hidden prices and wording
   from `RequestPresentationProvider`. The add and
   edit dialog and its pages are here too, and take a frontend's own option
-  fields and start date from `RequestFormPartsProvider`. So are the table's
+  fields and start date from `RequestFormPartsProvider`. One without option
+  fields of its own gives `portalHref`: an offering with an option type the
+  shared fields do not cover shows a link there in place of its options. So are the table's
   columns and expanded row (`resourceRequestColumns`,
   `requestExpandableRowFor`); put `RequestPresentationProvider` around the
   table. `ResourceRequestsStep` is the form's whole card: the table, adding,

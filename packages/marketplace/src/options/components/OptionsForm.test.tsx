@@ -5,7 +5,7 @@ import { ComponentProps } from 'react';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
-import { getOptionField } from './optionFields';
+import { getOptionField, getUnsupportedOptions } from './optionFields';
 import { OptionsForm } from './OptionsForm';
 
 const CLUSTER = { type: 'cluster', label: 'Cluster', required: true };
@@ -87,26 +87,7 @@ describe('OptionsForm', () => {
     },
   );
 
-  it('tells the caller of an option nobody has a field for', async () => {
-    const renderUnsupported = vi.fn((option) => (
-      <a href="/portal">Edit {option.label} in portal</a>
-    ));
-    const onSubmit = renderForm(
-      { name: { type: 'string', label: 'Name' }, cluster: CLUSTER },
-      { renderUnsupported },
-    );
-
-    expect(renderUnsupported).toHaveBeenCalledWith(CLUSTER, 'cluster');
-    expect(
-      screen.getByRole('link', { name: 'Edit Cluster in portal' }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('textbox')).toHaveLength(1);
-    // It has no input here, so it cannot hold the form back.
-    await submit();
-    expect(onSubmit).toHaveBeenCalled();
-  });
-
-  it('shows a line of text when the caller does not ask to be told', () => {
+  it('shows a line of text for an option nobody has a field for', () => {
     renderForm({ cluster: CLUSTER });
     expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
@@ -114,11 +95,34 @@ describe('OptionsForm', () => {
   it('leaves out the types the form does not ask for', () => {
     renderForm(
       { name: { type: 'string', label: 'Name' }, cluster: CLUSTER },
-      { omittedTypes: ['cluster'], renderUnsupported: () => 'unsupported' },
+      { omittedTypes: ['cluster'] },
     );
     expect(screen.getByText('Name')).toBeInTheDocument();
     expect(screen.queryByText('Cluster')).not.toBeInTheDocument();
-    expect(screen.queryByText('unsupported')).not.toBeInTheDocument();
+  });
+});
+
+describe('getUnsupportedOptions', () => {
+  const options = {
+    order: ['name', 'cluster', 'gone'],
+    options: { name: { type: 'string', label: 'Name' }, cluster: CLUSTER },
+  } as any;
+
+  it('names the options nobody has a field for', () => {
+    expect(getUnsupportedOptions(options)).toEqual([
+      { key: 'cluster', label: 'Cluster' },
+    ]);
+  });
+
+  it('leaves out those the app has a field for or does not ask for', () => {
+    const fields = {
+      cluster: () => ({ OptionField: ClusterField, params: {} }),
+    };
+    expect(getUnsupportedOptions(options, { fields })).toEqual([]);
+    expect(
+      getUnsupportedOptions(options, { omittedTypes: ['cluster'] }),
+    ).toEqual([]);
+    expect(getUnsupportedOptions(null)).toEqual([]);
   });
 });
 
