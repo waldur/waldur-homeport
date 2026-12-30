@@ -230,3 +230,6 @@ export {
 } from './requests/RequestQuestionsPage';
 export * from './stepForm/ComplianceStatusBadge';
 export { ContributionFormFrame } from './stepForm/ContributionForm';
+export { ManagerHandOverHint } from './team/ManagerHandOverHint';
+export * from './team/teamRules';
+export { useProposalTeamRules } from './team/useProposalTeamRules';
