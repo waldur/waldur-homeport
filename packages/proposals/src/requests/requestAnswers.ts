@@ -72,6 +72,21 @@ export const fetchRequestChecklist = (
       throw error;
     });
 
+// A request may be removed while its row is still on screen: its answers are
+// then not found, which is no reason for the portal to leave the page.
+const REMOVED_REQUEST_META = { handlesErrorStatuses: [404] };
+
+/** The query of a request's questions and answers. */
+export const requestChecklistQuery = (
+  proposalUuid: string,
+  requestUuid: string,
+) => ({
+  queryKey: requestChecklistKey(proposalUuid, requestUuid),
+  queryFn: () => fetchRequestChecklist(proposalUuid, requestUuid),
+  refetchOnWindowFocus: false,
+  meta: REMOVED_REQUEST_META,
+});
+
 /** A call offering's request form, before any request answers it. */
 export const offeringRequestFormKey = (
   callUuid: string,
@@ -174,6 +189,17 @@ export const fetchRequestCompleted = (
       throw error;
     });
 
+/** The query of whether a request has answered its required questions. */
+export const requestCompletionQuery = (
+  proposalUuid: string,
+  requestUuid: string,
+) => ({
+  queryKey: requestCompletionKey(proposalUuid, requestUuid),
+  queryFn: () => fetchRequestCompleted(proposalUuid, requestUuid),
+  refetchOnWindowFocus: false,
+  meta: REMOVED_REQUEST_META,
+});
+
 /**
  * Whether every request whose offering asks questions has answered the
  * required ones (`completedByUuid`, from the requests' completion status). A
@@ -206,10 +232,8 @@ export const useRequestAnswersCompletion = (
   );
   const results = useQueries({
     queries: asking.map((requestUuid) => ({
-      queryKey: requestCompletionKey(proposalUuid, requestUuid),
-      queryFn: () => fetchRequestCompleted(proposalUuid, requestUuid),
+      ...requestCompletionQuery(proposalUuid, requestUuid),
       enabled: Boolean(proposalUuid),
-      refetchOnWindowFocus: false,
     })),
   });
   // useQueries returns a new array on every render: the map is rebuilt only

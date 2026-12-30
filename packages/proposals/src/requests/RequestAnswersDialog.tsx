@@ -27,11 +27,10 @@ import {
 
 import { BlockSpinner } from './BlockSpinner';
 import {
-  fetchRequestChecklist,
   invalidateRequestAnswers,
   missingRequestAnswers,
   requestAnswersToSend,
-  requestChecklistKey,
+  requestChecklistQuery,
 } from './requestAnswers';
 import { missingAnswersReason } from './RequestQuestionsPage';
 
@@ -64,9 +63,7 @@ export const RequestAnswersDialog: FC<RequestAnswersDialogProps> = ({
     error,
     refetch: reload,
   } = useQuery({
-    queryKey: requestChecklistKey(proposalUuid, requestUuid),
-    queryFn: () => fetchRequestChecklist(proposalUuid, requestUuid),
-    refetchOnWindowFocus: false,
+    ...requestChecklistQuery(proposalUuid, requestUuid),
     // Read once for the dialog: its answers are the form's first values.
     staleTime: Infinity,
   });

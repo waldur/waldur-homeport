@@ -24,11 +24,10 @@ import { RequestAmountsPage } from './RequestAmountsPage';
 import {
   asksRequestQuestions,
   fetchOfferingRequestForm,
-  fetchRequestChecklist,
   invalidateRequestAnswers,
   offeringRequestFormKey,
   requestAnswersToSend,
-  requestChecklistKey,
+  requestChecklistQuery,
 } from './requestAnswers';
 import { RequestOfferingPage } from './RequestOfferingPage';
 import { RequestOptionsPage } from './RequestOptionsPage';
@@ -108,10 +107,8 @@ export const ResourceRequestFormDialog: FC<ResourceRequestFormDialogProps> = (
     requestedOffering?.uuid === editedRequest.requested_offering.uuid;
 
   const savedChecklist = useQuery({
-    queryKey: requestChecklistKey(proposal.uuid, editedRequest?.uuid),
-    queryFn: () => fetchRequestChecklist(proposal.uuid, editedRequest.uuid),
+    ...requestChecklistQuery(proposal.uuid, editedRequest?.uuid),
     enabled: Boolean(editedRequest) && asksRequestQuestions(editedRequest),
-    refetchOnWindowFocus: false,
     // Read once for the dialog: its answers are the form's first values.
     staleTime: Infinity,
   });
