@@ -28,7 +28,7 @@ vi.mock('waldur-table/src/useTable', () => ({
 
 // The table as a list of whole rows: each row's cells, its actions and its
 // details together, as one opened row reads.
-vi.mock('@/table/Table', async () => {
+vi.mock('waldur-table/src/BaseTable', async () => {
   const { useEffect, useState } = await import('react');
   return {
     default: ({ fetchData, filter, columns, rowActions, expandableRow }) => {

@@ -51796,11 +51796,6 @@
       "feature_area": "expert"
     }
   },
-  "No contribution is asked of your team here.": {
-    "context": {
-      "feature_area": "provider-calls"
-    }
-  },
   "No conversations": {
     "context": {
       "feature_area": "chat"
@@ -85132,7 +85127,7 @@
   "Submission": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "contributions"
+      "feature_area": "submission"
     }
   },
   "Submission closes": {

@@ -20,6 +20,7 @@ proposal domain built from them.
 | `contributions/ContributionOutcomeBadge`           | An outcome as a badge                                                                                        |
 | `contributions/ContributionStatusBadge`            | How far the work on a contribution is                                                                        |
 | `contributions/ContributionDetails`                | A contribution's open row: its holder, amounts, what is asked, what was said; the page adds the rest below   |
+| `contributions/StepContributionsTable`             | A step's contributions as the body of its card; the page draws a row's details and actions                   |
 | `contributions/SubmitContributionDialog`           | Submit a contribution with its outcome, conditions and comment                                               |
 | `contributions/DelegateContributionDialog`         | Hand a contribution on to one of its candidates                                                              |
 | `contributions/useContributionActions`             | Accept, decline and take back a handed-on contribution                                                       |
@@ -102,9 +103,10 @@ Wording page (`MailCustomisePane`) and the user's rights.
 
 Still in `src/` and next in line:
 
-- `StepContributionsSection.tsx`: its columns and row actions. The badges and
-  the open row are here (`ContributionDetails`); its delegation actions still
-  duplicate `useContributionActions`.
+- `StepContributionsSection.tsx`: its row actions. The table is here
+  (`StepContributionsTable`), with the open row's shared part
+  (`ContributionDetails`); the delegation actions still duplicate
+  `useContributionActions`.
 - The portal's `StepInputsSection` and `ReleasedReportsSection` cards:
   their read-only parts are here, the cards stay in `src/` with what only
   the portal does in them (the applicant's response form, the release

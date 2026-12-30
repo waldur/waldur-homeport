@@ -10,15 +10,7 @@ import {
   ShareFatIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import {
-  FC,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, ReactNode, useMemo, useState } from 'react';
 import {
   AwardedResource,
   ProposalRun,
@@ -34,23 +26,17 @@ import {
 import {
   answeredQuestions,
   ApproveContributionActions,
-  awaitsApproval,
   ContributionApprovals,
   ContributionDetails,
-  ContributionStatusBadge,
   contributionTitle,
   isContributionOpen,
-  isContributionWorkOpen,
-  offeringsToPickFor,
   questionNotes,
-  StandingBadge,
   StepAnswerList,
+  StepContributionsTable,
   useAssessmentActions,
-  verdictOf,
 } from 'waldur-proposals';
-import { AccordionCard, AlertItem, BaseButton, cn } from 'waldur-ui';
+import { AccordionCard, BaseButton } from 'waldur-ui';
 
-import { formatDate, formatDateTime, formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -58,16 +44,11 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
-import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { DASH_ESCAPE_CODE } from '@/table/constants';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
 
 import { isResponseStep } from '../inputs/queries';
@@ -77,7 +58,6 @@ import { StepChecklistSection } from '../StepChecklistSection';
 
 import { actsAsOutsider, ContributionActLock } from './ContributionActLock';
 import { hasDeadlineToExtend } from './contributionDeadlines';
-import { ContributionOutcomeBadge } from './ContributionOutcomeBadge';
 import {
   proposalContributionsKey,
   useProposalContributions,
@@ -246,31 +226,6 @@ const useReopeningMode = (
       )
     : null;
 };
-
-/** Who submitted it, or when it was submitted or is due, as the viewer may
- *  know it: who is named only to those who may know it; the applicant is
- *  told no more than when. */
-const submissionLine = (contribution: StepContribution): string | null =>
-  !contribution.reopening?.is_being_revised &&
-  contribution.is_per_offering &&
-  contribution.status === 'submitted' &&
-  contribution.contributor_uuid &&
-  contribution.contributor_full_name
-    ? translate('Submitted by {name}', {
-        name: contribution.contributor_full_name,
-      })
-    : contribution.submitted_at
-      ? translate('Submitted {time}', {
-          time: formatRelative(contribution.submitted_at),
-        })
-      : contribution.is_extended
-        ? translate('Due {date}, extended from {deadline}', {
-            date: formatDateTime(contribution.due_at),
-            deadline: formatDateTime(contribution.step_deadline),
-          })
-        : contribution.due_at
-          ? translate('Due {date}', { date: formatDate(contribution.due_at) })
-          : null;
 
 /** What the viewer may do with a contribution, and the mutations doing it:
  *  shared by its row's actions menu and its details. */
@@ -646,139 +601,6 @@ const ContributionRowActions: FC<
   );
 };
 
-/** The row's name; an additional assessment is told apart on a line of its
- *  own, as the column is too narrow for one. */
-const OfferingOrContributor: FC<{ contribution: StepContribution }> = ({
-  contribution,
-}) =>
-  contribution.is_additional ? (
-    <div className="flex flex-col">
-      <span className="text-primary">{contribution.offering_name}</span>
-      <span className="text-quaternary text-xs">
-        {translate('Additional assessment')}
-        {/* Submitted, its author is named in the submission's column. */}
-        {contribution.status !== 'submitted' &&
-          contribution.contributor_uuid &&
-          contribution.contributor_full_name &&
-          ` · ${contribution.contributor_full_name}`}
-      </span>
-    </div>
-  ) : (
-    <span className="text-primary">{contributionTitle(contribution)}</span>
-  );
-
-/**
- * The step's contributions as the proposal page lists its other records: a
- * flush table, one row per contribution, its details and actions in the
- * expanded row. A row the viewer has to fill opens by itself.
- */
-const ContributionsTable: FC<{
-  contributions: StepContribution[];
-  step: ProposalWorkflowStepInstance;
-  renderDetails(contribution: StepContribution): ReactNode;
-  renderActions(contribution: StepContribution): ReactNode;
-  /** Framed when it shares the section with the step's description. */
-  bordered: boolean;
-}> = ({ contributions, step, renderDetails, renderActions, bordered }) => {
-  const rowsRef = useRef(contributions);
-  rowsRef.current = contributions;
-  const filter = useMemo(() => ({ rows: contributions }), [contributions]);
-  const fetchData = useCallback(
-    () =>
-      Promise.resolve({
-        rows: rowsRef.current,
-        resultCount: rowsRef.current.length,
-      }),
-    [],
-  );
-  const tableProps = useTable({
-    table: `StepContributions-${step.uuid}`,
-    fetchData,
-    filter,
-  });
-  // A row the viewer has to fill, accept or approve opens by itself, once.
-  const opened = useRef(new Set<string>());
-  useEffect(() => {
-    for (const contribution of contributions) {
-      const own =
-        (contribution.can_fill && isContributionOpen(step, contribution)) ||
-        contribution.can_accept ||
-        contribution.can_approve;
-      if (own && !opened.current.has(contribution.uuid)) {
-        opened.current.add(contribution.uuid);
-        if (!tableProps.toggled?.[contribution.uuid]) {
-          tableProps.toggleRow(contribution.uuid);
-        }
-      }
-    }
-  }, [contributions, step, tableProps]);
-  const columns: Column<StepContribution>[] = [
-    {
-      title: contributions.some((contribution) => contribution.is_per_offering)
-        ? translate('Offering')
-        : translate('Contributor'),
-      render: ({ row }) => <OfferingOrContributor contribution={row} />,
-    },
-    {
-      title: translate('Outcome'),
-      render: ({ row }) =>
-        verdictOf(row) ? (
-          <span className="flex flex-wrap gap-1">
-            <ContributionOutcomeBadge outcome={row.outcome} />
-            <StandingBadge assessment={row} />
-          </span>
-        ) : (
-          DASH_ESCAPE_CODE
-        ),
-    },
-    {
-      title: translate('Status'),
-      render: ({ row }) => (
-        <ContributionStatusBadge
-          contribution={row}
-          stepActive={isContributionWorkOpen(step, row)}
-          awaitingApproval={awaitsApproval(row, step)}
-        />
-      ),
-    },
-    {
-      title: translate('Submission'),
-      render: ({ row }) => submissionLine(row) ?? DASH_ESCAPE_CODE,
-      // An extended deadline names two dates and times: it wraps rather than
-      // hide under the sticky actions column.
-      ellipsis: false,
-      className: 'whitespace-normal break-words py-2',
-    },
-  ].map((column, index) => ({
-    ...column,
-    // Widths that add up to the card; the other cells stay on one line.
-    width: ['30%', '18%', '18%', '34%'][index],
-  }));
-  return (
-    <Table<StepContribution>
-      {...tableProps}
-      // As the evaluator role tables: when framed, the header band opens the
-      // frame and no second rule closes it.
-      className={cn(
-        PROPOSAL_FLUSH_TABLE_CLASS,
-        bordered &&
-          '[&>[data-slot=card-content]]:[--card-padding-y:0px] [&_[data-slot=table-responsive]]:border-b-0',
-      )}
-      columns={columns}
-      verboseName={translate('contributions')}
-      title={null}
-      hasActionBar={false}
-      hideRefresh
-      hasPagination={false}
-      cardBordered={bordered}
-      minHeight="auto"
-      placeholderHasRetry={false}
-      expandableRow={({ row }) => renderDetails(row)}
-      rowActions={({ row }) => renderActions(row)}
-    />
-  );
-};
-
 const StepContributions: FC<{
   proposal: Proposal;
   step: ProposalWorkflowStepInstance;
@@ -810,10 +632,6 @@ const StepContributions: FC<{
   const run = runStep
     ? runs?.find((candidate) => candidate.uuid === step.run_uuid)
     : undefined;
-  const anyFillable = contributions.some(
-    (contribution) =>
-      contribution.can_fill && isContributionOpen(step, contribution),
-  );
   const requestedByOffering = useMemo(() => {
     const byOffering = new Map<string, RequestedResource[]>();
     for (const row of (resourceRows ?? []) as RequestedResource[]) {
@@ -836,7 +654,6 @@ const StepContributions: FC<{
   }, [awards]);
   // Nobody picks on an archived call.
   const archived = useArchivedCallReason(step);
-  const toPickFor = archived ? [] : offeringsToPickFor(contributions);
   return (
     <AccordionCard
       id={`step-contributions-${step.call_step_uuid}`}
@@ -860,32 +677,10 @@ const StepContributions: FC<{
         true,
       )}
     >
-      {/* Whoever fills a contribution reads the step's description in it. */}
-      {step.step_description && !anyFillable && (
-        <p
-          className="mb-3 text-secondary whitespace-pre-line"
-          data-testid="step-description"
-        >
-          {step.step_description}
-        </p>
-      )}
-      {toPickFor.length > 0 && (
-        <AlertItem
-          variant="warning"
-          type="floating"
-          className="mb-3"
-          title={translate('Pick the assessment that stands')}
-          body={translate(
-            'Several assessments of {offerings} are submitted. Pick one of each offering from its row’s menu: the step cannot complete before.',
-            { offerings: toPickFor.join(', ') },
-          )}
-          data-testid="assessments-to-pick"
-        />
-      )}
-      <ContributionsTable
+      <StepContributionsTable
         contributions={contributions}
         step={step}
-        bordered={Boolean(step.step_description && !anyFillable)}
+        canPick={!archived}
         renderDetails={(contribution) => (
           <ContributionRowDetails
             proposal={proposal}

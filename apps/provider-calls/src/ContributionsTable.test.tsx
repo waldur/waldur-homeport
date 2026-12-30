@@ -43,15 +43,6 @@ const renderTable = (rows: any[], step = {}) => {
             }
             viewer={{ uuid: 'manager', permissions: [] }}
             refetch={() => undefined}
-            query={
-              {
-                isLoading: false,
-                isError: false,
-                error: null,
-                dataUpdatedAt: 1,
-                refetch: vi.fn(),
-              } as any
-            }
             rows={rows}
             requestsByOffering={new Map()}
           />
@@ -72,22 +63,26 @@ const openMenu = async (index = 0) => {
 describe('ContributionsTable', () => {
   it('tells additional assessments of one offering apart by author', async () => {
     renderTable([
-      row('own', { contributor_full_name: 'Ada Own' }),
+      row('own'),
       row('first', {
         is_additional: true,
+        contributor_uuid: 'bo',
         contributor_full_name: 'Bo Further',
       }),
       row('second', {
         is_additional: true,
+        status: 'pending',
+        contributor_uuid: 'cy',
         contributor_full_name: 'Cy Former',
       }),
     ]);
     expect(
-      await screen.findAllByText('HPC (additional assessment)'),
-    ).toHaveLength(2);
-    expect(screen.getByText('Bo Further')).toBeInTheDocument();
-    expect(screen.getByText('Cy Former')).toBeInTheDocument();
-    expect(screen.queryByText('Ada Own')).not.toBeInTheDocument();
+      await screen.findByText('Submitted by Bo Further'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Additional assessment')).toBeInTheDocument();
+    expect(
+      screen.getByText('Additional assessment · Cy Former'),
+    ).toBeInTheDocument();
   });
 
   it('asks for the pick and sends the one picked', async () => {
