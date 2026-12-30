@@ -89,7 +89,7 @@ export const isPushSupported = (): boolean =>
   isDesktopNotificationSupported() && 'PushManager' in window;
 
 const isSwitchOn = (): boolean =>
-  Boolean(ENV.plugins?.WALDUR_CORE?.OS_NOTIFICATIONS_ENABLED);
+  Boolean(ENV.plugins?.WALDUR_CORE?.PUSH_NOTIFICATIONS_ENABLED);
 
 /** Whether this deployment and this browser can push at all. */
 export const isPushOffered = (): boolean => isSwitchOn() && isPushSupported();

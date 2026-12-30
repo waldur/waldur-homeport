@@ -56116,7 +56116,7 @@
       "feature_area": "cost-policies"
     }
   },
-  "Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off.": {},
+  "Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off. Notifications while Waldur is closed also need push notifications (PUSH_NOTIFICATIONS_ENABLED).": {},
   "Notify on SLA warning": {
     "context": {
       "primary_ui_type": "label",

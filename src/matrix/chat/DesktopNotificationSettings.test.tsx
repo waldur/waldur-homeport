@@ -77,7 +77,7 @@ describe('DesktopNotificationSettings', () => {
   });
 
   afterEach(() => {
-    delete ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED;
+    delete ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED;
     ENV.plugins.WALDUR_CORE.SITE_NAME = ORIGINAL_SITE_NAME;
     resetDesktopNotificationSupport();
     localStorage.clear();
@@ -180,7 +180,7 @@ describe('DesktopNotificationSettings', () => {
 
   describe('also when the site is closed', () => {
     const offerPush = () => {
-      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = true;
+      ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED = true;
       ENV.plugins.WALDUR_CORE.SITE_NAME = SITE_NAME;
       vi.stubGlobal('PushManager', class {});
     };
@@ -259,7 +259,7 @@ describe('DesktopNotificationSettings', () => {
     it('is hidden when the setting is off', () => {
       installBrowser('granted');
       offerPush();
-      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = false;
+      ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED = false;
       renderWithProviders(<DesktopNotificationSettings />);
       expect(screen.queryByRole('checkbox', { name: PUSH_OPTION })).toBeNull();
     });
@@ -278,7 +278,7 @@ describe('DesktopNotificationSettings', () => {
 
     it('is hidden without push support', () => {
       installBrowser('granted');
-      ENV.plugins.WALDUR_CORE.OS_NOTIFICATIONS_ENABLED = true;
+      ENV.plugins.WALDUR_CORE.PUSH_NOTIFICATIONS_ENABLED = true;
       renderWithProviders(<DesktopNotificationSettings />);
       expect(screen.queryByRole('checkbox', { name: PUSH_OPTION })).toBeNull();
     });
