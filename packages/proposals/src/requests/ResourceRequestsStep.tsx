@@ -1,7 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ComponentType,
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { CallResourceTemplate, Proposal, PublicCall } from 'waldur-js-client';
+import { Proposal } from 'waldur-js-client';
 import { AccordionCard, LoadingErred } from 'waldur-ui';
 
 import { StepHeaderContent } from '../applicationForm/StepHeaderContent';
@@ -13,7 +21,9 @@ import { AddResourceRequestButton } from './AddResourceRequestButton';
 import { RequestChangeProps } from './applicantChange';
 import { BlockSpinner } from './BlockSpinner';
 import { invalidateRequestAnswers } from './requestAnswers';
+import { RequestAnswersDialogProps } from './RequestAnswersDialog';
 import { ResourceRequestsTable } from './ResourceRequestsTable';
+import { ResourceRequestTemplates } from './ResourceRequestTemplates';
 import { ProposalResource } from './types';
 
 interface ResourceRequestsStepProps extends RequestChangeProps {
@@ -32,12 +42,9 @@ interface ResourceRequestsStepProps extends RequestChangeProps {
   readOnlyActions?: ReactNode;
   /** About every request, below the table. */
   comments?: ReactNode;
-  /** Choosing from the call's templates, on a call that has them. */
-  renderTemplates(options: {
-    call: PublicCall;
-    /** The templates the proposal's round may request. */
-    roundTemplates: CallResourceTemplate[];
-  }): ReactNode;
+  /** The questions of a request made from a template (`RequestAnswersDialog`),
+   * inside what the frontend adds to it. */
+  AnswersDialog: ComponentType<RequestAnswersDialogProps>;
 }
 
 /**
@@ -56,7 +63,7 @@ export const ResourceRequestsStep: FC<ResourceRequestsStepProps> = ({
   onToggle,
   readOnlyActions,
   comments,
-  renderTemplates,
+  AnswersDialog,
   FormDialog,
   confirmChange,
   changeNote,
@@ -170,10 +177,14 @@ export const ResourceRequestsStep: FC<ResourceRequestsStepProps> = ({
       ) : choosesTemplates && !roundCall.data ? (
         <LoadingErred loadData={roundCall.refetch} />
       ) : choosesTemplates ? (
-        renderTemplates({
-          call,
-          roundTemplates: roundCall.data.resource_templates,
-        })
+        <ResourceRequestTemplates
+          call={call}
+          roundTemplates={roundCall.data.resource_templates}
+          proposal={proposal}
+          change={change}
+          AnswersDialog={AnswersDialog}
+          comments={comments}
+        />
       ) : (
         <ResourceRequestsTable
           proposal={proposal}

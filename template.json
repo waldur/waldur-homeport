@@ -7188,7 +7188,7 @@
   },
   "Answer questions": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Answer submitted.": {
@@ -16276,7 +16276,7 @@
   },
   "Choose a template first": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Choose a template first.": {
@@ -42675,7 +42675,7 @@
   },
   "Keep one template per offering": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Keep running": {
@@ -53428,7 +53428,7 @@
   },
   "No resource templates available in the current call.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "No resources": {
@@ -66071,7 +66071,7 @@
   },
   "Project duration": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "details"
     }
   },
   "Project duration in days": {
@@ -69818,7 +69818,7 @@
   },
   "Recurring total": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Recusal": {
@@ -72249,7 +72249,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Request downscaling of SLURM allocations": {},
@@ -72550,7 +72550,7 @@
   "Requested amount": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Requested amounts": {
@@ -73683,7 +73683,7 @@
   "Resource requests has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "requests"
     }
   },
   "Resource restoration has been requested.": {
@@ -81601,7 +81601,7 @@
   "Several templates of the same offering": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Severity": {
@@ -83531,7 +83531,7 @@
   "Some resource requests are not from a template": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Some resources had no sync for over two hours.": {
@@ -85507,7 +85507,7 @@
   },
   "Subscriptions and one-time": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "requests"
     }
   },
   "Substring to find...": {
@@ -87853,7 +87853,7 @@
   "The answers have been saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "The answers not saved yet are lost.": {
@@ -94820,17 +94820,17 @@
           "type": "unknown"
         }
       },
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call allows one template per proposal. Choose the one to keep: saving removes the other requests.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call allows one template per proposal. Choosing a template and saving replaces that request.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call announces each decision as it is made, so publishing only records that the round has reached this stage.": {
@@ -94904,7 +94904,7 @@
   },
   "This call only accepts its resource templates. Tick the templates you need and save: the other requests are removed.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call requires a conflict of interest declaration": {
@@ -94938,12 +94938,12 @@
   },
   "This call uses predefined resource templates. Choose one of the templates below. Custom resource configurations are not allowed.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call uses predefined resource templates. You can only select from the available templates below. Custom resource configurations are not allowed.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This call was not created from a template, so it has no saved scenarios to check.": {
@@ -96116,7 +96116,7 @@
   "This proposal holds several resource requests": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This proposal is not open to you": {
@@ -96132,7 +96132,7 @@
   "This proposal's resource request is not from a template": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This provider does not have a helpdesk yet. A Waldur administrator can register one to start receiving routed tickets.": {
@@ -96193,7 +96193,7 @@
   },
   "This resource request has no attributes.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "This resource will expire soon. Review and renew to prevent downtime.": {
@@ -101848,7 +101848,7 @@
   },
   "Unable to load the questions of the request.": {
     "context": {
-      "feature_area": "resource-requests-step"
+      "feature_area": "requests"
     }
   },
   "Unable to load the released reports.": {

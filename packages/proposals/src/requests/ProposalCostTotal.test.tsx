@@ -1,15 +1,19 @@
-import { screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
 import { renderWithProviders } from '@/test/harness';
+import { screen } from '@testing-library/react';
+import { ReactNode } from 'react';
+import { describe, expect, it } from 'vitest';
 
 import { ProposalCostTotal } from './ProposalCostTotal';
+import { RequestPresentationProvider } from './requestPresentation';
 
-const { isFeatureVisible } = vi.hoisted(() => ({
-  isFeatureVisible: vi.fn(() => false),
-}));
-
-vi.mock('@/features/connect', () => ({ isFeatureVisible }));
+const renderConcealed = (ui: ReactNode) =>
+  renderWithProviders(
+    <RequestPresentationProvider
+      value={{ currency: 'EUR', pricesConcealed: true, callVocabulary: true }}
+    >
+      {ui}
+    </RequestPresentationProvider>,
+  );
 
 /** A priced prepaid request, the shape sumRequestedResourceCosts reads. */
 const prepaidRow = (months: number) => ({
@@ -41,10 +45,6 @@ const unpricedRow = () => ({
   requested_offering: { offering_type: 'Marketplace.Basic', components: [] },
 });
 
-afterEach(() => {
-  isFeatureVisible.mockReturnValue(false);
-});
-
 describe('ProposalCostTotal', () => {
   it('reports the figures and the period when prices are shown', () => {
     renderWithProviders(<ProposalCostTotal rows={[prepaidRow(6)] as any} />);
@@ -54,8 +54,7 @@ describe('ProposalCostTotal', () => {
   });
 
   it('keeps the period when prices are concealed', () => {
-    isFeatureVisible.mockReturnValue(true);
-    renderWithProviders(<ProposalCostTotal rows={[prepaidRow(6)] as any} />);
+    renderConcealed(<ProposalCostTotal rows={[prepaidRow(6)] as any} />);
 
     expect(screen.queryByText('Total:')).not.toBeInTheDocument();
     expect(screen.getByText('6 months')).toBeInTheDocument();
@@ -64,8 +63,7 @@ describe('ProposalCostTotal', () => {
   it('renders nothing when concealing prices leaves no period either', () => {
     // The guard used to pass on the hidden figures alone, so the summary drew
     // its heading over an empty box.
-    isFeatureVisible.mockReturnValue(true);
-    const { container } = renderWithProviders(
+    const { container } = renderConcealed(
       <ProposalCostTotal rows={[prepaidRow(0)] as any} panel />,
     );
 

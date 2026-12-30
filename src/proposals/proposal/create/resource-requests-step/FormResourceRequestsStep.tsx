@@ -15,8 +15,6 @@ import { Proposal, ProposalReview } from '@/proposals/types';
 import { AddCommentButton } from '../../create-review/AddCommentButton';
 import { FieldReviewComments } from '../../create-review/FieldReviewComments';
 
-import { ResourceRequestTemplates } from './ResourceRequestTemplates';
-
 // Rich text answers need the portal's own markdown rules, which hold against
 // its legacy reboot.
 import '@/core/SafeMarkdown.scss';
@@ -24,6 +22,12 @@ import '@/core/SafeMarkdown.scss';
 const ResourceRequestFormDialog = lazyComponent(() =>
   import('./ResourceRequestFormDialog').then((module) => ({
     default: module.ResourceRequestFormDialog,
+  })),
+);
+
+const RequestAnswersDialog = lazyComponent(() =>
+  import('./RequestAnswersDialog').then((module) => ({
+    default: module.RequestAnswersDialog,
   })),
 );
 
@@ -75,15 +79,7 @@ export const FormResourceRequestsStep: FC<StepComponentProps> = (props) => {
             className="mt-4"
           />
         }
-        renderTemplates={({ call, roundTemplates }) => (
-          <ResourceRequestTemplates
-            call={call}
-            roundTemplates={roundTemplates}
-            proposal={proposal}
-            change={change}
-            reviews={reviews}
-          />
-        )}
+        AnswersDialog={RequestAnswersDialog}
       />
     </PortalRequestPresentation>
   );
