@@ -1,52 +1,31 @@
 import { PaperclipIcon } from '@phosphor-icons/react';
-import { FC, useCallback, useState } from 'react';
-
+import { FC, useCallback } from 'react';
+import { getApiEndpoint } from 'waldur-api-client';
 import { formatE164PhoneNumber } from 'waldur-form';
-import { BaseButton } from 'waldur-ui';
-
-import { ENV } from '@/core/config';
 import {
   formatDate,
   formatDateTime,
   parseCalendarDate,
   parseDate,
-} from '@/core/dateUtils';
-import { lazyComponent } from '@/core/lazyComponent';
-import { SafeMarkdown } from '@/core/SafeMarkdown';
-import { formatFilesize } from '@/core/utils';
-import { formatScaleAnswer } from '@/feedback/answers';
-import { downloadFile } from '@/form/upload/FileDownloader';
-import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
-import { useNotify } from '@/store/notify';
-import { DASH_ESCAPE_CODE } from '@/table/constants';
+  translate,
+} from 'waldur-i18n-runtime';
+import { DASH_ESCAPE_CODE } from 'waldur-table';
+import { BaseButton, SafeMarkdown, useModal } from 'waldur-ui';
 
-export interface FileAttachment {
-  name: string;
-  size?: number;
-  mime_type?: string;
-  stored_file_id: string;
-}
+import { FileAttachment, FileLink, isFileUpload } from '../files';
 
-// The backend names a stored file by its UUID. An answer is written by its
-// author, who can put any text in the id, and the id becomes part of a
-// download URL fetched with the reader's credentials: only an id shaped like
-// a UUID is taken as a stored file. Anything else is shown as text.
-const STORED_FILE_ID =
-  /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+import { FileAttachmentsDialog } from './FileAttachmentsDialog';
+import { formatScaleAnswer } from './scaleAnswer';
 
-// A file that was stored, with an id the media endpoint serves it by. An
-// answer missing either cannot be downloaded and is shown as text instead.
-const isFileUpload = (value: unknown): value is FileAttachment => {
-  if (typeof value !== 'object' || value === null) {
-    return false;
+/** The API's origin, whose images (uploads) show; none if the client is not
+ * configured. */
+const apiOrigins = (): string[] | undefined => {
+  try {
+    const endpoint = getApiEndpoint();
+    return endpoint ? [endpoint] : undefined;
+  } catch {
+    return undefined;
   }
-  const file = value as Record<string, unknown>;
-  return (
-    typeof file.name === 'string' &&
-    typeof file.stored_file_id === 'string' &&
-    STORED_FILE_ID.test(file.stored_file_id)
-  );
 };
 
 // A named file, downloadable or not.
@@ -55,45 +34,6 @@ const isNamedFile = (value: unknown): value is { name: string } =>
   value !== null &&
   !Array.isArray(value) &&
   typeof (value as Record<string, unknown>).name === 'string';
-
-export const downloadMediaFile = (storedFileId: string, fileName: string) =>
-  downloadFile(
-    `${ENV.apiEndpoint}api/media/${encodeURIComponent(storedFileId)}/`,
-    fileName,
-  );
-
-const FileLink: FC<{ file: FileAttachment }> = ({ file }) => {
-  const { showErrorResponse } = useNotify();
-  const [loading, setLoading] = useState(false);
-  const sizeText = file.size ? ` (${formatFilesize(file.size, 'B')})` : '';
-  const download = async () => {
-    setLoading(true);
-    try {
-      await downloadMediaFile(file.stored_file_id, file.name);
-    } catch (error) {
-      showErrorResponse(error, translate('File download failed'));
-    } finally {
-      setLoading(false);
-    }
-  };
-  return (
-    <BaseButton
-      variant="text-primary"
-      onClick={download}
-      pending={loading}
-      label={`${file.name}${sizeText}`}
-      aria-label={translate('Download {file}', {
-        file: `${file.name}${sizeText}`,
-      })}
-    />
-  );
-};
-
-const FileAttachmentsDialog = lazyComponent(() =>
-  import('./FileAttachmentsDialog').then((module) => ({
-    default: module.FileAttachmentsDialog,
-  })),
-);
 
 const MultipleFilesAnswer: FC<{
   files: FileAttachment[];
@@ -230,7 +170,7 @@ export const AnswerValue: FC<{ question: AnswerQuestion; value: unknown }> = ({
       <SafeMarkdown
         text={value}
         remoteImages="link"
-        imageOrigins={ENV.apiEndpoint ? [ENV.apiEndpoint] : undefined}
+        imageOrigins={apiOrigins()}
       />
     );
   }

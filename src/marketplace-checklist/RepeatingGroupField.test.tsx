@@ -12,11 +12,10 @@ import {
   RepeatingGroupQuestion,
   validateGroupRows,
 } from 'waldur-projects';
+import { RepeatingGroupAnswer } from 'waldur-projects';
 
 import { FormGroup } from '@/form';
 import { renderWithProviders } from '@/test/harness';
-
-import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 const group: RepeatingGroupQuestion = {
   uuid: 'group',

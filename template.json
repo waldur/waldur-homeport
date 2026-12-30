@@ -27487,7 +27487,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "metadata"
+      "feature_area": "projects"
     }
   },
   "Downloading page {page} of {totalPages}": {
@@ -34284,7 +34284,7 @@
   },
   "File attachments": {
     "context": {
-      "feature_area": "metadata"
+      "feature_area": "questions"
     }
   },
   "File content": {
@@ -49875,7 +49875,7 @@
   "N/A": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "feedback"
+      "feature_area": "policies"
     }
   },
   "NREN": {
@@ -53281,7 +53281,7 @@
   },
   "No questions to show.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "No questions yet": {
@@ -76536,7 +76536,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Rows": {
@@ -120597,7 +120597,7 @@
           "type": "number"
         }
       },
-      "feature_area": "metadata"
+      "feature_area": "questions"
     }
   },
   "{count} awaiting approval": {

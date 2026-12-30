@@ -16184,6 +16184,7 @@ __metadata:
     typescript: "npm:^5.7.3"
     vite: "npm:^8.0.16"
     waldur-api-client: "workspace:*"
+    waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-charts: "workspace:*"
     waldur-design-tokens: "workspace:*"
@@ -16777,6 +16778,7 @@ __metadata:
     typescript: "npm:^5.7.3"
     vite: "npm:^8.0.16"
     waldur-api-client: "workspace:*"
+    waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
@@ -16831,6 +16833,7 @@ __metadata:
     react-dropzone: ^14.3.5
     react-final-form: ^6.5.9
     waldur-api-client: "workspace:*"
+    waldur-auth-core: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"

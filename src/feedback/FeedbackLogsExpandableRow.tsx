@@ -1,11 +1,10 @@
 import { FeedbackRequest, QuestionAdmin } from 'waldur-js-client';
 
+import { formatScaleAnswer } from 'waldur-projects';
 import { PropertyItem } from 'waldur-ui';
 
 import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
-
-import { formatScaleAnswer } from './answers';
 
 export const FeedbackLogsExpandableRow = ({
   row,

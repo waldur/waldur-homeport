@@ -26,6 +26,7 @@ proposal domain built from them.
 | `inputs/queries.ts`                             | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
 | `inputs/StepOutputs`                            | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
 | `inputs/StepAnswerValue`                        | A step answer as its reader sees it, a stored file as a download                                             |
+| `applicationForm/ComplianceAnswers`             | The application form's answers read-only, under its headings                                                 |
 | `review/reviewScale.ts`                         | The scale a call scores reviews on, and a score written against it                                           |
 | `files`                                         | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
 | `expert/proposalRoles.ts`                       | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |

@@ -1,12 +1,8 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { BaseButton, CloseDialogButton, ModalDialog } from 'waldur-ui';
 
-import { BaseButton } from 'waldur-ui';
-
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-
-import { downloadMediaFile, FileAttachment } from './AnswerValue';
+import { downloadMediaFile, FileAttachment } from '../files';
 
 interface FileAttachmentsDialogProps {
   resolve: {

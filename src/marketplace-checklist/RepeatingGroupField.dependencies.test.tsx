@@ -12,10 +12,9 @@ import {
   RepeatingGroupField,
   RepeatingGroupQuestion,
 } from 'waldur-projects';
+import { RepeatingGroupAnswer } from 'waldur-projects';
 
 import { renderWithProviders } from '@/test/harness';
-
-import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 // The checklist's top-level questions: the group's rule names one of them.
 const topLevel = [{ uuid: 'duration', description: 'Project duration' }];

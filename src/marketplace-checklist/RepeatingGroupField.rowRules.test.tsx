@@ -13,10 +13,9 @@ import {
   RepeatingGroupField,
   RepeatingGroupQuestion,
 } from 'waldur-projects';
+import { RepeatingGroupAnswer } from 'waldur-projects';
 
 import { renderWithProviders } from '@/test/harness';
-
-import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 // "GPU model" is asked only in a row whose kind is GPU, as "Other: specify"
 // is asked only where the type is Other.
