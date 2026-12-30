@@ -14,6 +14,7 @@ import {
   CallNameRow,
   CreatedByRow,
   fetchProposalWorkflowStates,
+  isContributionListed,
   latestInstanceOfEachStep,
   ProjectDurationRow,
   ProposalBadge,
@@ -97,8 +98,8 @@ const useOwnRequests = (proposalUuid: string, providerUuid?: string) =>
 /**
  * One proposal as the provider's offering team sees it: what it asks of the
  * provider's offerings, the steps it walks, and the team's contributions,
- * which are submitted, handed on and accepted here. The step's form and
- * the rest of the proposal are on the portal's page, linked.
+ * which are filled in, submitted, handed on and accepted here. The rest of
+ * the proposal is on the portal's page, linked.
  */
 export const ProposalPage = ({
   proposalUuid,
@@ -145,13 +146,17 @@ export const ProposalPage = ({
   // The contributions the backend lets this viewer read, by step: for an
   // offering team, its own offerings' slots.
   const byStep = useMemo(() => {
+    const activeSteps = new Set(
+      steps.filter((step) => step.status === 'active').map((step) => step.uuid),
+    );
     const map = new Map<string, StepContribution[]>();
     for (const contribution of contributions.data ?? []) {
       if (
-        contribution.is_additional &&
-        !['pending', 'accepted', 'submitted'].includes(contribution.status)
+        !isContributionListed(
+          contribution,
+          activeSteps.has(contribution.proposal_step_uuid),
+        )
       ) {
-        // An additional assessment taken back is out of the work.
         continue;
       }
       const list = map.get(contribution.proposal_step_uuid) ?? [];
@@ -159,7 +164,7 @@ export const ProposalPage = ({
       map.set(contribution.proposal_step_uuid, list);
     }
     return map;
-  }, [contributions.data]);
+  }, [contributions.data, steps]);
   const requestsByOffering = useMemo(() => {
     const map = new Map<string, ProviderRequestedResource[]>();
     for (const row of requests.data ?? []) {
@@ -311,15 +316,6 @@ export const ProposalPage = ({
                     proposal={data}
                     step={step}
                     viewer={me.data}
-                    formHref={
-                      provider
-                        ? offeringTeamProposalUrl(
-                            provider.uuid,
-                            proposalUuid,
-                            stepSection(step),
-                          )
-                        : undefined
-                    }
                     refetch={refetch}
                   />
                 </AccordionCard>

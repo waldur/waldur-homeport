@@ -66,3 +66,23 @@ export const delegationLine = (
         name: contribution.delegate_full_name,
       });
 };
+
+/**
+ * Whether a proposal's page lists ``contribution`` with its step's. A
+ * reviewer's contribution is their review, shown as such; a slot taken out
+ * of the work before anything was submitted is no work -- except one paused
+ * on a running step, which may yet resume.
+ */
+export const isContributionListed = (
+  contribution: Pick<
+    StepContribution,
+    'review_uuid' | 'status' | 'submitted_at'
+  >,
+  stepActive: boolean,
+): boolean =>
+  !contribution.review_uuid &&
+  !(
+    ['withdrawn', 'expired', 'declined'].includes(contribution.status) &&
+    !contribution.submitted_at &&
+    !(contribution.status === 'expired' && stepActive)
+  );

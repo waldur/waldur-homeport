@@ -5,6 +5,7 @@ import { AnswerComponentsContext } from 'waldur-projects';
 import {
   ChecklistQuestions as SharedChecklistQuestions,
   ChecklistStep,
+  ContributionFormFrame,
   StepChecklistActions,
   StepChecklistForm,
 } from 'waldur-proposals';
@@ -53,22 +54,13 @@ export const ChecklistQuestions: FC<
   </PortalAnswerComponents>
 );
 
-const ChecklistFrame: FC<{
-  embedded?: boolean;
+const ChecklistCard: FC<{
   title: string;
   badge: ReactNode;
   children: ReactNode;
-}> = ({ embedded, title, badge, children }) => {
+}> = ({ title, badge, children }) => {
   const openState = useSectionOpenState();
-  return embedded ? (
-    <div className="mt-3">
-      <div className="flex justify-between items-center mb-3">
-        <h5 className="mb-0">{title}</h5>
-        {badge}
-      </div>
-      {children}
-    </div>
-  ) : (
+  return (
     <AccordionCard
       id="step-checklist"
       {...sectionOpenProps(openState, 'step-checklist', false)}
@@ -170,17 +162,22 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
             </AccordionCard>
           )
         }
-        renderFrame={({ children, badgeStatus }) => (
-          <ChecklistFrame
-            embedded={embedded}
-            title={
-              step.checklist_status?.checklist_name || translate('Checklist')
-            }
-            badge={<ComplianceStatusBadge status={badgeStatus} />}
-          >
-            {children}
-          </ChecklistFrame>
-        )}
+        renderFrame={({ children, badgeStatus }) =>
+          embedded ? (
+            <ContributionFormFrame step={step} badgeStatus={badgeStatus}>
+              {children}
+            </ContributionFormFrame>
+          ) : (
+            <ChecklistCard
+              title={
+                step.checklist_status?.checklist_name || translate('Checklist')
+              }
+              badge={<ComplianceStatusBadge status={badgeStatus} />}
+            >
+              {children}
+            </ChecklistCard>
+          )
+        }
         renderActions={renderActions}
         unsavedGuard={guardUnsaved ? <UnsavedAnswersBlocker /> : null}
       />

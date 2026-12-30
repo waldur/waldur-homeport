@@ -15,11 +15,8 @@ const portalPageUrl = portal.page;
 export const offeringTeamProposalUrl = (
   providerUuid: string,
   proposalUuid: string,
-  section?: string | null,
 ) =>
-  portalPageUrl(
-    `/providers/${providerUuid}/call-proposals/${proposalUuid}/${section ? `#${section}` : ''}`,
-  );
+  portalPageUrl(`/providers/${providerUuid}/call-proposals/${proposalUuid}/`);
 
 export const providerOfferingRequestsUrl = (providerUuid: string) =>
   portalPageUrl(`/providers/${providerUuid}/offering-requests/`);
