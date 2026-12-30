@@ -8,6 +8,8 @@
  */
 export * from './types';
 export * from './outcomes';
+export * from './facts/ProposalBadge';
+export * from './facts/projectDuration';
 export * from './requestedLines';
 export * from './useProposalResourceRows';
 export * from './RequestedLinesCell';

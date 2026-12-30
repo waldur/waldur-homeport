@@ -1,11 +1,12 @@
 import { ReactNode } from 'react';
 
+import { ProposalBadge } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { Proposal } from '@/proposals/types';
 
 import { EntityHeader } from '../EntityHeader';
-import { ProposalBadge } from '../ProposalBadge';
 
 interface ProposalHeaderProps {
   proposal: Proposal;

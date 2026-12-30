@@ -12,8 +12,12 @@ import {
 import { Page, PageHeader, SectionCard } from 'waldur-layout';
 import {
   fetchProposalWorkflowStates,
+  formatProjectDuration,
+  formatScienceFields,
   latestInstanceOfEachStep,
+  ProposalBadge,
   proposalWorkflowStatesKey,
+  useProjectDuration,
   useProposalContributions,
 } from 'waldur-proposals';
 import {
@@ -38,7 +42,6 @@ import {
 
 import { appCrumb, PAGE_TITLES } from '../components';
 import { ContributionsTable } from '../ContributionsTable';
-import { proposalStateBadge } from '../format';
 import { offeringTeamProposalUrl } from '../links';
 import { Provider } from '../providers';
 import { pageHref, useScrollToHash } from '../router';
@@ -194,6 +197,7 @@ export const ProposalPage = ({
     queryKey: proposalWorkflowStatesKey(proposalUuid),
     queryFn: () => fetchProposalWorkflowStates(proposalUuid),
   });
+  const duration = useProjectDuration(proposal.data);
   const contributions = useProposalContributions(proposalUuid);
   const requests = useOwnRequests(proposalUuid, provider?.uuid);
   useScrollToHash();
@@ -276,18 +280,13 @@ export const ProposalPage = ({
 
   const data = proposal.data;
   const checkpoints = workflowCheckpoints(steps, data.state);
-  const state = proposalStateBadge(data.state);
   const stepsWithWork = steps.filter((step) => byStep.has(step.uuid));
 
   return (
     <Page>
       <PageHeader
         title={data.name}
-        badge={
-          <Badge variant={state.variant} shape="pill">
-            {state.label}
-          </Badge>
-        }
+        badge={<ProposalBadge state={data.state} />}
         description={
           provider
             ? translate(
@@ -349,15 +348,7 @@ export const ProposalPage = ({
               />
               <PropertyList.Item
                 label={translate('Science fields')}
-                value={
-                  data.science_fields?.length
-                    ? data.science_fields
-                        .map(
-                          (field) => `${field.sub_domain_name} ${field.share}%`,
-                        )
-                        .join('; ')
-                    : null
-                }
+                value={formatScienceFields(data.science_fields)}
               />
               <PropertyList.Item
                 label={translate('Submitted')}
@@ -365,13 +356,7 @@ export const ProposalPage = ({
               />
               <PropertyList.Item
                 label={translate('Duration')}
-                value={
-                  data.requested_duration_months
-                    ? translate('{count} months', {
-                        count: data.requested_duration_months,
-                      })
-                    : null
-                }
+                value={formatProjectDuration(duration)}
               />
             </PropertyList>
           </StepCard>

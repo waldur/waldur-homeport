@@ -4,6 +4,8 @@ import {
   UserRequestedResource,
 } from 'waldur-js-client';
 
+import { ProposalBadge } from 'waldur-proposals';
+
 import { formatDate } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
@@ -20,7 +22,6 @@ import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { ProposalStateBadge } from './ProposalStateBadge';
 import { RequestedLimits } from './RequestedLimits';
 
 interface ResourceRequestsListProps {
@@ -137,9 +138,7 @@ export const ResourceRequestsList: FC<ResourceRequestsListProps> = ({
           // says state, so this must too.
           title: requestStateLabel(),
           orderField: 'proposal__state',
-          render: ({ row }) => (
-            <ProposalStateBadge state={row.proposal_state} />
-          ),
+          render: ({ row }) => <ProposalBadge state={row.proposal_state} />,
         },
         {
           id: 'resource_state',
