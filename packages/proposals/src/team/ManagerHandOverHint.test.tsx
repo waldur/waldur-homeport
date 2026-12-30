@@ -1,9 +1,8 @@
+import { RoleEnum } from '@/permissions/enums';
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProposalsListUsersList } from 'waldur-js-client';
-
-import { RoleEnum } from '@/permissions/enums';
-import { renderWithProviders } from '@/test/harness';
 
 import { ManagerHandOverHint } from './ManagerHandOverHint';
 

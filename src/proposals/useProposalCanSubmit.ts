@@ -1,4 +1,1 @@
-export {
-  invalidateProposalCanSubmit,
-  useProposalCanSubmit,
-} from 'waldur-proposals';
+export { useProposalCanSubmit } from 'waldur-proposals';
