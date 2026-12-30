@@ -16,6 +16,7 @@ import {
   getFormulaValidator,
   getMultiplierValidator,
 } from '../optionValidators';
+import { MissingOption, OfferingOptionsLike } from '../requiredOptions';
 
 import { CidrOptionField } from './CidrOptionField';
 import { ComponentMultiplierField } from './ComponentMultiplierField';
@@ -162,3 +163,32 @@ export const getOptionField = (
     ? fields[option.type](option, key)
     : getGenericOptionField(option, key);
 };
+
+/**
+ * The options of an offering neither this package nor `fields` has a field
+ * for. `OptionsForm` asks for them as a line of text, which the server may
+ * refuse: a form that cannot do better sends the user elsewhere.
+ */
+export const getUnsupportedOptions = (
+  options: OfferingOptionsLike | null | undefined,
+  {
+    fields,
+    omittedTypes = [],
+    allModelsOption,
+  }: {
+    fields?: OptionFieldRegistry;
+    /** Types the form does not ask for. */
+    omittedTypes?: string[];
+    allModelsOption?: string;
+  } = {},
+): MissingOption[] =>
+  (options?.order ?? [])
+    .filter((key) => {
+      const option = options.options?.[key];
+      return (
+        option &&
+        !omittedTypes.includes(option.type) &&
+        !getOptionField(option, key, fields, allModelsOption)
+      );
+    })
+    .map((key) => ({ key, label: options.options[key].label || key }));

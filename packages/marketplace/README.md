@@ -66,9 +66,9 @@ well: change both together. In waldur-mastermind, under `src/waldur_mastermind`:
   (Kubernetes, IPsec, OpenStack pickers) stay in the portal.
 - **`OptionsForm` is told the rest.** `fields` maps an option type to its field,
   and `omittedTypes` lists the types a form does not ask for. An option of any
-  other type goes to `renderUnsupported`, for instance to link to the portal;
-  a caller that does not pass it gets a line of text. The portal's fields are
-  in `src/marketplace/common/providerOptionFields.tsx`.
+  other type is a line of text. `getUnsupportedOptions` names those options, so
+  that an app can link to the portal in place of the form. The portal's fields
+  are in `src/marketplace/common/providerOptionFields.tsx`.
 - **The currency is given.** Calculated prices come out as numbers, and
   `TabbedPlanComponents` takes the deployment's currency as a prop. So does
   what else a deployment decides: whether prices exclude VAT, whether they are

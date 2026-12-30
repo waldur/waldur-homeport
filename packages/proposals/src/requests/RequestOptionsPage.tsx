@@ -12,7 +12,7 @@ import { PurchaseOrderFields } from './PurchaseOrderFields';
 import { getPurchaseOrderRequirement } from './purchaseOrderRequirement';
 import { computeRequestedCost } from './requestedResourceCost';
 import { RequestedResourceCostLabel } from './RequestedResourceCostLabel';
-import { useRequestFormParts } from './requestFormParts';
+import { PlainRequestOptions, useRequestFormParts } from './requestFormParts';
 import { useRequestPresentation } from './requestPresentation';
 
 /** The page of the offering's options, the cost and the purchase order. */
@@ -20,7 +20,7 @@ export const RequestOptionsPage: FunctionComponent<WizardFormStepProps> = (
   props,
 ) => {
   const { pricesConcealed } = useRequestPresentation();
-  const { Options } = useRequestFormParts();
+  const { Options = PlainRequestOptions } = useRequestFormParts();
   const { values } = useFormState({
     subscription: { values: true },
   });

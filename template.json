@@ -34463,6 +34463,11 @@
       "feature_area": "agent-import"
     }
   },
+  "Fill in this offering's options in the portal": {
+    "context": {
+      "feature_area": "requests"
+    }
+  },
   "Fill the template with your organization details, then upload it in the next step.": {
     "context": {
       "feature_area": "import"
@@ -54789,6 +54794,16 @@
       "feature_area": "commands"
     }
   },
+  "Not available here: {options}. Save the request first, then edit it in the portal.": {
+    "context": {
+      "variables": {
+        "options": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "requests"
+    }
+  },
   "Not available in the preview": {
     "context": {
       "feature_area": "call-designer"
@@ -58730,6 +58745,11 @@
   "Open the project": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Open the proposal in the portal": {
+    "context": {
+      "feature_area": "requests"
     }
   },
   "Open the reviewer pool": {
