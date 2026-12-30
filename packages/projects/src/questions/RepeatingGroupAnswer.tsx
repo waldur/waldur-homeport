@@ -68,8 +68,10 @@ export const RepeatingGroupAnswer: FC<{
                 <CardTitle as="div">{title}</CardTitle>
               </CardHeader>
               <CardContent>
-                {/* A property sheet: a blank answer shows as a dash. */}
-                <PropertyList>
+                {/* A property sheet: a blank answer shows as a dash. Its
+                    labels take at most their share of a narrow card, beside
+                    an app's panel, so the answers keep room to read. */}
+                <PropertyList termWidth="200px" hideActions>
                   {children
                     .filter((child) => rowShown[index].has(child))
                     .map((child) => (

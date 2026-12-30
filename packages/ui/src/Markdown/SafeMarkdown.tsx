@@ -36,7 +36,12 @@ export const SafeMarkdown: React.FC<
 
   return (
     <div
-      className={cn('md-content rich-text', smallTitles && 'md-small-titles')}
+      className={cn(
+        // Tailwind's reset takes a list's bullets and numbers away: the
+        // browser's own come back, by nesting level.
+        'md-content rich-text [&_:is(ul,ol)]:[list-style:revert]',
+        smallTitles && 'md-small-titles',
+      )}
       dangerouslySetInnerHTML={{ __html: html }}
       data-testid="safe-markdown"
     />

@@ -2,20 +2,16 @@ import { useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
 import { QueryState } from 'waldur-layout';
-import {
-  ChecklistAnswerList,
-  isDisplayOnlyQuestionType,
-} from 'waldur-projects';
-import { getAnsweredForm } from 'waldur-proposals';
+import { isDisplayOnlyQuestionType } from 'waldur-projects';
+import { ComplianceAnswers, getAnsweredForm } from 'waldur-proposals';
 import { EmptyState } from 'waldur-ui';
 
-import { AnswerValue } from './AnswerValue';
 import { useProposalChecklist } from './queries';
 
 /**
  * The proposal's description and the applicant's answers to the call's
  * application form, under the form's headings, as the portal's proposal
- * page lays them out (waldur-projects' ChecklistAnswerList).
+ * page shows them (ComplianceAnswers).
  */
 export const ApplicationTab = ({ proposal }: { proposal: Proposal }) => {
   const checklist = useProposalChecklist(proposal.uuid);
@@ -46,14 +42,9 @@ export const ApplicationTab = ({ proposal }: { proposal: Proposal }) => {
         }
       >
         {() => (
-          <ChecklistAnswerList
+          <ComplianceAnswers
             questions={questions}
-            renderAnswer={(question) => (
-              <AnswerValue
-                question={question}
-                meetsDependencies={meetsDependencies}
-              />
-            )}
+            meetsDependencies={meetsDependencies}
           />
         )}
       </QueryState>
