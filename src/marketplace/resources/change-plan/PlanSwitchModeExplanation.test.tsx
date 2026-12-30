@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
 
-import { PlanSwitchModeExplanation } from './PlanSwitchModeExplanation';
+import {
+  PlanSwitchModeExplanation,
+  SecondMonthlyFeeNotice,
+} from './PlanSwitchModeExplanation';
 
 describe('PlanSwitchModeExplanation', () => {
   it('renders nothing when both plans bill the same way', () => {
@@ -41,6 +44,7 @@ describe('PlanSwitchModeExplanation', () => {
         targetPlanName="Reserved"
         billedLimits={[
           {
+            type: 'cores',
             name: 'Cores',
             limit: 4,
             measured_unit: 'cores',
@@ -72,5 +76,36 @@ describe('PlanSwitchModeExplanation', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/limit-based to usage-based/)).toBeNull();
+  });
+});
+
+describe('SecondMonthlyFeeNotice', () => {
+  const TITLE = "This month's fee is charged under both plans";
+  const renderNotice = (props = {}) =>
+    renderWithProviders(
+      <SecondMonthlyFeeNotice
+        currentPlanName="VPC"
+        targetPlanName="VPC with GPUs"
+        currentFee={150}
+        targetFee={160}
+        {...props}
+      />,
+    );
+
+  it('names both monthly fees', () => {
+    renderNotice();
+    expect(screen.getByText(TITLE)).toBeInTheDocument();
+    expect(screen.getByText(/150\.00.*160\.00/)).toBeInTheDocument();
+  });
+
+  it('leaves the amounts out when prices are hidden', () => {
+    renderNotice({ concealPrices: true });
+    expect(screen.getByText(TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(/\.00/)).toBeNull();
+  });
+
+  it('is absent when one of the plans has no monthly fee', () => {
+    renderNotice({ currentFee: 0 });
+    expect(screen.queryByText(TITLE)).toBeNull();
   });
 });

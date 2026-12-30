@@ -20,6 +20,7 @@ import { RemoteActions } from '@/marketplace/offerings/update/integration/Remote
 import { OfferingEditPanelProps } from '@/marketplace/offerings/update/integration/types';
 import { useUpdateOfferingIntegration } from '@/marketplace/offerings/update/integration/utils';
 
+import { GpuBillingNotice } from './GpuBillingNotice';
 import { OpenStackExternalIpsField } from './OpenStackExternalIpsField';
 
 const ExternalIpsEditField = withEditField(OpenStackExternalIpsField);
@@ -42,6 +43,7 @@ const BILL_INACTIVE_INSTANCES =
   'bill_inactive_instances' satisfies keyof MergedPluginOptions;
 type BillInactiveInstances =
   MergedPluginOptions[typeof BILL_INACTIVE_INSTANCES];
+const BILL_FLAVOR_GPUS = 'bill_flavor_gpus' satisfies keyof MergedPluginOptions;
 
 const BILLING_SOURCE_OPTIONS = [
   { value: 'quota', label: translate('Quota (flavor-derived)') },
@@ -77,6 +79,7 @@ export const OpenStackProvisioningConfigSection: FC<OfferingEditPanelProps> = (
 
   return (
     <EditFieldProvider scope={props.offering} callback={update}>
+      <GpuBillingNotice offering={props.offering} />
       <TabbedSection
         title={translate('Provisioning configuration')}
         actions={
@@ -286,6 +289,13 @@ export const OpenStackProvisioningConfigSection: FC<OfferingEditPanelProps> = (
             format={(value: BillInactiveInstances) => value ?? true}
             renderValue={(value: BillInactiveInstances) => (
               <CheckOrX value={value ?? true} />
+            )}
+          />
+          <BooleanEditField
+            name={`plugin_options.${BILL_FLAVOR_GPUS}`}
+            label={translate('Bill GPUs by flavor')}
+            description={translate(
+              "Bill GPUs by usage, also while an instance is stopped. The GPU model and count are read from pci_passthrough:alias in the instance's flavor, for example B200_180G:1. For each model, add a usage-based component with that name (B200_180G) as its internal name.",
             )}
           />
         </TabbedSection.Tab>

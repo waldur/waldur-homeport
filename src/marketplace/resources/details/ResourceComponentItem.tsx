@@ -161,6 +161,30 @@ export const formatQuotaUnits = (
       : translate('in total')
     : units || '';
 
+// Units a hand-reported component of a VPC would not have: what Waldur polls
+// from OpenStack is its builtin components and GPUs.
+const GPU_HOURS = /^v?gpu-hours?$/i;
+
+/**
+ * What a VPC component billed by the hour is counted in at any one moment, for
+ * example "GPU" for "GPU-hours"; undefined for other components. The usage a
+ * VPC stores for it is the amount in use now, not the hours billed so far.
+ */
+const getInUseUnit = (
+  component: OfferingComponent,
+  displayUnit: string,
+): string | undefined => {
+  const unit = displayUnit.match(/^(.+)-hours?$/i)?.[1];
+  if (
+    !unit ||
+    component.billing_type !== 'usage' ||
+    !(component.is_builtin || GPU_HOURS.test(displayUnit))
+  ) {
+    return undefined;
+  }
+  return unit === 'core' ? 'cores' : unit;
+};
+
 type QuotaResource = Pick<
   Resource,
   'current_usages' | 'limits' | 'limit_usage' | 'offering_type'
@@ -201,6 +225,7 @@ export const getQuotaCellProps = (
       units: '',
       displayUnit: '',
       isTotal: false,
+      isInUse: false,
     };
   }
   const prepaidTotalMonths = getPrepaidTotalMonths(component, resource);
@@ -221,6 +246,7 @@ export const getQuotaCellProps = (
       displayUnit,
       units: displayUnit,
       isTotal: true,
+      isInUse: false,
     };
   }
   const displayUnit = getDisplayUnit(
@@ -237,6 +263,8 @@ export const getQuotaCellProps = (
   // A usage-based component has a limit only when the resource stores one or
   // a resource option is shown as one (display_limits).
   const usageLimit = getUsageComponentLimit(component, resource);
+  const inUseUnit =
+    isTenant && !usageLimit ? getInUseUnit(component, displayUnit) : undefined;
   return {
     usage:
       !isTenant &&
@@ -258,8 +286,11 @@ export const getQuotaCellProps = (
           : null,
     title: component.name,
     displayUnit,
-    units: displayUnit,
+    units: inUseUnit
+      ? translate('{unit} in use', { unit: inUseUnit })
+      : displayUnit,
     isTotal: false,
+    isInUse: Boolean(inUseUnit),
   };
 };
 
@@ -343,14 +374,19 @@ export const ResourceComponentItem = ({
     );
   }
 
-  const { isTotal, ...cellProps } = getQuotaCellProps(component, resource);
-  const props = thisMonth
-    ? {
-        ...cellProps,
-        usage: noUsageThisMonth ? '0' : cellProps.usage,
-        title: `${component.name || component.type} · ${translate('This month')}`,
-      }
-    : cellProps;
+  const { isTotal, isInUse, ...cellProps } = getQuotaCellProps(
+    component,
+    resource,
+  );
+  // The amount in use now is not this month's usage.
+  const props =
+    thisMonth && !isInUse
+      ? {
+          ...cellProps,
+          usage: noUsageThisMonth ? '0' : cellProps.usage,
+          title: `${component.name || component.type} · ${translate('This month')}`,
+        }
+      : cellProps;
 
   const billingType = getBillingTypeLabelOrDash(component.billing_type);
   const limitPeriod = component.limit_period;
@@ -366,7 +402,9 @@ export const ResourceComponentItem = ({
       <QuotaSingleView
         usage={props.usage}
         limit={props.limit}
-        title={props.title}
+        title={
+          isInUse ? `${props.title} · ${translate('In use now')}` : props.title
+        }
         billingType={billingType}
         displayUnit={props.displayUnit}
         stacked={stacked}

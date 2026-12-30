@@ -20,7 +20,9 @@ export const ResourceQuotaField = ({
   progressBar = false,
 }: ResourceQuotaFieldProps) => {
   const quotaProps = getQuotaCellProps(component, row);
-  const units = formatQuotaUnits(component?.measured_unit, quotaProps.isTotal);
+  const units = quotaProps.isInUse
+    ? quotaProps.units
+    : formatQuotaUnits(component?.measured_unit, quotaProps.isTotal);
   const percent = getUsagePercentOfLimitComponent(
     quotaProps.limit,
     quotaProps.usage,

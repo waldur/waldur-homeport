@@ -651,3 +651,48 @@ describe('getResetsValue', () => {
     ).toMatch(/^in \d+ days, on .+/);
   });
 });
+
+describe('getQuotaCellProps for hourly components of a VPC', () => {
+  const resource = makeResource({
+    offering_type: TENANT_TYPE,
+    limits: {},
+    current_usages: { B200: 1, cores: 2, support: 7 },
+  });
+  const gpu = makeComponent({
+    type: 'B200',
+    name: 'NVIDIA B200 GPU',
+    measured_unit: 'GPU-hours',
+    billing_type: 'usage',
+  });
+
+  it('presents GPUs as in use now, not as hours', () => {
+    const props = getQuotaCellProps(gpu, resource);
+    expect(props.usage).toBe('1');
+    expect(props.units).toBe('GPU in use');
+    expect(props.isInUse).toBe(true);
+  });
+
+  it('presents builtin components the same way', () => {
+    const cores = makeComponent({
+      type: 'cores',
+      measured_unit: 'core-hours',
+      billing_type: 'usage',
+      is_builtin: true,
+    });
+    expect(getQuotaCellProps(cores, resource).units).toBe('cores in use');
+  });
+
+  it('leaves components the provider reports by hand alone', () => {
+    const support = makeComponent({
+      type: 'support',
+      measured_unit: 'person-hours',
+      billing_type: 'usage',
+    });
+    expect(getQuotaCellProps(support, resource).units).toBe('person-hours');
+  });
+
+  it('leaves other offering types alone', () => {
+    const other = { ...resource, offering_type: 'Marketplace.Slurm' };
+    expect(getQuotaCellProps(gpu, other).units).toBe('GPU-hours');
+  });
+});

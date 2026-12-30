@@ -4,10 +4,15 @@ import { BillingTypeEnum, PublicOfferingDetails } from 'waldur-js-client';
 import { Tooltip } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
+import { formatDate } from '@/core/dateUtils';
 import { defaultCurrency, formatCurrency } from '@/core/formatCurrency';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import {
+  getScheduledPrice,
+  getScheduledPriceDate,
+} from '@/marketplace/details/plan/scheduledPrice';
 import { Component } from '@/marketplace/details/plan/types';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
@@ -141,6 +146,24 @@ const componentText = (pricing: PlanPricing, component?: Component) => {
     : translate('{price}, once', { price });
 };
 
+/** The price, with the one the provider has set for next month, if any. */
+const priceText = (pricing: PlanPricing, component?: Component) => {
+  const rate = componentText(pricing, component);
+  const price = component && getScheduledPrice(pricing.plan, component.type);
+  if (price === undefined) {
+    return rate;
+  }
+  return translate('{rate} (from {date}: {scheduledRate})', {
+    rate,
+    date: formatDate(getScheduledPriceDate()),
+    scheduledRate: componentText(pricing, {
+      ...component,
+      price,
+      subTotal: price * (component.amount || 0),
+    }),
+  });
+};
+
 const PlanHeader = ({ pricing }: { pricing: PlanPricing }) => (
   <Tooltip label={pricing.plan.description} autoWidth>
     <span>{pricing.plan.name}</span>
@@ -228,7 +251,7 @@ export const PlanComparison: FC<PlanComparisonProps> = ({ offering }) => {
               ? totalText(pricing)
               : concealPrices
                 ? concealedText(pricing, row.byPlan[pricing.plan.uuid])
-                : componentText(pricing, row.byPlan[pricing.plan.uuid]),
+                : priceText(pricing, row.byPlan[pricing.plan.uuid]),
           ),
       })),
     ],

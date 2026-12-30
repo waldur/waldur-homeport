@@ -18,8 +18,16 @@ import { PermissionEnum } from '@/permissions/enums';
 import { hasConsumerPermission } from '@/permissions/hasPermission';
 import { useUser } from '@/workspace/hooks';
 
-import { PlanSwitchModeExplanation } from './PlanSwitchModeExplanation';
-import { FetchedData, getBilledLimits, loadData } from './utils';
+import {
+  PlanSwitchModeExplanation,
+  SecondMonthlyFeeNotice,
+} from './PlanSwitchModeExplanation';
+import {
+  FetchedData,
+  getBilledLimits,
+  getMonthlyLimitsFee,
+  loadData,
+} from './utils';
 
 /** Explains the billing consequence of the plan selected in the form. */
 const SelectedPlanExplanation = (props: FetchedData) => {
@@ -43,18 +51,35 @@ const SelectedPlanExplanation = (props: FetchedData) => {
   if (!selectedPlan || !props.currentPlan || !props.offering) {
     return null;
   }
+  const limits = props.resource.limits;
   return (
-    <PlanSwitchModeExplanation
-      currentMode={props.currentMode}
-      targetMode={targetMode}
-      currentLimitPeriod={getPlanLimitPeriod(props.offering, props.currentPlan)}
-      targetLimitPeriod={getPlanLimitPeriod(props.offering, selectedPlan)}
-      currentPlanName={props.currentPlan.name}
-      targetPlanName={selectedPlan.name}
-      billedLimits={billedLimits}
-      billingPeriod={selectedPlan.unit}
-      concealPrices={props.shouldConcealPrices}
-    />
+    <>
+      <SecondMonthlyFeeNotice
+        currentPlanName={props.currentPlan.name}
+        targetPlanName={selectedPlan.name}
+        currentFee={getMonthlyLimitsFee(
+          props.offering,
+          props.currentPlan,
+          limits,
+        )}
+        targetFee={getMonthlyLimitsFee(props.offering, selectedPlan, limits)}
+        concealPrices={props.shouldConcealPrices}
+      />
+      <PlanSwitchModeExplanation
+        currentMode={props.currentMode}
+        targetMode={targetMode}
+        currentLimitPeriod={getPlanLimitPeriod(
+          props.offering,
+          props.currentPlan,
+        )}
+        targetLimitPeriod={getPlanLimitPeriod(props.offering, selectedPlan)}
+        currentPlanName={props.currentPlan.name}
+        targetPlanName={selectedPlan.name}
+        billedLimits={billedLimits}
+        billingPeriod={selectedPlan.unit}
+        concealPrices={props.shouldConcealPrices}
+      />
+    </>
   );
 };
 

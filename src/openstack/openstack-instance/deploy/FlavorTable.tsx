@@ -17,9 +17,11 @@ import { createFetcher } from '@/table/api';
 import { PAGE_SIZE_FULL } from '@/table/constants';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
+import { renderFieldOrDash } from '@/table/utils';
 
 import { flavorValidator } from '../utils';
 
+import { formatFlavorGpus, getFlavorGpus, useGpuBilling } from './flavorGpus';
 import { getOfferingLimit, useQuotasData } from './utils';
 
 export const FlavorTable = ({
@@ -47,6 +49,10 @@ export const FlavorTable = ({
   });
 
   const { vcpuQuota, ramQuota } = useQuotasData(offering);
+  const gpuBilling = useGpuBilling(offering);
+  const hasGpus = tableProps.rows?.some(
+    (row) => Object.keys(row.pci_aliases ?? {}).length > 0,
+  );
 
   const limit = useMemo(
     () => ({
@@ -102,6 +108,18 @@ export const FlavorTable = ({
           title: translate('Flavor'),
           render: ({ row }) => row.name,
         },
+        // Next to the name: the last column can be out of view.
+        ...(hasGpus
+          ? [
+              {
+                title: translate('GPU'),
+                render: ({ row }: { row: OpenStackFlavor }) =>
+                  renderFieldOrDash(
+                    formatFlavorGpus(getFlavorGpus(row, gpuBilling)),
+                  ),
+              },
+            ]
+          : []),
         {
           title: translate('vCPU'),
           render: ({ row }) => row.cores,
