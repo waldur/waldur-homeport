@@ -31,9 +31,12 @@ const clientWithAnswerQueries = () => {
 };
 
 const accept = async (assignment: any, queryClient?: QueryClient) => {
-  renderWithProviders(<AcceptAssignmentAction item={assignment} />, {
-    queryClient,
-  });
+  renderWithProviders(
+    <AcceptAssignmentAction item={assignment} callUuid="call-uuid" />,
+    {
+      queryClient,
+    },
+  );
   await userEvent.click(screen.getByRole('button', { name: /Accept/ }));
 };
 

@@ -7,12 +7,14 @@ import {
 } from 'waldur-js-client';
 import {
   CallNameRow,
+  getFieldLabel,
   ProjectDurationRow,
   RequestedFromOffering,
   RoundDeadlineRow,
   RoundReferenceRow,
   ScienceFieldsRow,
   SubmittedRow,
+  useCallFieldLabels,
   useProjectDuration,
 } from 'waldur-proposals';
 import { PropertyList } from 'waldur-ui';
@@ -74,6 +76,7 @@ export const SummaryTab = ({
   tasks: MyTask[];
   requested: RequestedResource[];
 }) => {
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const due = describeDueTasks(tasks);
   const duration = useProjectDuration(proposal);
   const offerings = groupByOffering(requested);
@@ -88,9 +91,9 @@ export const SummaryTab = ({
           duration={duration}
           chosen={Boolean(proposal.requested_duration_months)}
         />
-        <ScienceFieldsRow proposal={proposal} />
+        <ScienceFieldsRow proposal={proposal} labels={labels} />
         <PropertyList.Item
-          label={translate('Panel')}
+          label={getFieldLabel('panel', labels)}
           value={proposal.panel_name}
         />
         <PropertyList.Item
@@ -131,8 +134,8 @@ export const SummaryTab = ({
         />
       </PropertyList>
       {proposal.project_summary ? (
-        <section aria-label={translate('Summary')}>
-          <h5 className="mb-2">{translate('Summary')}</h5>
+        <section aria-label={getFieldLabel('project_summary', labels)}>
+          <h5 className="mb-2">{getFieldLabel('project_summary', labels)}</h5>
           <p className="mb-0 whitespace-pre-line">{proposal.project_summary}</p>
         </section>
       ) : null}

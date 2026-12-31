@@ -5,6 +5,7 @@ import {
   proposalStepDiscussionsRetrieve,
 } from 'waldur-js-client';
 
+import { getFieldLabel, useCallFieldLabels } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -34,6 +35,7 @@ export const StepDiscussionClosedDialog: FC<
         (response) => response.data,
       ),
   });
+  const labels = useCallFieldLabels(data?.call_uuid);
   const exportUuid = data?.export_uuid;
   const { data: historyExport } = useQuery({
     queryKey: ['matrix-export', exportUuid],
@@ -69,7 +71,10 @@ export const StepDiscussionClosedDialog: FC<
             value={data.proposal_name}
           />
           <PropertyItem label={translate('Round')} value={data.round_name} />
-          <PropertyItem label={translate('Panel')} value={data.panel_name} />
+          <PropertyItem
+            label={getFieldLabel('panel', labels)}
+            value={data.panel_name}
+          />
           <PropertyItem
             label={translate('Opened')}
             value={propVal.date(data.opened_at, { precision: 'datetime' })}

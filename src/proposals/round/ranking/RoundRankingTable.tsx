@@ -12,7 +12,11 @@ import {
   proposalRankingsPartialUpdate,
 } from 'waldur-js-client';
 
-import { trackLabel } from 'waldur-proposals';
+import {
+  getFieldLabel,
+  trackLabel,
+  useCallFieldLabels,
+} from 'waldur-proposals';
 import { BaseButton, Code } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -217,6 +221,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
     fetchData: createFetcher(proposalRankingsList),
     filter,
   });
+  const labels = useCallFieldLabels(tableProps.rows?.[0]?.call_uuid);
 
   // The proposals not ranked yet and the next free rank come from the whole
   // ranking and every proposal being evaluated -- or the report covers --
@@ -373,7 +378,8 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
               <Code>{row.proposal_slug}</Code>
               {row.proposal_panel_name ? (
                 <span className="text-quaternary">
-                  {translate('Panel: {name}', {
+                  {translate('{label}: {name}', {
+                    label: getFieldLabel('panel', labels),
                     name: row.proposal_panel_name,
                   })}
                 </span>

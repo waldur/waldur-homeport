@@ -15229,13 +15229,7 @@
       "feature_area": "wizard"
     }
   },
-  "Change panel": {
-    "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "create",
-      "action_type": "create"
-    }
-  },
+  "Change panel": {},
   "Change plan": {
     "context": {
       "primary_ui_type": "label",
@@ -15849,7 +15843,11 @@
       "feature_area": "feedback"
     }
   },
-  "Check the proposal for any conflict of interest before it opens to you.": {},
+  "Check the proposal for any conflict of interest before it opens to you.": {
+    "context": {
+      "feature_area": "conflicts"
+    }
+  },
   "Check user access": {
     "context": {
       "feature_area": "openportal"
@@ -19622,7 +19620,7 @@
   },
   "Contact emails": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "configuration"
     }
   },
   "Contact info": {
@@ -43899,6 +43897,16 @@
       "feature_area": "site-agent"
     }
   },
+  "Leave empty to use the default label, “{label}”.": {
+    "context": {
+      "variables": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "feature_area": "configuration"
+    }
+  },
   "Leave empty to use {username}. The user has no password and can only act through its tokens.": {
     "context": {
       "variables": {
@@ -54565,6 +54573,11 @@
       "feature_area": "analysis"
     }
   },
+  "None given yet.": {
+    "context": {
+      "feature_area": "applicationForm"
+    }
+  },
   "None in the team": {
     "context": {
       "feature_area": "dr"
@@ -61490,7 +61503,7 @@
   "Panel": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discussions"
+      "feature_area": "review"
     }
   },
   "Panel and experts": {
@@ -61562,16 +61575,6 @@
     }
   },
   "Panel vice-chair": {},
-  "Panel: {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "ranking"
-    }
-  },
   "Panels": {
     "context": {
       "primary_ui_type": "title",
@@ -66118,7 +66121,6 @@
   },
   "Project description": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "join-organization"
     }
   },
@@ -66639,7 +66641,6 @@
   "Project start": {},
   "Project summary": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "review"
     }
   },
@@ -66690,7 +66691,6 @@
   },
   "Project title": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "proposals"
     }
   },
@@ -86094,7 +86094,6 @@
   "Supported placeholders:": {},
   "Supporting documentation": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "organizations"
     }
   },
@@ -111416,6 +111415,11 @@
       "feature_area": "call-designer"
     }
   },
+  "What this call calls each field and its panels, wherever they are named for its proposals: the application, the proposal and review pages, the call's proposal list, mails and exports. They can be changed at any time and are not translated.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "What this proposal produced once it was accepted.": {
     "context": {
       "feature_area": "proposal"
@@ -124849,6 +124853,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{label}: {name}": {
+    "context": {
+      "variables": {
+        "label": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ranking"
     }
   },
   "{limitType} is enforced per account. Each offering controls the limits of its own resource accounts independently.": {

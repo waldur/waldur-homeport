@@ -7,6 +7,7 @@ import {
   CreatedByRow,
   ProjectDurationRow,
   RoundDeadlineRow,
+  ScienceFieldsRow,
 } from './ProposalFactRows';
 
 const renderRow = (row: JSX.Element) =>
@@ -44,5 +45,29 @@ describe('proposal fact rows', () => {
   it('leaves out an applicant the call conceals', () => {
     renderRow(<CreatedByRow proposal={{ created_by_name: null }} />);
     expect(screen.queryByText(/Created by/)).not.toBeInTheDocument();
+  });
+
+  it("names the science fields in the call's own words", () => {
+    renderRow(
+      <ScienceFieldsRow
+        proposal={{
+          science_fields: [
+            {
+              sub_domain: 'physics',
+              sub_domain_name: 'Physical sciences',
+              sub_domain_code: '1.3',
+              domain_uuid: 'natural',
+              domain_name: 'Natural sciences',
+              share: 100,
+              is_primary: true,
+            },
+          ],
+        }}
+        labels={{ science_fields: 'Research areas' }}
+      />,
+    );
+    expect(screen.getByText(/^Research areas/)).toBeInTheDocument();
+    expect(screen.getByText(/Physical sciences/)).toBeInTheDocument();
+    expect(screen.queryByText(/Science fields/)).not.toBeInTheDocument();
   });
 });

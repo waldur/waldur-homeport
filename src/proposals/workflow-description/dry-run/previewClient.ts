@@ -274,6 +274,10 @@ const pageAnswers = (view: DryRunViewAsResult): Array<[QueryKey, Answer]> => {
     CALL_FIELD_SETS.forEach((fields) =>
       add(publicCallKey(callUuid, fields), answer(call, same, 'throw')),
     );
+  } else if (callUuid) {
+    // Read for a whole page only. The workflow's parts ask for the call's
+    // labels alone, and show the default ones.
+    add(publicCallKey(callUuid, ['proposal_field_config']), { data: {} });
   }
   // Not configured, or not the viewer's to read: the section is left out.
   const compliance = read('compliance');

@@ -21,6 +21,8 @@ import { ReportConflictDialog } from './ReportConflictDialog';
 interface AcceptAssignmentDialogProps {
   resolve: {
     item: MyAssignmentItem;
+    /** The call the proposal is to. */
+    callUuid?: string;
     /** The app's own queries that list the assignment, to read again. */
     invalidateQueries?: InvalidateQueryFilters[];
   };
@@ -33,7 +35,7 @@ interface AcceptAssignmentDialogProps {
  * opens once they accept.
  */
 export const AcceptAssignmentDialog: FC<AcceptAssignmentDialogProps> = ({
-  resolve: { item, invalidateQueries },
+  resolve: { item, callUuid, invalidateQueries },
 }) => {
   const { openDialog } = useModal();
   // What there is to decide on is given while no conflict is on record.
@@ -104,7 +106,10 @@ export const AcceptAssignmentDialog: FC<AcceptAssignmentDialogProps> = ({
       {item.conflict_check ? (
         <>
           <div className="mb-4">
-            <ConflictCheckCard check={item.conflict_check} />
+            <ConflictCheckCard
+              check={item.conflict_check}
+              callUuid={callUuid}
+            />
           </div>
           <CoiDeclaration
             text={item.coi_declaration_text}

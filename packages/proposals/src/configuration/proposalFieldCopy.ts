@@ -1,20 +1,46 @@
 import { translate } from 'waldur-i18n-runtime';
+import { ProposalFieldLabels } from 'waldur-js-client';
 
-import {
-  ProposalFieldName,
-  ProposalFieldState,
-  ProposalFieldUsage,
-} from '../types';
+import { ProposalFieldState, ProposalFieldUsage } from '../types';
 
-/** Field labels, matching the wording of the applicant's Project details step. */
-export const getFieldLabel = (field: ProposalFieldName): string =>
+/** What a call may give its own label, in the order the form asks for it. */
+export const LABELLED_FIELDS = [
+  'name',
+  'project_summary',
+  'description',
+  'science_fields',
+  'supporting_documentation',
+  'contact_emails',
+  'panel',
+] as const satisfies ReadonlyArray<keyof ProposalFieldLabels>;
+
+export type LabelledField = (typeof LABELLED_FIELDS)[number];
+
+/** Mirrors the backend's PROPOSAL_LABEL_MAX_LENGTH. */
+export const FIELD_LABEL_MAX_LENGTH = 60;
+
+/**
+ * What a call calls one of its fields: its own label, else `fallback`, for a
+ * view that words the default differently, else the wording of the applicant's
+ * Project details step.
+ */
+export const getFieldLabel = (
+  field: LabelledField,
+  labels?: ProposalFieldLabels | null,
+  fallback?: string,
+): string =>
+  labels?.[field] ||
+  fallback ||
   ({
+    name: translate('Name'),
     project_summary: translate('Summary'),
     description: translate('Description'),
     science_fields: translate('Science fields'),
     supporting_documentation: translate('Supporting documentation'),
     contact_emails: translate('Contact emails'),
-  })[field] ?? field;
+    panel: translate('Panel'),
+  }[field] ??
+    field);
 
 export const getStateLabel = (state: ProposalFieldState): string =>
   ({

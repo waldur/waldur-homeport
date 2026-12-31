@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
-import { EvaluationTrack, proposalPublicCallsRetrieve } from 'waldur-js-client';
+import { EvaluationTrack } from 'waldur-js-client';
 
-import { ScienceFieldsRow } from 'waldur-proposals';
+import {
+  callFieldConfigQuery,
+  getFieldLabel,
+  ScienceFieldsRow,
+} from 'waldur-proposals';
 import { AccordionCard, Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -10,7 +14,6 @@ import { CompactEditButton } from '@/form/CompactEditButton';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { propVal } from '@/property/propertyFields';
-import { publicCallKey } from '@/proposals/callQueries';
 import { splitEmailList } from '@/proposals/emailList';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal, ProposalReview } from '@/proposals/types';
@@ -18,6 +21,7 @@ import { useUser } from '@/workspace/hooks';
 
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
+import { changePanelLabel } from './changePanelLabel';
 import { CommentSection } from './CommentSection';
 import { DocumentationFiles } from './DocumentationFiles';
 import { getFieldStates, shouldRenderField } from './proposalFields';
@@ -52,8 +56,6 @@ interface ProjectDetailsSummaryProps {
   refetch?(): void;
 }
 
-const FIELD_CONFIG_FIELDS = ['proposal_field_config'] as const;
-
 export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
   proposal,
   reviews,
@@ -64,18 +66,9 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
 }) => {
   const openState = useSectionOpenState();
   const { openDialog } = useModal();
-  // Which fields this call asked for. Same fetch as ProjectDetailsStep, so the
-  // two share a React Query cache entry when both are on screen.
-  const { data: call } = useQuery({
-    queryKey: publicCallKey(proposal.call_uuid, FIELD_CONFIG_FIELDS),
-    queryFn: () =>
-      proposalPublicCallsRetrieve({
-        path: { uuid: proposal.call_uuid },
-        query: { field: FIELD_CONFIG_FIELDS },
-      }).then((response) => response.data),
-    enabled: !!proposal.call_uuid,
-    refetchOnWindowFocus: false,
-  });
+  // Which fields this call asked for, and what it calls them.
+  const { data: call } = useQuery(callFieldConfigQuery(proposal.call_uuid));
+  const labels = call?.proposal_field_config?.labels;
 
   const user = useUser();
   const fieldStates = useMemo(
@@ -98,7 +91,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
           a summary or description runs to several lines. */}
       <PropertyList alignTop>
         <CommentSection
-          label={translate('Name')}
+          label={getFieldLabel('name', labels)}
           valueField="name"
           commentField="comment_project_title"
           tooltip={translate(
@@ -115,7 +108,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
           proposal.project_summary,
         ) && (
           <CommentSection
-            label={translate('Summary')}
+            label={getFieldLabel('project_summary', labels)}
             valueField="project_summary"
             commentField="comment_project_summary"
             tooltip={translate('Brief description of the project.')}
@@ -131,7 +124,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
           proposal.description,
         ) && (
           <CommentSection
-            label={translate('Description')}
+            label={getFieldLabel('description', labels)}
             valueField="description"
             commentField="comment_project_description"
             tooltip={translate(
@@ -147,11 +140,11 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
           fieldStates,
           'science_fields',
           proposal.science_fields,
-        ) && <ScienceFieldsRow proposal={proposal} />}
+        ) && <ScienceFieldsRow proposal={proposal} labels={labels} />}
 
         {(proposal.panel_name || canChangePanel) && (
           <PropertyItem
-            label={translate('Panel')}
+            label={getFieldLabel('panel', labels)}
             value={proposal.panel_name}
             tooltip={translate(
               "The call's panel evaluating the proposal, by its research domain. Not shown to the applicant team.",
@@ -159,7 +152,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
             actions={
               canChangePanel && (
                 <CompactEditButton
-                  tooltip={translate('Change panel')}
+                  tooltip={changePanelLabel(labels)}
                   onClick={() =>
                     openDialog(ChangePanelDialog, {
                       resolve: { proposal, refetch },
@@ -240,7 +233,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
             proposal.contact_emails,
           ) && (
             <PropertyItem
-              label={translate('Contact emails')}
+              label={getFieldLabel('contact_emails', labels)}
               value={propVal.list(splitEmailList(proposal.contact_emails))}
               tooltip={translate(
                 'Receive a copy of every mail sent to the applicant about this proposal.',
@@ -250,7 +243,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
 
         {proposal.supporting_documentation?.length > 0 && (
           <CommentSection
-            label={translate('Supporting documentation')}
+            label={getFieldLabel('supporting_documentation', labels)}
             valueField="supporting_documentation"
             commentField="comment_project_supporting_documentation"
             tooltip={translate(

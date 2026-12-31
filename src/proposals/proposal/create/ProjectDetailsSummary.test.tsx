@@ -108,4 +108,32 @@ describe('ProjectDetailsSummary', () => {
       label: 'Summary',
     });
   });
+
+  it("names the fields and the panel in the call's own words", async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: {
+        proposal_field_config: {
+          labels: {
+            name: 'Proposal title',
+            project_summary: 'Summary (abstract)',
+            panel: 'Domain Panel',
+          },
+        },
+      },
+    } as any);
+    renderWithProviders(
+      <ProjectDetailsSummary proposal={proposal} canChangePanel />,
+    );
+    await userEvent.click(screen.getByText('Project details'));
+
+    expect(await screen.findByText('Proposal title')).toBeInTheDocument();
+    expect(screen.getByText('Summary (abstract)')).toBeInTheDocument();
+    expect(screen.getByText('Domain Panel')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Change Domain Panel' }),
+    ).toBeInTheDocument();
+    // One the call left alone keeps the default.
+    expect(screen.getByText('Description')).toBeInTheDocument();
+    expect(screen.queryByText('Name')).not.toBeInTheDocument();
+  });
 });

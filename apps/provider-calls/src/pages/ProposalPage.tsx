@@ -15,6 +15,7 @@ import {
   CallNameRow,
   CreatedByRow,
   fetchProposalWorkflowStates,
+  getFieldLabel,
   isContributionListed,
   latestInstanceOfEachStep,
   ProjectDurationRow,
@@ -25,6 +26,7 @@ import {
   ScienceFieldsRow,
   SubmittedRow,
   useCallEvaluationStart,
+  useCallFieldLabels,
   useProjectDuration,
   useProposalContributions,
   WorkflowTimeline,
@@ -121,6 +123,7 @@ export const ProposalPage = ({
   });
   const duration = useProjectDuration(proposal.data);
   const evaluationStart = useCallEvaluationStart(proposal.data?.call_uuid);
+  const labels = useCallFieldLabels(proposal.data?.call_uuid);
   const contributions = useProposalContributions(proposalUuid);
   const requests = useOwnRequests(proposalUuid, provider?.uuid);
   useScrollToHash();
@@ -258,7 +261,7 @@ export const ProposalPage = ({
                 chosen={Boolean(data.requested_duration_months)}
               />
               <CreatedByRow proposal={data} />
-              <ScienceFieldsRow proposal={data} />
+              <ScienceFieldsRow proposal={data} labels={labels} />
               <SubmittedRow proposal={data} />
             </PropertyList>
           </StepCard>
@@ -336,7 +339,7 @@ export const ProposalPage = ({
             defaultOpen
           >
             <SingleProperty
-              label={translate('Summary')}
+              label={getFieldLabel('project_summary', labels)}
               value={data.project_summary}
             />
           </AccordionCard>

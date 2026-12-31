@@ -1838,7 +1838,7 @@ describe('Call designer', () => {
 
     it('shows which fields the call asks for and its formats', async () => {
       renderAt(projectDetailsHref('autumn'));
-      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(await screen.findAllByText('Summary')).toHaveLength(2);
       expect(screen.getByText('Optional')).toBeTruthy();
       expect(screen.getByText('PDF')).toBeTruthy();
       expect(
@@ -1868,7 +1868,7 @@ describe('Call designer', () => {
 
     it('stays on the page when another call is chosen', async () => {
       renderAt(projectDetailsHref('autumn'));
-      await screen.findByText('Summary');
+      await screen.findAllByText('Summary');
       await userEvent.click(
         screen.getByRole('button', { name: /Autumn call/ }),
       );
@@ -1888,7 +1888,7 @@ describe('Call designer', () => {
       await userEvent.click(
         screen.getByRole('button', { name: 'Project details fields' }),
       );
-      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(await screen.findAllByText('Summary')).toHaveLength(2);
       expect(window.history.pushState).toHaveBeenCalledTimes(1);
     });
   });

@@ -465,8 +465,10 @@ class FilterMapper {
 
 class Generator {
   static field(f, enumRegistry) {
-    const tLabel = `translate("${f.label}")`;
-    const tPlace = `translate("${f.placeholder || f.label}")`;
+    // `labelProp` names a prop that, when given, replaces the label.
+    const orProp = (text) => (f.labelProp ? `${f.labelProp} || ${text}` : text);
+    const tLabel = orProp(`translate("${f.label}")`);
+    const tPlace = orProp(`translate("${f.placeholder || f.label}")`);
 
     const props = [];
     props.push(`title={${tLabel}}`);
@@ -764,6 +766,9 @@ ${jsx}    )}\n`
               f.isHidden.startsWith('props.')
             ) {
               pFields.add(`  ${f.isHidden.split('.')[1]}?: boolean;`);
+            }
+            if (f.labelProp) {
+              pFields.add(`  ${f.labelProp.split('.')[1]}?: string;`);
             }
           });
           if (pFields.size)

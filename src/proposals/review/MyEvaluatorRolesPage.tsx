@@ -82,7 +82,9 @@ const ReportConflictAction: FC<{
 /** What the holder reads to decide on a conflict, before the proposal opens
  * to them. */
 const ConflictCheckRow: FC<{ row: ProposalRoleAssignment }> = ({ row }) =>
-  row.conflict_check ? <ConflictCheckCard check={row.conflict_check} /> : null;
+  row.conflict_check ? (
+    <ConflictCheckCard check={row.conflict_check} callUuid={row.call_uuid} />
+  ) : null;
 
 const ConfirmNoConflictAction: FC<{
   row: ProposalRoleAssignment;
@@ -98,7 +100,10 @@ const ConfirmNoConflictAction: FC<{
         <>
           {row.conflict_check ? (
             <div className="mb-4">
-              <ConflictCheckCard check={row.conflict_check} />
+              <ConflictCheckCard
+                check={row.conflict_check}
+                callUuid={row.call_uuid}
+              />
             </div>
           ) : null}
           <CoiDeclaration

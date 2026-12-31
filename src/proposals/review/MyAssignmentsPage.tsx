@@ -30,6 +30,7 @@ import { useMyReviewsTabs } from './tabs';
 
 interface AssignmentItemActionsProps {
   item: MyAssignmentItem;
+  callUuid: string;
 }
 
 // The API reports an item past its deadline as expired even before the
@@ -37,6 +38,7 @@ interface AssignmentItemActionsProps {
 // while the response can still be given.
 export const AssignmentItemActions: FC<AssignmentItemActionsProps> = ({
   item,
+  callUuid,
 }) => {
   if (item.is_expired || item.status === 'expired') {
     return <ExpiredResponseNotice expiresAt={item.expires_at} />;
@@ -48,7 +50,7 @@ export const AssignmentItemActions: FC<AssignmentItemActionsProps> = ({
   return (
     <div className="flex flex-col gap-1 items-start">
       <div className="flex gap-1.5">
-        <AcceptAssignmentAction item={item} />
+        <AcceptAssignmentAction item={item} callUuid={callUuid} />
         <DeclineAssignmentAction item={item} />
       </div>
       <ResponseTimeLeft expiresAt={item.expires_at} />
@@ -59,7 +61,8 @@ export const AssignmentItemActions: FC<AssignmentItemActionsProps> = ({
 export const AssignmentItemsTable: FC<{
   items: MyAssignmentItem[];
   batchUuid: string;
-}> = ({ items, batchUuid }) => {
+  callUuid: string;
+}> = ({ items, batchUuid, callUuid }) => {
   const tableProps = useTable<MyAssignmentItem>({
     table: `MyAssignmentItems-${batchUuid}`,
     fetchData: () =>
@@ -128,7 +131,9 @@ export const AssignmentItemsTable: FC<{
         },
         {
           title: translate('Actions'),
-          render: ({ row: item }) => <AssignmentItemActions item={item} />,
+          render: ({ row: item }) => (
+            <AssignmentItemActions item={item} callUuid={callUuid} />
+          ),
         },
       ]}
       verboseName={translate('proposals')}
@@ -183,7 +188,11 @@ const BatchExpandableRow: FC<BatchExpandableRowProps> = ({ row }) => {
 
       {/* An archived call takes no answer: Accept and Decline say why. */}
       <ArchivedCallContext.Provider value={isRowOfArchivedCall(row)}>
-        <AssignmentItemsTable items={batch.items} batchUuid={row.uuid} />
+        <AssignmentItemsTable
+          items={batch.items}
+          batchUuid={row.uuid}
+          callUuid={batch.call_uuid}
+        />
       </ArchivedCallContext.Provider>
     </ExpandableContainer>
   );

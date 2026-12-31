@@ -1,6 +1,7 @@
 import { EyeIcon, InfoIcon } from '@phosphor-icons/react';
 import { ProposalReview } from 'waldur-js-client';
 
+import { getFieldLabel, useCallFieldLabels } from 'waldur-proposals';
 import { PropertyList, PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -15,6 +16,7 @@ interface ShowReviewCommentsActionProps {
 const ShowReviewCommentsDialog = ({
   review,
 }: ShowReviewCommentsActionProps) => {
+  const labels = useCallFieldLabels(review.call_uuid);
   return (
     <ModalDialog
       title={translate('Comments by {reviewer}', {
@@ -35,19 +37,31 @@ const ShowReviewCommentsDialog = ({
           value={review.summary_public_comment}
         />
         <PropertyItem
-          label={translate('Project title')}
+          label={getFieldLabel('name', labels, translate('Project title'))}
           value={review.comment_project_title}
         />
         <PropertyItem
-          label={translate('Project summary')}
+          label={getFieldLabel(
+            'project_summary',
+            labels,
+            translate('Project summary'),
+          )}
           value={review.comment_project_summary}
         />
         <PropertyItem
-          label={translate('Project description')}
+          label={getFieldLabel(
+            'description',
+            labels,
+            translate('Project description'),
+          )}
           value={review.comment_project_description}
         />
         <PropertyItem
-          label={translate('Project supporting documentation')}
+          label={getFieldLabel(
+            'supporting_documentation',
+            labels,
+            translate('Project supporting documentation'),
+          )}
           value={review.comment_project_supporting_documentation}
         />
         <PropertyItem

@@ -14,6 +14,7 @@ import { ASSIGNMENT_ANSWERED_QUERIES } from './assignmentQueries';
 
 interface AcceptAssignmentActionProps {
   item: MyAssignmentItem;
+  callUuid: string;
 }
 
 /**
@@ -22,6 +23,7 @@ interface AcceptAssignmentActionProps {
  */
 export const AcceptAssignmentAction: FC<AcceptAssignmentActionProps> = ({
   item,
+  callUuid,
 }) => {
   // No review is taken on for an archived call.
   const archived = useArchivedCallReason();
@@ -43,6 +45,7 @@ export const AcceptAssignmentAction: FC<AcceptAssignmentActionProps> = ({
           ? openDialog(AcceptAssignmentDialog, {
               resolve: {
                 item,
+                callUuid,
                 invalidateQueries: ASSIGNMENT_ANSWERED_QUERIES,
               },
               size: 'lg',

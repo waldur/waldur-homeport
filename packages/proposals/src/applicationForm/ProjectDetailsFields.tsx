@@ -25,6 +25,10 @@ import {
   isFieldVisible,
   PROPOSAL_FIELD_MAX_LENGTH,
 } from '../configuration/projectDetailsFields';
+import {
+  getFieldLabel,
+  LabelledField,
+} from '../configuration/proposalFieldCopy';
 import { ProposalFieldName, ProposalFieldState } from '../types';
 
 import { DocumentsInput, DocumentsUpload } from './DocumentsUpload';
@@ -105,6 +109,10 @@ export const ProjectDetailsFields = ({
   renderDocuments,
 }: ProjectDetailsFieldsProps) => {
   const config = call?.proposal_field_config;
+  const labels = config?.labels;
+  // The hints name the default fields, so a renamed one goes without.
+  const hint = (field: LabelledField, text: string) =>
+    labels?.[field] ? undefined : text;
   const allowedDurations = call?.allowed_duration_months;
   const durationOptions = useMemo(
     () =>
@@ -124,8 +132,8 @@ export const ProjectDetailsFields = ({
       <StringGroup
         name="name"
         controlId={controlId('name')}
-        placeholder={translate('Enter a name...')}
-        label={translate('Name')}
+        placeholder={hint('name', translate('Enter a name...'))}
+        label={getFieldLabel('name', labels)}
         maxLength={PROPOSAL_FIELD_MAX_LENGTH.name}
         quickAction={
           <LabelCounter
@@ -145,7 +153,10 @@ export const ProjectDetailsFields = ({
           <TextGroup
             name="project_summary"
             controlId={controlId('project_summary')}
-            placeholder={translate('Enter a summary...')}
+            placeholder={hint(
+              'project_summary',
+              translate('Enter a summary...'),
+            )}
             quickAction={
               <LabelCounter
                 name="project_summary"
@@ -155,7 +166,7 @@ export const ProjectDetailsFields = ({
             }
             aria-describedby={counterId('project_summary')}
             validate={validateSummary}
-            label={translate('Summary')}
+            label={getFieldLabel('project_summary', labels)}
             space={4}
             required={isFieldRequired(states, 'project_summary')}
             disabled={isLocked('project_summary')}
@@ -168,7 +179,10 @@ export const ProjectDetailsFields = ({
           <TextGroup
             name="description"
             controlId={controlId('description')}
-            placeholder={translate('Enter a description...')}
+            placeholder={hint(
+              'description',
+              translate('Enter a description...'),
+            )}
             quickAction={
               <LabelCounter
                 name="description"
@@ -178,7 +192,7 @@ export const ProjectDetailsFields = ({
             }
             aria-describedby={counterId('description')}
             validate={validateDescription}
-            label={translate('Description')}
+            label={getFieldLabel('description', labels)}
             space={4}
             required={isFieldRequired(states, 'description')}
             disabled={isLocked('description')}
@@ -191,6 +205,7 @@ export const ProjectDetailsFields = ({
       {isFieldVisible(states, 'science_fields') && (
         <ScienceFieldsField
           name="science_fields"
+          label={labels?.science_fields}
           required={isFieldRequired(states, 'science_fields')}
           disabled={isLocked('science_fields')}
         />
@@ -216,7 +231,11 @@ export const ProjectDetailsFields = ({
         renderDocuments !== null && (
           <>
             <FormGroup
-              label={translate('Upload supporting documentation')}
+              label={getFieldLabel(
+                'supporting_documentation',
+                labels,
+                translate('Upload supporting documentation'),
+              )}
               space={4}
               required={isFieldRequired(states, 'supporting_documentation')}
             >
@@ -244,7 +263,7 @@ export const ProjectDetailsFields = ({
           <StringGroup
             name="contact_emails"
             controlId={controlId('contact_emails')}
-            label={translate('Contact emails')}
+            label={getFieldLabel('contact_emails', labels)}
             placeholder={translate('Enter email addresses separated by commas')}
             description={translate(
               'Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.',

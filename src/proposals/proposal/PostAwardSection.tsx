@@ -180,7 +180,9 @@ const RunChangesNotice: FC<{
           ))}
           <span className="text-quaternary">
             {translate('Unlocked: {parts}', {
-              parts: unlocked.map(changeRequestPartLabel).join(', '),
+              parts: unlocked
+                .map((part) => changeRequestPartLabel(part))
+                .join(', '),
             })}
           </span>
         </div>

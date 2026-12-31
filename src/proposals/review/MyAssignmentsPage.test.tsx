@@ -30,7 +30,9 @@ const item = (overrides: Partial<MyAssignmentItem>): MyAssignmentItem =>
   }) as MyAssignmentItem;
 
 const renderActions = (overrides: Partial<MyAssignmentItem>) =>
-  renderWithProviders(<AssignmentItemActions item={item(overrides)} />);
+  renderWithProviders(
+    <AssignmentItemActions item={item(overrides)} callUuid="call-uuid" />,
+  );
 
 describe('My assignments item actions', () => {
   it('offers Accept and Decline with the time left on a pending item', () => {
@@ -95,6 +97,7 @@ describe('My assignments of a batch', () => {
       <Provider store={store}>
         <AssignmentItemsTable
           batchUuid="batch-uuid"
+          callUuid="call-uuid"
           items={[
             item({ uuid: 'item-1', proposal_name: 'Answered', ...first }),
             item({ uuid: 'item-2', proposal_name: 'Still open' }),

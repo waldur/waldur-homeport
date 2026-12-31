@@ -362,6 +362,7 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
+                    callUuid={proposal.call_uuid}
                     className="mb-4"
                   />
                 )}

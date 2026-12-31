@@ -14,6 +14,7 @@ import {
   proposalProposalsRejectWorkflowStep,
 } from 'waldur-js-client';
 
+import { useCallFieldLabels } from 'waldur-proposals';
 import { AlertItem, BaseButton } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -227,6 +228,7 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
   // request holds it: a step running beside it is decided as usual, and may
   // ask for changes of its own, which the applicant answers together.
   const openRequest = getStepChangeRequest(proposal, activeStep);
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const actsOnStep =
     evaluatorCompletes || (!!canManage && !!canActOnActiveStep);
   const canRequestChanges =
@@ -394,7 +396,7 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
               <p className="mb-1">
                 {translate('Unlocked: {parts}.', {
                   parts: openRequest.unlocked_parts
-                    .map(changeRequestPartLabel)
+                    .map((part) => changeRequestPartLabel(part, labels))
                     .join(', '),
                 })}
               </p>

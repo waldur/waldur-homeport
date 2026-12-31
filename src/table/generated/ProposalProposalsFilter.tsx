@@ -170,7 +170,7 @@ export const ProposalProposalsFilter: FunctionComponent<
       placeholder={translate('Applicant')}
     />
     <AsyncSelectFilter
-      title={translate('Panel')}
+      title={props.panelLabel || translate('Panel')}
       name="panel"
       getValueLabel={(value: CallPanel) => value?.name}
       loadOptions={createLoadOptions(
@@ -185,7 +185,7 @@ export const ProposalProposalsFilter: FunctionComponent<
       isClearable={true}
       facet="panel"
       facetOption={facetOption('uuid', 'name')}
-      placeholder={translate('Panel')}
+      placeholder={props.panelLabel || translate('Panel')}
     />
     <AsyncSelectFilter
       title={translate('Science domain')}
@@ -228,6 +228,7 @@ export const ProposalProposalsFilterFormId = 'ProposalProposalsFilter';
 interface ProposalProposalsFilterProps {
   callUuid?: any;
   hideCall?: boolean;
+  panelLabel?: string;
 }
 
 export interface ProposalProposalsFilterFormData {

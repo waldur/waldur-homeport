@@ -1,6 +1,7 @@
 import { FC } from 'react';
-import { ProposalChangeRequest } from 'waldur-js-client';
+import { ProposalChangeRequest, ProposalFieldLabels } from 'waldur-js-client';
 
+import { useCallFieldLabels } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -14,12 +15,17 @@ const earliestDue = (requests: ProposalChangeRequest[]) =>
     .filter((due): due is string => Boolean(due))
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
 
-const RequestBody: FC<{ request: ProposalChangeRequest }> = ({ request }) => (
+const RequestBody: FC<{
+  request: ProposalChangeRequest;
+  labels?: ProposalFieldLabels;
+}> = ({ request, labels }) => (
   <>
     <p className="mb-1.5 whitespace-pre-wrap">{request.message}</p>
     <p className="mb-1">
       {translate('You may edit: {parts}.', {
-        parts: request.unlocked_parts.map(changeRequestPartLabel).join(', '),
+        parts: request.unlocked_parts
+          .map((part) => changeRequestPartLabel(part, labels))
+          .join(', '),
       })}
     </p>
   </>
@@ -32,8 +38,10 @@ const RequestBody: FC<{ request: ProposalChangeRequest }> = ({ request }) => (
  */
 export const ChangeRequestNotice: FC<{
   changeRequests: ProposalChangeRequest[];
+  callUuid?: string;
   className?: string;
-}> = ({ changeRequests, className }) => {
+}> = ({ changeRequests, callUuid, className }) => {
+  const labels = useCallFieldLabels(callUuid);
   const due = earliestDue(changeRequests);
   const single = changeRequests.length === 1;
   return (
@@ -52,7 +60,7 @@ export const ChangeRequestNotice: FC<{
       body={
         <>
           {single ? (
-            <RequestBody request={changeRequests[0]} />
+            <RequestBody request={changeRequests[0]} labels={labels} />
           ) : (
             changeRequests.map((request) => (
               <div
@@ -61,7 +69,7 @@ export const ChangeRequestNotice: FC<{
                 data-testid="change-request-notice-item"
               >
                 <p className="font-medium mb-1">{request.step_name}</p>
-                <RequestBody request={request} />
+                <RequestBody request={request} labels={labels} />
                 {request.due_at && (
                   <p className="mb-0">
                     {translate('Due {date}.', {

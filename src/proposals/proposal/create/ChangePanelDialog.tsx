@@ -6,6 +6,8 @@ import {
   proposalProtectedCallsPanelsList,
 } from 'waldur-js-client';
 
+import { getFieldLabel, useCallFieldLabels } from 'waldur-proposals';
+
 import { required } from '@/core/validators';
 import { RadioGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
@@ -21,6 +23,8 @@ import {
 import { Proposal } from '@/proposals/types';
 import { formatPanelDomains } from '@/proposals/update/panels/utils';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
+
+import { changePanelLabel } from './changePanelLabel';
 
 interface ChangePanelDialogProps {
   resolve: {
@@ -40,6 +44,7 @@ export const ChangePanelDialog: FC<ChangePanelDialogProps> = ({
   resolve: { proposal, refetch },
 }) => {
   const queryClient = useQueryClient();
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const { data: panels = [], isLoading } = useQuery({
     queryKey: ['CallPanels', proposal.call_uuid],
     queryFn: () =>
@@ -89,7 +94,7 @@ export const ChangePanelDialog: FC<ChangePanelDialogProps> = ({
       render={({ handleSubmit, submitting, invalid, pristine }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
-            title={translate('Change panel')}
+            title={changePanelLabel(labels)}
             subtitle={translate(
               "The chosen panel evaluates the proposal from now on. The old panel's chair, assigned by the workflow and not yet at work on the proposal, is replaced by the new panel's chair; anyone else holding a role taken from the panel must be revoked first. The change is recorded in the proposal's event log, which its applicant team does not read.",
             )}
@@ -99,14 +104,14 @@ export const ChangePanelDialog: FC<ChangePanelDialogProps> = ({
                 <SubmitButton
                   submitting={submitting}
                   disabled={invalid || pristine || isLoading}
-                  label={translate('Change panel')}
+                  label={translate('Save')}
                 />
               </>
             }
           >
             <RadioGroup
               name="panel"
-              label={translate('Panel')}
+              label={getFieldLabel('panel', labels)}
               choices={choices}
               validate={required}
               required
