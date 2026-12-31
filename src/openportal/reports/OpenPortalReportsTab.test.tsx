@@ -121,4 +121,47 @@ describe('OpenPortalReportsTab', () => {
     await waitFor(() => expect(screen.getByText('Usage')).toBeInTheDocument());
     expect(screen.getByText('Storage')).toBeInTheDocument();
   });
+
+  it('shows the readable reports and names the one it leaves out', async () => {
+    vi.mocked(openportalOfferingMappingRetrieve).mockResolvedValue({
+      data: {},
+    } as any);
+    vi.mocked(openportalUserMappingRetrieve).mockResolvedValue({
+      data: {},
+    } as any);
+    const corrupt = {
+      ...usageItem,
+      month: 7,
+      report: {
+        ...usageItem.report,
+        reports: { '2026-07-01': { reports: { alice: { seconds: 'bad' } } } },
+      },
+    };
+    vi.mocked(api.fetchUsageReports).mockResolvedValue([
+      ProjectUsageReport.fromApiResponse(corrupt),
+      ProjectUsageReport.fromApiResponse(usageItem),
+    ]);
+
+    renderWithProviders(<OpenPortalReportsTab />);
+
+    expect(await screen.findByText(/1\.0 h across/)).toBeInTheDocument();
+    expect(
+      screen.getByText('project-a.portal, cluster-a.shared, 2026-07'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/NaN h/)).toBeNull();
+  });
+
+  it('does not say there are no reports when none can be read', async () => {
+    vi.mocked(api.fetchUsageReports).mockResolvedValue([
+      ProjectUsageReport.fromApiResponse({ ...usageItem, report: {} }),
+    ]);
+    vi.mocked(api.fetchStorageReports).mockResolvedValue([]);
+
+    renderWithProviders(<OpenPortalReportsTab />);
+
+    expect(
+      await screen.findByText(/Some usage reports could not be read/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No usage reports yet')).toBeNull();
+  });
 });

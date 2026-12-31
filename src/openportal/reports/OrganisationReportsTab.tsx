@@ -60,6 +60,8 @@ import {
 } from './ReportPreFilters';
 import { StageProgress } from './StageProgress';
 import { StorageReportVis } from './StorageReportVis';
+import { splitUsageReports } from './unreadableReports';
+import { UnreadableReportsNotice } from './UnreadableReportsNotice';
 import { NameMaps } from './usageChartOptions';
 import { UsageReportVis } from './UsageReportVis';
 
@@ -444,8 +446,12 @@ export const OrganisationReportsTab: FC = () => {
           return [usage, storage] as const;
         }),
       );
+      const { readable, unreadable } = splitUsageReports(
+        results.flatMap(([u]) => u),
+      );
       return {
-        usage: results.flatMap(([u]) => u),
+        usage: readable,
+        unreadableUsage: unreadable,
         storage: results.flatMap(([, s]) => s),
       };
     },
@@ -455,6 +461,7 @@ export const OrganisationReportsTab: FC = () => {
   });
 
   const allUsage = reportData?.usage ?? [];
+  const unreadableUsage = reportData?.unreadableUsage ?? [];
   const allStorage = reportData?.storage ?? [];
 
   // ── Stage 3: Fetch name mappings ─────────────────────────────────────────
@@ -975,6 +982,7 @@ export const OrganisationReportsTab: FC = () => {
               !projectsError &&
               !reportsError &&
               allUsage.length === 0 &&
+              unreadableUsage.length === 0 &&
               allStorage.length === 0 && (
                 <NoResult
                   title={translate('No reports found')}
@@ -1022,6 +1030,8 @@ export const OrganisationReportsTab: FC = () => {
           loadData={refetchReports}
         />
       )}
+
+      <UnreadableReportsNotice reports={unreadableUsage} />
 
       {/* ── Truncated user mapping notice ────────────────────────────── */}
       {usersTruncatedCount > 0 && nameMaps !== undefined && (

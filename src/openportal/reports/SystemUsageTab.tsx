@@ -38,6 +38,8 @@ import {
 } from './ReportPreFilters';
 import { StageProgress } from './StageProgress';
 import { StorageReportVis } from './StorageReportVis';
+import { splitUsageReports } from './unreadableReports';
+import { UnreadableReportsNotice } from './UnreadableReportsNotice';
 import { NameMaps } from './usageChartOptions';
 import { UsageReportVis } from './UsageReportVis';
 
@@ -83,7 +85,8 @@ export const SystemUsageTab: FC = () => {
           setStorageProgress({ page, total: totalPages ?? 0 }),
       );
       setFetchPhase('done');
-      return { usage, storage };
+      const { readable, unreadable } = splitUsageReports(usage);
+      return { usage: readable, unreadableUsage: unreadable, storage };
     },
     enabled: loadTriggered,
     refetchOnWindowFocus: false,
@@ -91,6 +94,7 @@ export const SystemUsageTab: FC = () => {
   });
 
   const allUsage = reportData?.usage ?? [];
+  const unreadableUsage = reportData?.unreadableUsage ?? [];
   const allStorage = reportData?.storage ?? [];
 
   // ── Stage 4: Fetch name mappings ─────────────────────────────────────────
@@ -496,11 +500,14 @@ export const SystemUsageTab: FC = () => {
         !reportsLoading &&
         !reportsError &&
         allUsage.length === 0 &&
+        unreadableUsage.length === 0 &&
         allStorage.length === 0 && (
           <p className="text-quaternary">
             {translate('No OpenPortal reports found.')}
           </p>
         )}
+
+      <UnreadableReportsNotice reports={unreadableUsage} />
 
       {/* ── User mapping truncation notice ──────────────────────────────── */}
       {usersTruncatedCount > 0 && nameMaps !== undefined && (
