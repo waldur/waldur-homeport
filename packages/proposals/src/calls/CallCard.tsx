@@ -40,7 +40,9 @@ export const CallCard: FC<CallCardProps> = ({ call, onOpen, actions }) => {
       clickable
       onClick={onOpen}
       footer={
-        <div className="flex justify-between items-center">
+        // The card clips what does not fit, so the actions wrap to a line of
+        // their own.
+        <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-2">
           <div className="flex items-center self-stretch gap-1">
             {/* An archived call keeps its rounds for the record; their
                 dates would read as an open call. */}
@@ -93,8 +95,8 @@ export const CallCard: FC<CallCardProps> = ({ call, onOpen, actions }) => {
           </div>
           {/* The apply button opens a dialog: its clicks stay out of the card's. */}
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-          <div onClick={stopPropagation}>
-            <div className="flex items-center self-stretch gap-1.5">
+          <div className="ml-auto" onClick={stopPropagation}>
+            <div className="flex flex-wrap items-center justify-end self-stretch gap-1.5">
               {actions}
             </div>
           </div>

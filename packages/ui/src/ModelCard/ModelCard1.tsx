@@ -120,7 +120,9 @@ export const ModelCard1: FC<ModelCard1Props> = ({
         (typeof props.body === 'object' ? (
           props.body
         ) : (
-          <p className="last:mb-0 text-quaternary text-sm grow shrink-0 line-clamp-3">
+          // It must not grow with the card: a taller box shows the lines
+          // that line-clamp cut.
+          <p className="last:mb-0 text-quaternary text-sm shrink-0 line-clamp-3">
             {props.body}
           </p>
         ))}
