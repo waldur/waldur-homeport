@@ -125,6 +125,10 @@ export const useSendInvitations = ({
           body: {
             role: row.role_project.role.uuid,
             email: row.email,
+            // Limits who can accept, so a blank one is left out.
+            ...(row.civil_number?.trim() && {
+              civil_number: row.civil_number.trim(),
+            }),
             extra_invitation_text: formData.extra_invitation_text,
             scope: getScopeForRow(row),
           },

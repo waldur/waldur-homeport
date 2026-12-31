@@ -149,6 +149,9 @@ interface CoreConfiguration {
   ENABLE_ORDER_START_DATE: boolean;
   ONLY_ONE_PROJECT_MANAGER?: boolean;
   INVITATION_DISABLE_MULTIPLE_ROLES?: boolean;
+  /** The optional fields an invitation may carry; missing on a backend that
+   * does not publish the setting yet. */
+  INVITATION_ALLOWED_FIELDS?: string[];
   PROJECT_END_DATE_MANDATORY?: boolean;
   AFFILIATION_REQUIRED_AT_PROJECT_CREATION?: boolean;
   PROJECT_NAME_REGEX?: string;

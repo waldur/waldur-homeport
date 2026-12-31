@@ -84,6 +84,39 @@ describe('InviteDialog', () => {
     );
   });
 
+  it.each([
+    ['sends the civil number', ' EE123 ', { civil_number: 'EE123' }],
+    ['leaves out a blank civil number', '  ', {}],
+  ])('%s', async (_, typed, sent) => {
+    renderDialog({ civilNumber: {} });
+    await fillRow();
+    await userEvent.type(
+      screen.getByPlaceholderText('e.g. EE123456789'),
+      typed,
+    );
+    await userEvent.click(button('Continue'));
+    await screen.findByPlaceholderText('Enter custom message...');
+    await userEvent.click(button('Send invitation'));
+    await waitFor(() => expect(userInvitationsCreate).toHaveBeenCalledTimes(1));
+    const { body } = vi.mocked(userInvitationsCreate).mock.calls[0][0];
+    expect(body).toEqual({
+      role: 'member-uuid',
+      email: 'invitee@example.com',
+      scope: '/proposals/1/',
+      ...sent,
+    });
+  });
+
+  it('takes no spaces for a required civil number', async () => {
+    renderDialog({ civilNumber: { required: true } });
+    await fillRow();
+    const number = screen.getByPlaceholderText('e.g. EE123456789');
+    await userEvent.type(number, '  ');
+    expect(button('Continue')).toBeDisabled();
+    await userEvent.type(number, 'EE123');
+    expect(button('Continue')).toBeEnabled();
+  });
+
   it('warns once about another role, then lets the inviter go on', async () => {
     answerCheck([adminHeld]);
     renderDialog();
