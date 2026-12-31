@@ -2,6 +2,8 @@ import { FC } from 'react';
 import { Form } from 'react-final-form';
 import { proposalProposalsReviewResubmission } from 'waldur-js-client';
 
+import { earlierProposalLabel } from 'waldur-proposals';
+
 import { required } from '@/core/validators';
 import { RadioGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
@@ -10,8 +12,6 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
-
-import { earlierProposalLabel } from './ResubmissionField';
 
 interface FormValues {
   decision: 'confirm' | 'clear';

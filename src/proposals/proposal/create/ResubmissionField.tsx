@@ -3,29 +3,14 @@ import { FC, useMemo } from 'react';
 import {
   proposalProposalsResubmissionCandidatesList,
   proposalProposalsSetResubmission,
-  ResubmittedProposal,
 } from 'waldur-js-client';
 
+import { earlierProposalLabel } from 'waldur-proposals';
 import { FormField, FormLabel, FormText, Select } from 'waldur-ui';
 
-import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
-
-/** An earlier proposal as its applicant tells it from their others. */
-export const earlierProposalLabel = (earlier: ResubmittedProposal): string => {
-  const where = [earlier.call_name, earlier.round_name]
-    .filter(Boolean)
-    .join(', ');
-  return earlier.submitted_at
-    ? translate('{name} ({where}, submitted {date})', {
-        name: earlier.name,
-        where,
-        date: formatDate(earlier.submitted_at),
-      })
-    : translate('{name} ({where})', { name: earlier.name, where });
-};
 
 /**
  * On a draft of a call that evaluates resubmissions against the earlier

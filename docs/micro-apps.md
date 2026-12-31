@@ -423,6 +423,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | Where a proposal is in its workflow              | `WorkflowTimeline`                                                                                                 | `waldur-proposals`   |
 | A step's contributions                           | `StepContributionsTable`, `ContributionRowDetails`, `ContributionRowActions`                                       | `waldur-proposals`   |
 | What earlier steps produced, released reports    | `StepInputsList`, `ReleasedReportBody`                                                                             | `waldur-proposals`   |
+| A submitted proposal's details and form answers  | `ProjectDetailsSummary`, `ComplianceSummary`                                                                       | `waldur-proposals`   |
 | Resources a proposal asks for, and awards        | `useProposalResourceRows`, `RequestedLinesCell`, `AmountsComparison`, `OrderAwardLimits`                           | `waldur-proposals`   |
 | An expert's profile                              | `useReviewerProfile`, `ReviewerExpertiseList`, `ReviewerPublicationsList`                                          | `waldur-proposals`   |
 | A call's workflow steps, roles and mail rules    | `WorkflowStepsSection`, `CallProposalRolesSection`, `NotificationRulesTable`                                       | `waldur-proposals`   |
