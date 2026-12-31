@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 
-import { ProjectDetailsFields, StepHeaderContent } from 'waldur-proposals';
+import {
+  ProjectDetailsFields,
+  StepHeaderContent,
+  UploadDocumentationFiles,
+} from 'waldur-proposals';
 import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
@@ -9,6 +13,7 @@ import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { ProposalReview } from '@/proposals/types';
 import { useUser } from '@/workspace/hooks';
 
+import { useConfirmApplicantChange } from '../actingForApplicant';
 import { fieldPart, isPartEditable } from '../changeRequests';
 import { FieldReviewComments } from '../create-review/FieldReviewComments';
 
@@ -20,7 +25,6 @@ import {
   isProposalFieldFilled,
 } from './proposalFields';
 import { ResubmissionField } from './ResubmissionField';
-import { UploadDocumentationFiles } from './UploadDocumentationFiles';
 
 /** The reviewers' comment on each field. */
 const COMMENT_FIELDS: Record<string, string> = {
@@ -34,6 +38,7 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
   const reviews: ProposalReview[] = props.params?.reviews;
   const proposal = props.params?.proposal;
   const user = useUser();
+  const confirmChange = useConfirmApplicantChange(proposal);
   // Once submitted, a field is edited only while a request for changes
   // unlocks it.
   const locked = (name: string) => !isPartEditable(proposal, fieldPart(name));
@@ -115,6 +120,7 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
                 <UploadDocumentationFiles
                   input={input}
                   proposal={proposal}
+                  confirmRemoval={confirmChange}
                   refetch={props.params.refetch}
                   refused={props.params.refusedDocuments}
                   formats={

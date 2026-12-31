@@ -16,7 +16,9 @@
     "es-toolkit": "^1.53.1",
     "monaco-editor": "^0.52.2",
     "prismjs": "^1.30.0",
-    "waldur-auth-core": "workspace:*"
+    "waldur-api-client": "workspace:*",
+    "waldur-auth-core": "workspace:*",
+    "waldur-notifications": "workspace:*"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.80.6",

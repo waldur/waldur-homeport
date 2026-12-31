@@ -1,6 +1,5 @@
-import { formatDateTime } from '@/core/dateUtils';
-import { formatFilesize } from '@/core/utils';
-import { ModalDialog } from '@/modal/ModalDialog';
+import { formatDateTime, formatFilesize } from 'waldur-i18n-runtime';
+import { ModalDialog } from 'waldur-ui';
 
 import { FileDownloader } from './FileDownloader';
 import { ImageFetcher } from './ImageFetcher';

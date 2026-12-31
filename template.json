@@ -25117,7 +25117,7 @@
   },
   "Delete attachment": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "attachments"
     }
   },
   "Delete availability of role \"{role}\" for {scope_type} \"{scope}\"? Active user role grants tied to this availability will be revoked asynchronously.": {
@@ -27267,7 +27267,7 @@
   "Document removed successfully": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Document the measures that will be taken to ensure fair and unbiased review.": {
@@ -27430,7 +27430,7 @@
   },
   "Download": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "details"
     }
   },
   "Download .env": {
@@ -33713,7 +33713,7 @@
   "Failed to remove document": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Failed to render diagram": {
@@ -71491,7 +71491,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Remove {item}": {

@@ -51,7 +51,11 @@ export * from './CommaSeparatedListField';
 export * from './FileUploadField';
 export * from './AttachmentRow';
 export * from './upload/AttachmentCard';
+export * from './upload/AttachmentItem';
 export * from './upload/AttachmentItemPending';
+export * from './upload/AttachmentsList';
+export * from './upload/FileDownloader';
+export * from './upload/types';
 export * from './upload/UploadContainer';
 export * from './editField';
 

@@ -1,4 +1,4 @@
-import { ENV } from '@/core/config';
+import { getApiEndpoint } from 'waldur-api-client';
 
 /**
  * The URL to fetch an uploaded file from.
@@ -12,7 +12,7 @@ import { ENV } from '@/core/config';
  * made absolute on the same origin too.
  */
 export const resolveFileUrl = (url: string): string => {
-  if (!url || !ENV.apiEndpoint?.startsWith('/')) {
+  if (!url || !getApiEndpoint()?.startsWith('/')) {
     return url;
   }
   try {

@@ -84,6 +84,8 @@ export * from './applicationForm/StepHeaderContent';
 export * from './applicationForm/scienceFields';
 export * from './applicationForm/documentDuplicates';
 export * from './applicationForm/DocumentsUpload';
+export * from './applicationForm/DocumentationFiles';
+export * from './applicationForm/UploadDocumentationFiles';
 export * from './applicationForm/ProjectDetailsFields';
 export * from './applicationForm/ProjectDetailsSummary';
 export * from './applicationForm/ComplianceSummary';

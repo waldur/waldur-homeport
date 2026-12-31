@@ -1,29 +1,32 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { AttachmentItem } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
   Proposal,
   proposalProposalsDetachDocuments,
   ProposalDocumentation,
 } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 
+import { DocumentFormat } from '../configuration/documentFormats';
+
+import { toAttachment } from './DocumentationFiles';
 import {
-  DocumentFormat,
   DocumentsInput,
   DocumentsUpload,
   RefusedDocument,
-} from 'waldur-proposals';
-
-import { AttachmentItem } from '@/form/upload/AttachmentItem';
-import { translate } from '@/i18n';
-import { useConfirmApplicantChange } from '@/proposals/proposal/actingForApplicant';
-import { useNotify } from '@/store/notify';
-
-import { toAttachment } from './DocumentationFiles';
+} from './DocumentsUpload';
 
 interface UploadDocumentationFilesProps {
   input: DocumentsInput;
-  proposal: Pick<Proposal, 'uuid' | 'supporting_documentation'> &
-    Parameters<typeof useConfirmApplicantChange>[0];
+  proposal: Pick<Proposal, 'uuid' | 'supporting_documentation'>;
+  /**
+   * Asked before an attached document is removed, with what is about to
+   * happen; the document stays unless it resolves to true. Without it the
+   * document is removed at once.
+   */
+  confirmRemoval?(what: string): Promise<boolean>;
   refetch?(): void;
   refused?: RefusedDocument[];
   formats?: DocumentFormat[];
@@ -34,6 +37,7 @@ interface UploadDocumentationFilesProps {
 /** The upload of a proposal, which also lists what it holds and removes it. */
 export const UploadDocumentationFiles = ({
   proposal,
+  confirmRemoval,
   refetch,
   ...props
 }: UploadDocumentationFilesProps) => {
@@ -54,17 +58,18 @@ export const UploadDocumentationFiles = ({
     },
   });
 
-  const confirmChange = useConfirmApplicantChange(proposal);
   const handleDeleteExisting = useCallback(
     async (file: ProposalDocumentation) => {
-      const confirmed = await confirmChange(
-        translate('Remove {file} from the proposal.', {
-          file: file.file_name,
-        }),
-      );
+      const confirmed = confirmRemoval
+        ? await confirmRemoval(
+            translate('Remove {file} from the proposal.', {
+              file: file.file_name,
+            }),
+          )
+        : true;
       if (confirmed) deleteDocument(file.uuid);
     },
-    [confirmChange, deleteDocument],
+    [confirmRemoval, deleteDocument],
   );
 
   const attached = proposal.supporting_documentation ?? [];

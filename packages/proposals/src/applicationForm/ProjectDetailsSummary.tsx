@@ -20,6 +20,7 @@ import { getFieldLabel } from '../configuration/proposalFieldCopy';
 import { splitEmailList } from '../emailList';
 import { ScienceFieldsRow } from '../facts/ProposalFactRows';
 
+import { DocumentationFiles } from './DocumentationFiles';
 import { earlierProposalLabel } from './earlierProposal';
 import { sectionOpenProps, useSectionOpenState } from './sectionOpen';
 
@@ -42,8 +43,6 @@ interface ProjectDetailsSummaryProps {
   onTeam?: boolean;
   /** The deployment's project.science_domain feature. */
   scienceDomainsEnabled: boolean;
-  /** The attached documents, drawn by the frontend. */
-  documents?: ReactNode;
   reviewParts?(field: CommentedField): FieldReviewParts;
   /** Buttons that change what the call team decides, where the reader may. */
   panelAction?: ReactNode;
@@ -56,7 +55,6 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
   proposal,
   onTeam = false,
   scienceDomainsEnabled,
-  documents,
   reviewParts,
   panelAction,
   resubmissionAction,
@@ -219,7 +217,7 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
             translate(
               'Upload additional documents, which support the proposal and help to review it.',
             ),
-            documents,
+            <DocumentationFiles files={proposal.supporting_documentation} />,
           )}
       </PropertyList>
     </AccordionCard>
