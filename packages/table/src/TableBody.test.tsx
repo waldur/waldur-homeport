@@ -278,6 +278,38 @@ describe('TableBody row actions', () => {
     ).toBeInTheDocument();
   });
 
+  describe('when only rowActions changes', () => {
+    const drawName = vi.fn(({ row }) => row.name);
+    // The same rows, columns and callbacks each time, as useTable gives.
+    const stable: any = {
+      rows: ROWS,
+      columns: [{ id: 'name', title: 'Name', render: drawName }],
+      isRowExpandable: () => false,
+      pinnedColumns: {},
+      pinnedOffsets: {},
+    };
+    const body = (rowActions) => (
+      <table>
+        <TableBody {...stable} rowActions={rowActions} />
+      </table>
+    );
+
+    it('removes the menus once there are none', () => {
+      const { rerender } = render(body(() => <span>Remove</span>));
+      expect(screen.getAllByText('Remove')).toHaveLength(ROWS.length);
+      rerender(body(null));
+      expect(screen.queryByText('Remove')).not.toBeInTheDocument();
+    });
+
+    it('shows what the menus offer now, without redrawing the rows', () => {
+      const { rerender } = render(body(() => <span>Remove</span>));
+      drawName.mockClear();
+      rerender(body(() => <span>Leave</span>));
+      expect(screen.getAllByText('Leave')).toHaveLength(ROWS.length);
+      expect(drawName).not.toHaveBeenCalled();
+    });
+  });
+
   it('still renders a memo component passed as rowActions', () => {
     const Memoized = memo(() => <span>Memo actions</span>);
     renderWrapper({ rowActions: Memoized });

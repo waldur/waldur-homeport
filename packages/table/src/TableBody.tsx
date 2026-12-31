@@ -10,7 +10,7 @@ import React, {
 import { Field, useFormState } from 'react-final-form';
 
 import { ROW_VARIANT_BG_VARS } from './constants';
-import { TableActionsCell } from './TableActionsColumn';
+import { RowActionsContext, TableActionsCell } from './TableActionsColumn';
 import { TableControlCell } from './TableControlColumn';
 import { TableDataCell } from './TableDataCell';
 import { RowExpander, TableExpandedRow } from './TableExpandable';
@@ -133,7 +133,6 @@ interface TableRowProps {
   enableMultiSelect: TableProps['enableMultiSelect'];
   selectRow: TableProps['selectRow'];
   selectedRows: TableProps['selectedRows'];
-  rowActions: TableProps['rowActions'];
   fetch: TableProps['fetch'];
   columns: TableProps['columns'];
   columnsMap: Record<string, Column>;
@@ -162,7 +161,6 @@ const TableRow = memo<TableRowProps>(
     enableMultiSelect,
     selectRow,
     selectedRows,
-    rowActions,
     fetch,
     columns,
     columnsMap,
@@ -291,22 +289,13 @@ const TableRow = memo<TableRowProps>(
           expander={expander}
           hasLeadingCheckbox={Boolean(enableMultiSelect || fieldType)}
         />
-        {rowActions && (
-          <TableActionsCell
-            rowActions={rowActions}
-            row={row}
-            fetch={fetch}
-            pinnedColumns={pinnedColumns}
-          />
-        )}
+        <TableActionsCell
+          row={row}
+          fetch={fetch}
+          pinnedColumns={pinnedColumns}
+        />
       </tr>
     );
-  },
-  (prevProps, nextProps) => {
-    const { rowActions: _prevRowActions, ...prevRest } = prevProps;
-    const { rowActions: _nextRowActions, ...nextRest } = nextProps;
-    const keys = Object.keys(prevRest) as (keyof typeof prevRest)[];
-    return keys.every((key) => prevRest[key] === nextRest[key]);
   },
 );
 
@@ -427,7 +416,6 @@ export const TableBody: FunctionComponent<TableBodyProps> = memo(
           enableMultiSelect={enableMultiSelect}
           selectRow={selectRow}
           selectedRows={selectedRows}
-          rowActions={rowActions}
           fetch={fetch}
           columns={columns}
           columnsMap={columnsMap}
@@ -473,57 +461,59 @@ export const TableBody: FunctionComponent<TableBodyProps> = memo(
       (enableMultiSelect || fieldType ? 1 : 0);
 
     return (
-      <tbody>
-        {rows.map((row, rowIndex) => {
-          const canExpand = expandableRow && (isRowExpandable?.(row) ?? true);
-          const groupHeader = rowGroupHeader?.({ row, rowIndex, rows });
-          return (
-            <React.Fragment key={getId(row, rowIndex, rowKey)}>
-              {groupHeader ? (
-                <tr
-                  data-slot="table-group-header"
-                  className="border-b last:border-b-0 border-solid border-secondary [--table-row-bg:var(--table-body-bg,var(--bg-primary))] bg-[var(--table-row-bg)]"
-                >
-                  <th
-                    colSpan={colSpanCount}
-                    data-testid="table-group-header"
-                    className="h-[44px] py-[6.5px] px-[9.75px] first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] text-start font-normal whitespace-normal text-primary"
+      <RowActionsContext.Provider value={rowActions}>
+        <tbody>
+          {rows.map((row, rowIndex) => {
+            const canExpand = expandableRow && (isRowExpandable?.(row) ?? true);
+            const groupHeader = rowGroupHeader?.({ row, rowIndex, rows });
+            return (
+              <React.Fragment key={getId(row, rowIndex, rowKey)}>
+                {groupHeader ? (
+                  <tr
+                    data-slot="table-group-header"
+                    className="border-b last:border-b-0 border-solid border-secondary [--table-row-bg:var(--table-body-bg,var(--bg-primary))] bg-[var(--table-row-bg)]"
                   >
-                    {groupHeader}
-                  </th>
-                </tr>
-              ) : null}
-              {fieldType ? (
-                <Field name={fieldName} validate={validate as any}>
-                  {({ input, meta }) => (
-                    <FieldRowBody
-                      row={row}
-                      rowIndex={rowIndex}
-                      input={input}
-                      meta={meta}
-                      rowValidate={rowValidate}
-                      renderRow={renderRow}
-                    />
-                  )}
-                </Field>
-              ) : (
-                renderRow(row, rowIndex)
-              )}
-              {canExpand && toggled[getId(row, rowIndex, rowKey)] && (
-                <TableExpandedRow
-                  colSpanCount={colSpanCount}
-                  detailsId={`${detailsIdPrefix}-details-${rowIndex}`}
-                  expandableRowClassName={expandableRowClassName}
-                  hasLeadingCheckbox={Boolean(enableMultiSelect || fieldType)}
-                  fullWidth={isFullWidthCard}
-                >
-                  {React.createElement(expandableRow, { row, fetch })}
-                </TableExpandedRow>
-              )}
-            </React.Fragment>
-          );
-        })}
-      </tbody>
+                    <th
+                      colSpan={colSpanCount}
+                      data-testid="table-group-header"
+                      className="h-[44px] py-[6.5px] px-[9.75px] first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] text-start font-normal whitespace-normal text-primary"
+                    >
+                      {groupHeader}
+                    </th>
+                  </tr>
+                ) : null}
+                {fieldType ? (
+                  <Field name={fieldName} validate={validate as any}>
+                    {({ input, meta }) => (
+                      <FieldRowBody
+                        row={row}
+                        rowIndex={rowIndex}
+                        input={input}
+                        meta={meta}
+                        rowValidate={rowValidate}
+                        renderRow={renderRow}
+                      />
+                    )}
+                  </Field>
+                ) : (
+                  renderRow(row, rowIndex)
+                )}
+                {canExpand && toggled[getId(row, rowIndex, rowKey)] && (
+                  <TableExpandedRow
+                    colSpanCount={colSpanCount}
+                    detailsId={`${detailsIdPrefix}-details-${rowIndex}`}
+                    expandableRowClassName={expandableRowClassName}
+                    hasLeadingCheckbox={Boolean(enableMultiSelect || fieldType)}
+                    fullWidth={isFullWidthCard}
+                  >
+                    {React.createElement(expandableRow, { row, fetch })}
+                  </TableExpandedRow>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </tbody>
+      </RowActionsContext.Provider>
     );
   },
 );
