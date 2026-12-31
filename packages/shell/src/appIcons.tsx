@@ -8,6 +8,7 @@ import {
   IdentificationBadgeIcon,
   LifebuoyIcon,
   MegaphoneIcon,
+  NotePencilIcon,
   SparkleIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
@@ -27,6 +28,7 @@ export const APP_ICONS: Record<string, Icon> = {
   'identification-badge': IdentificationBadgeIcon,
   lifebuoy: LifebuoyIcon,
   megaphone: MegaphoneIcon,
+  'note-pencil': NotePencilIcon,
   sparkle: SparkleIcon,
   'squares-four': SquaresFourIcon,
 };

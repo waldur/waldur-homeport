@@ -20,6 +20,7 @@ export const AREAS = {
   calls: [
     'src/proposals/',
     'src/reviewer/',
+    'apps/applicant-workspace/',
     'apps/expert-workspace/',
     'apps/provider-calls/',
   ],
