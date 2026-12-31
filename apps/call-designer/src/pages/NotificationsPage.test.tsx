@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +24,6 @@ import { useModal } from 'waldur-ui';
 
 import { OtherMailDialog } from '../components/OtherMail';
 import { StepMailDialog } from '../components/StepMailDialog';
-import { mailWordingUrl } from '../links';
 import { EditableCall } from '../queries';
 import { replace } from '../router';
 
@@ -32,6 +37,12 @@ const CALL = {
 
 const page = (data: unknown[], link = '') =>
   ({ data, response: { headers: new Headers({ link }) } }) as any;
+
+const wordedBy = (step: string, step_name: string, enabled = true) => ({
+  step,
+  step_name,
+  enabled,
+});
 
 const rule = (
   uuid: string,
@@ -75,6 +86,7 @@ const describeStep = (key: string, name: string, extra: object = {}) => ({
     days_before: one.days_before,
     enabled: one.is_enabled,
     actors: [],
+    variant: one.recipient === 'applicant' ? 'applicant' : 'call_team',
     proposal_role: null,
     customised: false,
     step_customised: false,
@@ -545,11 +557,35 @@ describe('Notifications page', () => {
           variant: 'call_team',
         },
       });
-      expect(mailWordingUrl('autumn', lastOpened().target)).toContain(
-        '/call/autumn/mail/?mail_type=workflow_step_event&variant=call_team&event=changes_submitted',
-      );
       await see(/digest/i);
       expect(lastOpened().target).toEqual({ event: 'offering_team_digest' });
+    });
+
+    it.each([
+      [
+        'the mail types',
+        () =>
+          vi
+            .mocked(proposalProtectedCallsNotificationMailTypesList)
+            .mockRejectedValue(new Error('502')),
+      ],
+      [
+        'the switches',
+        () =>
+          vi
+            .mocked(proposalProtectedCallsNotificationSettingsList)
+            .mockRejectedValue(new Error('502')),
+      ],
+    ])('does not ask for %s without end when it fails', async (_, fail) => {
+      const read = fail();
+      renderPage();
+      await openTab();
+      expect(
+        await screen.findByRole('row', { name: /^Proposal submitted/ }),
+      ).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      // Once for the page, once more for the table on it.
+      expect(read.mock.calls.length).toBeLessThanOrEqual(3);
     });
 
     it('keeps the step mail as it was left', async () => {
@@ -571,6 +607,161 @@ describe('Notifications page', () => {
           name: 'Send: Proposal submitted',
         }),
       ).toHaveProperty('disabled', true);
+    });
+  });
+
+  describe('Shared wording', () => {
+    const mockMailTypes = (...types: object[]) =>
+      vi
+        .mocked(proposalProtectedCallsNotificationMailTypesList)
+        .mockResolvedValue({ data: types } as any);
+
+    const row = (name: string) =>
+      screen.findByRole('row', { name: new RegExp(`^${name}`) });
+
+    const openedMail = () => {
+      const [component, { resolve }] = vi.mocked(useModal().openDialog).mock
+        .lastCall as any;
+      expect(component).toBe(OtherMailDialog);
+      return resolve;
+    };
+
+    it('says who sends each of the two mails and who words it', async () => {
+      mockMailTypes(
+        {
+          key: 'workflow_step_event:applicant',
+          override: null,
+          step_overrides: [],
+        },
+        {
+          key: 'workflow_step_event:call_team',
+          override: { enabled: true },
+          step_overrides: [
+            wordedBy('decision', 'Allocation decision'),
+            // Kept but switched off: the call's wording is sent.
+            wordedBy('check', 'Administrative check', false),
+          ],
+        },
+      );
+      renderPage();
+      const applicant = await row('To the applicant');
+      expect(within(applicant).getByText('1 rule')).toBeTruthy();
+      expect(within(applicant).getByText('Default')).toBeTruthy();
+
+      const team = await row('To the call team');
+      // The rule switched off sends nothing.
+      expect(within(team).getByText('3 rules of 2 steps')).toBeTruthy();
+      expect(within(team).getByText('Customized')).toBeTruthy();
+      expect(
+        within(team).queryByRole('button', { name: 'Administrative check' }),
+      ).toBeNull();
+      await userEvent.click(
+        within(team).getByRole('button', { name: 'Allocation decision' }),
+      );
+      // As its first rule in use sends it.
+      expect(openedMail()).toEqual({
+        callUuid: 'autumn',
+        canEdit: true,
+        page: 'wording',
+        title: 'Allocation decision: To the call team and evaluators',
+        target: {
+          step: 'decision',
+          stepName: 'Allocation decision',
+          trigger: 'step_expired',
+          recipient: 'call_managers',
+          daysBefore: null,
+          mailType: 'workflow_step_event',
+          variant: 'call_team',
+        },
+      });
+    });
+
+    it("leads to a step's wording that no rule of it sends", async () => {
+      mockMailTypes({
+        key: 'workflow_step_event:applicant',
+        override: null,
+        step_overrides: [wordedBy('quiet', 'Quiet step')],
+      });
+      renderPage();
+      await userEvent.click(
+        within(await row('To the applicant')).getByRole('button', {
+          name: 'Quiet step',
+        }),
+      );
+      expect(openedMail()).toMatchObject({
+        page: 'wording',
+        target: {
+          step: 'quiet',
+          trigger: 'step_started',
+          recipient: 'applicant',
+        },
+      });
+    });
+
+    it('is read again on every return, and kept when that fails', async () => {
+      const mail = (enabled: boolean) => ({
+        key: 'workflow_step_event:applicant',
+        override: { enabled },
+        step_overrides: [],
+      });
+      const comeBack = () => fireEvent(window, new Event('visibilitychange'));
+      mockMailTypes(mail(false));
+      renderPage();
+      expect(
+        within(await row('To the applicant')).getByText('Default'),
+      ).toBeTruthy();
+
+      mockMailTypes(mail(true));
+      comeBack();
+      expect(
+        await within(await row('To the applicant')).findByText('Customized'),
+      ).toBeTruthy();
+
+      const read = vi
+        .mocked(proposalProtectedCallsNotificationMailTypesList)
+        .mockRejectedValue(new Error('502'));
+      const before = read.mock.calls.length;
+      comeBack();
+      await waitFor(() =>
+        expect(read.mock.calls.length).toBeGreaterThan(before),
+      );
+      expect(
+        within(await row('To the applicant')).getByText('Customized'),
+      ).toBeTruthy();
+      expect(
+        screen.queryByText("Unable to load the call's wording."),
+      ).toBeNull();
+    });
+
+    it('says so when it cannot be read at all', async () => {
+      vi.mocked(
+        proposalProtectedCallsNotificationMailTypesList,
+      ).mockRejectedValue(new Error('502'));
+      renderPage();
+      expect(
+        await screen.findByText("Unable to load the call's wording."),
+      ).toBeTruthy();
+    });
+
+    it.each([
+      ['words it', CALL, /^Change the wording/, 'wording'],
+      [
+        'only shows it on an archived call',
+        { ...CALL, state: 'archived' } as EditableCall,
+        /^Mail: /,
+        'preview',
+      ],
+    ])('%s', async (_, call, name, openedOn) => {
+      mockMailTypes({ key: 'workflow_step_event:applicant' });
+      renderPage(undefined, call);
+      await userEvent.click(
+        within(await row('To the applicant')).getByRole('button', { name }),
+      );
+      expect(openedMail()).toMatchObject({
+        target: { mailType: 'workflow_step_event', variant: 'applicant' },
+        page: openedOn,
+        canEdit: call.state !== 'archived',
+      });
     });
   });
 });

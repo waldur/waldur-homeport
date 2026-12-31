@@ -1,15 +1,6 @@
 import { ArrowLeftIcon, PlusCircleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ComponentType,
-  FC,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   CallWorkflowStep,
@@ -19,15 +10,11 @@ import {
   AlertItem,
   BaseButton,
   CloseDialogButton,
-  DirtyFormContext,
   LoadingSpinner,
   ModalDialog,
   NativeSelect,
-  ProgressStep,
-  useModal,
   usePageBreakpointDown,
 } from 'waldur-ui';
-import { WizardStepIndicator } from 'waldur-wizard';
 
 import {
   callWorkflowStepsKey,
@@ -36,6 +23,7 @@ import {
 
 import { previewErrorText } from './errors';
 import { recipientLabel, triggerLabel } from './labels';
+import { MailPages, MailWordingPage, useUnsavedPage } from './MailPages';
 import { RuleForm } from './MailRuleForm';
 import { MailView } from './MailView';
 import {
@@ -51,13 +39,6 @@ type View =
   | { kind: 'list' }
   | { kind: 'new' }
   | { kind: 'mail'; rule: string; page: StepMailPage };
-
-const pageLabel = (page: StepMailPage) =>
-  ({
-    preview: translate('Preview'),
-    rule: translate('Rule'),
-    wording: translate('Wording'),
-  })[page];
 
 /** The rule's mail, as the preview and wording endpoints name it. */
 const ruleTarget = (
@@ -147,7 +128,8 @@ const PreviewPage: FC<{
         'As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.',
       )}
     </p>
-    {preview.isLoading ? (
+    {preview.isFetching ? (
+      // Not the mail read before: its wording may have just been saved.
       <LoadingSpinner />
     ) : preview.error ? (
       <AlertItem
@@ -160,16 +142,6 @@ const PreviewPage: FC<{
     ) : null}
   </div>
 );
-
-/** What the page wording a rule's mail is given. */
-export interface StepWordingPageProps {
-  callUuid: string;
-  target: MailTarget;
-  preview: ReturnType<typeof useMailPreview>;
-  /** Where the page's own buttons go. */
-  footerSlot: HTMLElement | null;
-  onDirtyChange(dirty: boolean): void;
-}
 
 export interface StepNotificationsDialogProps {
   resolve: {
@@ -189,11 +161,8 @@ export interface StepNotificationsDialogProps {
   canEdit: boolean;
   /** The call's rounds, whose schedules give a preview its deadline. */
   rounds?: { uuid: string; name: string }[];
-  /** Where a mail is worded: the portal's editor, or the way to it. */
-  wordingPage: ComponentType<StepWordingPageProps>;
-  /** Whether mail is worded on another page: the preview is read again on
-   * coming back from it. */
-  wordedElsewhere?: boolean;
+  /** Staff's way to the portal's own wording, on the Wording page. */
+  portalWordingLink?: ReactNode;
 }
 
 /**
@@ -206,11 +175,9 @@ export const StepNotificationsDialog: FC<StepNotificationsDialogProps> = ({
   resolve,
   canEdit,
   rounds = [],
-  wordingPage: WordingPage,
-  wordedElsewhere = false,
+  portalWordingLink,
 }) => {
   const { callUuid, stepKey } = resolve;
-  const { confirm } = useModal();
   const { data: steps } = useQuery<CallWorkflowStep[]>({
     queryKey: callWorkflowStepsKey(callUuid),
     queryFn: () => fetchCallWorkflowSteps(callUuid),
@@ -244,63 +211,16 @@ export const StepNotificationsDialog: FC<StepNotificationsDialogProps> = ({
   const page =
     view.kind === 'mail' && pages.includes(view.page) ? view.page : 'preview';
 
-  // Changes not saved make leaving the page ask here, and closing the
-  // dialog (Escape, its ×, a click outside) ask in the modal's own guard.
-  const dirty = useRef(false);
-  const { setIsDirty } = useContext(DirtyFormContext);
-  const setDirty = useCallback(
-    (value: boolean) => {
-      dirty.current = value;
-      setIsDirty(value);
-    },
-    [setIsDirty],
-  );
-  useEffect(() => () => setIsDirty(false), [setIsDirty]);
-  const go = useCallback(
-    (next: View) => {
-      const leave = () => {
-        setDirty(false);
-        setChosen(next);
-      };
-      if (!dirty.current) {
-        leave();
-        return;
-      }
-      confirm(
-        translate('Discard your changes?'),
-        translate(
-          'The changes on this page are not saved: leaving discards them.',
-        ),
-      ).then(leave, () => undefined);
-    },
-    [confirm, setDirty],
-  );
+  const { setDirty, leave } = useUnsavedPage();
+  const go = useCallback((next: View) => leave(() => setChosen(next)), [leave]);
 
   // The round whose schedule gives the step's deadline in the preview.
   const [round, setRound] = useState<string | null>(null);
   const target = rule
     ? { ...ruleTarget(rule, stepKey, stepName), round }
     : undefined;
-  const preview = useMailPreview(
-    callUuid,
-    target ?? {},
-    Boolean(target),
-    wordedElsewhere,
-  );
+  const preview = useMailPreview(callUuid, target ?? {}, Boolean(target));
   const [footer, setFooter] = useState<HTMLDivElement | null>(null);
-
-  const indicator = useMemo<ProgressStep[]>(
-    () =>
-      pages.map((key) => ({
-        key,
-        completed: false,
-        label: pageLabel(key),
-        ...(key !== page && {
-          labelClass: 'text-brand-secondary hover:underline cursor-pointer',
-        }),
-      })),
-    [pages, page],
-  );
 
   const subtitle =
     view.kind === 'mail' && rule
@@ -361,15 +281,25 @@ export const StepNotificationsDialog: FC<StepNotificationsDialogProps> = ({
           <LoadingSpinner />
         )
       ) : page === 'wording' ? (
-        <WordingPage
-          // A new form for another mail: no wording carried across.
-          key={rule.uuid}
-          callUuid={callUuid}
-          target={target}
-          preview={preview}
-          footerSlot={footer}
-          onDirtyChange={setDirty}
-        />
+        preview.isLoading ? (
+          <LoadingSpinner />
+        ) : preview.data ? (
+          <MailWordingPage
+            // A new form for another mail: no wording carried across.
+            key={rule.uuid}
+            callUuid={callUuid}
+            mailKey={preview.data.key}
+            target={target}
+            footerSlot={footer}
+            onDirtyChange={setDirty}
+            portalWordingLink={portalWordingLink}
+          />
+        ) : (
+          <AlertItem
+            variant="warning"
+            title={previewErrorText(preview.error)}
+          />
+        )
       ) : (
         <PreviewPage
           rule={rule}
@@ -411,15 +341,11 @@ export const StepNotificationsDialog: FC<StepNotificationsDialogProps> = ({
             />
             {view.kind === 'mail' && pages.length > 1 && (
               <div className="w-full" data-testid="step-notification-pages">
-                <WizardStepIndicator
-                  steps={indicator}
-                  value={indicator[pages.indexOf(page)]}
-                  onClick={(_, index) =>
-                    // The page shown is no page left: nothing to discard,
-                    // and asking would stop guarding the changes after.
-                    rule &&
-                    pages[index] !== page &&
-                    go({ kind: 'mail', rule: rule.uuid, page: pages[index] })
+                <MailPages
+                  pages={pages}
+                  page={page}
+                  onChange={(next) =>
+                    rule && go({ kind: 'mail', rule: rule.uuid, page: next })
                   }
                 />
               </div>

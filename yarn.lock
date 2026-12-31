@@ -16376,6 +16376,7 @@ __metadata:
   resolution: "waldur-form@workspace:packages/form"
   dependencies:
     "@mdxeditor/editor": "npm:^3.52.3"
+    "@monaco-editor/react": "npm:^4.7.0"
     "@phosphor-icons/react": "npm:^2.1.7"
     "@radix-ui/react-popover": "npm:^1.1.19"
     "@radix-ui/react-tooltip": "npm:^1.2.16"
@@ -16383,6 +16384,7 @@ __metadata:
     attr-accept: "npm:^3.0.0"
     classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.53.1"
+    monaco-editor: "npm:^0.52.2"
     prismjs: "npm:^1.30.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"

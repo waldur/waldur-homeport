@@ -10,7 +10,7 @@ import { useUser } from '@/workspace/hooks';
 
 import { StepNotificationsDialog } from './StepNotificationsDialog';
 
-vi.mock('./MailCustomisePane', () => ({
+vi.mock('waldur-proposals/src/notifications/MailCustomisePane', () => ({
   MailCustomisePane: ({ mailKey, defaultScope }) => (
     <div data-testid="editor">{`${mailKey} for the ${defaultScope}`}</div>
   ),

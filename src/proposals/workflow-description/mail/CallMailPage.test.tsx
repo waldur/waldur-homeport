@@ -8,7 +8,7 @@ import { useUser } from '@/workspace/hooks';
 
 import { CallMailPage } from './CallMailPage';
 
-vi.mock('./MailCustomisePane', () => ({
+vi.mock('waldur-proposals/src/notifications/MailCustomisePane', () => ({
   MailCustomisePane: ({ defaultScope }) => (
     <div data-testid="editor">{defaultScope}</div>
   ),

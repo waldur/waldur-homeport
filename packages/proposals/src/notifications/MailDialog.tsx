@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   AlertItem,
@@ -8,8 +8,13 @@ import {
 } from 'waldur-ui';
 
 import { previewErrorText } from './errors';
+import { MailPages, MailWordingPage, useUnsavedPage } from './MailPages';
 import { MailView } from './MailView';
-import { MailTarget, useMailPreview, useMailTypes } from './queries';
+import { mailKeyOf, MailTarget, useMailPreview, useMailTypes } from './queries';
+
+type Page = 'preview' | 'wording';
+
+const PAGES: Page[] = ['preview', 'wording'];
 
 export interface MailDialogProps {
   resolve: {
@@ -17,43 +22,93 @@ export interface MailDialogProps {
     target: MailTarget;
     /** What the mail was opened as; its mail type's name when left out. */
     title?: string;
+    /** The page to open on: the preview by default. */
+    page?: Page;
   };
-  /** The way to the mail's wording, for whoever may change it: left out for a
-   * mail kept in the portal's wording. */
+  /** Whether the user words the mail here, on a page beside its preview. */
+  canWord?: boolean;
+  /** Staff's way to the portal's own wording, on that page. */
+  portalWordingLink?: ReactNode;
+  /** The way to a mail worded on a page of its own, for whoever may change
+   * it. Neither shows for a mail kept in the portal's wording. */
   wordingAction?: ReactNode;
-  /** Whether the preview is read again on coming back to the page, as after
-   * wording the mail on another. */
-  wordedElsewhere?: boolean;
 }
 
 /**
- * One mail of the call sent without a rule, as it would be sent on a
- * synthetic proposal of the call. Nothing is sent.
+ * One mail of the call sent without a rule, or a mail type every step
+ * shares: as it would be sent on a synthetic proposal of the call, and the
+ * call's own wording of it. Leaving a wording not saved asks first.
  */
 export const MailDialog: FC<MailDialogProps> = ({
-  resolve: { callUuid, target, title },
+  resolve: { callUuid, target, title, page: opened = 'preview' },
+  canWord = false,
+  portalWordingLink,
   wordingAction,
-  wordedElsewhere = false,
 }) => {
-  const preview = useMailPreview(callUuid, target, true, wordedElsewhere);
   // A mail kept in the portal's wording is not among those a call words.
-  const { data: mailTypes } = useMailTypes(callUuid);
-  const isWorded = mailTypes?.some((type) => type.key === preview.data?.key);
+  const mailTypes = useMailTypes(callUuid);
+  const mailKey = mailKeyOf(target);
+  const isWorded = mailTypes.data?.some((type) => type.key === mailKey);
+  const [chosen, setPage] = useState<Page>(opened);
+  const page = canWord && isWorded ? chosen : 'preview';
+  // Which of the two pages to show is not known yet.
+  const isOpening = chosen === 'wording' && mailTypes.isLoading;
+  const preview = useMailPreview(
+    callUuid,
+    target,
+    page === 'preview' && !isOpening,
+  );
+  const { setDirty, leave } = useUnsavedPage();
+  const [footer, setFooter] = useState<HTMLDivElement | null>(null);
 
   return (
     <ModalDialog
       title={title ?? preview.data?.label ?? translate('Mail')}
-      subtitle={translate(
-        'As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.',
-      )}
+      subtitle={
+        page === 'wording'
+          ? translate("What this call sends in place of the portal's wording.")
+          : translate(
+              'As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.',
+            )
+      }
+      extra={
+        canWord && isWorded ? (
+          <div className="w-full" data-testid="mail-dialog-pages">
+            <MailPages
+              pages={PAGES}
+              page={page}
+              onChange={(next) => leave(() => setPage(next))}
+            />
+          </div>
+        ) : undefined
+      }
       footer={
         <>
-          <CloseDialogButton label={translate('Close')} />
-          {isWorded && wordingAction}
+          {/* The wording's own buttons take the footer (the header's close
+              button stays). */}
+          {page === 'preview' && (
+            <>
+              <CloseDialogButton label={translate('Close')} />
+              {isWorded && wordingAction}
+            </>
+          )}
+          <div ref={setFooter} className="contents" />
         </>
       }
     >
-      {preview.isLoading ? (
+      {isOpening ? (
+        <LoadingSpinner />
+      ) : page === 'wording' ? (
+        <MailWordingPage
+          callUuid={callUuid}
+          mailKey={mailKey}
+          target={target}
+          footerSlot={footer}
+          onDirtyChange={setDirty}
+          portalWordingLink={portalWordingLink}
+        />
+      ) : preview.isFetching ? (
+        // Not the mail read before: its wording may have just been saved.
         <LoadingSpinner />
       ) : preview.error ? (
         <AlertItem

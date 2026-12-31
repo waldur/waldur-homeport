@@ -7,12 +7,14 @@
   "main": "src/index.ts",
   "dependencies": {
     "@mdxeditor/editor": "^3.52.3",
+    "@monaco-editor/react": "^4.7.0",
     "@phosphor-icons/react": "^2.1.7",
     "@radix-ui/react-popover": "^1.1.19",
     "@radix-ui/react-tooltip": "^1.2.16",
     "attr-accept": "^3.0.0",
     "classnames": "^2.2.5",
     "es-toolkit": "^1.53.1",
+    "monaco-editor": "^0.52.2",
     "prismjs": "^1.30.0",
     "waldur-auth-core": "workspace:*"
   },

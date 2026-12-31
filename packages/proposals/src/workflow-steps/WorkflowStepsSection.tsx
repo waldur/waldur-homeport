@@ -33,6 +33,7 @@ import {
 } from 'waldur-ui';
 
 import { getCallReadOnlyReason } from '../configuration/callReadOnly';
+import { mailTypesKey } from '../notifications/queries';
 import { StaffingWarning } from '../roles/StaffingWarning';
 import {
   kindLabel,
@@ -285,6 +286,8 @@ export const WorkflowStepsSection: FC<WorkflowStepsSectionProps> = ({
       callWorkflowDescriptionKey(call.uuid),
       callWorkflowCheckKey(call.uuid),
       callWorkflowHistoryKey(call.uuid),
+      // Which steps word their mail, by name.
+      mailTypesKey(call.uuid),
     ]) {
       queryClient.invalidateQueries({ queryKey });
     }

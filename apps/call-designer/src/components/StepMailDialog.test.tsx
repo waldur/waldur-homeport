@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   callWorkflowStepNotificationRulesList,
+  proposalProtectedCallsNotificationMailTypesList,
   proposalProtectedCallsNotificationPreviewRetrieve,
   proposalProtectedCallsProposalRolesList,
   proposalProtectedCallsRetrieve,
@@ -45,7 +46,7 @@ const mockPreview = (subject: string) =>
 const renderDialog = (
   canEdit: boolean,
   client = newClient(),
-  page: 'preview' | 'rule' = 'rule',
+  page: 'preview' | 'rule' | 'wording' = 'rule',
 ) =>
   render(
     <QueryClientProvider client={client}>
@@ -106,15 +107,38 @@ describe('Step mail dialog', () => {
     expect(await screen.findByTestId('mail-rule-form')).toBeTruthy();
   });
 
-  it('shows the new wording on coming back from the portal', async () => {
-    renderDialog(true, newClient(), 'preview');
-    expect(await screen.findByText('Checked')).toBeTruthy();
-
-    mockPreview('Reworded');
-    act(() => {
-      window.dispatchEvent(new Event('visibilitychange'));
-    });
-    expect(await screen.findByText('Reworded')).toBeTruthy();
+  it("words the step's mail in the app", async () => {
+    vi.mocked(
+      proposalProtectedCallsNotificationPreviewRetrieve,
+    ).mockResolvedValue({
+      data: { key: 'workflow_step_event:applicant', subject: 'Checked' },
+    } as any);
+    vi.mocked(
+      proposalProtectedCallsNotificationMailTypesList,
+    ).mockResolvedValue({
+      data: [
+        {
+          key: 'workflow_step_event:applicant',
+          mail_type: 'workflow_step_event',
+          variant: 'applicant',
+          label: 'Workflow step event, to the applicant',
+          variables: [],
+          portal_wording: {
+            subject: 'The portal says',
+            body_text: 'Hello',
+            body_html: '',
+          },
+          override: null,
+          step_overrides: [],
+        },
+      ],
+    } as any);
+    renderDialog(true, newClient(), 'wording');
+    expect(await screen.findByDisplayValue('The portal says')).toBeTruthy();
+    // For the step alone at first: the other steps' mail stays as it is.
+    expect(
+      await screen.findByRole('button', { name: 'Save for this step' }),
+    ).toBeTruthy();
   });
 
   it('reads the mail again each time it opens', async () => {

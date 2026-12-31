@@ -7,6 +7,7 @@ import * as sdk from 'waldur-js-client';
 import { createTablesStore } from 'waldur-table';
 import { DirtyFormContext, useModal } from 'waldur-ui';
 
+import { mailPreviewsKey } from './queries';
 import { StepNotificationsDialog } from './StepNotificationsDialog';
 
 // The SDK is mocked for every test (test/setupTests.js).
@@ -77,9 +78,16 @@ const description = {
   ],
 } as any;
 
-const setIsDirty = vi.fn();
+vi.mock('./MailCustomisePane', () => ({
+  MailCustomisePane: ({ mailKey, defaultScope, portalWordingLink }) => (
+    <div data-testid="editor">
+      {`${mailKey} for the ${defaultScope}`}
+      {portalWordingLink}
+    </div>
+  ),
+}));
 
-const WordingPage = () => <div data-testid="wording" />;
+const setIsDirty = vi.fn();
 
 const renderDialog = (resolve = {}, props = {}) =>
   renderWithProviders(
@@ -93,7 +101,6 @@ const renderDialog = (resolve = {}, props = {}) =>
             ...resolve,
           }}
           canEdit
-          wordingPage={WordingPage}
           {...props}
         />
       </DirtyFormContext.Provider>
@@ -391,6 +398,52 @@ describe('StepNotificationsDialog', () => {
     await waitFor(() => expect(setIsDirty).toHaveBeenLastCalledWith(true));
     await user.click(screen.getByLabelText('Enabled'));
     await waitFor(() => expect(setIsDirty).toHaveBeenLastCalledWith(false));
+  });
+
+  it("words the step's mail, for the step first", async () => {
+    renderDialog(
+      {
+        mail: { trigger: 'step_started', recipient: 'applicant' },
+        page: 'wording',
+      },
+      { portalWordingLink: <a href="/portal">The portal's</a> },
+    );
+    expect(await screen.findByTestId('editor')).toHaveTextContent(
+      'workflow_step_event:applicant for the step',
+    );
+    expect(screen.getByRole('link', { name: "The portal's" })).toBeVisible();
+  });
+
+  it('waits for the mail in its new wording on coming back', async () => {
+    const user = userEvent.setup();
+    const preview = vi.mocked(
+      sdk.proposalProtectedCallsNotificationPreviewRetrieve,
+    );
+    const mail = (subject: string) => ({
+      data: { key: 'workflow_step_event:applicant', subject, html: '' },
+    });
+    preview.mockResolvedValue(mail('As it was') as any);
+    const { queryClient } = renderDialog({
+      mail: { trigger: 'step_started', recipient: 'applicant' },
+      page: 'preview',
+    });
+    expect(await screen.findByText('As it was')).toBeVisible();
+    const pages = within(screen.getByTestId('step-notification-pages'));
+    await user.click(pages.getByText('Wording'));
+    await screen.findByTestId('editor');
+
+    let answer: (value: object) => void;
+    preview.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }) as any,
+    );
+    // As the editor does once it saved.
+    queryClient.invalidateQueries({ queryKey: mailPreviewsKey('call-uuid') });
+    await user.click(pages.getByText('Preview'));
+    expect(screen.queryByText('As it was')).toBeNull();
+    answer(mail('Reworded'));
+    expect(await screen.findByText('Reworded')).toBeVisible();
   });
 
   it('does not ask on the page already shown', async () => {

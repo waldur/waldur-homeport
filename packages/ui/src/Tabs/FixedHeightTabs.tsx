@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { FC, ReactNode, useState } from 'react';
 
-import { Tabs, TabsList, TabsTrigger } from 'waldur-ui';
+import { Tabs, TabsList, TabsTrigger } from './Tabs';
 
 /**
  * Tabs whose panels all stay laid out in one grid cell, the inactive ones
@@ -17,11 +17,15 @@ export const FixedHeightTabs: FC<{
   }[];
   /** The strip's own classes; it keeps 12px below by default. */
   listClassName?: string;
-}> = ({ items, listClassName = 'mb-2.5' }) => {
-  const [active, setActive] = useState(items[0].value);
+  /** The open tab, with `onValueChange`: kept here when left out. */
+  value?: string;
+  onValueChange?(value: string): void;
+}> = ({ items, listClassName = 'mb-2.5', value, onValueChange }) => {
+  const [ownValue, setOwnValue] = useState(items[0].value);
+  const active = value ?? ownValue;
   return (
     <>
-      <Tabs value={active} onValueChange={setActive}>
+      <Tabs value={active} onValueChange={onValueChange ?? setOwnValue}>
         <TabsList className={listClassName}>
           {items.map((item) => (
             <TabsTrigger key={item.value} value={item.value} count={item.count}>

@@ -3,7 +3,7 @@ import { FieldRenderProps } from 'react-final-form';
 
 import { MonacoEditor, MonacoEditorProps } from './MonacoEditor';
 
-interface MonacoFieldProps extends Omit<
+export interface MonacoFieldProps extends Omit<
   MonacoEditorProps,
   'value' | 'onChange'
 > {

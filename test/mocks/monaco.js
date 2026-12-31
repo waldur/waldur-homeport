@@ -20,7 +20,8 @@ vi.mock('@monaco-editor/react', () => {
   };
 });
 
-vi.mock('@/form/monacoSetup', () => {
+// The portal's @/form/monacoSetup is this module.
+vi.mock('waldur-form/src/code/monacoSetup', () => {
   return {
     initMonaco: vi.fn().mockResolvedValue({
       languages: {

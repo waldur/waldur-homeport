@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import { marketplaceResourcesList } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, FixedHeightTabs } from 'waldur-ui';
 
 import { fetchResultCount } from '@/core/api';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -11,7 +11,6 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
-import { FixedHeightTabs } from '@/proposals/workflow-description/FixedHeightTabs';
 import { router } from '@/router';
 
 import { ResourceProjectGroup } from './ResourceProjectGroup';

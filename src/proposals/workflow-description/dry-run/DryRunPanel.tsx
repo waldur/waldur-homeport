@@ -39,6 +39,7 @@ import { STEP_MIN_WIDTH } from 'waldur-proposals';
 import {
   AlertItem,
   BaseButton,
+  FixedHeightTabs,
   FormLabel,
   FormText,
   PropertyItem,
@@ -70,7 +71,6 @@ import { useRowsTable } from '@/table/useRowsTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { isStaff } from '@/workspace/selectors';
 
-import { FixedHeightTabs } from '../FixedHeightTabs';
 import { PanelHeaderControls } from '../PanelHeaderControls';
 import { widthOfLongest } from '../selectWidth';
 import { actorTitle } from '../summary';

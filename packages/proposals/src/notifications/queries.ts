@@ -51,6 +51,20 @@ export const matchesMail = (
   rule.recipient === mail.recipient &&
   (mail.daysBefore == null || rule.days_before === mail.daysBefore);
 
+/** The mail type the rules of every step send: one wording to the applicant,
+ * one to the call team. */
+export const STEP_MAIL = 'workflow_step_event';
+
+/** The steps that word the mail type themselves, in place of the call's
+ * wording; not those whose own wording is switched off. */
+export const stepsWording = (mailType?: CallNotificationMailType) =>
+  (mailType?.step_overrides ?? []).filter((row) => row.enabled !== false);
+
+/** The key of the mail type a mail without a step is worded by, as the
+ * backend writes it; undefined for a mail named by its event alone. */
+export const mailKeyOf = ({ mailType, variant }: MailTarget) =>
+  mailType && [mailType, variant].filter(Boolean).join(':');
+
 /** Every preview of the call's mail; of one mail under it. */
 export const mailPreviewsKey = (callUuid: string) =>
   ['callMailPreview', callUuid] as const;
@@ -126,16 +140,11 @@ export const retryWhileBusy = async <T>(
   }
 };
 
-/**
- * The mail as the call would send it, on a synthetic proposal.
- * `refetchOnWindowFocus` reads it again on coming back to the page, as after
- * wording it on another.
- */
+/** The mail as the call would send it, on a synthetic proposal. */
 export const useMailPreview = (
   callUuid: string,
   target: MailTarget,
   enabled = true,
-  refetchOnWindowFocus = false,
 ) =>
   useQuery<NotificationPreview>({
     enabled,
@@ -147,21 +156,27 @@ export const useMailPreview = (
       }).then((response) => response.data),
     // Read again each time it opens: its wording may have changed.
     staleTime: 0,
-    refetchOnWindowFocus,
+    refetchOnWindowFocus: false,
     retry: retryBusyPreview,
     retryDelay: 600,
     meta: OWN_ERROR_STATE,
   });
 
-/** Every mail type the call may word itself, with its own wording. */
-export const useMailTypes = (callUuid: string) =>
+/**
+ * Every mail type the call may word itself, with its own wording.
+ * `refetchOnWindowFocus` as in `useMailSettings`.
+ */
+export const useMailTypes = (
+  callUuid: string,
+  refetchOnWindowFocus: boolean | 'always' = false,
+) =>
   useQuery<CallNotificationMailType[]>({
     queryKey: mailTypesKey(callUuid),
     queryFn: () =>
       proposalProtectedCallsNotificationMailTypesList({
         path: { uuid: callUuid },
       }).then((response) => response.data ?? []),
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus,
     retry: false,
     meta: OWN_ERROR_STATE,
   });

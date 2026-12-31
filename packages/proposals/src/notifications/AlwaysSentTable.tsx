@@ -150,9 +150,10 @@ export const AlwaysSentTable: FC<AlwaysSentTableProps> = ({
         ? [
             {
               id: 'open',
-              title: showWording
-                ? translate('Preview')
-                : translate('See or customize'),
+              title:
+                showWording && !canEdit
+                  ? translate('Preview')
+                  : translate('See or customize'),
               export: false as const,
               render: ({ row }: { row: Row }) => (
                 <div className="flex flex-wrap gap-1 py-1">

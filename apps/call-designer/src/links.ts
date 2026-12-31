@@ -1,4 +1,3 @@
-import { MailTarget } from 'waldur-proposals';
 import { createPortalLinks } from 'waldur-shell';
 
 export const portal = createPortalLinks('call-designer');
@@ -27,23 +26,7 @@ export const roundStepsUrl = (callUuid: string, roundUuid: string) =>
 export const workingCalendarUrl = (customerUuid: string) =>
   portal.page(`/call-management/${customerUuid}/working-calendar/`);
 
-/** Where the portal words a mail: a step's, for the step or the whole call, or
- * one sent without a rule. */
-export const mailWordingUrl = (callUuid: string, mail: MailTarget) => {
-  const params = new URLSearchParams();
-  for (const [name, value] of [
-    ['step', mail.step],
-    ['step_name', mail.stepName],
-    ['trigger', mail.trigger],
-    ['recipient', mail.recipient],
-    ['days_before', mail.daysBefore],
-    ['mail_type', mail.mailType],
-    ['variant', mail.variant],
-    ['event', mail.event],
-  ] as const) {
-    if (value != null && value !== '') {
-      params.set(name, String(value));
-    }
-  }
-  return portal.page(`/call/${callUuid}/mail/?${params}`);
-};
+/** Where staff change the portal's own wording of its mail. */
+export const PORTAL_WORDING_URL = portal.page(
+  '/support/notification-messages/',
+);
