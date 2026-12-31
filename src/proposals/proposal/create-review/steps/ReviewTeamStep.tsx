@@ -1,7 +1,7 @@
 import { StepComponentProps } from 'waldur-wizard';
 
 import { translate } from '@/i18n';
-import { TeamSection } from '@/proposals/team/TeamSection';
+import { ProposalTeamSection } from '@/proposals/team/ProposalTeamSection';
 import { Proposal, ProposalReview } from '@/proposals/types';
 
 export const ReviewTeamStep = (props: StepComponentProps) => {
@@ -11,10 +11,9 @@ export const ReviewTeamStep = (props: StepComponentProps) => {
   const readOnlyMode = props.params?.readOnly;
 
   return (
-    <TeamSection
+    <ProposalTeamSection
       id={props.id}
       scope={proposal}
-      roleTypes={['proposal']}
       title={translate('Project team')}
       reviews={reviews}
       onAddCommentClick={onAddCommentClick}

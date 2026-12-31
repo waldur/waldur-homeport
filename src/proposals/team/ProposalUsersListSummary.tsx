@@ -4,6 +4,7 @@ import {
   userInvitationsList,
 } from 'waldur-js-client';
 
+import { AddProposalMemberMenu } from 'waldur-proposals';
 import { AccordionCard, LinkButton } from 'waldur-ui';
 
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -24,7 +25,7 @@ import { useSectionOpenState } from '../proposal/sectionOpen';
 
 import { InvitationsList } from './InvitationsList';
 import { isAccessDenied } from './teamApi';
-import { TeamDropdownActions } from './TeamDropdownActions';
+import { useProposalInvitation } from './useProposalInvitation';
 import { useProposalTeamRules } from './useProposalTeamRules';
 import { UsersList } from './UsersList';
 
@@ -109,11 +110,13 @@ export const ProposalUsersListSummary: FC<{
     [confirmChange],
   );
 
+  const invitation = useProposalInvitation(props.scope);
   const addActions = rules.dropdown ? (
-    <TeamDropdownActions
-      scope={props.scope}
-      roleTypes={['proposal']}
-      {...rules.dropdown}
+    <AddProposalMemberMenu
+      {...invitation}
+      proposal={props.scope}
+      roles={rules.dropdown.roles}
+      canInvite={rules.dropdown.canInvite}
       refetchUsers={refetchUsers}
       refetchInvitations={invitationsTable.fetch}
       variant={actingForApplicant ? 'tertiary' : undefined}

@@ -232,11 +232,13 @@ export {
 export * from './stepForm/ComplianceStatusBadge';
 export { ContributionFormFrame } from './stepForm/ContributionForm';
 export { AddMemberDialog } from './team/AddMemberDialog';
+export { AddProposalMemberMenu } from './team/AddProposalMemberMenu';
 export { ManagerHandOverHint } from './team/ManagerHandOverHint';
 export * from './team/teamRules';
 export { useProposalTeamRules } from './team/useProposalTeamRules';
 export { getGrantReasonColumn } from './team/grantReasonColumn';
 export { getRefusals } from './team/refusals';
+export { ProposalTeamSection } from './team/ProposalTeamSection';
 export { RemoveMemberItem } from './team/RemoveMemberItem';
 export * from './team/teamApi';
 export { TeamInvitationsList } from './team/TeamInvitationsList';
