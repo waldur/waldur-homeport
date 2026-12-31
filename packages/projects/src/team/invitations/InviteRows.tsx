@@ -8,6 +8,7 @@ import {
   FieldWarning,
   InputField,
   required,
+  requiredText,
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { usePagination } from 'waldur-table';
@@ -491,7 +492,7 @@ export const InviteRows = ({
                             <Field
                               name={`${user}.civil_number`}
                               validate={
-                                civilNumber.required ? required : undefined
+                                civilNumber.required ? requiredText : undefined
                               }
                             >
                               {({ input, meta }) => (

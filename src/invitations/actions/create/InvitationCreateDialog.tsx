@@ -3,9 +3,6 @@ import { FC } from 'react';
 import { InviteDialog } from 'waldur-projects';
 import { ManagerHandOverHint } from 'waldur-proposals';
 
-import { ENV } from '@/core/config';
-import { isFeatureVisible } from '@/features/connect';
-import { InvitationsFeatures } from '@/FeaturesEnums';
 import { isMultipleRolesPerScopeDisabled } from '@/permissions/existingRoles';
 
 import { RestrictionsInfoCard } from '../RestrictionsInfoCard';
@@ -14,15 +11,8 @@ import { useInvitationRoles } from '../useInvitationRoles';
 import { useProjectManagerInviteBlock } from '../useProjectManagerInviteBlock';
 
 import { BulkUpload } from './BulkUpload';
+import { getCivilNumberOptions } from './civilNumber';
 import { getImportedRows } from './getImportedRows';
-
-const getCivilNumberOptions = () =>
-  isFeatureVisible(InvitationsFeatures.conceal_civil_number)
-    ? undefined
-    : {
-        label: ENV.plugins.WALDUR_CORE.INVITATION_CIVIL_NUMBER_LABEL,
-        required: isFeatureVisible(InvitationsFeatures.civil_number_required),
-      };
 
 /** The shared invite dialog, with the roles the viewer can invite to, the
  * import from a file and the portal's own rules. */
