@@ -148,6 +148,13 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      // apps/applicant-workspace, same arrangement (its dev:subpath script).
+      // APPLICANT_WORKSPACE_PORT moves it, for a machine where 5188 is taken.
+      '/applicant-workspace': {
+        target: `http://localhost:${process.env.APPLICANT_WORKSPACE_PORT || 5188}`,
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   plugins,

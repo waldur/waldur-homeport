@@ -64,6 +64,12 @@
       "runtimeExecutable": "yarn",
       "runtimeArgs": ["workspace", "waldur-expert-workspace", "dev:subpath"],
       "port": 5187
+    },
+    {
+      "name": "applicant-workspace",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-applicant-workspace", "dev:subpath"],
+      "port": 5188
     }
   ]
 }

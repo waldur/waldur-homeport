@@ -7504,6 +7504,12 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Applicant workspace": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "applicant-workspace"
+    }
+  },
   "Applicants": {
     "context": {
       "feature_area": "configuration"
@@ -20849,6 +20855,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Could not load the settings. Reload the page.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "Could not load the template's changes. It may no longer be published.": {
     "context": {
       "feature_area": "templates"
@@ -20872,6 +20883,11 @@
   "Could not load what the infosystem runs on": {
     "context": {
       "feature_area": "forecast"
+    }
+  },
+  "Could not load what waits for you": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "Could not load workflow progress.": {
@@ -27617,6 +27633,11 @@
   "Draft saved.": {
     "context": {
       "feature_area": "report"
+    }
+  },
+  "Drafts": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "Drafts started before a rule was added are not re-checked, and the rules do not limit who may join the project once the proposal is granted.": {
@@ -34789,6 +34810,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
+    }
+  },
+  "Find an open call, start a proposal and follow your own.": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "Find and replace article codes across offering components": {
@@ -51580,6 +51606,11 @@
       "has_api_calls": true
     }
   },
+  "No call is open for proposals now.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "No call is waiting for an answer.": {
     "context": {
       "feature_area": "provider-calls",
@@ -63251,6 +63282,11 @@
   "Pick Pending upgrade to act on the upgrade.": {
     "context": {
       "feature_area": "changelog"
+    }
+  },
+  "Pick a call and start a proposal in it.": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "Pick a command to put it in the message box.": {
@@ -92232,6 +92268,11 @@
       "feature_area": "common"
     }
   },
+  "The proposals you apply with, alone or in a team.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "The proposals your roles open to you, by call.": {
     "context": {
       "feature_area": "expert-workspace"
@@ -110526,7 +110567,7 @@
   "Waiting for you": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls",
+      "feature_area": "applicant-workspace",
       "has_api_calls": true
     }
   },
@@ -111569,6 +111610,11 @@
   "What this request produced once it was approved.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "What to do": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "What type of issue was this?": {
@@ -114289,6 +114335,11 @@
       "feature_area": "call-designer"
     }
   },
+  "You have no draft. Pick an open call to start a proposal.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "You have no key here yet. A project manager can issue you one.": {
     "context": {
       "feature_area": "ai-inference"
@@ -114311,6 +114362,11 @@
   },
   "You have not been given access to an organization or project.": {},
   "You have not been given access to an organization, project or call.": {},
+  "You have not submitted a proposal yet.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "You have one passkey. If you lose that device you will need an administrator to remove it before you can sign in again. A second passkey — on a phone, or a security key — avoids that.": {
     "context": {
       "feature_area": "passkeys"
