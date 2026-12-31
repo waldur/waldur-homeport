@@ -29,16 +29,18 @@ export const InvitationCreateButton: FC<
     .filter(Boolean);
   const tooltip = !canInvite
     ? getPermissionDisabledTooltip(permissions || [])
-    : null;
+    : loadingProjects
+      ? translate('Loading projects')
+      : null;
 
   return (
     <ActionItem
-      action={loadingProjects ? null : callback}
+      action={callback}
       title={translate('Invite by mail')}
       iconNode={
         loadingProjects ? <LoadingSpinnerSimple /> : <AtIcon weight="bold" />
       }
-      disabled={!canInvite}
+      disabled={!canInvite || loadingProjects}
       tooltip={tooltip}
     />
   );
