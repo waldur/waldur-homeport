@@ -179,6 +179,10 @@ export const CreateProposalDialog: FC<CreateProposalDialogProps> = (props) => {
     successMessage: callVocabulary
       ? translate('Proposal created successfully')
       : translate('Access request created successfully'),
+    // The backend checks again what the applicant may do, and says what failed.
+    errorMessage: callVocabulary
+      ? translate('Unable to create the proposal.')
+      : translate('Unable to create the access request.'),
   });
 
   return (

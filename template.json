@@ -100333,6 +100333,12 @@
       "feature_area": "admin"
     }
   },
+  "Unable to create the access request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "Unable to create the affiliate link.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100367,6 +100373,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "project-templates"
+    }
+  },
+  "Unable to create the proposal.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
     }
   },
   "Unable to create the report: {reason}": {
