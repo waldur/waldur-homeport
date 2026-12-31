@@ -15922,7 +15922,7 @@
   },
   "Checking eligibility…": {
     "context": {
-      "feature_area": "details"
+      "feature_area": "create"
     }
   },
   "Checking for duplicates…": {
@@ -52873,7 +52873,7 @@
   },
   "No open round available.": {
     "context": {
-      "feature_area": "details"
+      "feature_area": "create"
     }
   },
   "No options": {},

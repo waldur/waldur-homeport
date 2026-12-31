@@ -19,7 +19,6 @@ export {
   isFieldRequired,
   isFieldVisible,
   isProposalFieldFilled,
-  PROPOSAL_FIELD_MAX_LENGTH,
 } from 'waldur-proposals';
 
 /** What the call asks for (see waldur-proposals), on this deployment. */

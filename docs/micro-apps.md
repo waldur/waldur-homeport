@@ -418,6 +418,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | Any other form's questions and answers           | `ChecklistQuestionInput`, `ChecklistAnswerList`                                                                    | `waldur-projects`    |
 | A proposal's facts: call, round, dates, duration | `CallNameRow`, `RoundReferenceRow`, `RoundDeadlineRow`, `ProjectDurationRow`, `SubmittedRow`, …                    | `waldur-proposals`   |
 | A proposal's state                               | `ProposalBadge`                                                                                                    | `waldur-proposals`   |
+| Starting a proposal, and who may                 | `useCallApplication`, `CreateProposalDialog`                                                                       | `waldur-proposals`   |
 | Where a proposal is in its workflow              | `WorkflowTimeline`                                                                                                 | `waldur-proposals`   |
 | A step's contributions                           | `StepContributionsTable`, `ContributionRowDetails`, `ContributionRowActions`                                       | `waldur-proposals`   |
 | What earlier steps produced, released reports    | `StepInputsList`, `ReleasedReportBody`                                                                             | `waldur-proposals`   |
