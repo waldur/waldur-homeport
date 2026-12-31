@@ -12188,12 +12188,12 @@
   },
   "Basic information about the research project.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Basic information about your research project.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Basic medicine": {
@@ -39415,7 +39415,7 @@
   },
   "If you resubmit a proposal that was not awarded, pick it here. The call team confirms it, and the evaluators then read the earlier report beside the new one.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "If you want user to be able to modify resource options after creation, please configure options for user below": {
@@ -54843,7 +54843,7 @@
   "Not a resubmission": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Not accepted": {
@@ -74769,7 +74769,7 @@
   },
   "Resubmission of an earlier proposal": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Resubmissions": {
@@ -89788,7 +89788,7 @@
   "The earlier proposal has been saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "The earlier proposal the applicant says this one resubmits. The evaluators read its report once the call team confirms it, but not which proposal it is.": {
@@ -103735,7 +103735,7 @@
   "Unable to save the earlier proposal.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Unable to save the export archive.": {
@@ -124404,7 +124404,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{first} and {last}": {

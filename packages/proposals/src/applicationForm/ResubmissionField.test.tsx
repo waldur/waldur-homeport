@@ -1,3 +1,4 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,8 +6,6 @@ import {
   proposalProposalsResubmissionCandidatesList,
   proposalProposalsSetResubmission,
 } from 'waldur-js-client';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { ResubmissionField } from './ResubmissionField';
 

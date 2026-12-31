@@ -7,8 +7,6 @@ const ALLOWED_FILES = [
   'src/administration/api.ts',
   'src/administration/dashboard/AdminStatistics.tsx',
   'src/customer/team/utils.ts',
-  'src/form/upload/FileDownloader.tsx',
-  'src/form/upload/ImageFetcher.tsx',
   'src/marketplace/common/api.ts',
   'src/marketplace/resources/actions/loadData.tsx',
   'src/navigation/JoinOrganizationFooterLink.tsx',

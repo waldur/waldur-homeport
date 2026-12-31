@@ -424,6 +424,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | A step's contributions                           | `StepContributionsTable`, `ContributionRowDetails`, `ContributionRowActions`                                       | `waldur-proposals`   |
 | What earlier steps produced, released reports    | `StepInputsList`, `ReleasedReportBody`                                                                             | `waldur-proposals`   |
 | Attached files, and one to download              | `AttachmentsList`, `AttachmentItem`, `FileDownloader`; `DocumentationFiles` (`waldur-proposals`) for a proposal    | `waldur-form`        |
+| Filling in an application                        | `ProjectDetailsCard`, `ComplianceFormCard`, `ComplianceCardView`, `ResourceRequestsStep`                           | `waldur-proposals`   |
 | A submitted proposal's details and form answers  | `ProjectDetailsSummary`, `ComplianceSummary`                                                                       | `waldur-proposals`   |
 | Resources a proposal asks for, and awards        | `useProposalResourceRows`, `RequestedLinesCell`, `AmountsComparison`, `OrderAwardLimits`                           | `waldur-proposals`   |
 | An expert's profile                              | `useReviewerProfile`, `ReviewerExpertiseList`, `ReviewerPublicationsList`                                          | `waldur-proposals`   |
