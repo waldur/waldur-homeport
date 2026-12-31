@@ -1,31 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { EvaluationTrack } from 'waldur-js-client';
 
 import {
   callFieldConfigQuery,
-  getFieldLabel,
-  ScienceFieldsRow,
+  CommentedField,
+  ProjectDetailsSummary as SharedProjectDetailsSummary,
 } from 'waldur-proposals';
-import { AccordionCard, Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
+import { isFeatureVisible } from '@/features/connect';
+import { ProjectFeatures } from '@/FeaturesEnums';
 import { CompactEditButton } from '@/form/CompactEditButton';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { propVal } from '@/property/propertyFields';
-import { splitEmailList } from '@/proposals/emailList';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal, ProposalReview } from '@/proposals/types';
 import { useUser } from '@/workspace/hooks';
 
-import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
+import { AddCommentButton } from '../create-review/AddCommentButton';
+import { FieldReviewComments } from '../create-review/FieldReviewComments';
 
 import { changePanelLabel } from './changePanelLabel';
-import { CommentSection } from './CommentSection';
 import { DocumentationFiles } from './DocumentationFiles';
-import { getFieldStates, shouldRenderField } from './proposalFields';
-import { earlierProposalLabel } from './ResubmissionField';
 
 const ChangePanelDialog = lazyComponent(() =>
   import('./ChangePanelDialog').then((module) => ({
@@ -48,7 +45,7 @@ const ReviewResubmissionDialog = lazyComponent(() =>
 interface ProjectDetailsSummaryProps {
   proposal: Proposal;
   reviews?: ProposalReview[];
-  onAddCommentClick?({ commentField, label }): void;
+  onAddCommentClick?(field: CommentedField): void;
   /** The viewer may move the proposal to another panel of its call. */
   canChangePanel?: boolean;
   /** The tracks the viewer may move the proposal between; none otherwise. */
@@ -56,6 +53,10 @@ interface ProjectDetailsSummaryProps {
   refetch?(): void;
 }
 
+/**
+ * The shared card of the project details, with what only the portal adds:
+ * the reviewers' comments and the call team's changes.
+ */
 export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
   proposal,
   reviews,
@@ -64,199 +65,75 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
   changeableTracks,
   refetch,
 }) => {
-  const openState = useSectionOpenState();
   const { openDialog } = useModal();
-  // Which fields this call asked for, and what it calls them.
-  const { data: call } = useQuery(callFieldConfigQuery(proposal.call_uuid));
-  const labels = call?.proposal_field_config?.labels;
-
   const user = useUser();
-  const fieldStates = useMemo(
-    () => getFieldStates(call?.proposal_field_config),
-    [call],
-  );
+  const { data: call } = useQuery(callFieldConfigQuery(proposal.call_uuid));
+
+  const reviewParts = (field: CommentedField) => ({
+    comments: reviews?.some((review) => review?.[field.commentField]) && (
+      <FieldReviewComments
+        reviews={reviews}
+        fieldName={field.commentField}
+        space={0}
+        className="mt-3"
+      />
+    ),
+    actions: onAddCommentClick && (
+      <AddCommentButton
+        review={reviews?.[0]}
+        onClick={() => onAddCommentClick(field)}
+        size="sm"
+      />
+    ),
+  });
 
   return (
-    <AccordionCard
-      id="step-project"
-      title={translate('Project details')}
-      subtitle={
-        isOnProposalTeam(user, proposal)
-          ? translate('Basic information about your research project.')
-          : translate('Basic information about the research project.')
+    <SharedProjectDetailsSummary
+      proposal={proposal}
+      onTeam={isOnProposalTeam(user, proposal)}
+      scienceDomainsEnabled={isFeatureVisible(ProjectFeatures.science_domain)}
+      documents={
+        <DocumentationFiles files={proposal.supporting_documentation} />
       }
-      {...sectionOpenProps(openState, 'step-project', false)}
-    >
-      {/* Laid out as the application form's answers below it. Top-aligned:
-          a summary or description runs to several lines. */}
-      <PropertyList alignTop>
-        <CommentSection
-          label={getFieldLabel('name', labels)}
-          valueField="name"
-          commentField="comment_project_title"
-          tooltip={translate(
-            'Short title for the project, which explains the project goal as much as possible.',
-          )}
-          proposal={proposal}
-          onAddCommentClick={onAddCommentClick}
-          reviews={reviews}
-        />
-
-        {shouldRenderField(
-          fieldStates,
-          'project_summary',
-          proposal.project_summary,
-        ) && (
-          <CommentSection
-            label={getFieldLabel('project_summary', labels)}
-            valueField="project_summary"
-            commentField="comment_project_summary"
-            tooltip={translate('Brief description of the project.')}
-            onAddCommentClick={onAddCommentClick}
-            reviews={reviews}
-            proposal={proposal}
-          />
-        )}
-
-        {shouldRenderField(
-          fieldStates,
-          'description',
-          proposal.description,
-        ) && (
-          <CommentSection
-            label={getFieldLabel('description', labels)}
-            valueField="description"
-            commentField="comment_project_description"
-            tooltip={translate(
-              'Explanation of the scientific case of the project for which the resources are intended to be used.',
-            )}
-            onAddCommentClick={onAddCommentClick}
-            reviews={reviews}
-            proposal={proposal}
-          />
-        )}
-
-        {shouldRenderField(
-          fieldStates,
-          'science_fields',
-          proposal.science_fields,
-        ) && <ScienceFieldsRow proposal={proposal} labels={labels} />}
-
-        {(proposal.panel_name || canChangePanel) && (
-          <PropertyItem
-            label={getFieldLabel('panel', labels)}
-            value={proposal.panel_name}
-            tooltip={translate(
-              "The call's panel evaluating the proposal, by its research domain. Not shown to the applicant team.",
-            )}
-            actions={
-              canChangePanel && (
-                <CompactEditButton
-                  tooltip={changePanelLabel(labels)}
-                  onClick={() =>
-                    openDialog(ChangePanelDialog, {
-                      resolve: { proposal, refetch },
-                    })
-                  }
-                />
-              )
+      reviewParts={reviewParts}
+      panelAction={
+        canChangePanel && (
+          <CompactEditButton
+            tooltip={changePanelLabel(call?.proposal_field_config?.labels)}
+            onClick={() =>
+              openDialog(ChangePanelDialog, { resolve: { proposal, refetch } })
             }
           />
-        )}
-
-        {proposal.resubmission_of && (
-          <PropertyItem
-            label={translate('Resubmission of')}
-            value={
-              <span className="flex flex-wrap items-center gap-2">
-                {earlierProposalLabel(proposal.resubmission_of)}
-                {proposal.resubmission_confirmed_at ? (
-                  <Badge variant="success" shape="pill" tone="outline">
-                    {translate('Confirmed')}
-                  </Badge>
-                ) : (
-                  <Badge variant="warning" shape="pill" tone="outline">
-                    {translate('Not confirmed yet')}
-                  </Badge>
-                )}
-              </span>
+        )
+      }
+      resubmissionAction={
+        proposal.resubmission_reviewable && (
+          <CompactEditButton
+            tooltip={
+              proposal.resubmission_confirmed_at
+                ? translate('Remove the resubmission link')
+                : translate('Review resubmission')
             }
-            tooltip={translate(
-              'The earlier proposal the applicant says this one resubmits. The evaluators read its report once the call team confirms it, but not which proposal it is.',
-            )}
-            actions={
-              proposal.resubmission_reviewable && (
-                <CompactEditButton
-                  tooltip={
-                    proposal.resubmission_confirmed_at
-                      ? translate('Remove the resubmission link')
-                      : translate('Review resubmission')
-                  }
-                  onClick={() =>
-                    openDialog(ReviewResubmissionDialog, {
-                      resolve: { proposal, refetch },
-                    })
-                  }
-                />
-              )
+            onClick={() =>
+              openDialog(ReviewResubmissionDialog, {
+                resolve: { proposal, refetch },
+              })
             }
           />
-        )}
-
-        {proposal.evaluation_track_name && (
-          <PropertyItem
-            label={translate('Evaluation track')}
-            value={proposal.evaluation_track_name}
-            tooltip={translate(
-              'Which steps evaluate the proposal, as chosen when it was checked. Not shown to the applicant team.',
-            )}
-            actions={
-              !!changeableTracks?.length && (
-                <CompactEditButton
-                  tooltip={translate('Change evaluation track')}
-                  onClick={() =>
-                    openDialog(ChangeEvaluationTrackDialog, {
-                      resolve: { proposal, tracks: changeableTracks, refetch },
-                    })
-                  }
-                />
-              )
+        )
+      }
+      trackAction={
+        !!changeableTracks?.length && (
+          <CompactEditButton
+            tooltip={translate('Change evaluation track')}
+            onClick={() =>
+              openDialog(ChangeEvaluationTrackDialog, {
+                resolve: { proposal, tracks: changeableTracks, refetch },
+              })
             }
           />
-        )}
-
-        {/* Absent for whoever may not read them: reviewers and experts. */}
-        {proposal.contact_emails !== undefined &&
-          shouldRenderField(
-            fieldStates,
-            'contact_emails',
-            proposal.contact_emails,
-          ) && (
-            <PropertyItem
-              label={getFieldLabel('contact_emails', labels)}
-              value={propVal.list(splitEmailList(proposal.contact_emails))}
-              tooltip={translate(
-                'Receive a copy of every mail sent to the applicant about this proposal.',
-              )}
-            />
-          )}
-
-        {proposal.supporting_documentation?.length > 0 && (
-          <CommentSection
-            label={getFieldLabel('supporting_documentation', labels)}
-            valueField="supporting_documentation"
-            commentField="comment_project_supporting_documentation"
-            tooltip={translate(
-              'Upload additional documents, which support the proposal and help to review it.',
-            )}
-            onAddCommentClick={onAddCommentClick}
-            reviews={reviews}
-            proposal={proposal}
-          >
-            <DocumentationFiles files={proposal.supporting_documentation} />
-          </CommentSection>
-        )}
-      </PropertyList>
-    </AccordionCard>
+        )
+      }
+    />
   );
 };

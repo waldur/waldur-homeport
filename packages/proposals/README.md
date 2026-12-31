@@ -115,6 +115,13 @@ The portal's `StepContributionsSection` keeps only what it alone adds to a
 step's contributions: extending a deadline, requesting changes, and what an
 extension or final report asks.
 
+A submitted proposal is read in two shared cards, `ProjectDetailsSummary` and
+`ComplianceSummary` (the application form's answers). The first takes what a
+frontend adds: comments and a button per field (`reviewParts`), the documents,
+and the call team's changes (`panelAction`, `resubmissionAction`,
+`trackAction`). A page that keeps which of its cards are open puts
+`SectionOpenProvider` around them; without it a card starts folded.
+
 Still in `src/` and next in line:
 
 - The portal's `StepInputsSection` and `ReleasedReportsSection` cards:
