@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { FC } from 'react';
+import React, { createContext, FC, useContext } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
 import { COLUMN_ACTIONS_KEY } from './constants';
@@ -47,19 +47,27 @@ const RowActionsCell = ({
     ? (rowActions as (props: { row; fetch }) => React.ReactNode)({ row, fetch })
     : React.createElement(rowActions!, { row, fetch });
 
+/**
+ * The table's current `rowActions`. Usually an inline arrow, new on every
+ * render of the parent: as a prop of the row it would redraw every row each
+ * time. Read here, only the action cells follow it.
+ */
+export const RowActionsContext =
+  createContext<TableProps['rowActions']>(undefined);
+
 interface TableActionsCellProps {
-  rowActions: TableProps['rowActions'];
   row: any;
   fetch: TableProps['fetch'];
   pinnedColumns: PinnedColumns;
 }
 
 export const TableActionsCell: FC<TableActionsCellProps> = ({
-  rowActions,
   row,
   fetch,
   pinnedColumns,
 }) => {
+  const rowActions = useContext(RowActionsContext);
+  if (!rowActions) return null;
   const isPinned = COLUMN_ACTIONS_KEY in pinnedColumns;
   const isFloating = Boolean(pinnedColumns[COLUMN_ACTIONS_KEY]);
 
