@@ -1,9 +1,7 @@
 import classNames from 'classnames';
 import { FC, ReactNode } from 'react';
 
-import { Card, CardContent } from 'waldur-ui';
-
-import { CLICKABLE_CARD_CLASSNAME } from '@/core/clickableCard';
+import { Card, CardContent, CLICKABLE_CARD_CLASSNAME } from 'waldur-ui';
 
 interface DashboardCardProps {
   title: string;

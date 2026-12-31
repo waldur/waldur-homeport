@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
-
 import { Badge } from 'waldur-ui';
 
-import { heldDecisionLabel, heldDecisionVariant } from '../roundLifecycle';
 import { isAllocationDecisionStep } from '../workflow/constants';
+import {
+  heldDecisionLabel,
+  heldDecisionVariant,
+} from '../workflow/heldDecision';
 import {
   fetchProposalWorkflowStates,
   proposalWorkflowStatesKey,
@@ -33,7 +35,7 @@ export const HeldDecisionBadge: FC<{ proposalUuid: string }> = ({
     // tentative outcome a moment later.
     return (
       <span
-        className="inline-block h-[1em] w-[7rem] animate-pulse rounded-full bg-tertiary align-middle"
+        className="inline-block h-[1em] w-[91px] animate-pulse rounded-full bg-tertiary align-middle"
         aria-busy="true"
         data-testid="held-decision-badge-loading"
       />

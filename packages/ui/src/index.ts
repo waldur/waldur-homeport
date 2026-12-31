@@ -78,3 +78,6 @@ export * from './Tooltip';
 export * from './TopBar';
 export * from './WaldurLogo';
 export * from './WarningTip';
+export { getAbbreviation } from './getAbbreviation';
+export * from './ImagePlaceholder';
+export * from './ModelCard';
