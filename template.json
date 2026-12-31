@@ -1132,7 +1132,7 @@
   "A bug, an error or something confusing.": {},
   "A call cannot word this mail itself.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "A call created from the template will leave out": {
@@ -15368,10 +15368,19 @@
       "feature_area": "notifications"
     }
   },
-  "Change the wording in the portal": {},
   "Change the wording to enable saving.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
+    }
+  },
+  "Change the wording: {mail}": {
+    "context": {
+      "variables": {
+        "mail": {
+          "type": "email"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "Change the {name} resource request.": {
@@ -26805,7 +26814,7 @@
   },
   "Discard your changes?": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Discarded": {
@@ -29113,11 +29122,7 @@
       "feature_area": "issue-templates"
     }
   },
-  "Edit the portal's wording": {
-    "context": {
-      "feature_area": "mail"
-    }
-  },
+  "Edit the portal's wording": {},
   "Edit the request": {
     "context": {
       "feature_area": "proposal"
@@ -32048,6 +32053,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Every rule above sends one of these two mails, and some of the other mail does too. A step can word its own in place of them.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Every saved version of the workflow.": {
     "context": {
       "feature_area": "workflow-check"
@@ -32091,7 +32101,7 @@
   "Every step of this call": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Every submitted proposal, up to the decision.": {},
@@ -36594,12 +36604,12 @@
   "Give a reason for overriding the budget.": {},
   "Give a subject and a text body to see the mail.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Give a subject and a text body to send it.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Give at least one day.": {
@@ -37340,7 +37350,7 @@
   "HTML message": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "HTML text": {
@@ -45846,7 +45856,7 @@
       "feature_area": "call-designer"
     }
   },
-  "Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent.": {
+  "Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent and to word it.": {
     "context": {
       "feature_area": "call-designer"
     }
@@ -45901,6 +45911,16 @@
       "action_type": "filter"
     }
   },
+  "Mail: {mail}": {
+    "context": {
+      "variables": {
+        "mail": {
+          "type": "email"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
   "Mails": {
     "context": {
       "feature_area": "notifications"
@@ -45908,7 +45928,7 @@
   },
   "Mails this wording, on the example proposal, to your own address only.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Main": {
@@ -53785,6 +53805,7 @@
       "feature_area": "assignments"
     }
   },
+  "No rule": {},
   "No rule admits it": {
     "context": {
       "feature_area": "topology"
@@ -55394,6 +55415,16 @@
   "Not sent for 1 proposal": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Not sent for the steps that word it themselves: {steps}.": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "notifications"
     }
   },
   "Not sent for {count} proposals": {
@@ -58086,7 +58117,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Only groups whose short name matches one of these are selected. A trailing * matches by prefix. Leave empty to match any group.": {
@@ -58393,7 +58424,7 @@
   },
   "Only these reach the wording, as the recipient would read them. Tags: if, for, with, firstof, now, cycle; filters such as date, default, join, pluralize, upper, lower, linebreaksbr.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Only these roles": {
@@ -71701,7 +71732,7 @@
   },
   "Rendering…": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Renders link to docs in header": {},
@@ -77707,12 +77738,12 @@
   },
   "Save for this call": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Save for this step": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Save image": {
@@ -77833,6 +77864,21 @@
   "Saving in progress": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Saving it also changes: {mails}.": {
+    "context": {
+      "variables": {
+        "mails": {
+          "type": "email"
+        }
+      },
+      "feature_area": "notifications"
+    }
+  },
+  "Saving it changes this mail for every step and event of this call.": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Saving pays now": {
@@ -80445,12 +80491,12 @@
   },
   "Send this call's wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Send this step's wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Send to": {
@@ -80460,7 +80506,7 @@
   },
   "Send to me": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Send voice message": {
@@ -80553,6 +80599,12 @@
       "feature_area": "diagram"
     }
   },
+  "Sent by": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-designer"
+    }
+  },
   "Sent emails": {
     "context": {
       "primary_ui_type": "title",
@@ -80566,7 +80618,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Sent on the selected day of the week, at most once every two weeks.": {
@@ -81847,7 +81899,7 @@
   },
   "Shared by every step of this call": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Shared by the whole portal": {
@@ -81921,6 +81973,11 @@
       "feature_area": "integration"
     }
   },
+  "Shared with other mail of this call": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Shared with the provider’s other offerings. The username and POSIX attributes are managed on the provider account {username}.": {
     "context": {
       "variables": {
@@ -81929,6 +81986,11 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "Shared wording": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Shared/Billing enabled": {
@@ -84397,7 +84459,7 @@
   },
   "Start from the portal's wording": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Start from the report on the earlier proposal": {
@@ -84571,17 +84633,17 @@
   },
   "Starts from the call's wording of the mail.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Starts from the portal's wording, which staff changed for the whole portal.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Starts from the portal's wording.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Starts from the report on the earlier proposal": {},
@@ -84783,6 +84845,16 @@
       "feature_area": "call-designer"
     }
   },
+  "Step mail: {mail}": {
+    "context": {
+      "variables": {
+        "mail": {
+          "type": "email"
+        }
+      },
+      "feature_area": "call-designer"
+    }
+  },
   "Step rejected": {
     "context": {
       "feature_area": "notifications"
@@ -84945,6 +85017,12 @@
   "Steps the new track leaves out are skipped, and reviews still being written on them are closed. Steps it adds start. Not possible once an evaluation that would be dropped has been submitted. The applicant is not told.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Steps with their own wording": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-designer"
     }
   },
   "Steps without a duration are drawn as points and add no time: {steps}.": {
@@ -86243,12 +86321,12 @@
   },
   "Switched off, the call's wording (or else the portal's) is sent and this one kept.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Switched off, the portal's wording is sent and this one kept.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Switched off: not sent": {
@@ -88626,7 +88704,7 @@
   "The call now words this mail itself.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The call publishes results with the round, so its rounds need a cut-off.": {},
@@ -88710,6 +88788,12 @@
   "The call's managers, managed in its Team tab.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The call's own wording is kept, but not sent.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "notifications"
     }
   },
   "The call's panel chair and vice-chair, picked among its panel members in the Team tab.": {
@@ -90596,7 +90680,6 @@
       "feature_area": "sent-emails"
     }
   },
-  "The mail's subject and text are changed in the portal, for this step alone or for every step of the call.": {},
   "The maintenance will be marked completed immediately. Please provide a reason that will be recorded in internal notes.": {
     "context": {
       "feature_area": "actions"
@@ -91883,7 +91966,7 @@
   "The portal's wording is sent again.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The prepayment received from the organization. A negative amount reverses a prepayment recorded by mistake.": {
@@ -91914,7 +91997,7 @@
           "type": "email"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The price of one unit for one billing period of the plan. The monthly cost counts the days or hours of the month it is priced for.": {
@@ -93399,7 +93482,7 @@
   "The step now words this mail itself.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The step of the order form the input is shown in. Without a group it is in Main.": {
@@ -93448,10 +93531,16 @@
       "feature_area": "report"
     }
   },
+  "The step's own wording is kept, but not sent.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "notifications"
+    }
+  },
   "The step's own wording is removed.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The steps a proposal to {call} goes through, in the order they run: who completes each, for how long, and what follows. Open a step to see its settings; its form is edited in Step forms.": {
@@ -94047,12 +94136,12 @@
   "The window, in minutes from an address's first failed password, over which PASSWORD_FAILURES_PER_ADDRESS_LIMIT counts that address's failures.": {},
   "The wording cannot be rendered.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The wording you changed is not saved: switching discards it.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "The worker node is expected to have at least 4 vCPU and 4 GB RAM to run Longhorn.": {
@@ -95115,7 +95204,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This call's days off": {
@@ -95123,9 +95212,19 @@
       "feature_area": "schedule"
     }
   },
+  "This call's own wording is switched off: the portal's is sent. Last changed by {who}.": {
+    "context": {
+      "variables": {
+        "who": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "notifications"
+    }
+  },
   "This call's own wording of the mail is removed: the portal's wording is sent instead.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This call's template has no saved scenarios, so their tab is not shown.": {
@@ -95638,7 +95737,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This is the wording of \"{kind}\". Saving it changes that mail for every step and event of this call, not only this one. To word it for this step alone, choose \"{step} only\".": {
@@ -95651,7 +95750,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This is their only passkey": {
@@ -96572,12 +96671,22 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
+    }
+  },
+  "This step's own wording is switched off: the call's, or else the portal's, is sent. Last changed by {who}.": {
+    "context": {
+      "variables": {
+        "who": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "notifications"
     }
   },
   "This step's own wording of the mail is removed: the call's wording, or else the portal's, is sent instead.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "This subnet is not connected to a router, so no floating IP can be attached. The instance uses its own address on this network.": {
@@ -97417,6 +97526,11 @@
   "To the call team": {
     "context": {
       "feature_area": "notifications"
+    }
+  },
+  "To the call team and evaluators": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "To this component": {},
@@ -101933,6 +102047,11 @@
       "feature_area": "access"
     }
   },
+  "Unable to load the call's wording.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Unable to load the configuration status": {
     "context": {
       "feature_area": "site-agents"
@@ -103196,7 +103315,7 @@
   "Unable to reset the wording.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to resolve ticket.": {
@@ -103662,7 +103781,7 @@
   "Unable to save the wording.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to save your answers.": {
@@ -103813,7 +103932,7 @@
   "Unable to send the preview.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Unable to send your feedback.": {
@@ -109342,7 +109461,7 @@
   "Value stored in User.registration_method for accounts created or adopted via Bearer token introspection (OIDCAuthentication). Set to the social IdP provider slug (e.g. 'eduteams') when introspection and OAuth share the same identity provider so IdentityProvider.protected_fields apply.": {},
   "Values are escaped. Left empty, the plain text message is sent as HTML too.": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Values are in 8KB pages": {
@@ -111425,6 +111544,11 @@
       "feature_area": "configuration"
     }
   },
+  "What this call sends in place of the portal's wording.": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "What this proposal produced once it was accepted.": {
     "context": {
       "feature_area": "proposal"
@@ -112154,7 +112278,7 @@
     }
   },
   "Who is mailed on each event of each step.": {},
-  "Who is mailed on which event of each step. Open a mail to see it as it would be sent, or to change its rule.": {
+  "Who is mailed on which event of each step. Open a mail to see it as it would be sent, change its rule or word it.": {
     "context": {
       "feature_area": "call-designer"
     }
@@ -112235,7 +112359,7 @@
       "feature_area": "activity"
     }
   },
-  "Who {call} mails, and when. Previews use an example proposal; nothing is sent from this page.": {
+  "Who {call} mails, and when. Previews use an example proposal; nobody but you is mailed from this page.": {
     "context": {
       "variables": {
         "call": {
@@ -112790,7 +112914,7 @@
   },
   "Worded for": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "Wording": {
@@ -119472,7 +119596,7 @@
   },
   "variables": {
     "context": {
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "vendor offering mappings": {
@@ -128606,6 +128730,27 @@
       "action_type": "navigate"
     }
   },
+  "{rules} rules of 1 step": {
+    "context": {
+      "variables": {
+        "rules": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{rules} rules of {steps} steps": {
+    "context": {
+      "variables": {
+        "rules": {
+          "type": "unknown"
+        },
+        "steps": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{rule} ({source})": {
     "context": {
       "variables": {
@@ -129135,7 +129280,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "mail"
+      "feature_area": "notifications"
     }
   },
   "{step} scores differ by more than {points}": {
@@ -129279,6 +129424,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{step}: {mail}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        },
+        "mail": {
+          "type": "email"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "{subject} failed.": {

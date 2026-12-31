@@ -11,6 +11,7 @@ Every tab bar in HomePort is built from `waldur-ui` primitives (`Tabs`, `TabNav`
 | switches panels that are tables, in an expandable row or a card section | `EmbeddedTabs` (`@/table/EmbeddedTabs`)                                           |
 | shares one card header and toolbar between several tables               | `TableWithTabs` (see [layout-wrappers](table/layout-wrappers.md))                 |
 | is a table's own router-driven sub-navigation (`tabs` prop of `Table`)  | `TableNav` (formerly `TableTabs`), a `TabNav`; `BaseTable` takes any bar as `nav` |
+| must not change the block's height as tabs change                       | `FixedHeightTabs`: every panel stays mounted, the tallest sets the height         |
 | groups form fields into URL-synced, searchable sections                 | `TabbedSection` (see [forms.md](forms.md))                                        |
 | is a segmented bar over a few large panels (e.g. the sign-in method)    | `Tabs` with `TabsList variant="segmented"`, see [Segmented tabs](#segmented-tabs) |
 | is a two-or-three-way view switch rather than tabs of content           | `SegmentedControl` (see [a11y-decision-matrix.md](a11y-decision-matrix.md))       |

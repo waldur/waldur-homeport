@@ -27,6 +27,7 @@ import {
 } from 'waldur-ui';
 
 import { OtherMail } from '../components/OtherMail';
+import { SharedWording } from '../components/SharedWording';
 import { useOpenStepMail } from '../components/StepMailDialog';
 import { StepMailTable } from '../components/StepMailTable';
 import {
@@ -186,7 +187,7 @@ const StepMail = ({
       description={
         canEdit
           ? translate(
-              'Who is mailed on which event of each step. Open a mail to see it as it would be sent, or to change its rule.',
+              'Who is mailed on which event of each step. Open a mail to see it as it would be sent, change its rule or word it.',
             )
           : translate(
               'Who is mailed on which event of each step. Open a mail to see it as it would be sent.',
@@ -279,7 +280,7 @@ export const NotificationsPage = ({
       <PageHeader
         title={translate('Notifications')}
         description={translate(
-          'Who {call} mails, and when. Previews use an example proposal; nothing is sent from this page.',
+          'Who {call} mails, and when. Previews use an example proposal; nobody but you is mailed from this page.',
           { call: call.name },
         )}
       />
@@ -315,6 +316,7 @@ export const NotificationsPage = ({
                       findings={findings}
                       openStep={stepKey}
                     />
+                    <SharedWording call={call} steps={description.data.steps} />
                   </div>
                 ),
               },

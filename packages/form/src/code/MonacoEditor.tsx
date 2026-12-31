@@ -1,8 +1,8 @@
 import { Editor } from '@monaco-editor/react';
 import { useEffect, useState } from 'react';
+import { LoadingSpinner } from 'waldur-ui';
 
-import { initMonaco } from '@/form/monacoSetup';
-import { LoadingSpinner } from '@/table/TableRefreshButton';
+import { initMonaco } from './monacoSetup';
 
 // Django HTML language configuration based on official Django documentation
 const configureDjangoHTML = (monaco) => {

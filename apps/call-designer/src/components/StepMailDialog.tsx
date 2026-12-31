@@ -1,39 +1,13 @@
 import { useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { translate } from 'waldur-i18n-runtime';
 import {
   StepNotificationsDialog,
   StepNotificationsDialogProps,
-  StepWordingPageProps,
 } from 'waldur-proposals';
-import { CloseDialogButton, useModal } from 'waldur-ui';
+import { useModal } from 'waldur-ui';
 
 import { useCall } from '../queries';
 
-import { WordingLink } from './WordingLink';
-
-/** The way to the portal, which words the call's mail. */
-const WordingInPortal = ({
-  callUuid,
-  target,
-  footerSlot,
-}: StepWordingPageProps) => (
-  <>
-    <p className="mb-0 text-tertiary">
-      {translate(
-        "The mail's subject and text are changed in the portal, for this step alone or for every step of the call.",
-      )}
-    </p>
-    {footerSlot &&
-      createPortal(
-        <>
-          <CloseDialogButton label={translate('Close')} />
-          <WordingLink callUuid={callUuid} target={target} />
-        </>,
-        footerSlot,
-      )}
-  </>
-);
+import { PortalWordingLink } from './PortalWordingLink';
 
 type StepMailResolve = StepNotificationsDialogProps['resolve'] & {
   canEdit: boolean;
@@ -48,8 +22,7 @@ export const StepMailDialog = ({ resolve }: { resolve: StepMailResolve }) => {
       resolve={resolve}
       canEdit={resolve.canEdit}
       rounds={call?.rounds}
-      wordingPage={WordingInPortal}
-      wordedElsewhere
+      portalWordingLink={<PortalWordingLink />}
     />
   );
 };

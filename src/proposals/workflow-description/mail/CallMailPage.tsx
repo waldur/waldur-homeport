@@ -1,6 +1,7 @@
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { createContext, FC, useContext, useMemo, useState } from 'react';
 
+import { MailCustomisePane } from 'waldur-proposals/src/notifications/MailCustomisePane';
 import { AlertItem, IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
@@ -18,8 +19,8 @@ import { useUser } from '@/workspace/hooks';
 
 import { canEditMailOf } from './canEditMail';
 import { previewErrorText } from './errors';
-import { MailCustomisePane } from './MailCustomisePane';
 import { mailTargetFromParams, mailTitle } from './mailPage';
+import { PortalWordingLink } from './PortalWordingLink';
 import { MailTarget, useCallForMail, useMailPreview } from './queries';
 
 interface MailPageContextValue {
@@ -56,6 +57,7 @@ const WordingTab: FC = () => {
           // As from the step's own notifications: the step alone, not the
           // mail of every other step too.
           defaultScope={target.step ? 'step' : 'call'}
+          portalWordingLink={<PortalWordingLink />}
         />
       ) : preview.isLoading ? (
         <LoadingSpinner />

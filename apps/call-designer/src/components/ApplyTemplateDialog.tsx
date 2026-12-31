@@ -18,6 +18,7 @@ import {
   callWorkflowDescriptionKey,
   callWorkflowHistoryKey,
   ChosenTemplateWorkflow,
+  mailTypesKey,
 } from 'waldur-proposals';
 import {
   AlertItem,
@@ -106,6 +107,7 @@ export const ApplyTemplateDialog = ({
         callProposalRolesKey(call.uuid),
         callWorkflowDescriptionKey(call.uuid),
         callWorkflowHistoryKey(call.uuid),
+        mailTypesKey(call.uuid),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     ]);
 

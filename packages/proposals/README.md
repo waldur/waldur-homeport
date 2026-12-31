@@ -100,9 +100,11 @@ and the navigation guard around `StepChecklistForm`.
 
 The workflow steps keep one piece in `src/`, which the portal's
 `WorkflowStepsSection` passes in: the people on each step (`StepEvaluators`,
-the call's team, invitations and reviewer pool). The step's mail dialog is
-here (`StepNotificationsDialog`); the portal passes it the editor of its
-Wording page (`MailCustomisePane`) and the user's rights.
+the call's team, invitations and reviewer pool). The mail dialogs are here
+(`StepNotificationsDialog`, `MailDialog`), with the editor of a mail's wording
+(`MailCustomisePane`); a frontend passes them the user's rights and staff's way
+to the portal's own wording. The portal words a mail sent without a rule on a
+page of its own (`CallMailPage`, in `src/`), the Call designer in the dialog.
 
 The portal's `StepContributionsSection` keeps only what it alone adds to a
 step's contributions: extending a deadline, requesting changes, and what an

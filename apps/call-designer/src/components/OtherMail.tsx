@@ -12,24 +12,34 @@ import { LoadingSpinner, useModal } from 'waldur-ui';
 
 import { EditableCall, isArchived } from '../queries';
 
-import { WordingLink } from './WordingLink';
+import { PortalWordingLink } from './PortalWordingLink';
 
-/** A mail sent without a rule (waldur-proposals); the portal words it. */
-export const OtherMailDialog = ({
-  resolve,
-}: {
-  resolve: MailDialogProps['resolve'] & { canEdit: boolean };
-}) => (
+type OtherMailResolve = MailDialogProps['resolve'] & { canEdit: boolean };
+
+/** A mail of no one step (waldur-proposals), worded here. */
+export const OtherMailDialog = ({ resolve }: { resolve: OtherMailResolve }) => (
   <MailDialog
     resolve={resolve}
-    wordingAction={
-      resolve.canEdit && (
-        <WordingLink callUuid={resolve.callUuid} target={resolve.target} />
-      )
-    }
-    wordedElsewhere
+    canWord={resolve.canEdit}
+    portalWordingLink={<PortalWordingLink />}
   />
 );
+
+/** Opens such a mail. The opener keeps its identity, which the modal's own
+ * does not (see `useOpenStepMail`). */
+export const useOpenOtherMail = (callUuid: string, canEdit: boolean) => {
+  const { openDialog } = useModal();
+  const openRef = useRef(openDialog);
+  openRef.current = openDialog;
+  return useCallback(
+    (target: MailTarget, title: string, page?: OtherMailResolve['page']) =>
+      openRef.current(OtherMailDialog, {
+        resolve: { callUuid, target, title, page, canEdit },
+        size: 'xl',
+      }),
+    [callUuid, canEdit],
+  );
+};
 
 /** The mail the call sends without a rule, and what it switches off. */
 export const OtherMail = ({
@@ -46,25 +56,14 @@ export const OtherMail = ({
   // the error of a failed read.
   const settings = useMailSettings(callUuid, 'always');
   const mailTypes = useMailTypes(callUuid);
-  // The opener keeps its identity, which the modal's own does not.
-  const { openDialog } = useModal();
-  const openRef = useRef(openDialog);
-  openRef.current = openDialog;
-  const onOpen = useCallback(
-    (target: MailTarget, title: string) =>
-      openRef.current(OtherMailDialog, {
-        resolve: { callUuid, target, title, canEdit },
-        size: 'xl',
-      }),
-    [callUuid, canEdit],
-  );
+  const onOpen = useOpenOtherMail(callUuid, canEdit);
   return (
     <SectionCard
       title={translate('Other mail')}
       description={
         canEdit
           ? translate(
-              'Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent.',
+              'Mail sent without a rule. Switch off what this call should not send, or open a mail to see it as it would be sent and to word it.',
             )
           : translate(
               'Mail sent without a rule. Open a mail to see it as it would be sent.',
@@ -72,7 +71,9 @@ export const OtherMail = ({
       }
       actions={<div ref={setExportSlot} className="flex empty:hidden" />}
     >
-      {settings.isLoading || mailTypes.isLoading ? (
+      {/* The first time only: the table reads both too, so taking it away
+          while they are read again after an error would never end. */}
+      {!settings.isFetched || !mailTypes.isFetched ? (
         <LoadingSpinner />
       ) : (
         <AlwaysSentTable

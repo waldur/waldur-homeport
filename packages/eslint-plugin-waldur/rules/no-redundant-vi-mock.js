@@ -34,6 +34,7 @@ export default {
       '@/i18n/LanguageUtilsService',
       '@monaco-editor/react',
       '@/form/monacoSetup',
+      'waldur-form/src/code/monacoSetup',
       '@/core/config',
       '@/core/EChart',
       '@/form/MarkdownEditor',

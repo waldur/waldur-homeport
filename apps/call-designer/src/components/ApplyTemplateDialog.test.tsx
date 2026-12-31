@@ -8,7 +8,7 @@ import {
   proposalProtectedCallsApplyTemplate,
   proposalProtectedCallsWorkflowStepKindsList,
 } from 'waldur-js-client';
-import { callWorkflowStepsKey } from 'waldur-proposals';
+import { callWorkflowStepsKey, mailTypesKey } from 'waldur-proposals';
 import { useModal } from 'waldur-ui';
 
 import { ApplyTemplateDialog } from './ApplyTemplateDialog';
@@ -89,6 +89,10 @@ describe('ApplyTemplateDialog', () => {
     });
     expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
       queryKey: [callWorkflowStepsKey('autumn')[0]],
+    });
+    // A template brings the wording its steps have of their mail.
+    expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: mailTypesKey('autumn'),
     });
   });
 

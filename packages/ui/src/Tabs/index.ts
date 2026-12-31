@@ -7,6 +7,7 @@ export type {
   TabMountMode,
   TabsItem,
 } from './Tabs';
+export { FixedHeightTabs } from './FixedHeightTabs';
 export { resolveTabValue } from './resolveTabValue';
 
 export { TabNav } from './TabNav';
