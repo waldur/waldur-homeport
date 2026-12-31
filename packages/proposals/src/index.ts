@@ -54,6 +54,7 @@ export * from './expert/expertTasks';
 export * from './expert/queries';
 export * from './callForms/formUse';
 export * from './callForms/SharedFormBadge';
+export * from './configuration/callFieldLabels';
 export * from './configuration/callReadOnly';
 export * from './configuration/documentFormats';
 export * from './configuration/DocumentFormatsField';

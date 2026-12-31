@@ -84,7 +84,8 @@ describe('ProposalFieldsSection', () => {
         refetch={vi.fn()}
       />,
     );
-    expect(screen.getByText('Contact emails')).toBeInTheDocument();
+    // Its row among the fields, and among the labels.
+    expect(screen.getAllByText('Contact emails')).toHaveLength(2);
     expect(
       screen.getByText('Copies of the mail to the applicant'),
     ).toHaveAttribute('data-variant', 'neutral');
@@ -435,6 +436,64 @@ describe('ProposalFieldsSection', () => {
     expect(edit).toBeDisabled();
     expect(edit).toHaveAccessibleDescription(
       'You do not have permission to edit this call.',
+    );
+  });
+
+  const labelledCall = {
+    ...callWith('optional'),
+    has_proposals: true,
+    proposal_field_config: { labels: { name: 'Proposal title' } },
+  };
+
+  const openLabel = async (user, field: string) => {
+    renderWithProviders(
+      <ProposalFieldsSection call={labelledCall} refetch={vi.fn()} />,
+    );
+    await user.click(screen.getByTestId(`edit-labels.${field}`));
+    const { openDialog: open } = useModal();
+    const [, dialogProps] = vi.mocked(open).mock.lastCall as any;
+    renderWithProviders(<EditFieldDialog {...dialogProps} />);
+  };
+
+  it("shows the call's own labels, and the default for the rest", () => {
+    renderWithProviders(
+      <ProposalFieldsSection call={labelledCall} refetch={vi.fn()} />,
+    );
+    expect(screen.getByText('Proposal title')).toBeInTheDocument();
+    expect(screen.getAllByText('Default')).toHaveLength(6);
+  });
+
+  it('saves only the label edited', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    await openLabel(user, 'panel');
+    await user.type(screen.getByRole('textbox'), 'Domain Panel');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: { proposal_field_config: { labels: { panel: 'Domain Panel' } } },
+      }),
+    );
+  });
+
+  it('clears a label back to the default', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    await openLabel(user, 'name');
+    await user.clear(screen.getByRole('textbox'));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: { proposal_field_config: { labels: { name: '' } } },
+      }),
     );
   });
 });

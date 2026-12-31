@@ -9,6 +9,7 @@ import {
 import {
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
+  getFieldLabel,
   trackOptions,
 } from 'waldur-proposals';
 
@@ -116,6 +117,7 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
   );
 
   const hasComplianceChecklist = Boolean(call.compliance_checklist);
+  const labels = call.proposal_field_config?.labels;
   const user = useUser();
   const canExport = canExportCall(user, call);
   // The call's managers act on a selection of its proposals at once.
@@ -191,7 +193,7 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
       id="proposals"
       columns={[
         {
-          title: translate('Name'),
+          title: getFieldLabel('name', labels),
           render: ({ row }) => (
             <Link
               state="call-management.proposal-details"
@@ -230,7 +232,7 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
         ...(hasPanels
           ? [
               {
-                title: translate('Panel'),
+                title: getFieldLabel('panel', labels),
                 render: ({ row }) => <>{renderFieldOrDash(row.panel_name)}</>,
                 keys: ['panel_name', 'panel_uuid'],
                 id: 'panel',
@@ -326,7 +328,11 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
       )}
       filters={
         <>
-          <ProposalProposalsFilter callUuid={call.uuid} hideCall />
+          <ProposalProposalsFilter
+            callUuid={call.uuid}
+            hideCall
+            panelLabel={labels?.panel}
+          />
           {tracks.length ? (
             <SelectFilter
               title={translate('Evaluation track')}

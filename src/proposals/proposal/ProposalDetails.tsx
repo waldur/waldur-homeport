@@ -501,6 +501,7 @@ export const ProposalDetails = ({
             getOpenChangeRequests(proposal).length > 0 && (
               <ChangeRequestNotice
                 changeRequests={getOpenChangeRequests(proposal)}
+                callUuid={proposal.call_uuid}
                 className="mb-4"
               />
             )}

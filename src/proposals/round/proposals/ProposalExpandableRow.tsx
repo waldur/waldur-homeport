@@ -8,7 +8,11 @@ import {
 } from 'waldur-js-client';
 
 import { isDisplayOnlyQuestionType } from 'waldur-projects';
-import { getAnsweredForm } from 'waldur-proposals';
+import {
+  getAnsweredForm,
+  getFieldLabel,
+  useCallFieldLabels,
+} from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
@@ -58,6 +62,7 @@ const renderReviewScoreField = ({ row }) => {
 export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
   row,
 }) => {
+  const labels = useCallFieldLabels(row.call_uuid);
   const filter = useMemo(() => ({ proposal_uuid: row.uuid }), [row]);
   // Who owes the next move on the step the list names.
   const owner = useProposalStepOwner(
@@ -157,12 +162,16 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
           <PropertyItem label={translate('Responsible')} value={owner} />
         ) : null}
         <PropertyItem
-          label={translate('Project summary')}
+          label={getFieldLabel(
+            'project_summary',
+            labels,
+            translate('Project summary'),
+          )}
           value={row.project_summary}
           className="mb-2.5"
         />
         <PropertyItem
-          label={translate('Contact emails')}
+          label={getFieldLabel('contact_emails', labels)}
           value={propVal.list(splitEmailList(row.contact_emails))}
           className="mb-2.5"
         />

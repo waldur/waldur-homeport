@@ -1,8 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
-import { proposalReviewsRetrieve, type ProposalReview } from 'waldur-js-client';
+import {
+  type ProposalFieldLabels,
+  type ProposalReview,
+  proposalReviewsRetrieve,
+} from 'waldur-js-client';
 
-import { ReopenedNotice } from 'waldur-proposals';
+import {
+  getFieldLabel,
+  ReopenedNotice,
+  useCallFieldLabels,
+} from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -15,19 +23,35 @@ import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
 // Per-field review comments, in display order. Only non-empty ones are shown.
-const COMMENT_FIELDS: {
+const commentFields = (
+  labels?: ProposalFieldLabels,
+): {
   key: Extract<keyof ProposalReview, `comment_${string}`>;
   label: string;
-}[] = [
-  { key: 'comment_project_title', label: translate('Project title') },
-  { key: 'comment_project_summary', label: translate('Project summary') },
+}[] => [
+  {
+    key: 'comment_project_title',
+    label: getFieldLabel('name', labels, translate('Project title')),
+  },
+  {
+    key: 'comment_project_summary',
+    label: getFieldLabel(
+      'project_summary',
+      labels,
+      translate('Project summary'),
+    ),
+  },
   {
     key: 'comment_project_description',
-    label: translate('Project description'),
+    label: getFieldLabel(
+      'description',
+      labels,
+      translate('Project description'),
+    ),
   },
   {
     key: 'comment_project_supporting_documentation',
-    label: translate('Supporting documentation'),
+    label: getFieldLabel('supporting_documentation', labels),
   },
   { key: 'comment_resource_requests', label: translate('Resource requests') },
   { key: 'comment_team', label: translate('Team') },
@@ -93,7 +117,10 @@ export const ReviewExpandableRow: FC<{
 // The review's score/comments block, reusable outside the expandable row
 // (e.g. as a "Review from X" tab in the proposal details overview dialog).
 export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
-  const fieldComments = COMMENT_FIELDS.filter((field) => review[field.key]);
+  const labels = useCallFieldLabels(review.call_uuid);
+  const fieldComments = commentFields(labels).filter(
+    (field) => review[field.key],
+  );
   const criteria = [...(review.criteria ?? [])].sort(
     (a, b) => a.order - b.order,
   );

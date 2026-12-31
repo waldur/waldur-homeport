@@ -10,6 +10,8 @@ import {
   downloadApiFile,
   downloadMediaFile,
   getAnsweredForm,
+  getFieldLabel,
+  useCallFieldLabels,
 } from 'waldur-proposals';
 import { EmptyState } from 'waldur-ui';
 
@@ -71,6 +73,7 @@ const DocumentRow = ({ document }: { document: ProposalDocument }) => {
  */
 export const DocumentsTab = ({ proposal }: { proposal: Proposal }) => {
   const checklist = useProposalChecklist(proposal.uuid);
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const fromForm = useMemo<ProposalDocument[]>(() => {
     const form = getAnsweredForm(checklist.data?.questions ?? []);
     return formFiles(form.questions, form.meetsDependencies, (number) =>
@@ -92,11 +95,11 @@ export const DocumentsTab = ({ proposal }: { proposal: Proposal }) => {
           key: document.uuid,
           name,
           size: document.file_size,
-          source: translate('Supporting documentation'),
+          source: getFieldLabel('supporting_documentation', labels),
           download: () => downloadApiFile(document.file, name),
         };
       }),
-    [proposal.supporting_documentation],
+    [proposal.supporting_documentation, labels],
   );
   const documents = [...fromForm, ...supporting];
   const formPending = checklist.isLoading || checklist.isLoadingError;

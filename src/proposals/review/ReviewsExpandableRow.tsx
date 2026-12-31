@@ -6,6 +6,7 @@ import {
   proposalReviewsRetrieve,
 } from 'waldur-js-client';
 
+import { getFieldLabel, useCallFieldLabels } from 'waldur-proposals';
 import { PropertyList, PropertyItem, SingleProperty } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -32,6 +33,7 @@ const loadProposalData = async (proposal_uuid: string) => {
 };
 
 export const ReviewsExpandableRow = ({ row }: { row: ProposalReview }) => {
+  const labels = useCallFieldLabels(row.call_uuid);
   const { data, isLoading, error } = useQuery({
     queryKey: ['proposal', row.proposal],
     queryFn: () => loadProposalData(row.proposal_uuid),
@@ -84,7 +86,11 @@ export const ReviewsExpandableRow = ({ row }: { row: ProposalReview }) => {
         </div>
         <div>
           <SingleProperty
-            label={translate('Project summary')}
+            label={getFieldLabel(
+              'project_summary',
+              labels,
+              translate('Project summary'),
+            )}
             value={data.proposal.project_summary}
           />
         </div>

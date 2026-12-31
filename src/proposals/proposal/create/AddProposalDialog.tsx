@@ -12,8 +12,10 @@ import {
 
 import {
   CallNameRow,
+  getFieldLabel,
   RoundDeadlineRow,
   RoundReferenceRow,
+  useCallFieldLabels,
 } from 'waldur-proposals';
 import { PropertyList } from 'waldur-ui';
 
@@ -50,6 +52,7 @@ interface AddProposalDialogProps {
 }
 
 export const AddProposalDialog: FC<AddProposalDialogProps> = (props) => {
+  const labels = useCallFieldLabels(props.resolve.call.uuid);
   const router = useRouter();
   const { showError, showErrorResponse, showInfo } = useNotify();
 
@@ -229,9 +232,11 @@ export const AddProposalDialog: FC<AddProposalDialogProps> = (props) => {
               </PropertyList>
               <div className="mt-5.5">
                 <StringGroup
-                  label={translate('Name')}
+                  label={getFieldLabel('name', labels)}
                   name="name"
-                  placeholder={translate('Name your project')}
+                  placeholder={
+                    labels?.name ? undefined : translate('Name your project')
+                  }
                   maxLength={PROPOSAL_FIELD_MAX_LENGTH.name}
                   showCharacterCount
                   required

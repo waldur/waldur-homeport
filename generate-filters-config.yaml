@@ -1100,6 +1100,8 @@ overrides:
       operationId: users_list
     panel_uuid:
       label: Panel
+      # A call may have its own word for its panels.
+      labelProp: props.panelLabel
       name: panel
       facet: panel
       operationId: proposal_protected_calls_panels_list

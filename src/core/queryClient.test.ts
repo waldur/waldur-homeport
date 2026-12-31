@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { proposalPublicCallsRetrieve } from 'waldur-js-client';
+
+import { callFieldConfigQuery } from 'waldur-proposals';
 
 import { router } from '@/router';
 
@@ -85,5 +88,15 @@ describe('queryClient global error handler', () => {
       undefined,
       undefined,
     );
+  });
+
+  it('keeps a page open whose call cannot be read for its labels', async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockRejectedValueOnce(apiError(404));
+    await queryClient
+      .fetchQuery({ ...callFieldConfigQuery('call-uuid'), retry: false })
+      .catch(() => undefined);
+
+    expect(proposalPublicCallsRetrieve).toHaveBeenCalled();
+    expect(router.stateService.go).not.toHaveBeenCalled();
   });
 });

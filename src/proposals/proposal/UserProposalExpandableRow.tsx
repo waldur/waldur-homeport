@@ -5,6 +5,7 @@ import {
   proposalProposalsRetrieve,
 } from 'waldur-js-client';
 
+import { getFieldLabel, useCallFieldLabels } from 'waldur-proposals';
 import {
   AlertItem,
   Badge,
@@ -158,6 +159,7 @@ const useApplicantStage = (proposal: Proposal): string[] => {
 };
 
 const DraftDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const verdict = proposal.can_submit;
   const compliance = proposal.compliance_status;
   const unanswered = compliance?.unanswered_required_count ?? 0;
@@ -218,12 +220,12 @@ const DraftDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
           </PropertyItem>
         ) : null}
         <PropertyItem
-          label={translate('Summary')}
+          label={getFieldLabel('project_summary', labels)}
           value={proposal.project_summary}
           valueClass="whitespace-pre-line"
         />
         <PropertyItem
-          label={translate('Contact emails')}
+          label={getFieldLabel('contact_emails', labels)}
           value={propVal.list(splitEmailList(proposal.contact_emails))}
         />
       </PropertyList>
@@ -232,6 +234,7 @@ const DraftDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
 };
 
 const InReviewDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const stage = useApplicantStage(proposal);
   // The row's only section: plain key/value rows, no heading over them.
   return (
@@ -240,7 +243,10 @@ const InReviewDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
         label={translate('Current stage')}
         value={propVal.list(stage)}
       />
-      <PropertyItem label={translate('Panel')} value={proposal.panel_name} />
+      <PropertyItem
+        label={getFieldLabel('panel', labels)}
+        value={proposal.panel_name}
+      />
     </PropertyList>
   );
 };

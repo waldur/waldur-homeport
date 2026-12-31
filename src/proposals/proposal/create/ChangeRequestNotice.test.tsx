@@ -1,5 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { proposalPublicCallsRetrieve } from 'waldur-js-client';
+
+import { renderWithProviders } from '@/test/harness';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 
@@ -23,7 +26,7 @@ const technical = {
 
 describe('ChangeRequestNotice', () => {
   it('names the step of a single request', () => {
-    render(<ChangeRequestNotice changeRequests={[panel]} />);
+    renderWithProviders(<ChangeRequestNotice changeRequests={[panel]} />);
     expect(
       screen.getByText('Changes requested at Panel review'),
     ).toBeInTheDocument();
@@ -33,14 +36,16 @@ describe('ChangeRequestNotice', () => {
 
   it('names the application form as the cards below it are', () => {
     const request = { ...panel, unlocked_parts: ['compliance', 'team'] };
-    render(<ChangeRequestNotice changeRequests={[request]} />);
+    renderWithProviders(<ChangeRequestNotice changeRequests={[request]} />);
     expect(
       screen.getByText('You may edit: Application form, Project team.'),
     ).toBeInTheDocument();
   });
 
   it('lists every open request together, to submit at once', () => {
-    render(<ChangeRequestNotice changeRequests={[panel, technical]} />);
+    renderWithProviders(
+      <ChangeRequestNotice changeRequests={[panel, technical]} />,
+    );
     expect(
       screen.getByText('Changes requested at 2 steps'),
     ).toBeInTheDocument();
@@ -55,6 +60,20 @@ describe('ChangeRequestNotice', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Submit all the changes together, by .* at the latest/),
+    ).toBeInTheDocument();
+  });
+
+  it("names the parts in the call's own words", async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: {
+        proposal_field_config: { labels: { project_summary: 'Abstract' } },
+      },
+    } as any);
+    renderWithProviders(
+      <ChangeRequestNotice changeRequests={[panel]} callUuid="call-1" />,
+    );
+    expect(
+      await screen.findByText('You may edit: Abstract.'),
     ).toBeInTheDocument();
   });
 });

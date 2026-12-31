@@ -9,6 +9,9 @@ import {
   PropertyList,
 } from 'waldur-ui';
 
+import { useCallFieldLabels } from '../configuration/callFieldLabels';
+import { getFieldLabel } from '../configuration/proposalFieldCopy';
+
 /**
  * An applicant's affiliations as plain words, whichever shape the identity
  * provider gave them in: a list of strings, or a mapping whose values are
@@ -61,36 +64,45 @@ const formatSummary = (summary: string) =>
  * summary, its applicants as far as the call shows them, and the resources
  * it asks for.
  */
-export const ConflictCheckCard: FC<{ check: ConflictCheck }> = ({ check }) => (
-  <div data-testid="conflict-check">
-    <p className="text-quaternary mb-2">
-      {translate(
-        'Check the proposal for any conflict of interest before it opens to you.',
-      )}
-    </p>
-    <PropertyList variant="summary">
-      <PropertyItem
-        label={translate('Proposal')}
-        value={formatTextValue(check.proposal_name)}
-      />
-      <PropertyItem
-        label={translate('Summary')}
-        value={formatSummary(check.project_summary)}
-      />
-      <PropertyItem
-        label={translate('Applicants')}
-        value={formatListValue(
-          check.applicants.map(describeConflictApplicant),
-          {
-            display: 'stack',
-          },
+export const ConflictCheckCard: FC<{
+  check: ConflictCheck;
+  /** The call the proposal is to, for what it calls the summary. */
+  callUuid?: string;
+}> = ({ check, callUuid }) => {
+  const labels = useCallFieldLabels(callUuid);
+  return (
+    <div data-testid="conflict-check">
+      <p className="text-quaternary mb-2">
+        {translate(
+          'Check the proposal for any conflict of interest before it opens to you.',
         )}
-        hideIfEmpty={false}
-      />
-      <PropertyItem
-        label={translate('Requested resources')}
-        value={formatListValue(check.requested_offerings, { display: 'stack' })}
-      />
-    </PropertyList>
-  </div>
-);
+      </p>
+      <PropertyList variant="summary">
+        <PropertyItem
+          label={translate('Proposal')}
+          value={formatTextValue(check.proposal_name)}
+        />
+        <PropertyItem
+          label={getFieldLabel('project_summary', labels)}
+          value={formatSummary(check.project_summary)}
+        />
+        <PropertyItem
+          label={translate('Applicants')}
+          value={formatListValue(
+            check.applicants.map(describeConflictApplicant),
+            {
+              display: 'stack',
+            },
+          )}
+          hideIfEmpty={false}
+        />
+        <PropertyItem
+          label={translate('Requested resources')}
+          value={formatListValue(check.requested_offerings, {
+            display: 'stack',
+          })}
+        />
+      </PropertyList>
+    </div>
+  );
+};

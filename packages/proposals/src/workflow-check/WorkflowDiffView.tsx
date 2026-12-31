@@ -78,15 +78,20 @@ const formatValue = (value: unknown): string => {
     return value.length ? value.map(formatValue).join(', ') : translate('none');
   }
   if (typeof value === 'object') {
-    return Object.entries(value as Record<string, unknown>)
-      .map(([key, item]) => `${key.replace(/_/g, ' ')}: ${formatValue(item)}`)
-      .join('; ');
+    const entries = Object.entries(value as Record<string, unknown>);
+    return entries.length
+      ? entries
+          .map(
+            ([key, item]) => `${key.replace(/_/g, ' ')}: ${formatValue(item)}`,
+          )
+          .join('; ')
+      : translate('none');
   }
   return String(value);
 };
 
 /** What changed in a field: "14 → 21", or what was added and removed. */
-const fieldChangeText = (change: WorkflowFieldChange): string => {
+export const fieldChangeText = (change: WorkflowFieldChange): string => {
   const parts: string[] = [];
   if (change.added.length) {
     parts.push(

@@ -252,7 +252,10 @@ const ConfirmNoConflictButton = ({
         <>
           {role.conflict_check ? (
             <div className="mb-4">
-              <ConflictCheckCard check={role.conflict_check} />
+              <ConflictCheckCard
+                check={role.conflict_check}
+                callUuid={role.call_uuid}
+              />
             </div>
           ) : null}
           <CoiDeclaration
@@ -475,7 +478,13 @@ const PoolInvitationActions = ({
  * declaration, or a conflict instead, so Decline no longer suggests giving
  * one as the reason.
  */
-const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
+const AssignmentItemActions = ({
+  item,
+  callUuid,
+}: {
+  item: MyAssignmentItem;
+  callUuid: string;
+}) => {
   const { openDialog } = useModal();
   const accept = useManagedMutation<unknown, unknown, void>({
     mutationFn: () => assignmentItemsAccept({ path: { uuid: item.uuid } }),
@@ -526,6 +535,7 @@ const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
             ? openDialog(AcceptAssignmentDialog, {
                 resolve: {
                   item,
+                  callUuid,
                   invalidateQueries: [
                     { queryKey: [EXPERT_WORKSPACE_QUERY_KEY] },
                   ],
@@ -608,7 +618,12 @@ const InvitationsSection = ({ items }: { items: Invitation[] }) => (
                   })
                 : undefined
             }
-            actions={<AssignmentItemActions item={entry.item} />}
+            actions={
+              <AssignmentItemActions
+                item={entry.item}
+                callUuid={entry.batch.call_uuid}
+              />
+            }
           />
         )
       }

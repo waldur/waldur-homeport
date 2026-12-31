@@ -2,8 +2,11 @@ import { translate } from 'waldur-i18n-runtime';
 import {
   Proposal,
   ProposalChangeRequest,
+  ProposalFieldLabels,
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
+
+import { getFieldLabel } from '../configuration/proposalFieldCopy';
 
 /** A Project details field is unlocked as `field:<name>`. */
 const FIELD_PREFIX = 'field:';
@@ -79,22 +82,26 @@ export const anyFieldUnlocked = (requests: ProposalChangeRequest[]) =>
     request.unlocked_parts.some((part) => part.startsWith(FIELD_PREFIX)),
   );
 
-export const changeRequestPartLabel = (part: string): string => {
+/** What a part is called, with the call's own `labels` where it has them. */
+export const changeRequestPartLabel = (
+  part: string,
+  labels?: ProposalFieldLabels | null,
+): string => {
   switch (part) {
     case fieldPart('name'):
-      return translate('Name');
+      return getFieldLabel('name', labels);
     case fieldPart('project_summary'):
-      return translate('Summary');
+      return getFieldLabel('project_summary', labels);
     case fieldPart('description'):
-      return translate('Description');
+      return getFieldLabel('description', labels);
     case fieldPart('science_fields'):
-      return translate('Science fields');
+      return getFieldLabel('science_fields', labels);
     case fieldPart('requested_duration_months'):
       return translate('Project duration');
     case fieldPart('contact_emails'):
-      return translate('Contact emails');
+      return getFieldLabel('contact_emails', labels);
     case 'documents':
-      return translate('Supporting documentation');
+      return getFieldLabel('supporting_documentation', labels);
     case 'resources':
       return translate('Resource requests');
     case 'team':

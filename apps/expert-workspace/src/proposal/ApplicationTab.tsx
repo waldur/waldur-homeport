@@ -3,7 +3,12 @@ import { translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
 import { QueryState } from 'waldur-layout';
 import { isDisplayOnlyQuestionType } from 'waldur-projects';
-import { ComplianceAnswers, getAnsweredForm } from 'waldur-proposals';
+import {
+  ComplianceAnswers,
+  getAnsweredForm,
+  getFieldLabel,
+  useCallFieldLabels,
+} from 'waldur-proposals';
 import { EmptyState } from 'waldur-ui';
 
 import { useProposalChecklist } from './queries';
@@ -15,6 +20,7 @@ import { useProposalChecklist } from './queries';
  */
 export const ApplicationTab = ({ proposal }: { proposal: Proposal }) => {
   const checklist = useProposalChecklist(proposal.uuid);
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const { questions, meetsDependencies } = useMemo(
     () => getAnsweredForm(checklist.data?.questions ?? []),
     [checklist.data],
@@ -25,8 +31,8 @@ export const ApplicationTab = ({ proposal }: { proposal: Proposal }) => {
   return (
     <div className="flex flex-col gap-6">
       {proposal.description ? (
-        <section aria-label={translate('Description')}>
-          <h5 className="mb-2">{translate('Description')}</h5>
+        <section aria-label={getFieldLabel('description', labels)}>
+          <h5 className="mb-2">{getFieldLabel('description', labels)}</h5>
           <p className="mb-0 whitespace-pre-line">{proposal.description}</p>
         </section>
       ) : null}

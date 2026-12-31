@@ -1,9 +1,10 @@
 import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { Proposal } from 'waldur-js-client';
+import { Proposal, ProposalFieldLabels } from 'waldur-js-client';
 import { formatDateValue, PropertyItem } from 'waldur-ui';
 
 import { formatScienceFields } from '../applicationForm/scienceFields';
+import { getFieldLabel } from '../configuration/proposalFieldCopy';
 
 import { EndingField } from './EndingField';
 import { formatProjectDuration, ProjectDuration } from './projectDuration';
@@ -134,11 +135,14 @@ export const SubmittedRow = ({
 
 export const ScienceFieldsRow = ({
   proposal,
+  labels,
 }: {
   proposal: Pick<Proposal, 'science_fields'>;
+  /** The call's own labels, see useCallFieldLabels. */
+  labels?: ProposalFieldLabels | null;
 }) => (
   <PropertyItem
-    label={translate('Science fields')}
+    label={getFieldLabel('science_fields', labels)}
     value={formatScienceFields(proposal.science_fields)}
     tooltip={translate(
       'Research fields of the project, each with its share. The largest share decides the panel.',

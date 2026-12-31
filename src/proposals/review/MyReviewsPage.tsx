@@ -33,7 +33,15 @@ import { useMyReviewsTabs } from './tabs';
 // Counts what each filter can still take; see '@/table/facets'.
 const reviewFacets = { fetch: proposalReviewsFacetsList };
 
-const mandatoryFields = ['uuid', 'proposal_name', 'state'];
+const mandatoryFields = [
+  'uuid',
+  'proposal_name',
+  'state',
+  // What the expanded row loads its proposal and labels by.
+  'proposal',
+  'proposal_uuid',
+  'call_uuid',
+];
 
 export const MyReviewsPage: FC = () => {
   const myWorkTitle = useMyWorkTitle();

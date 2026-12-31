@@ -7,6 +7,8 @@ import {
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
+import { useCallFieldLabels } from 'waldur-proposals';
+
 import { requiredText } from '@/core/validators';
 import { DateTimeGroup, SelectGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
@@ -51,6 +53,7 @@ export const RequestChangesDialog: FC<RequestChangesDialogProps> = ({
   resolve: { proposal, step, refetch },
 }) => {
   const openedAt = useMemo(() => new Date(), []);
+  const labels = useCallFieldLabels(proposal.call_uuid);
   const { data: parts, isLoading } = useQuery({
     // A step of an extension request or final report unlocks the run's
     // own parts.
@@ -65,9 +68,9 @@ export const RequestChangesDialog: FC<RequestChangesDialogProps> = ({
     () =>
       (parts ?? []).map((part) => ({
         value: part,
-        label: changeRequestPartLabel(part),
+        label: changeRequestPartLabel(part, labels),
       })),
-    [parts],
+    [parts, labels],
   );
 
   const request = useManagedMutation<any, any, RequestChangesFormValues>({

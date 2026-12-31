@@ -28,6 +28,8 @@ const codeAndName = (item: { code?: string; name: string }) =>
 
 interface OwnProps {
   name: string;
+  /** The call's own label, in place of the default. */
+  label?: string;
   required?: boolean;
   disabled?: boolean;
 }
@@ -40,6 +42,7 @@ interface OwnProps {
  */
 export const ScienceFieldsField: FC<OwnProps> = ({
   name,
+  label,
   required,
   disabled,
 }) => {
@@ -60,7 +63,7 @@ export const ScienceFieldsField: FC<OwnProps> = ({
 
   return (
     <FormGroup
-      label={translate('Science fields')}
+      label={label || translate('Science fields')}
       required={required}
       space={4}
       description={translate(
@@ -74,6 +77,7 @@ export const ScienceFieldsField: FC<OwnProps> = ({
             subDomains={subDomains}
             isLoading={isLoading}
             disabled={disabled}
+            renamed={Boolean(label)}
           />
         )}
       </FieldArray>
@@ -86,7 +90,9 @@ const ScienceFieldRows: FC<{
   subDomains: SubDomainOption[];
   isLoading: boolean;
   disabled?: boolean;
-}> = ({ fields, subDomains, isLoading, disabled }) => {
+  /** The call has its own word for these, so the texts name none. */
+  renamed?: boolean;
+}> = ({ fields, subDomains, isLoading, disabled, renamed }) => {
   const rows: ScienceFieldRow[] = fields.value ?? [];
   const total = scienceFieldsTotal(rows);
   const primary = primaryScienceFieldIndex(rows);
@@ -99,7 +105,9 @@ const ScienceFieldRows: FC<{
     <div className="flex flex-col gap-1.5">
       {fields.length === 0 ? (
         <div className="text-quaternary small">
-          {translate('No science fields given yet.')}
+          {renamed
+            ? translate('None given yet.')
+            : translate('No science fields given yet.')}
         </div>
       ) : (
         <div className="flex gap-1.5 text-quaternary small">
@@ -187,7 +195,7 @@ const ScienceFieldRows: FC<{
             variant="text-primary"
             size="sm"
             iconNode={<PlusCircleIcon weight="bold" />}
-            label={translate('Add science field')}
+            label={renamed ? translate('Add') : translate('Add science field')}
             onClick={() =>
               fields.push({
                 sub_domain: null,

@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
@@ -116,5 +117,24 @@ describe('ReviewDetails', () => {
 
     expect(screen.getByText(/Excellence \(75%\)/)).toBeInTheDocument();
     expect(screen.getByText(/Impact \(25%\)/)).toBeInTheDocument();
+  });
+
+  it("names the fields commented on in the call's own words", async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: { proposal_field_config: { labels: { name: 'Proposal title' } } },
+    } as any);
+    renderWithProviders(
+      <ReviewDetails
+        review={{
+          ...review,
+          call_uuid: 'call-1',
+          comment_project_title: 'Too long.',
+          comment_project_summary: 'Clear.',
+        }}
+      />,
+    );
+
+    expect(await screen.findByText(/^Proposal title/)).toBeInTheDocument();
+    expect(screen.getByText(/^Project summary/)).toBeInTheDocument();
   });
 });

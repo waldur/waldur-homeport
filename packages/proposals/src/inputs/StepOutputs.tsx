@@ -2,6 +2,7 @@ import { FC, ReactNode } from 'react';
 import { formatDate, formatDateTime, translate } from 'waldur-i18n-runtime';
 import {
   Proposal,
+  ProposalFieldLabels,
   ProposalReview,
   ReleasedReport,
   StepContributionWithAnswers,
@@ -9,6 +10,8 @@ import {
 } from 'waldur-js-client';
 import { AlertItem, Badge, EmptyState } from 'waldur-ui';
 
+import { useCallFieldLabels } from '../configuration/callFieldLabels';
+import { getFieldLabel } from '../configuration/proposalFieldCopy';
 import { contributionTitle } from '../contributions/contributionText';
 import { StandingBadge } from '../contributions/StandingBadge';
 import { outcomeLabel } from '../outcomes';
@@ -25,13 +28,26 @@ import { StepAnswerList } from './StepAnswerList';
  * them; what a viewer may read is the backend's to say.
  */
 
-const REVIEW_COMMENTS: Array<[keyof ProposalReview, () => string]> = [
-  ['comment_project_title', () => translate('Project title')],
-  ['comment_project_summary', () => translate('Project summary')],
-  ['comment_project_description', () => translate('Project description')],
+const REVIEW_COMMENTS: Array<
+  [keyof ProposalReview, (labels?: ProposalFieldLabels) => string]
+> = [
+  [
+    'comment_project_title',
+    (labels) => getFieldLabel('name', labels, translate('Project title')),
+  ],
+  [
+    'comment_project_summary',
+    (labels) =>
+      getFieldLabel('project_summary', labels, translate('Project summary')),
+  ],
+  [
+    'comment_project_description',
+    (labels) =>
+      getFieldLabel('description', labels, translate('Project description')),
+  ],
   [
     'comment_project_supporting_documentation',
-    () => translate('Supporting documentation'),
+    (labels) => getFieldLabel('supporting_documentation', labels),
   ],
   ['comment_resource_requests', () => translate('Resource requests')],
   ['comment_team', () => translate('Team')],
@@ -43,6 +59,7 @@ const Paragraph: FC<{ children: string }> = ({ children }) => (
 
 const ReviewOutput: FC<{ review: ProposalReview }> = ({ review }) => {
   const comments = REVIEW_COMMENTS.filter(([field]) => review[field]);
+  const labels = useCallFieldLabels(review.call_uuid);
   return (
     <div className="border border-secondary rounded-lg p-3 flex flex-col gap-2.5">
       <div className="flex justify-between items-center gap-2.5">
@@ -71,7 +88,7 @@ const ReviewOutput: FC<{ review: ProposalReview }> = ({ review }) => {
         <dl className="mb-0">
           {comments.map(([field, label]) => (
             <div key={field} className="mb-1.5">
-              <dt className="font-semibold">{label()}</dt>
+              <dt className="font-semibold">{label(labels)}</dt>
               <dd className="mb-0 whitespace-pre-line">
                 {String(review[field])}
               </dd>

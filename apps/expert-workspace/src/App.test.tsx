@@ -426,6 +426,7 @@ describe('Expert workspace: Tasks', () => {
     expect(useModal().openDialog).toHaveBeenCalledWith(AcceptAssignmentDialog, {
       resolve: {
         item,
+        callUuid: 'regular',
         invalidateQueries: [{ queryKey: ['expert-workspace'] }],
       },
       size: 'lg',

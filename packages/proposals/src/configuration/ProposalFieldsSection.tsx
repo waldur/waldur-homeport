@@ -6,10 +6,12 @@ import {
   EditFieldProvider,
   NumberEditField,
   SelectEditField,
+  StringEditField,
   withEditField,
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import {
+  ProposalFieldLabels,
   ProtectedCall,
   proposalProtectedCallsPartialUpdate,
 } from 'waldur-js-client';
@@ -34,11 +36,13 @@ import { getCallReadOnlyReason } from './callReadOnly';
 import { DocumentFormat, formatDocumentFormats } from './documentFormats';
 import { DocumentFormatsField } from './DocumentFormatsField';
 import {
+  FIELD_LABEL_MAX_LENGTH,
   getFieldLabel,
   getStateLabel,
   getUsageLabel,
   getUsageTooltip,
   isConsequential,
+  LABELLED_FIELDS,
 } from './proposalFieldCopy';
 
 /** What the section reads of a call: the portal passes its whole call, the
@@ -66,6 +70,19 @@ const Title = () => (
     <HelpIcon
       label={translate(
         'Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.',
+      )}
+      size={20}
+      className="mx-1.5"
+    />
+  </>
+);
+
+const LabelsTitle = () => (
+  <>
+    {translate('Labels')}{' '}
+    <HelpIcon
+      label={translate(
+        "What this call calls each field and its panels, wherever they are named for its proposals: the application, the proposal and review pages, the call's proposal list, mails and exports. They can be changed at any time and are not translated.",
       )}
       size={20}
       className="mx-1.5"
@@ -134,7 +151,7 @@ const DocumentFormatsEditField = withEditField(DocumentFormatsField);
 /** A change to the call's field config, as its update body expects it. */
 type FieldConfigChange = Record<
   string,
-  ProposalFieldState | DocumentFormat[] | number | null
+  ProposalFieldState | DocumentFormat[] | ProposalFieldLabels | number | null
 >;
 
 /** Empty sets no limit; a limit is a whole number of pages, at least one. */
@@ -176,6 +193,7 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
         call.proposal_field_config?.supporting_documents_max_pdf_pages ?? null,
       minimum_supporting_documents:
         call.proposal_field_config?.minimum_supporting_documents ?? 1,
+      labels: call.proposal_field_config?.labels ?? {},
     }),
     [metadata, call],
   );
@@ -216,137 +234,174 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
     return null;
   }
 
+  const readOnlyReason = isReadOnly ? getCallReadOnlyReason(call) : undefined;
+
   return (
-    <PropertyCard bordered title={<Title />} className="mb-4">
-      <PropertyList>
-        {/* Always-on fields come first, so the list reads as the whole step
+    <>
+      <PropertyCard bordered title={<Title />} className="mb-4">
+        <PropertyList>
+          {/* Always-on fields come first, so the list reads as the whole step
             rather than only the part that can be changed. */}
-        <PropertyItem
-          label={translate('Name')}
-          description={translate(
-            'Names the proposal. The awarded project is named after the call and the round start date, followed by this name.',
-          )}
-          value={
-            <Badge variant="neutral" tone="outline">
-              {getStateLabel('required')}
-            </Badge>
-          }
-        />
-        <PropertyItem
-          label={translate('Project duration in days')}
-          description={translate(
-            'States the length of the award, so it cannot be switched off.',
-          )}
-          value={
-            <Badge variant="neutral" tone="outline">
-              {getStateLabel('required')}
-            </Badge>
-          }
-        />
-        <EditFieldProvider
-          scope={scope}
-          callback={save}
-          readOnlyReason={isReadOnly ? getCallReadOnlyReason(call) : undefined}
-        >
-          {metadata.map((row) => (
-            <Fragment key={row.field}>
-              <SelectEditField
-                name={`field_${row.field}`}
-                label={getFieldLabel(row.field)}
-                description={<UsageList usage={row.usage} state={row.state} />}
-                descriptionTooltip={false}
-                dialogDescription={<DialogUsageList usage={row.usage} />}
-                dialogSize="sm"
-                options={row.allowed_states.map((state) => ({
-                  value: state,
-                  label: getStateLabel(state),
-                }))}
-                simpleValue
-                isClearable={false}
-                isSearchable={false}
-                disabled={isReadOnly}
-                warnTooltip={row.locked_reason || undefined}
-                labelTooltip={row.usage.map(getUsageTooltip).find(Boolean)}
-                renderValue={(state: ProposalFieldState) => (
-                  <Badge variant="neutral" tone="outline">
-                    {getStateLabel(state)}
-                  </Badge>
-                )}
-              />
-              {row.field === 'supporting_documentation' &&
-                row.state === 'required' && (
-                  <NumberEditField
-                    name="minimum_supporting_documents"
-                    label={translate('Minimum number of documents')}
-                    description={
-                      call.has_proposals
-                        ? translate(
-                            'How many supporting documents a proposal needs before it can be submitted. It can be lowered but not raised, as the call has proposals.',
-                          )
-                        : translate(
-                            'How many supporting documents a proposal needs before it can be submitted. It cannot be raised once the call has proposals.',
-                          )
-                    }
-                    descriptionTooltip={false}
-                    dialogSize="sm"
-                    // No `min`, as for the page limit below.
-                    step={1}
-                    required
-                    validate={minimumDocuments}
-                    disabled={isReadOnly}
-                  />
-                )}
-            </Fragment>
-          ))}
-          <DocumentFormatsEditField
-            name="supporting_documentation_types"
-            label={translate('Supporting documentation formats')}
-            // What none ticked means, and why some boxes cannot be
-            // unticked, is said by the field itself, by the boxes.
-            description={
-              call.has_proposals
-                ? translate(
-                    'The file formats applicants may upload supporting documents in.',
-                  )
-                : translate(
-                    'The file formats applicants may upload supporting documents in. They cannot be narrowed once the call has proposals.',
-                  )
-            }
-            descriptionTooltip={false}
-            dialogSize="sm"
-            hasProposals={call.has_proposals}
-            savedFormats={scope.supporting_documentation_types}
-            // Unticking every format accepts every format.
-            emptyValue={[]}
-            disabled={isReadOnly}
-            renderValue={(formats?: DocumentFormat[]) =>
-              formats?.length
-                ? formatDocumentFormats(formats)
-                : translate('Every format')
-            }
-          />
-          <NumberEditField
-            name="supporting_documents_max_pdf_pages"
-            label={translate('Maximum PDF pages')}
-            // Unlike the formats, it can be lowered while applicants are
-            // writing: say what becomes of the documents they already have.
+          <PropertyItem
+            label={translate('Name')}
             description={translate(
-              'Most pages a supporting document in PDF may have, checked when it is uploaded and again when the proposal is submitted. It can be changed at any time: a draft holding a longer document is refused until the applicant replaces it. Leave empty for no limit.',
+              'Names the proposal. The awarded project is named after the call and the round start date, followed by this name.',
             )}
-            descriptionTooltip={false}
-            dialogSize="sm"
-            // No `min`: the field would turn a 0 into 1 on leaving it, in
-            // place of saying that 0 is no limit.
-            step={1}
-            validate={pageLimit}
-            emptyValue={null}
-            disabled={isReadOnly}
-            renderValue={(pages?: number | null) =>
-              pages ? String(pages) : translate('No limit')
+            value={
+              <Badge variant="neutral" tone="outline">
+                {getStateLabel('required')}
+              </Badge>
             }
           />
-        </EditFieldProvider>
-      </PropertyList>
-    </PropertyCard>
+          <PropertyItem
+            label={translate('Project duration in days')}
+            description={translate(
+              'States the length of the award, so it cannot be switched off.',
+            )}
+            value={
+              <Badge variant="neutral" tone="outline">
+                {getStateLabel('required')}
+              </Badge>
+            }
+          />
+          <EditFieldProvider
+            scope={scope}
+            callback={save}
+            readOnlyReason={readOnlyReason}
+          >
+            {metadata.map((row) => (
+              <Fragment key={row.field}>
+                <SelectEditField
+                  name={`field_${row.field}`}
+                  label={getFieldLabel(row.field)}
+                  description={
+                    <UsageList usage={row.usage} state={row.state} />
+                  }
+                  descriptionTooltip={false}
+                  dialogDescription={<DialogUsageList usage={row.usage} />}
+                  dialogSize="sm"
+                  options={row.allowed_states.map((state) => ({
+                    value: state,
+                    label: getStateLabel(state),
+                  }))}
+                  simpleValue
+                  isClearable={false}
+                  isSearchable={false}
+                  disabled={isReadOnly}
+                  warnTooltip={row.locked_reason || undefined}
+                  labelTooltip={row.usage.map(getUsageTooltip).find(Boolean)}
+                  renderValue={(state: ProposalFieldState) => (
+                    <Badge variant="neutral" tone="outline">
+                      {getStateLabel(state)}
+                    </Badge>
+                  )}
+                />
+                {row.field === 'supporting_documentation' &&
+                  row.state === 'required' && (
+                    <NumberEditField
+                      name="minimum_supporting_documents"
+                      label={translate('Minimum number of documents')}
+                      description={
+                        call.has_proposals
+                          ? translate(
+                              'How many supporting documents a proposal needs before it can be submitted. It can be lowered but not raised, as the call has proposals.',
+                            )
+                          : translate(
+                              'How many supporting documents a proposal needs before it can be submitted. It cannot be raised once the call has proposals.',
+                            )
+                      }
+                      descriptionTooltip={false}
+                      dialogSize="sm"
+                      // No `min`, as for the page limit below.
+                      step={1}
+                      required
+                      validate={minimumDocuments}
+                      disabled={isReadOnly}
+                    />
+                  )}
+              </Fragment>
+            ))}
+            <DocumentFormatsEditField
+              name="supporting_documentation_types"
+              label={translate('Supporting documentation formats')}
+              // What none ticked means, and why some boxes cannot be
+              // unticked, is said by the field itself, by the boxes.
+              description={
+                call.has_proposals
+                  ? translate(
+                      'The file formats applicants may upload supporting documents in.',
+                    )
+                  : translate(
+                      'The file formats applicants may upload supporting documents in. They cannot be narrowed once the call has proposals.',
+                    )
+              }
+              descriptionTooltip={false}
+              dialogSize="sm"
+              hasProposals={call.has_proposals}
+              savedFormats={scope.supporting_documentation_types}
+              // Unticking every format accepts every format.
+              emptyValue={[]}
+              disabled={isReadOnly}
+              renderValue={(formats?: DocumentFormat[]) =>
+                formats?.length
+                  ? formatDocumentFormats(formats)
+                  : translate('Every format')
+              }
+            />
+            <NumberEditField
+              name="supporting_documents_max_pdf_pages"
+              label={translate('Maximum PDF pages')}
+              // Unlike the formats, it can be lowered while applicants are
+              // writing: say what becomes of the documents they already have.
+              description={translate(
+                'Most pages a supporting document in PDF may have, checked when it is uploaded and again when the proposal is submitted. It can be changed at any time: a draft holding a longer document is refused until the applicant replaces it. Leave empty for no limit.',
+              )}
+              descriptionTooltip={false}
+              dialogSize="sm"
+              // No `min`: the field would turn a 0 into 1 on leaving it, in
+              // place of saying that 0 is no limit.
+              step={1}
+              validate={pageLimit}
+              emptyValue={null}
+              disabled={isReadOnly}
+              renderValue={(pages?: number | null) =>
+                pages ? String(pages) : translate('No limit')
+              }
+            />
+          </EditFieldProvider>
+        </PropertyList>
+      </PropertyCard>
+      <PropertyCard bordered title={<LabelsTitle />} className="mb-4">
+        <PropertyList>
+          <EditFieldProvider
+            scope={scope}
+            callback={save}
+            readOnlyReason={readOnlyReason}
+          >
+            {LABELLED_FIELDS.map((field) => (
+              <StringEditField
+                key={field}
+                name={`labels.${field}`}
+                label={getFieldLabel(field)}
+                dialogDescription={translate(
+                  'Leave empty to use the default label, “{label}”.',
+                  { label: getFieldLabel(field) },
+                )}
+                dialogSize="sm"
+                maxLength={FIELD_LABEL_MAX_LENGTH}
+                disabled={isReadOnly}
+                renderValue={(label?: string) =>
+                  label || (
+                    <span className="text-quaternary">
+                      {translate('Default')}
+                    </span>
+                  )
+                }
+              />
+            ))}
+          </EditFieldProvider>
+        </PropertyList>
+      </PropertyCard>
+    </>
   );
 };

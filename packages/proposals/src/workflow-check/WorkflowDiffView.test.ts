@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WorkflowChanges } from 'waldur-js-client';
 
-import { diffRows } from './WorkflowDiffView';
+import { diffRows, fieldChangeText } from './WorkflowDiffView';
 
 const changes: WorkflowChanges = {
   steps: [
@@ -70,5 +70,21 @@ describe('diffRows', () => {
         ],
       }).map((row) => row.section),
     ).toEqual(['steps', 'call']);
+  });
+});
+
+describe('fieldChangeText', () => {
+  it('says so when a call had no labels of its own, or has none left', () => {
+    const labels = (old: object, now: object) =>
+      fieldChangeText({
+        field: 'proposal_field_config.labels',
+        kind: 'cosmetic',
+        old: old as any,
+        new: now as any,
+        added: [],
+        removed: [],
+      });
+    expect(labels({}, { panel: 'Domain' })).toBe('none → panel: Domain');
+    expect(labels({ panel: 'Domain' }, {})).toBe('panel: Domain → none');
   });
 });

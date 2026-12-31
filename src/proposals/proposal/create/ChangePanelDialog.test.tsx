@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   proposalProposalsSetPanel,
   proposalProtectedCallsPanelsList,
+  proposalPublicCallsRetrieve,
 } from 'waldur-js-client';
 
 import { proposalContributionsKey } from '@/proposals/proposal/contributions/queries';
@@ -65,7 +66,7 @@ describe('ChangePanelDialog', () => {
     await user.click(
       await screen.findByRole('radio', { name: /Life Sciences/ }),
     );
-    await user.click(screen.getByRole('button', { name: 'Change panel' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(refetch).toHaveBeenCalled());
     expect(vi.mocked(proposalProposalsSetPanel).mock.calls[0][0]).toMatchObject(
@@ -74,5 +75,15 @@ describe('ChangePanelDialog', () => {
     await waitFor(() => expect(readCandidates).toHaveBeenCalledTimes(2));
     expect(readStates).toHaveBeenCalledTimes(2);
     expect(readContributions).toHaveBeenCalledTimes(2);
+  });
+
+  it("calls the panel by the call's own label", async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: { proposal_field_config: { labels: { panel: 'Domain Panel' } } },
+    } as any);
+    renderWithProviders(<ChangePanelDialog resolve={{ proposal }} />);
+
+    expect(await screen.findByText('Change Domain Panel')).toBeInTheDocument();
+    expect(screen.queryByText('Change panel')).not.toBeInTheDocument();
   });
 });
