@@ -1,5 +1,6 @@
 import { FC } from 'react';
 
+import { DEFAULT_PROJECT_NAME_TEMPLATE } from 'waldur-proposals';
 import {
   AlertItem,
   Code,
@@ -20,7 +21,6 @@ import {
 } from '@/form/editFields';
 import { SlugTemplateHelpText } from '@/form/SlugTemplateHelpText';
 import { formatJsxTemplate, translate } from '@/i18n';
-import { DEFAULT_PROJECT_NAME_TEMPLATE } from '@/proposals/proposalProjectName';
 import { Call } from '@/proposals/types';
 import { useUpdateCall } from '@/proposals/update/useUpdateCall';
 import { canUpdateCall, getCallReadOnlyReason } from '@/proposals/utils';

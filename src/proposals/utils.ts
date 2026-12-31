@@ -160,9 +160,6 @@ export const getActiveRound = (call: Pick<Call, 'state' | 'rounds'>) => {
     : null;
 };
 
-export const getArchivedCallNotice = () =>
-  translate('This call is archived and no longer accepts proposals.');
-
 export const getCallStatus = (
   call: Call,
 ): { label: string; color: BadgeVariant } => {

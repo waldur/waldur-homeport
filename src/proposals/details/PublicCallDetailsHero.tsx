@@ -1,11 +1,12 @@
 import { FC, useMemo } from 'react';
 
+import { getArchivedCallNotice } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { StateIndicator } from '@/core/StateIndicator';
 import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
-import { getArchivedCallNotice, getCallStatus } from '@/proposals/utils';
+import { getCallStatus } from '@/proposals/utils';
 
 import { CallProposalsButton } from '../CallProposalsButton';
 import { Call } from '../types';
