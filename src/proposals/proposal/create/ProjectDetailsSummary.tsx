@@ -22,7 +22,6 @@ import { AddCommentButton } from '../create-review/AddCommentButton';
 import { FieldReviewComments } from '../create-review/FieldReviewComments';
 
 import { changePanelLabel } from './changePanelLabel';
-import { DocumentationFiles } from './DocumentationFiles';
 
 const ChangePanelDialog = lazyComponent(() =>
   import('./ChangePanelDialog').then((module) => ({
@@ -92,9 +91,6 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
       proposal={proposal}
       onTeam={isOnProposalTeam(user, proposal)}
       scienceDomainsEnabled={isFeatureVisible(ProjectFeatures.science_domain)}
-      documents={
-        <DocumentationFiles files={proposal.supporting_documentation} />
-      }
       reviewParts={reviewParts}
       panelAction={
         canChangePanel && (

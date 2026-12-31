@@ -1,8 +1,7 @@
+import { AttachmentsList } from 'waldur-form';
 import { ProposalDocumentation } from 'waldur-js-client';
 
-import { documentDisplayName } from 'waldur-proposals';
-
-import { AttachmentsList } from '@/form/upload/AttachmentsList';
+import { documentDisplayName } from '../files';
 
 /** An attached document under the name it was uploaded with. */
 export const toAttachment = <T extends ProposalDocumentation>(file: T): T => ({
@@ -10,6 +9,7 @@ export const toAttachment = <T extends ProposalDocumentation>(file: T): T => ({
   file_name: documentDisplayName(file.file_name),
 });
 
+/** The documents attached to a proposal, each to open or download. */
 export const DocumentationFiles = ({
   files,
 }: {

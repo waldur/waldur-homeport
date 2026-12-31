@@ -1,13 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import * as api from '@/core/api';
-import { useNotify } from '@/store/notify';
+import { configureApiClient } from 'waldur-api-client';
+import { get } from 'waldur-auth-core';
+import { useNotify } from 'waldur-notifications';
 
 import { FileDownloader } from './FileDownloader';
 
-vi.mock('@/core/api');
+vi.mock('waldur-auth-core', async (original) => ({
+  ...(await original<typeof import('waldur-auth-core')>()),
+  get: vi.fn(),
+}));
 
 describe('FileDownloader', () => {
   const mockUrl = 'http://example.com/file';
@@ -16,6 +19,7 @@ describe('FileDownloader', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    configureApiClient({ apiEndpoint: 'http://localhost:8080/' });
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:file');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
@@ -38,7 +42,7 @@ describe('FileDownloader', () => {
 
   it('downloads via authenticated GET instead of navigating to the file URL', async () => {
     const user = userEvent.setup();
-    vi.spyOn(api, 'get').mockResolvedValue(mockBlob as any);
+    vi.mocked(get).mockResolvedValue(mockBlob as any);
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function (this: HTMLAnchorElement) {
@@ -50,7 +54,7 @@ describe('FileDownloader', () => {
     render(<FileDownloader url={mockUrl} name={mockName} />);
     await user.click(screen.getByRole('button'));
 
-    expect(api.get).toHaveBeenCalledWith(mockUrl, undefined);
+    expect(get).toHaveBeenCalledWith(mockUrl, undefined);
     expect(URL.createObjectURL).toHaveBeenCalledWith(mockBlob);
     expect(click).toHaveBeenCalledOnce();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -59,7 +63,7 @@ describe('FileDownloader', () => {
 
   it('shows loading spinner while downloading', async () => {
     const user = userEvent.setup();
-    vi.spyOn(api, 'get').mockImplementation(
+    vi.mocked(get).mockImplementation(
       () =>
         new Promise((resolve) =>
           setTimeout(() => resolve({ data: mockBlob } as any), 100),
@@ -77,7 +81,7 @@ describe('FileDownloader', () => {
   it('shows error notification when download fails', async () => {
     const user = userEvent.setup();
     const error = new Error('Download failed');
-    vi.spyOn(api, 'get').mockRejectedValue(error);
+    vi.mocked(get).mockRejectedValue(error);
 
     render(<FileDownloader url={mockUrl} name={mockName} />);
 

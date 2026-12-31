@@ -11,7 +11,9 @@ const proposal = {
   call_uuid: 'call-1',
   name: 'Quantum simulations',
   project_summary: 'Error correction codes.',
-  supporting_documentation: [{ uuid: 'doc-1', file_name: 'plan.pdf' }],
+  supporting_documentation: [
+    { uuid: 'doc-1', file: '/api/media/doc-1/', file_name: 'plan.pdf' },
+  ],
 } as any;
 
 const renderSummary = (props = {}) =>
@@ -33,7 +35,7 @@ describe('ProjectDetailsSummary', () => {
   });
 
   it('reads as plain text when a frontend adds nothing to it', async () => {
-    renderSummary({ documents: <span>plan.pdf</span> });
+    renderSummary();
     expect(await screen.findByText('Quantum simulations')).toBeInTheDocument();
     expect(screen.getByText('plan.pdf')).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();

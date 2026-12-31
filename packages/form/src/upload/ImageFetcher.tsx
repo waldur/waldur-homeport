@@ -1,10 +1,7 @@
 import { useState, useEffect } from 'react';
-
-import { Avatar } from 'waldur-ui';
-
-import { get } from '@/core/api';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { translate } from '@/i18n';
+import { get } from 'waldur-auth-core';
+import { translate } from 'waldur-i18n-runtime';
+import { Avatar, LoadingSpinner } from 'waldur-ui';
 
 import { resolveFileUrl } from './resolveFileUrl';
 
@@ -50,7 +47,13 @@ export const ImageFetcher = ({ url, name, thumb = false, iconSize = 20 }) => {
       }
     >
       {loading ? (
-        <LoadingSpinner />
+        thumb ? (
+          <LoadingSpinner size={iconSize} className="text-brand" />
+        ) : (
+          <div className="text-center">
+            <LoadingSpinner size={28} className="text-brand" />
+          </div>
+        )
       ) : error ? (
         <p>{error}</p>
       ) : imageUrl ? (

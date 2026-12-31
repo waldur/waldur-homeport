@@ -2,11 +2,15 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as api from '@/core/api';
+import { configureApiClient } from 'waldur-api-client';
+import { get } from 'waldur-auth-core';
 
 import { AttachmentsList } from './AttachmentsList';
 
-vi.mock('@/core/api');
+vi.mock('waldur-auth-core', async (original) => ({
+  ...(await original<typeof import('waldur-auth-core')>()),
+  get: vi.fn(),
+}));
 
 describe('AttachmentsList', () => {
   const attachment = {
@@ -16,13 +20,14 @@ describe('AttachmentsList', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    configureApiClient({ apiEndpoint: 'http://localhost:8080/' });
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:file');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
 
   it('downloads template files through the authenticated client', async () => {
     const user = userEvent.setup();
-    vi.spyOn(api, 'get').mockResolvedValue(new Blob(['x']) as any);
+    vi.mocked(get).mockResolvedValue(new Blob(['x']) as any);
 
     render(<AttachmentsList attachments={[attachment]} />);
 
@@ -30,12 +35,12 @@ describe('AttachmentsList', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /guide\.pdf/ }));
 
-    expect(api.get).toHaveBeenCalledWith(attachment.file, undefined);
+    expect(get).toHaveBeenCalledWith(attachment.file, undefined);
   });
 
   it('does not submit the surrounding form', async () => {
     const user = userEvent.setup();
-    vi.spyOn(api, 'get').mockResolvedValue(new Blob(['x']) as any);
+    vi.mocked(get).mockResolvedValue(new Blob(['x']) as any);
     const onSubmit = vi.fn((event) => event.preventDefault());
 
     render(

@@ -1,11 +1,11 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { proposalProposalsDetachDocuments } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 
-import { DocumentFormat } from 'waldur-proposals';
-
-import { useNotify } from '@/store/notify';
-import { renderWithProviders } from '@/test/harness';
+import { DocumentFormat } from '../configuration/documentFormats';
 
 import { UploadDocumentationFiles } from './UploadDocumentationFiles';
 
@@ -271,5 +271,64 @@ describe('a file the upload area refuses', () => {
       // The server's reason is a sentence of its own, and may hold a colon.
       "renamed-docx.pdf was not attached. This file is not a valid PDF file: its content doesn't match its extension.",
     );
+  });
+});
+
+describe('removing an attached document', () => {
+  const renderAttached = (
+    confirmRemoval?: (what: string) => Promise<boolean>,
+  ) => {
+    const refetch = vi.fn();
+    renderWithProviders(
+      <UploadDocumentationFiles
+        input={{ value: [], onChange: vi.fn() }}
+        proposal={
+          {
+            uuid: 'p1',
+            supporting_documentation: [
+              { uuid: 'd1', file: '/api/media/d1/', file_name: 'docs/cv.pdf' },
+            ],
+          } as any
+        }
+        confirmRemoval={confirmRemoval}
+        refetch={refetch}
+      />,
+    );
+    return refetch;
+  };
+  const remove = () =>
+    userEvent.click(screen.getByRole('button', { name: 'Delete attachment' }));
+
+  beforeEach(() => {
+    vi.mocked(proposalProposalsDetachDocuments)
+      .mockReset()
+      .mockResolvedValue({} as any);
+  });
+
+  it('removes it at once where the page asks nothing first', async () => {
+    const refetch = renderAttached();
+    await remove();
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(proposalProposalsDetachDocuments).toHaveBeenCalledWith({
+      path: { uuid: 'p1' },
+      body: { documents: ['d1'] },
+    });
+  });
+
+  it('asks the page first, naming the file, and keeps it when declined', async () => {
+    const confirmRemoval = vi.fn().mockResolvedValue(false);
+    renderAttached(confirmRemoval);
+    await remove();
+    expect(confirmRemoval).toHaveBeenCalledWith(
+      'Remove cv.pdf from the proposal.',
+    );
+    expect(proposalProposalsDetachDocuments).not.toHaveBeenCalled();
+  });
+
+  it('removes it once the page confirms', async () => {
+    const refetch = renderAttached(vi.fn().mockResolvedValue(true));
+    await remove();
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(proposalProposalsDetachDocuments).toHaveBeenCalledTimes(1);
   });
 });

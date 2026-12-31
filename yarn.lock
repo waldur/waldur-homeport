@@ -16431,7 +16431,9 @@ __metadata:
     prismjs: "npm:^1.30.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
+    waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
+    waldur-notifications: "workspace:*"
   peerDependencies:
     "@tanstack/react-query": ^5.80.6
     final-form: ^4.20.10

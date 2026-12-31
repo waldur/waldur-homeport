@@ -11,6 +11,7 @@ export function wait(amount = 0) {
 
 // Shared with the micro-apps (waldur-i18n-runtime).
 export { formatFilesize } from 'waldur-i18n-runtime';
+export { decodeFileName } from 'waldur-form/src/upload/decodeFileName';
 
 const SNAKE_CASE_REGEXP = /[A-Z]/g;
 
@@ -116,13 +117,6 @@ export const detectOS = () => {
     os = 'Windows';
   }
   return os;
-};
-
-export const decodeFileName = (fileName: string) => {
-  const name = fileName.split('/').pop();
-  // Remove hash suffix added by backend (e.g., logo_tYFDZbD.png -> logo.png)
-  // Pattern: underscore followed by 7 alphanumeric characters before the extension
-  return decodeURIComponent(name.replace(/_[a-zA-Z0-9]{7}\./, '.'));
 };
 
 /**
