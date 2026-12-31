@@ -1,3 +1,4 @@
+import { renderWithProviders } from '@/test/harness';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormApi } from 'final-form';
@@ -5,9 +6,7 @@ import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { EmailsListGroupWrapper } from './EmailsListGroupWrapper';
+import { InviteRowsGroup } from './InviteRowsGroup';
 
 const project = { uuid: 'project-uuid', name: 'Project' };
 const memberRole = {
@@ -44,7 +43,7 @@ const renderList = () => {
       render={({ form }) => {
         formApi = form;
         return (
-          <EmailsListGroupWrapper
+          <InviteRowsGroup
             roles={[memberRole]}
             customer={{ uuid: 'customer-uuid', projects: [project] }}
             project={project}
@@ -66,7 +65,7 @@ const visibleEmails = () =>
     .getAllByPlaceholderText('Enter email address')
     .map((input) => (input as HTMLInputElement).value);
 
-describe('EmailsListGroup row feedback', () => {
+describe('InviteRows row feedback', () => {
   it('shows the page of a warned row that is not on screen', async () => {
     const getForm = renderList();
     expect(visibleEmails()).not.toContain(lastEmail);
@@ -170,7 +169,7 @@ describe('EmailsListGroup row feedback', () => {
   });
 });
 
-describe('EmailsListGroup flagged rows', () => {
+describe('InviteRows flagged rows', () => {
   const duplicateVerdict = [
     { email: lastEmail, roleUuid: memberRole.uuid, projectUuid: project.uuid },
   ];
@@ -259,7 +258,7 @@ describe('EmailsListGroup flagged rows', () => {
   });
 });
 
-describe('EmailsListGroup remove button', () => {
+describe('InviteRows remove button', () => {
   const renderRows = (count: number) => {
     let formApi: FormApi<any>;
     renderWithProviders(
@@ -270,7 +269,7 @@ describe('EmailsListGroup remove button', () => {
         render={({ form }) => {
           formApi = form;
           return (
-            <EmailsListGroupWrapper
+            <InviteRowsGroup
               roles={[memberRole]}
               customer={{ uuid: 'customer-uuid', projects: [project] }}
               project={project}
@@ -310,7 +309,7 @@ describe('EmailsListGroup remove button', () => {
   });
 });
 
-describe('EmailsListGroup role picker names', () => {
+describe('InviteRows role picker names', () => {
   it('names each row role picker after its email, or its row number', () => {
     renderWithProviders(
       <Form
@@ -318,7 +317,7 @@ describe('EmailsListGroup role picker names', () => {
         mutators={{ ...arrayMutators }}
         initialValues={{ rows: [rows[0], {}] }}
         render={() => (
-          <EmailsListGroupWrapper
+          <InviteRowsGroup
             roles={[memberRole]}
             customer={{ uuid: 'customer-uuid', projects: [project] }}
             project={project}

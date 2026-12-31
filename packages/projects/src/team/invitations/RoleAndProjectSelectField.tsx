@@ -1,24 +1,18 @@
-import React, { useCallback, useMemo } from 'react';
-import { Field } from 'react-final-form';
-import { FieldRenderProps } from 'react-final-form';
-import { Project } from 'waldur-js-client';
-
+import { FC, useCallback, useMemo } from 'react';
+import { Field, FieldRenderProps } from 'react-final-form';
+import { composeValidators, required } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { Select } from 'waldur-ui';
 
-import { composeValidators, required } from '@/core/validators';
-import { translate } from '@/i18n';
-import { Role } from '@/permissions/types';
-import { getRoleQualifier, getRoleQualifiers } from '@/permissions/utils';
-import { Customer } from '@/workspace/types';
+import { getRoleQualifier, getRoleQualifiers } from '../roleLabels';
 
-type RoleOption = Role & { tooltip?: string };
-type ProjectOption = Pick<Project, 'name' | 'uuid' | 'url'>;
+import { InviteCustomer, InviteProject, InviteRole } from './inviteTypes';
 
 interface RoleAndProjectSelectFieldProps {
   name: string;
-  roles: Role[];
-  customer: Customer;
-  currentProject: Project;
+  roles: InviteRole[];
+  customer?: InviteCustomer;
+  currentProject?: InviteProject;
   placeholder?: string;
   disabled?: boolean;
   /** Accessible names of the two selects; rows of a list should say which
@@ -31,7 +25,7 @@ interface RoleAndProjectSelectProps
     Omit<RoleAndProjectSelectFieldProps, 'name'>,
     FieldRenderProps<any, HTMLElement> {}
 
-const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
+const RoleAndProjectSelect: FC<RoleAndProjectSelectProps> = (props) => {
   const {
     roles,
     customer,
@@ -44,14 +38,14 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
     meta,
   } = props;
 
-  const selectedRole: RoleOption = input.value?.role ?? null;
-  const selectedProject: ProjectOption = input.value?.project ?? null;
+  const selectedRole: InviteRole = input.value?.role ?? null;
+  const selectedProject: InviteProject = input.value?.project ?? null;
 
   const qualifiers = useMemo(() => getRoleQualifiers(roles), [roles]);
   const hasProject = Boolean(customer?.projects_count || currentProject);
 
   const isRoleDisabled = useCallback(
-    (role: RoleOption) =>
+    (role: InviteRole) =>
       !role.is_active || (role.content_type === 'project' && !hasProject),
     [hasProject],
   );
@@ -59,7 +53,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
   // The reason a role is unavailable is part of its label, so it is shown in
   // the menu and announced by screen readers rather than hidden in a tooltip.
   const getDisabledReason = useCallback(
-    (role: RoleOption) =>
+    (role: InviteRole) =>
       isRoleDisabled(role)
         ? role.tooltip ||
           (hasProject ? undefined : translate('There are no projects.'))
@@ -68,7 +62,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
   );
 
   const getRoleTitle = useCallback(
-    (role: RoleOption) => {
+    (role: InviteRole) => {
       const title = role.description || role.name;
       const qualifier = getRoleQualifier(role, qualifiers);
       return qualifier ? `${title} (${qualifier})` : title;
@@ -77,7 +71,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
   );
 
   const getRoleLabel = useCallback(
-    (role: RoleOption) => {
+    (role: InviteRole) => {
       const reason = getDisabledReason(role);
       return reason ? `${getRoleTitle(role)}. ${reason}` : getRoleTitle(role);
     },
@@ -85,7 +79,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
   );
 
   const formatRoleLabel = useCallback(
-    (role: RoleOption, { context }: { context: 'menu' | 'value' }) => {
+    (role: InviteRole, { context }: { context: 'menu' | 'value' }) => {
       const reason = context === 'menu' && getDisabledReason(role);
       return (
         <>
@@ -97,7 +91,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
     [getRoleTitle, getDisabledReason],
   );
 
-  const onRoleChange = (role: RoleOption) => {
+  const onRoleChange = (role: InviteRole) => {
     if (role.content_type !== 'project') {
       input.onChange({ role, project: null });
       return;
@@ -123,7 +117,7 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
         options={roles}
         value={selectedRole}
         onChange={onRoleChange}
-        getOptionValue={(role: RoleOption) => role.uuid}
+        getOptionValue={(role: InviteRole) => role.uuid}
         getOptionLabel={getRoleLabel}
         formatOptionLabel={formatRoleLabel}
         isOptionDisabled={isRoleDisabled}
@@ -141,11 +135,11 @@ const RoleAndProjectSelect: React.FC<RoleAndProjectSelectProps> = (props) => {
           placeholder={translate('Search for project')}
           options={customer?.projects || []}
           value={selectedProject}
-          onChange={(project: ProjectOption) =>
+          onChange={(project: InviteProject) =>
             input.onChange({ role: selectedRole, project })
           }
-          getOptionValue={(project: ProjectOption) => project.uuid}
-          getOptionLabel={(project: ProjectOption) => project.name}
+          getOptionValue={(project: InviteProject) => project.uuid}
+          getOptionLabel={(project: InviteProject) => project.name}
           noOptionsMessage={() => translate('No projects found.')}
           onBlur={() => input.onBlur()}
           blurInputOnSelect={false}
@@ -165,9 +159,11 @@ const projectRequired = (value) =>
 
 const validate = composeValidators(required, projectRequired);
 
-export const RoleAndProjectSelectField: React.FC<
-  RoleAndProjectSelectFieldProps
-> = ({ name, ...props }) => (
+/** The role someone is invited to, with the project it is in. */
+export const RoleAndProjectSelectField: FC<RoleAndProjectSelectFieldProps> = ({
+  name,
+  ...props
+}) => (
   <Field
     name={name}
     validate={validate}
