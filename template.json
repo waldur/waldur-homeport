@@ -83703,6 +83703,11 @@
       "feature_area": "project"
     }
   },
+  "Some usage reports could not be read. This page leaves them out of the usage it shows.": {
+    "context": {
+      "feature_area": "reports"
+    }
+  },
   "Someone does a step by hand and marks it done.": {
     "context": {
       "feature_area": "dr"
@@ -128007,6 +128012,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{reports}; and {count} more": {
+    "context": {
+      "variables": {
+        "reports": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "reports"
     }
   },
   "{resourceName} resource has been moved to {projectName} project.": {

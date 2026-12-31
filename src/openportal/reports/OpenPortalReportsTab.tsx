@@ -7,7 +7,7 @@
 
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import {
   CachedProjectStorageReport as StorageReportApiItem,
   CachedProjectUsageReport as UsageReportApiItem,
@@ -45,6 +45,8 @@ import {
 import { ProjectStorageReport } from './ProjectStorageReport';
 import { ProjectUsageReport } from './ProjectUsageReport';
 import { StorageReportVis } from './StorageReportVis';
+import { splitUsageReports } from './unreadableReports';
+import { UnreadableReportsNotice } from './UnreadableReportsNotice';
 import { NameMaps } from './usageChartOptions';
 import { UsageReportVis } from './UsageReportVis';
 
@@ -69,7 +71,7 @@ export const OpenPortalReportsTab: FC = () => {
   const project = useProject();
 
   const {
-    data: usageReports,
+    data: loadedUsageReports,
     isLoading: usageLoading,
     error: usageError,
     refetch: refetchUsage,
@@ -116,7 +118,12 @@ export const OpenPortalReportsTab: FC = () => {
     staleTime: Infinity,
   });
 
-  const hasReports = !!(usageReports || storageReports);
+  const { readable: usageReports, unreadable: unreadableUsage } = useMemo(
+    () => splitUsageReports(loadedUsageReports ?? []),
+    [loadedUsageReports],
+  );
+
+  const hasReports = !!(loadedUsageReports || storageReports);
 
   // ── Fetch name mappings once reports are available ───────────────────────
   const {
@@ -131,7 +138,7 @@ export const OpenPortalReportsTab: FC = () => {
     // retry is enough before the charts are shown without them.
     retry: 1,
     queryFn: async () => {
-      const usage = usageReports ?? [];
+      const usage = usageReports;
       const storage = storageReports ?? [];
       const offeringIds = [
         ...new Set<string>([
@@ -179,7 +186,7 @@ export const OpenPortalReportsTab: FC = () => {
   // Collect distinct resources across both report types
   const allResources = [
     ...new Set([
-      ...(usageReports ?? []).map((r) => r.resource),
+      ...usageReports.map((r) => r.resource),
       ...(storageReports ?? []).map((r) => r.resource),
     ]),
   ].sort();
@@ -189,7 +196,7 @@ export const OpenPortalReportsTab: FC = () => {
     ? selectedResource
     : (allResources[0] ?? '');
 
-  const usageForResource = (usageReports ?? []).filter(
+  const usageForResource = usageReports.filter(
     (r) => r.resource === activeResource,
   );
   const storageForResource = (storageReports ?? []).filter(
@@ -322,7 +329,8 @@ export const OpenPortalReportsTab: FC = () => {
         {!isLoading &&
           !usageError &&
           !storageError &&
-          allMonths.length === 0 && (
+          allMonths.length === 0 &&
+          unreadableUsage.length === 0 && (
             <NoResult
               title={translate('No usage reports yet')}
               message={translate(
@@ -331,6 +339,8 @@ export const OpenPortalReportsTab: FC = () => {
               noAction
             />
           )}
+
+        <UnreadableReportsNotice reports={unreadableUsage} />
 
         {/* Names are optional, so this is a note rather than an error: the
             charts below are complete, they just label by raw identifier. */}

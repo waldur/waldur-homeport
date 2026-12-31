@@ -163,7 +163,7 @@ export class ProjectUsageReport {
    * e.g. { "chris.aiproject.brics": "chris.aiproject" }
    */
   get users(): Readonly<Record<string, string>> {
-    return this.json.users;
+    return this.json.users ?? {};
   }
 
   /**
@@ -172,7 +172,7 @@ export class ProjectUsageReport {
    */
   get localToIdentifier(): Readonly<Record<string, string>> {
     return Object.fromEntries(
-      Object.entries(this.json.users).map(([uid, local]) => [local, uid]),
+      Object.entries(this.users).map(([uid, local]) => [local, uid]),
     );
   }
 
