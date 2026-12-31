@@ -3,7 +3,7 @@ import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
 import { translate } from '@/i18n';
-import { TeamSection } from '@/proposals/team/TeamSection';
+import { ProposalTeamSection } from '@/proposals/team/ProposalTeamSection';
 import { Proposal, ProposalReview } from '@/proposals/types';
 
 export const ProposalTeamStep = (props: StepComponentProps) => {
@@ -40,9 +40,8 @@ export const ProposalTeamStep = (props: StepComponentProps) => {
         />
       }
     >
-      <TeamSection
+      <ProposalTeamSection
         scope={proposal}
-        roleTypes={['proposal']}
         title={null}
         change={change}
         reviews={reviews}

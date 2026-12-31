@@ -427,7 +427,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | An offering's options                            | `OptionsForm`, `OptionValue`                                                                                       | `waldur-marketplace` |
 | A plan's amounts and prices                      | `TabbedPlanComponents`, `useOrderPrices`                                                                           | `waldur-marketplace` |
 | An order waiting for approval                    | `useOrderRequest`, `OrderRequestButtons`                                                                           | `waldur-marketplace` |
-| The people of a team, their roles                | `TeamTable`, `RoleBadge`; `TeamMembersList`, `AddMemberDialog` (`waldur-proposals`) for a call or a proposal       | `waldur-projects`    |
+| The people of a team, their roles                | `TeamTable`, `RoleBadge`; `ProposalTeamSection`, `TeamMembersList`, `AddMemberDialog` (`waldur-proposals`)         | `waldur-projects`    |
 | Invitations to a team                            | `InviteDialog`, `InvitationMenu`, `InvitationDetails`; `TeamInvitationsList` (`waldur-proposals`) for a call       | `waldur-projects`    |
 | Creating a project                               | `AddProjectAction`, `ProjectCreateDialog`                                                                          | `waldur-projects`    |
 | An infosystem's parts, costs and recovery        | `TopologyGraph`, `EnvironmentKindBadge`, `ProtectionStatusBadge`, …                                                | `waldur-infosystem`  |

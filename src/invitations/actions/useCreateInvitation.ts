@@ -16,6 +16,18 @@ const InvitationCreateDialog = lazyComponent(() =>
   })),
 );
 
+/** Opens the invite dialog for the portal's user and organization. */
+export const useOpenInvitationDialog = () => {
+  const user = useUser();
+  const customer = useCustomer();
+  const { openDialog } = useModal();
+  return (context: Omit<InvitationContext, 'customer' | 'user'>) =>
+    openDialog(InvitationCreateDialog, {
+      size: getInvitationDialogSize(),
+      resolve: { ...context, user, customer },
+    });
+};
+
 export const useCreateInvitation = (
   context: Omit<InvitationContext, 'customer' | 'user'>,
 ) => {
@@ -23,12 +35,8 @@ export const useCreateInvitation = (
   const customer = useCustomer();
   const { loading: loadingProjects } = useCustomerProjects();
   const project = useProject();
-  const { openDialog } = useModal();
-  const callback = () =>
-    openDialog(InvitationCreateDialog, {
-      size: getInvitationDialogSize(),
-      resolve: { ...context, user, customer },
-    });
+  const openInvitationDialog = useOpenInvitationDialog();
+  const callback = () => openInvitationDialog(context);
 
   const canInvite = useMemo(
     () =>

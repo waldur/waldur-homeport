@@ -35,8 +35,8 @@ vi.mock('./InvitationsList', () => ({
   ),
 }));
 
-vi.mock('./TeamDropdownActions', () => ({
-  TeamDropdownActions: (props) => {
+vi.mock('waldur-proposals/src/team/AddProposalMemberMenu', () => ({
+  AddProposalMemberMenu: (props) => {
     dropdownProps.value = props;
     return null;
   },

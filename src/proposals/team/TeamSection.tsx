@@ -23,16 +23,12 @@ import { TableNav } from '@/table/TableNav';
 import { useTable } from '@/table/useTable';
 
 import { CALL_REVIEWERS_QUERY_KEY } from '../constants';
-import { AddCommentButton } from '../proposal/create-review/AddCommentButton';
-import { FieldReviewComments } from '../proposal/create-review/FieldReviewComments';
-import { Proposal, ProposalReview } from '../types';
 
 import { InvitationsList } from './InvitationsList';
 import { ReviewerExpandableRow } from './ReviewerExpandableRow';
 import { getTeamScopeType, listTeamUsersApi } from './teamApi';
 import { TeamDropdownActions } from './TeamDropdownActions';
 import { TEAM_EVENT_TYPES } from './teamRules';
-import { useProposalTeamRules } from './useProposalTeamRules';
 import { UsersList } from './UsersList';
 import { CALL_EXPERTS_QUERY_KEY } from './WaitingForContract';
 
@@ -40,14 +36,12 @@ const isReviewerRow = (row: UserRoleDetails) =>
   row.role_name === RoleEnum.CALL_REVIEWER ||
   row.role_name === RoleEnum.ROUND_REVIEWER;
 
+/** The team of a call or of one of its rounds; a proposal's is
+ * `ProposalTeamSection`. */
 export const TeamSection: FC<
   GenericInvitationContext & {
     title: string;
-    change?(field: string, value: any): void;
-    reviews?: ProposalReview[];
-    onAddCommentClick?({ commentField, label }): void;
     readOnlyMode?: boolean;
-    id?: string;
     hasTeamTabs?: boolean;
     extraRowActions?: FC<{ row: UserRoleDetails }>;
     hasExtraRowActions?: (row: UserRoleDetails) => boolean;
@@ -66,13 +60,6 @@ export const TeamSection: FC<
   const queryClient = useQueryClient();
   const hideRole = props.roles && props.roles.length === 1;
 
-  const roleType = props.roleTypes?.[0];
-  // A proposal's team follows rules of its own: who may grant or revoke which
-  // role depends on the proposal's state and the viewer's role on it or on
-  // its call, not only on the scope's team permission.
-  const isProposalTeam = roleType === 'proposal' && !props.roles;
-  const proposal = isProposalTeam ? (props.scope as Proposal) : undefined;
-  const rules = useProposalTeamRules(proposal);
   const scopeType = getTeamScopeType(props.roleTypes);
 
   const usersFilter = useMemo(
@@ -83,13 +70,10 @@ export const TeamSection: FC<
   );
 
   // useTableQuery runs onFetch in an effect keyed on the callback, so an
-  // inline function would run it on every render (every keystroke in the
-  // draft form). The latest handler is kept in a ref behind a stable callback.
+  // inline function would run it on every render. The latest handler is kept
+  // in a ref behind a stable callback.
   const onUsersFetchRef = useRef<(rows: any[]) => void>(undefined);
   onUsersFetchRef.current = (rows) => {
-    if (props.change) {
-      props.change('users', rows);
-    }
     // Update query data for the call reviewers
     if (props.roles && props.roles.includes(RoleEnum.CALL_REVIEWER)) {
       const newReviewers = rows.filter(
@@ -139,62 +123,38 @@ export const TeamSection: FC<
   );
 
   // After a member was added or removed, not on every reload of the table
-  // (paging, search): the team change may decide whether the proposal can be
-  // submitted.
+  // (paging, search).
   const fetchUsers = usersTable.fetch;
-  const onTeamChange = rules?.onTeamChange;
-  const fetchInvitations = invitationsTable.fetch;
-  const singleManager = proposal?.call_single_proposal_manager;
   const refetchUsers = useCallback(() => {
     fetchUsers();
-    onTeamChange?.();
-    // Handing the proposal over cancels its open manager invitations.
-    if (singleManager) {
-      fetchInvitations();
-    }
     // Who waits for an expert contract changes with the team.
     queryClient.invalidateQueries({ queryKey: [CALL_EXPERTS_QUERY_KEY] });
-  }, [fetchUsers, onTeamChange, queryClient, singleManager, fetchInvitations]);
+  }, [fetchUsers, queryClient]);
 
-  const showTeamActions = !props.readOnlyMode && (!rules || rules.dropdown);
-  // Invitations and the change log are for those who manage the team.
-  const showManagementTabs =
-    !props.readOnlyMode &&
-    (!rules || rules.canManageTeam) &&
-    // A round has no invitations of its own; its changes are on the call's.
-    scopeType !== 'round';
+  // Invitations and the change log are for those who manage the team. A round
+  // has no invitations of its own; its changes are on the call's.
+  const showManagementTabs = !props.readOnlyMode && scopeType !== 'round';
 
   return (
-    <Card bordered id={props.id}>
+    <Card bordered>
       <CardHeader className="pt-3 pb-1.5">
         <CardTitle as="div">
           <h3>{props.title}</h3>
         </CardTitle>
         <CardToolbar className="gap-3">
           {props.headerActions}
-          {showTeamActions ? (
+          {props.readOnlyMode ? null : (
             <TeamDropdownActions
               refetchUsers={refetchUsers}
               refetchInvitations={invitationsTable.fetch}
               {...props}
-              {...rules?.dropdown}
               {...(props.canManageMembers !== undefined && {
                 canAddUser: props.canManageMembers,
                 // An invitation names a call, not one of its rounds.
                 canInvite: scopeType === 'round' ? false : undefined,
               })}
             />
-          ) : props.onAddCommentClick ? (
-            <AddCommentButton
-              review={props.reviews?.[0]}
-              onClick={() =>
-                props.onAddCommentClick({
-                  commentField: 'comment_team',
-                  label: props.title,
-                })
-              }
-            />
-          ) : null}
+          )}
         </CardToolbar>
       </CardHeader>
       {props.hasTeamTabs &&
@@ -230,43 +190,34 @@ export const TeamSection: FC<
               key: 'users',
               title: translate('Users'),
               content: (
-                <>
-                  {rules?.teamNote && !props.readOnlyMode ? (
-                    <p className="text-quaternary py-2.5 mb-0">
-                      {rules.teamNote}
-                    </p>
-                  ) : null}
-                  <UsersList
-                    table={usersTable}
-                    scope={props.scope}
-                    hideRole={hideRole}
-                    cardBordered={false}
-                    hasActionBar={false}
-                    fullWidth
-                    expandableRow={
-                      props.showReviewerProfiles &&
-                      (props.roles?.includes(RoleEnum.CALL_REVIEWER) ||
-                        props.roles?.includes(RoleEnum.ROUND_REVIEWER))
-                        ? ReviewerExpandableRow
-                        : undefined
-                    }
-                    // Only a reviewer has a reviewer profile to show.
-                    isRowExpandable={isReviewerRow}
-                    readOnly={props.readOnlyMode || rules?.readOnly}
-                    extraRowActions={props.extraRowActions}
-                    hasExtraRowActions={props.hasExtraRowActions}
-                    roleSuffix={props.roleSuffix}
-                    canRemoveRow={
-                      rules?.canRemoveRow ??
-                      (props.canManageMembers !== undefined
-                        ? () => props.canManageMembers
-                        : undefined)
-                    }
-                    getRemoveDisabledReason={rules?.getRemoveDisabledReason}
-                    scopeType={scopeType}
-                    refetch={refetchUsers}
-                  />
-                </>
+                <UsersList
+                  table={usersTable}
+                  scope={props.scope}
+                  hideRole={hideRole}
+                  cardBordered={false}
+                  hasActionBar={false}
+                  fullWidth
+                  expandableRow={
+                    props.showReviewerProfiles &&
+                    (props.roles?.includes(RoleEnum.CALL_REVIEWER) ||
+                      props.roles?.includes(RoleEnum.ROUND_REVIEWER))
+                      ? ReviewerExpandableRow
+                      : undefined
+                  }
+                  // Only a reviewer has a reviewer profile to show.
+                  isRowExpandable={isReviewerRow}
+                  readOnly={props.readOnlyMode}
+                  extraRowActions={props.extraRowActions}
+                  hasExtraRowActions={props.hasExtraRowActions}
+                  roleSuffix={props.roleSuffix}
+                  canRemoveRow={
+                    props.canManageMembers !== undefined
+                      ? () => props.canManageMembers
+                      : undefined
+                  }
+                  scopeType={scopeType}
+                  refetch={refetchUsers}
+                />
               ),
             },
             {
@@ -276,9 +227,6 @@ export const TeamSection: FC<
               content: (
                 <InvitationsList
                   table={invitationsTable}
-                  // A call manager oversees the proposal's team without
-                  // holding a role on the proposal.
-                  canManage={rules?.canManageTeam}
                   hideRole={hideRole}
                   cardBordered={false}
                   hasActionBar={false}
@@ -303,12 +251,6 @@ export const TeamSection: FC<
               ),
             },
           ]}
-        />
-
-        <FieldReviewComments
-          reviews={props.reviews}
-          fieldName="comment_team"
-          space={0}
         />
       </CardContent>
     </Card>
