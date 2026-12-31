@@ -218,7 +218,8 @@ describe('Change resource limits', () => {
       ],
     };
     const plan = { ...fixtures.plan, unit: 'month' };
-    const endDate = '2026-12-31'; // Future date
+    const endDate = '2026-12-31';
+    const orderedOn = '2026-06-30';
 
     const data = getLimitChangeData(
       plan,
@@ -229,6 +230,7 @@ describe('Change resource limits', () => {
       true,
       false,
       endDate,
+      orderedOn,
     );
 
     expect(data.components[0].chargeMode).toBe('prepaid');
