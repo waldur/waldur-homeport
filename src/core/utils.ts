@@ -20,10 +20,7 @@ export const formatSnakeCase = (input) =>
     (letter, pos) => (pos ? '-' : '') + letter.toLowerCase(),
   );
 
-export const getAbbreviation = (text: string, length = 0) => {
-  const abbr = text.replace(/(\w)\w*\W*/g, (_, i) => i.toUpperCase());
-  return length > 0 ? abbr.substring(0, length) : abbr;
-};
+export { getAbbreviation } from 'waldur-ui';
 
 /**
  * Formats a phone number for human-readable display following E.123 international notation.

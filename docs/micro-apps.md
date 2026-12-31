@@ -417,7 +417,8 @@ own lists ([proposals](../packages/proposals/README.md),
 | A step's form and its answers                    | `StepChecklistForm`, `StepAnswerList`                                                                              | `waldur-proposals`   |
 | Any other form's questions and answers           | `ChecklistQuestionInput`, `ChecklistAnswerList`                                                                    | `waldur-projects`    |
 | A proposal's facts: call, round, dates, duration | `CallNameRow`, `RoundReferenceRow`, `RoundDeadlineRow`, `ProjectDurationRow`, `SubmittedRow`, …                    | `waldur-proposals`   |
-| A proposal's state                               | `ProposalBadge`                                                                                                    | `waldur-proposals`   |
+| A call in a grid                                 | `CallCard`                                                                                                         | `waldur-proposals`   |
+| A proposal's state, and by when to submit it     | `ProposalStateBadge` in a list, `ProposalBadge`; `SubmissionDeadlineField`                                         | `waldur-proposals`   |
 | Starting a proposal, and who may                 | `useCallApplication`, `CreateProposalDialog`                                                                       | `waldur-proposals`   |
 | Where a proposal is in its workflow              | `WorkflowTimeline`                                                                                                 | `waldur-proposals`   |
 | A step's contributions                           | `StepContributionsTable`, `ContributionRowDetails`, `ContributionRowActions`                                       | `waldur-proposals`   |
@@ -437,6 +438,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | A chart the backend describes                    | `ChartSpecView`                                                                                                    | `waldur-charts`      |
 | Money, dates, sizes, yes/no and lists in a row   | `useFormatMoney` (`waldur-shell`); `formatDateValue`, `formatFileSizeValue`, `formatBooleanValue`, … (`waldur-ui`) | see left             |
 | A status                                         | `StatusBadge` with a map, or `createStatusBadge`                                                                   | `waldur-ui`          |
+| An object as a card with its logo or initials    | `ModelCard1`, `ImagePlaceholder`                                                                                   | `waldur-ui`          |
 
 An app keeps its own pages, its navigation and the choice of which fields it
 shows. For the rest:

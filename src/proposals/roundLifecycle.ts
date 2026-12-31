@@ -160,7 +160,7 @@ export const canViewRoundAdoption = (
   round.lifecycle_state === 'closed' ||
   typeof round.held_decisions_count === 'number';
 
-export { heldDecisionLabel, heldDecisionVariant } from 'waldur-proposals';
+export { heldDecisionLabel } from 'waldur-proposals';
 
 /**
  * The backend refuses to publish a round's results while some of its

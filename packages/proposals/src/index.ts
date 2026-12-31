@@ -249,3 +249,6 @@ export {
   getArchivedCallNotice,
   useCallApplication,
 } from './create/useCallApplication';
+export { CallCard } from './calls/CallCard';
+export { ProposalStateBadge } from './facts/ProposalStateBadge';
+export { SubmissionDeadlineField } from './facts/SubmissionDeadlineField';

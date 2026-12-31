@@ -1,10 +1,10 @@
+import { renderWithProviders } from '@/test/harness';
 import { focusManager } from '@tanstack/react-query';
 import { act, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProposalsWorkflowStatesList } from 'waldur-js-client';
 
-import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
-import { renderWithProviders } from '@/test/harness';
+import { proposalWorkflowStatesKey } from '../workflow/queries';
 
 import { ProposalStateBadge } from './ProposalStateBadge';
 
