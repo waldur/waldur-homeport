@@ -16,6 +16,7 @@ import {
 import { StepDefinition, useStepStatuses } from 'waldur-wizard';
 
 import { ProposalCostTotal } from '../requests/ProposalCostTotal';
+import { proposalManagerLabel } from '../roleNames';
 
 import { isComplianceStep } from './complianceCards';
 
@@ -337,7 +338,9 @@ export const ProposalSidebar = (props: ProposalSidebarProps) => {
         <>
           {props.canSubmitProposal === false ? (
             <p className="text-quaternary mb-0" data-testid="submit-by-manager">
-              {translate('Only a proposal manager can submit the proposal.')}
+              {translate('Only the {manager} can submit the proposal.', {
+                manager: proposalManagerLabel(),
+              })}
             </p>
           ) : (
             <FloatingSubmitButton

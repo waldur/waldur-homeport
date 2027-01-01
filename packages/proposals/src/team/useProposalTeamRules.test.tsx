@@ -58,7 +58,7 @@ describe('useProposalTeamRules', () => {
     expect(rules.dropdown).toBeNull();
     expect(rules.readOnly).toBe(true);
     expect(rules.teamNote).toBe(
-      'Only a proposal manager can change the proposal team.',
+      'Only the proposal manager can change the proposal team.',
     );
   });
 

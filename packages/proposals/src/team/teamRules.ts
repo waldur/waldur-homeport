@@ -2,6 +2,7 @@ import { translate } from 'waldur-i18n-runtime';
 import { Proposal, UserRoleDetails } from 'waldur-js-client';
 
 import { isPartEditable } from '../draft/changeRequests';
+import { proposalManagerLabel } from '../roleNames';
 
 /** The roles on a proposal the rules name, and the permissions they ask for. */
 export const PROPOSAL_MANAGER_ROLE = 'PROPOSAL.MANAGER';
@@ -253,9 +254,11 @@ export const getRemoveDisabledReason = (
   managerCount <= 1
     ? singleManager
       ? translate(
-          'A proposal of this call has one proposal manager. Give the role to someone else to hand the proposal over.',
+          'A proposal of this call has one {role}. Give the role to someone else to hand the proposal over.',
+          { role: proposalManagerLabel() },
         )
       : translate(
-          'A proposal must keep at least one proposal manager. Grant the role to someone else first.',
+          'A proposal must keep at least one {role}. Grant the role to someone else first.',
+          { role: proposalManagerLabel() },
         )
     : undefined;

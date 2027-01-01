@@ -26,6 +26,8 @@ export interface Grants {
   permissions: GrantedRole[];
   /** Role name → the permissions it carries. */
   roles: Map<string, Set<string>>;
+  /** System role → what the deployment calls it. */
+  roleNames?: Map<string, string>;
 }
 
 /**
@@ -92,7 +94,7 @@ export const fetchGrants = async (): Promise<Grants> => {
     getAllPages((page) =>
       rolesList({
         query: {
-          field: ['name', 'permissions'],
+          field: ['name', 'description', 'is_system_role', 'permissions'],
           page,
           page_size: MAX_PAGE_SIZE,
         },
@@ -106,6 +108,11 @@ export const fetchGrants = async (): Promise<Grants> => {
     permissions: me?.permissions ?? [],
     roles: new Map(
       roles.map((role) => [role.name, new Set(role.permissions ?? [])]),
+    ),
+    roleNames: new Map(
+      roles
+        .filter((role) => role.is_system_role && role.description)
+        .map((role) => [role.name, role.description]),
     ),
   };
 };

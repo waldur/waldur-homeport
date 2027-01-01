@@ -8,6 +8,7 @@ import {
 } from 'waldur-js-client';
 
 import { invalidateProposalCanSubmit } from '../draft/useProposalCanSubmit';
+import { callManagerLabel, proposalManagerLabel } from '../roleNames';
 
 import { proposalManagersKey } from './proposalManagers';
 import {
@@ -124,13 +125,16 @@ export const useProposalTeamRules = (
       canChangeTeam || !isOnProposalTeam(user, proposal)
         ? null
         : proposal.state === 'draft'
-          ? translate('Only a proposal manager can change the proposal team.')
+          ? translate('Only the {manager} can change the proposal team.', {
+              manager: proposalManagerLabel(),
+            })
           : proposal.state === 'accepted'
             ? translate(
                 'The team is settled once the award is accepted: manage the people on the awarded project instead.',
               )
             : translate(
-                'The team is fixed after submission; the call manager can change it.',
+                'The team is fixed after submission; the {manager} can change it.',
+                { manager: callManagerLabel() },
               );
     return {
       grantableRoles,

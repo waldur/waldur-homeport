@@ -1,7 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { MyAssignmentItem } from 'waldur-js-client';
+
+import { setRoleNameSource } from 'waldur-proposals';
 
 import { createTablesStore } from '@/table/store';
 import { renderWithProviders } from '@/test/harness';
@@ -68,6 +70,18 @@ describe('My assignments item actions', () => {
     expect(screen.queryByText('Decline')).not.toBeInTheDocument();
     expect(screen.getByTestId('expired-response-notice')).toHaveTextContent(
       /^Expired on 1 Oct 2026, .*\. Ask the call manager to send it again\.$/,
+    );
+  });
+
+  it.each([
+    ['2026-10-01T12:00:00Z', /^Expired on .*\. Ask the Programme officer to/],
+    [null, /^Expired\. Ask the Programme officer to/],
+  ])('names a renamed call manager once expired (%s)', (expires_at, text) => {
+    setRoleNameSource(() => 'Programme officer');
+    onTestFinished(() => setRoleNameSource(() => undefined));
+    renderActions({ is_expired: true, expires_at });
+    expect(screen.getByTestId('expired-response-notice')).toHaveTextContent(
+      text,
     );
   });
 

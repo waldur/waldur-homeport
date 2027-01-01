@@ -1,4 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
+
+import { setRoleNameSource } from 'waldur-proposals';
 
 import { ENV } from '@/core/config';
 import { PermissionEnum } from '@/permissions/enums';
@@ -278,6 +288,18 @@ describe('peer rules on holders', () => {
         to: bob,
       }),
     ).toBeUndefined();
+  });
+
+  it('names the call manager as staff renamed the role', () => {
+    setRoleNameSource(() => 'Programme officer');
+    onTestFinished(() => setRoleNameSource(() => undefined));
+    const refused = { changesAny: false, userUuid: 'bob' };
+    expect(
+      moveLeadRefusal({ ...refused, holders: [alice, bob], to: bob }),
+    ).toMatch(/or the Programme officer moves it\.$/);
+    expect(revokeHolderRefusal({ ...refused, holder: alice })).toBe(
+      'Only the Programme officer takes a role away from someone else.',
+    );
   });
 
   it('lets a peer revoke only their own role', () => {

@@ -92,7 +92,13 @@ describe('fetchGrants', () => {
     } as any);
     vi.mocked(rolesList).mockResolvedValue({
       data: [
-        { name: 'ROLE', permissions: ['X.DO'], is_active: true },
+        {
+          name: 'ROLE',
+          description: 'Lead applicant',
+          is_system_role: true,
+          permissions: ['X.DO'],
+          is_active: true,
+        },
         { name: 'OLD', permissions: ['X.DO'], is_active: false },
       ],
       response: { headers: new Headers({ 'x-result-count': '2' }) },
@@ -102,5 +108,6 @@ describe('fetchGrants', () => {
     expect(grants.isStaff).toBe(true);
     expect(grants.roles.has('ROLE')).toBe(true);
     expect(grants.roles.has('OLD')).toBe(true);
+    expect(grants.roleNames).toEqual(new Map([['ROLE', 'Lead applicant']]));
   });
 });

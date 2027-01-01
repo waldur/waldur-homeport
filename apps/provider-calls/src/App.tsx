@@ -11,6 +11,7 @@ import {
 import { ReactElement, useEffect, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, ScopeSwitcher } from 'waldur-layout';
+import { useRoleNames } from 'waldur-proposals';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
   LinkProvider,
@@ -82,6 +83,7 @@ const PageBreadcrumbs = ({ page }: { page: PageKey }) => {
 };
 
 export const App = () => {
+  useRoleNames();
   const route = useRoute();
   const grants = useGrants();
   const providers = useProviders();

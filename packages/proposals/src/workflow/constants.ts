@@ -19,6 +19,7 @@ export {
   contributionStatusLabel,
   outcomeLabel,
 } from '../outcomes';
+import { roleLabel } from '../roleNames';
 
 export type { ResponsibleRoleEnum, TransitionModeEnum };
 
@@ -224,10 +225,13 @@ export const getResponsibleRoleLabels = (): Record<
   ResponsibleRoleEnum,
   string
 > => ({
-  call_manager: translate('Call manager'),
-  offering_manager: translate('Offering manager'),
-  reviewer: translate('Reviewer'),
-  panel_member: translate('Panel member'),
+  call_manager: roleLabel('CALL.MANAGER', translate('Call manager')),
+  offering_manager: roleLabel(
+    'OFFERING.MANAGER',
+    translate('Offering manager'),
+  ),
+  reviewer: roleLabel('CALL.REVIEWER', translate('Reviewer')),
+  panel_member: roleLabel('CALL.PANEL_MEMBER', translate('Panel member')),
   panel_chair: translate('Panel chair or vice-chair'),
   applicant: translate('Applicant'),
   proposal_role: translate('Evaluator role'),

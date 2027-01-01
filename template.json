@@ -1620,22 +1620,50 @@
       "feature_area": "offerings"
     }
   },
-  "A proposal must keep at least one proposal manager. Grant the role to someone else first.": {},
-  "A proposal of this call has one proposal manager. Give the role to someone else to hand the proposal over.": {},
-  "A proposal of this call has one proposal manager. The new one becomes its applicant. {manager} stays on the team as a proposal administrator, and open invitations to manage it are canceled.": {
+  "A proposal must keep at least one {role}. Grant the role to someone else first.": {
     "context": {
       "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "A proposal of this call has one {role}. Give the role to someone else to hand the proposal over.": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "A proposal of this call has one {role}. The new one becomes its applicant. {manager} stays on the team as {administrator}, and open invitations to manage it are canceled.": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        },
         "manager": {
+          "type": "unknown"
+        },
+        "administrator": {
           "type": "unknown"
         }
       },
       "feature_area": "team"
     }
   },
-  "A proposal of this call has one proposal manager. Whoever accepts the invitation becomes its manager and applicant. {manager} stays on the team as a proposal administrator, and other open invitations to manage it are canceled.": {
+  "A proposal of this call has one {role}. Whoever accepts the invitation becomes its manager and applicant. {manager} stays on the team as {administrator}, and other open invitations to manage it are canceled.": {
     "context": {
       "variables": {
+        "role": {
+          "type": "unknown"
+        },
         "manager": {
+          "type": "unknown"
+        },
+        "administrator": {
           "type": "unknown"
         }
       },
@@ -11579,11 +11607,6 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Awaiting call manager approval to advance.": {
-    "context": {
-      "feature_area": "workflow"
-    }
-  },
   "Awaiting confirmation": {
     "context": {
       "feature_area": "policies"
@@ -11618,6 +11641,16 @@
   "Awaiting the provider": {},
   "Awaiting your response": {
     "context": {
+      "feature_area": "workflow"
+    }
+  },
+  "Awaiting {manager} approval to advance.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "workflow"
     }
   },
@@ -32688,7 +32721,33 @@
       }
     }
   },
-  "Expired. Ask the call manager to send it again.": {},
+  "Expired on {date}. Ask the {manager} to send it again.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "manager": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Expired. Ask the call manager to send it again.": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
+  "Expired. Ask the {manager} to send it again.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "review"
+    }
+  },
   "Expires": {
     "context": {
       "primary_ui_type": "title",
@@ -58091,16 +58150,6 @@
       "feature_area": "billing"
     }
   },
-  "Only a proposal manager can change the proposal team.": {
-    "context": {
-      "feature_area": "team"
-    }
-  },
-  "Only a proposal manager can submit the proposal.": {
-    "context": {
-      "feature_area": "applicationForm"
-    }
-  },
   "Only a required question has a minimum: an optional one may be left unanswered. Mark the question as required to set one.": {},
   "Only a round of an active call can be closed.": {
     "context": {
@@ -58488,6 +58537,35 @@
     }
   },
   "Only the user can see and revoke their connected apps.": {},
+  "Only the {manager} can change the proposal team.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "team"
+    }
+  },
+  "Only the {manager} can submit the proposal.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "applicationForm"
+    }
+  },
+  "Only the {manager} takes a role away from someone else.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Only then can keys be limited per day, week, quarter or year, where a component offers those periods; otherwise keys are limited per month, and all-time where a component offers it. Turn on only if the site agent reports each key’s usage per day, or those limits are never reached.": {
     "context": {
       "feature_area": "integration"
@@ -89637,8 +89715,13 @@
       "feature_area": "actions"
     }
   },
-  "The current proposal manager": {
+  "The current {role}": {
     "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "team"
     }
   },
@@ -92888,6 +92971,15 @@
     }
   },
   "The role has a lead: only its lead hands it over, or the call manager moves it.": {},
+  "The role has a lead: only its lead hands it over, or the {manager} moves it.": {
+    "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The role has been disabled": {
     "context": {
       "primary_ui_type": "success_message",
@@ -93834,8 +93926,13 @@
       "feature_area": "team"
     }
   },
-  "The team is fixed after submission; the call manager can change it.": {
+  "The team is fixed after submission; the {manager} can change it.": {
     "context": {
+      "variables": {
+        "manager": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "team"
     }
   },
@@ -116032,6 +116129,7 @@
       "feature_area": "metrics"
     }
   },
+  "call manager": {},
   "call managers": {
     "context": {
       "feature_area": "workflow-description"
@@ -118487,6 +118585,8 @@
       "feature_area": "sram"
     }
   },
+  "proposal administrator": {},
+  "proposal manager": {},
   "proposals": {
     "context": {
       "feature_area": "provider-calls"

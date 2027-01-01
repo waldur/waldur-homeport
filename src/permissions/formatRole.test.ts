@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+
+import { getRemoveDisabledReason, setRoleNameSource } from 'waldur-proposals';
 
 import { ENV } from '@/core/config';
 
@@ -37,5 +39,22 @@ describe('formatRole', () => {
   it('returns nothing for an empty name', () => {
     expect(formatRole(null)).toBeUndefined();
     expect(formatRole('')).toBeUndefined();
+  });
+
+  it('names the roles in proposal messages', () => {
+    setRoleNameSource((role) => formatRole(role));
+    onTestFinished(() => setRoleNameSource(() => undefined));
+    const lastManager = { role_name: 'PROPOSAL.MANAGER' };
+    expect(getRemoveDisabledReason(lastManager, 1)).toContain(
+      'at least one proposal manager.',
+    );
+    ENV.roles.push({
+      ...proposalManager,
+      name: 'PROPOSAL.MANAGER',
+      description: 'Lead applicant',
+    } as any);
+    expect(getRemoveDisabledReason(lastManager, 1)).toContain(
+      'at least one Lead applicant.',
+    );
   });
 });
