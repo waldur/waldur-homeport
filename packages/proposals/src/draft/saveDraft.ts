@@ -50,6 +50,12 @@ export const isComplianceComplete = (
   ).length;
 };
 
+const TEXT_FIELDS = ['name', 'description', 'project_summary'];
+
+// The form drops a text once it is emptied: it is sent as empty, or the
+// backend would keep the old one. Not one the proposal was read without: the
+// form never showed it.
+//
 // The science fields are sent without the rows the applicant added but left
 // without a sub-domain.
 //
@@ -71,8 +77,12 @@ export const toProjectDetailsBody = (
     isFieldVisible(fieldStates, 'contact_emails') &&
     (Boolean(proposal && 'contact_emails' in proposal) ||
       contact_emails !== undefined);
+  const emptied = TEXT_FIELDS.filter(
+    (field) => formValues[field] === undefined && proposal && field in proposal,
+  );
   return {
     ...rest,
+    ...Object.fromEntries(emptied.map((field) => [field, ''])),
     ...(sendsContactEmails ? { contact_emails: contact_emails ?? '' } : {}),
     science_fields: toScienceFieldsBody(formValues.science_fields),
   };

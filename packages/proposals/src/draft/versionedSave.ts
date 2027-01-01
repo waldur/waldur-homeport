@@ -3,7 +3,7 @@
  * what someone else saved meanwhile: each changed field with the version the
  * user started from, and what the backend answers where that one is gone.
  */
-import { isEqual, pick, pickBy } from 'es-toolkit/compat';
+import { isEqual, pick } from 'es-toolkit/compat';
 import { getErrorBody } from 'waldur-auth-core';
 
 import { toScienceFieldRows } from '../applicationForm/scienceFields';
@@ -36,8 +36,6 @@ interface VersionedQuestion {
 }
 
 type Values = Record<string, unknown>;
-
-const EMPTY_TEXTS = { name: '', description: '', project_summary: '' };
 
 const isDetail = (field: string) => DETAIL_FIELDS.includes(field);
 
@@ -147,12 +145,7 @@ export const collectChanges = ({
   const isTouched = (field: string) =>
     !isEqual(values[field], initialValues[field]);
 
-  const body = toProjectDetailsBody(
-    // The form drops a text emptied: sent as empty, or it would stay.
-    { ...EMPTY_TEXTS, ...pickBy(values, (value) => value !== undefined) },
-    fieldStates,
-    proposal,
-  );
+  const body = toProjectDetailsBody(values, fieldStates, proposal);
   const was = toProjectDetailsBody(
     Object.fromEntries(
       DETAIL_FIELDS.map((field) => [field, versions[field]?.value]),

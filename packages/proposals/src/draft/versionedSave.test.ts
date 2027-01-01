@@ -37,7 +37,7 @@ const collect = (values: object, extra = {}) =>
     versions: savedVersions(initial, questions),
     questions,
     fieldStates: getFieldStates(undefined, true),
-    proposal: {},
+    proposal: initial,
     ...extra,
   });
 
@@ -164,7 +164,7 @@ describe('followVersions', () => {
       versions: follow(values),
       questions: readAgain,
       fieldStates: getFieldStates(undefined, true),
-      proposal: {},
+      proposal: initial,
     });
     expect(changes.details?.expected).toEqual({ project_summary: 'Old' });
     expect(changes.answers[0].expected_modified).toBe('t1');
