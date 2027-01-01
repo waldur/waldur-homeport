@@ -13,6 +13,8 @@ const mockGetState = vi.fn();
 const mockGetCustomer = vi.fn();
 const mockGetAsync = vi.fn();
 const mockTrackPageView = vi.fn();
+const mockAcceptReturn = vi.fn();
+const mockReturnWithSession = vi.fn();
 
 const onBeforeHandlers: Array<{ criteria: any; callback: any }> = [];
 const onStartHandlers: Array<{ criteria: any; callback: any }> = [];
@@ -51,6 +53,8 @@ vi.mock('./auth/AuthService', () => ({
 vi.mock('./auth/authNavigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./auth/authNavigation')>()),
   clearAuthCache: vi.fn(),
+  acceptReturnWithSession: () => mockAcceptReturn(),
+  returnWithSession: () => mockReturnWithSession(),
 }));
 
 vi.mock('./core/StorageManager', () => ({
@@ -884,6 +888,86 @@ describe('Login guard for an anonymous visitor', () => {
     findLoginGuard().callback(createMockTransition('oauth-consent'));
 
     expect(mockTarget).toHaveBeenCalledWith('public.marketplace-landing');
+  });
+});
+
+describe('Sign-in page opened with a session stored', () => {
+  const open = (name = 'login', from = '') =>
+    onStartHandlers
+      .find(
+        (h) =>
+          typeof h.criteria.to === 'function' &&
+          h.criteria.to({ data: { anonymous: true } }),
+      )
+      .callback({
+        ...createMockTransition(name),
+        from: () => ({ name: from }),
+      });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onBeforeHandlers.length = 0;
+    onStartHandlers.length = 0;
+    onSuccessHandlers.length = 0;
+    onErrorHandlers.length = 0;
+    mockIsAuthenticated.mockReturnValue(true);
+    mockGetCurrentUser.mockResolvedValue({ uuid: 'u' });
+    mockIsCurrentUserValid.mockReturnValue(true);
+    mockNeedsPasskeyEnrollment.mockReturnValue(false);
+    mockAcceptReturn.mockReturnValue(true);
+    mockReturnWithSession.mockReturnValue(true);
+    attachTransitions();
+  });
+
+  it('leaves for the page a micro-app asked to return to', async () => {
+    expect(await open()).toBe(false);
+    expect(mockReturnWithSession).toHaveBeenCalled();
+    expect(mockTarget).not.toHaveBeenCalled();
+  });
+
+  it('goes to the landing page when no page was asked for', async () => {
+    mockAcceptReturn.mockReturnValue(false);
+    await open();
+    expect(mockTarget).toHaveBeenCalledWith('profile.details');
+    expect(mockGetCurrentUser).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['another anonymous page', 'home.login_failed', ''],
+    ['a move within the portal', 'login', 'dashboard'],
+  ])('does not read the address on %s', async (_, name, from) => {
+    await open(name, from);
+    expect(mockAcceptReturn).not.toHaveBeenCalled();
+    expect(mockTarget).toHaveBeenCalledWith('profile.details');
+  });
+
+  it('goes on to the sign-in form when the session is dead', async () => {
+    mockGetCurrentUser.mockImplementation(() => {
+      mockIsAuthenticated.mockReturnValue(false);
+      return Promise.reject(new Error('401'));
+    });
+    // Not false: aborting would leave a blank page.
+    expect(await open()).toBeUndefined();
+    expect(mockReturnWithSession).not.toHaveBeenCalled();
+    expect(mockTarget).not.toHaveBeenCalled();
+  });
+
+  it('goes to the landing page when the session cannot be checked', async () => {
+    mockGetCurrentUser.mockRejectedValue(new Error('503'));
+    await open();
+    expect(mockReturnWithSession).not.toHaveBeenCalled();
+    expect(mockTarget).toHaveBeenCalledWith('profile.details');
+  });
+
+  it.each([
+    ['passkey enrolment', true, true, 'profile-passkeys-required'],
+    ['an incomplete profile', false, false, 'profile-manage'],
+  ])('sends the user through %s first', async (_, passkey, valid, gate) => {
+    mockNeedsPasskeyEnrollment.mockReturnValue(passkey);
+    mockIsCurrentUserValid.mockReturnValue(valid);
+    await open();
+    expect(mockReturnWithSession).not.toHaveBeenCalled();
+    expect(mockTarget).toHaveBeenCalledWith(gate, {});
   });
 });
 

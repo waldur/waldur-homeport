@@ -178,6 +178,51 @@ export function returnToMicroApp(): boolean {
   return true;
 }
 
+// The last page a visitor was sent back to without signing in, and when.
+const RETURNED_KEY = 'waldur/auth/next_returned';
+const RETURN_AGAIN_AFTER_MS = 5 * 60_000;
+
+const wasJustReturnedTo = (url: string) => {
+  const [at, ...rest] = (
+    window.sessionStorage.getItem(RETURNED_KEY) ?? ''
+  ).split(' ');
+  return (
+    rest.join(' ') === url && Date.now() - Number(at) < RETURN_AGAIN_AFTER_MS
+  );
+};
+
+/**
+ * Whether a visitor who opens the sign-in page with a session already stored
+ * (another tab signed in, or the micro-app kept a session it could not use)
+ * asks for a page to return to. It is remembered, so that it is still there
+ * after the sign-in form if the session turns out to be dead.
+ *
+ * Not for a page they were sent back to moments ago: a micro-app that refuses
+ * a session the portal accepts would otherwise bounce them forever.
+ */
+export function acceptReturnWithSession(
+  search = window.location.search,
+): boolean {
+  if (!new URLSearchParams(search).has('next')) return false;
+  rememberReturnUrl(search);
+  const next = peekReturnUrl();
+  if (!next) return false;
+  if (wasJustReturnedTo(next)) {
+    forgetReturnUrl();
+    return false;
+  }
+  return true;
+}
+
+/** returnToMicroApp for a visitor who did not have to sign in. */
+export function returnWithSession(): boolean {
+  const next = peekReturnUrl();
+  if (next) {
+    window.sessionStorage.setItem(RETURNED_KEY, `${Date.now()} ${next}`);
+  }
+  return returnToMicroApp();
+}
+
 interface NavigationTarget {
   toState: string;
   toParams: object;

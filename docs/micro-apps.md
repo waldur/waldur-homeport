@@ -222,6 +222,13 @@ page nor `ASSET_PATH`.
    request waits. The gate page goes back to the micro-app once it is
    satisfied.
 
+A visitor who reaches `/login/?next=` with a session already stored, for
+example because they signed in again in another tab, goes straight back once
+the backend has confirmed the session. If it refuses, they get the sign-in
+form and return after it. They are not sent back to the same page twice within
+five minutes without signing in, but to the portal's landing page: a micro-app
+that refuses a session the portal accepts would otherwise bounce them forever.
+
 The same `?next=` works for any link to the sign-in page, for example one
 written by hand.
 

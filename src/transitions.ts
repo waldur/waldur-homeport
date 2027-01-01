@@ -3,10 +3,12 @@ import { RejectType } from '@uirouter/react';
 import store from '@/store/store';
 
 import {
+  acceptReturnWithSession,
   clearAuthCache,
   forgetReturnUrl,
   isSignInStep,
   resolvePostLoginTarget,
+  returnWithSession,
 } from './auth/authNavigation';
 import * as AuthService from './auth/AuthService';
 import { getLandingState } from './auth/landingState';
@@ -276,7 +278,38 @@ export function attachTransitions() {
       to: (state) =>
         state.data && state.data.anonymous && AuthService.isAuthenticated(),
     },
-    (transition) => transition.router.stateService.target(getLandingState()),
+    async (transition) => {
+      const { stateService } = transition.router;
+      const landing = { toState: getLandingState(), toParams: {} };
+      // Only the page load itself: later on, the address may be another
+      // page's, with a `next` of its own.
+      if (
+        transition.to().name !== 'login' ||
+        transition.from().name ||
+        !acceptReturnWithSession()
+      ) {
+        return stateService.target(landing.toState);
+      }
+      // A stored token is not yet a session: only the backend knows.
+      let user;
+      try {
+        user = await UsersService.getCurrentUser();
+      } catch {
+        // On a 401 the response interceptor has dropped the token. Its own
+        // move to the sign-in page is ignored by UI-Router, as this one is
+        // pending: let it go on to the form, where the request waits.
+        return AuthService.isAuthenticated()
+          ? stateService.target(landing.toState)
+          : undefined;
+      }
+      // A gate (passkey enrolment, an incomplete profile) comes first and
+      // returns to the waiting page itself.
+      const target = resolvePostLoginTarget(user, landing);
+      if (target === landing && returnWithSession()) {
+        return false;
+      }
+      return stateService.target(target.toState, target.toParams);
+    },
   );
   // If the state, or a state it is nested in, names a feature that is
   // disabled, the user is redirected to the feature-disabled empty state. A
