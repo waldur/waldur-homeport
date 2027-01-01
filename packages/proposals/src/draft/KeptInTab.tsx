@@ -14,6 +14,8 @@ import { AlertItem, BaseButton } from 'waldur-ui';
 interface DraftAnswer {
   value: unknown;
   saved: unknown;
+  /** The version it was changed from, where the form tells them apart. */
+  from?: unknown;
 }
 
 type Draft = Record<string, DraftAnswer>;
@@ -66,8 +68,11 @@ export const isKeptInTab = (question: DraftQuestion) =>
     FILE_TYPES.has(child.question_type ?? ''),
   );
 
-const same = (a: unknown, b: unknown) =>
-  a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// A text emptied may be held as nothing, and read back as an empty one.
+const plain = (value: unknown) =>
+  JSON.stringify(value === '' ? null : (value ?? null));
+
+const same = (a: unknown, b: unknown) => a === b || plain(a) === plain(b);
 
 const WRITE_DELAY = 300;
 
@@ -83,13 +88,16 @@ const discardKept = (form: FormApi, fields: string[]) => {
  * it was typed over, and brought back, saying so, when the form opens again:
  * once what the form shows is read afresh, and only where the saved value is
  * still the one it was typed over. One saved since, elsewhere, wins. A save
- * that succeeds clears what was kept, as does Discard.
+ * that succeeds clears what was kept, as does Discard. With `versions` the
+ * typed value is always brought back, and the form is told which version it
+ * was changed from, to have the user pick one.
  */
 export const KeptInTab = ({
   storageKey,
   formerKey,
   fields: names,
   reads,
+  versions,
   onDiscard = discardKept,
 }: {
   /** One per user and form, with the user's uuid in it, under
@@ -102,6 +110,12 @@ export const KeptInTab = ({
   /** The queries the form's starting values come from, each with its data as
    * the form is drawn from it now. */
   reads: { queryKey: QueryKey; data: unknown }[];
+  /** For a form that saves over a newer version only when told to: the
+   * version a field was changed from, and taking one back. Stable. */
+  versions?: {
+    of(field: string): { value: unknown } | undefined;
+    takeBack(field: string, version: any): void;
+  };
   /** What Discard does to the form, if not to put `fields` back as saved. */
   onDiscard?(form: FormApi, fields: string[]): void;
 }) => {
@@ -173,6 +187,9 @@ export const KeptInTab = ({
         if (!same(form.getState().values[field], saved[field])) return;
         if (same(answer.saved, saved[field])) {
           restore.push([field, answer.value]);
+        } else if (versions && answer.from) {
+          versions.takeBack(field, answer.from);
+          restore.push([field, answer.value]);
         } else {
           dropped = true;
         }
@@ -211,13 +228,17 @@ export const KeptInTab = ({
       writeDraft(
         storageKey,
         Object.fromEntries(
-          changed.map((field) => [
-            field,
-            {
-              value: state.values[field] ?? null,
-              saved: saved[field] ?? null,
-            },
-          ]),
+          changed.map((field) => {
+            const from = versions?.of(field);
+            return [
+              field,
+              {
+                value: state.values[field] ?? null,
+                saved: (from ? from.value : saved[field]) ?? null,
+                ...(from && { from }),
+              },
+            ];
+          }),
         ),
       );
     };
@@ -229,6 +250,7 @@ export const KeptInTab = ({
     storageKey,
     other,
     fields,
+    versions,
     values,
     initialValues,
     submitSucceeded,

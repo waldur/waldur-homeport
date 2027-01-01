@@ -323,7 +323,11 @@ describe('Applicant workspace', () => {
       await userEvent.type(await nameField(), ' two');
       await waitFor(() =>
         expect(kept()).toEqual({
-          name: { value: 'Quantum study two', saved: 'Quantum study' },
+          name: {
+            value: 'Quantum study two',
+            saved: 'Quantum study',
+            from: { value: 'Quantum study' },
+          },
         }),
       );
       cleanup();
@@ -370,7 +374,11 @@ describe('Applicant workspace', () => {
       openProposal({ state: 'draft' });
       await screen.findByText('Restored your answers not saved yet.');
       // A file is not kept.
-      await waitFor(() => expect(kept()).toEqual({ compliance_q1: answer }));
+      await waitFor(() =>
+        expect(kept()).toEqual({
+          compliance_q1: { ...answer, from: { value: null, modified: null } },
+        }),
+      );
     });
 
     it('is said to be kept when leaving the page', async () => {

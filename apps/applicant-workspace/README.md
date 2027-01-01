@@ -28,7 +28,11 @@ open here; every other task opens the portal at the section it is done in.
 `proposals/<uuid>/`. A draft, or a proposal sent back for changes, is the
 portal's form (`ProposalDraftForm` in `packages/proposals`) for whoever on its
 team may edit it: project details, the call's application form, resource
-requests and the team. Leaving with unsaved changes asks first, and what was
+requests and the team. A draft is saved a couple of seconds after
+the last change (`Autosave`), changed fields only; a proposal sent back for
+changes is saved by its button. When two people change the same field, the
+second is shown both versions and picks one (`SaveConflicts`).
+Leaving with unsaved changes asks first, and what was
 typed is kept in the tab until it is saved (`KeptInTab` in
 `packages/proposals`), files aside. Anything else is read: where the proposal is in its evaluation, and what was asked for.
 

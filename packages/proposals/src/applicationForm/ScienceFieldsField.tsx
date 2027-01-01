@@ -1,12 +1,9 @@
 import { PlusCircleIcon, TrashIcon } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
-import { getAllPages } from 'waldur-api-client';
 import { FormGroup, NumberField, SelectField } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
-import { scienceSubDomainsList } from 'waldur-js-client';
 import { Badge, BaseButton } from 'waldur-ui';
 
 import {
@@ -17,14 +14,7 @@ import {
   ScienceFieldRow,
   scienceFieldsTotal,
 } from './scienceFields';
-
-interface SubDomainOption {
-  uuid: string;
-  label: string;
-}
-
-const codeAndName = (item: { code?: string; name: string }) =>
-  item.code ? `${item.code} ${item.name}` : item.name;
+import { SubDomainOption, useScienceSubDomains } from './useScienceSubDomains';
 
 interface OwnProps {
   name: string;
@@ -46,20 +36,7 @@ export const ScienceFieldsField: FC<OwnProps> = ({
   required,
   disabled,
 }) => {
-  // One list for every row, rather than a fetch per row.
-  const { data: subDomains = [], isLoading } = useQuery({
-    queryKey: ['ProposalScienceSubDomains'],
-    queryFn: () =>
-      getAllPages((page) =>
-        scienceSubDomainsList({ query: { page, page_size: 300 } }),
-      ).then((data) =>
-        data.map<SubDomainOption>((sub) => ({
-          uuid: sub.uuid,
-          label: `${codeAndName({ code: sub.domain_code, name: sub.domain_name })} › ${codeAndName(sub)}`,
-        })),
-      ),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: subDomains = [], isLoading } = useScienceSubDomains();
 
   return (
     <FormGroup

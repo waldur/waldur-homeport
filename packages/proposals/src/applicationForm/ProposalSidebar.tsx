@@ -43,6 +43,9 @@ export interface ProposalSidebarProps {
   uploading?: boolean;
   /** Whether the form holds edits that Save as draft has not sent yet. */
   hasUnsavedChanges?: boolean;
+  /** Whether the draft is saved, where it is saved without being asked; in
+   * place of the note on unsaved changes. */
+  saveStatus?: ReactNode;
   editable?: boolean;
   /** Every requested resource, for the summary. */
   resourceRows?: any[];
@@ -407,7 +410,8 @@ export const ProposalSidebar = (props: ProposalSidebarProps) => {
           />
           {/* After both actions, so a long list never pushes them out of view. */}
           {stillNeeded.length > 0 && <StillNeeded items={stillNeeded} />}
-          {props.hasUnsavedChanges && !props.isSaving && (
+          {props.saveStatus}
+          {!props.saveStatus && props.hasUnsavedChanges && !props.isSaving && (
             <p className="flex items-center justify-center gap-1 text-warning text-sm mt-1.5 mb-0">
               <WarningCircleIcon size={16} weight="bold" />
               {translate('You have unsaved changes')}

@@ -270,24 +270,26 @@ export const phoneNumbersLeftOut = (
 };
 
 /**
- * Whether a field of the proposal form holds a value its own check refuses,
+ * The fields of the proposal form that hold a value their own check refuses,
  * which the backend would refuse too: a number outside its range, a text over
- * its length. Save as draft waits until it is corrected. A field left empty
- * is not one -- a draft may leave a required answer out -- and neither is a
- * repeating group with fewer rows than it asks for, which a draft may hold;
- * one with more rows than it allows is. Nor is a phone number: a draft is
- * saved without it (see withoutRefusedPhoneNumbers), and its field says so.
+ * its length. Save as draft waits until they are corrected; saving
+ * automatically leaves them out. A field left empty is not one -- a draft may
+ * leave a required answer out -- and neither is a repeating group with fewer
+ * rows than it asks for, which a draft may hold; one with more rows than it
+ * allows is. Nor is a phone number: a draft is saved without it (see
+ * withoutRefusedPhoneNumbers), and its field says so. A cell of a group or a
+ * list names the whole of it: that is what is saved.
  */
-export const hasValueSaveRefuses = (
+export const fieldsSaveRefuses = (
   form: Pick<FormApi, 'getRegisteredFields' | 'getFieldState'>,
   questions?: QuestionWithChildren[],
-): boolean => {
+): string[] => {
   const groups = new Map(
     (questions || [])
       .filter((question) => question.question_type === 'repeating_group')
       .map((question) => [`compliance_${question.uuid}`, question]),
   );
-  return form.getRegisteredFields().some((name) => {
+  const refused = form.getRegisteredFields().filter((name) => {
     const state = form.getFieldState(name);
     if (!state) return false;
     if (isPhoneAnswerField(name, questions)) return false;
@@ -301,4 +303,10 @@ export const hasValueSaveRefuses = (
     }
     return Boolean(state.error) && isComplianceAnswerFilled(state.value);
   });
+  return [...new Set(refused.map((name) => name.split(/[.[]/)[0]))];
 };
+
+/** Whether any field holds a value a save would refuse. */
+export const hasValueSaveRefuses = (
+  ...args: Parameters<typeof fieldsSaveRefuses>
+): boolean => fieldsSaveRefuses(...args).length > 0;

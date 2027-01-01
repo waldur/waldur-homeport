@@ -112,6 +112,7 @@ export const ProposalForm = ({
       block={block}
       onSubmitted={onSubmitted}
       keepInTab={keepInTab}
+      autosave
       deleteAction={
         <DeleteDraftButton
           proposal={proposal}

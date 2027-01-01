@@ -19,11 +19,13 @@ import { useRequestPresentation } from '../requests/requestPresentation';
 import { answerErrors, getMissingComplianceAnswers } from '../stepForm/answers';
 import { useProposalResourceRows } from '../useProposalResourceRows';
 
+import { Autosave, AutosaveStatus } from './Autosave';
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import { hasValueSaveRefuses } from './formAnswers';
 import { KeptDraft } from './KeptDraft';
 import { clearKeptInTab } from './KeptInTab';
 import { ProposalStepsCall } from './proposalSteps';
+import { SaveConflicts } from './SaveConflicts';
 import { DRAFT_FORM_MUTATORS, isSavedByDraft } from './saveDraft';
 import { useProposalCanSubmit } from './useProposalCanSubmit';
 import { useProposalDraft } from './useProposalDraft';
@@ -81,6 +83,13 @@ export interface ProposalDraftFormProps {
    * is then read under the query key `['Proposal', uuid]`.
    */
   keepInTab?: string;
+  /**
+   * Saves a draft as it is typed, and never over what someone else saved
+   * meanwhile: the user picks. Not after it is submitted, nor for someone
+   * changing it for its applicant: they save themselves. The proposal is
+   * then read under the query key `['Proposal', uuid]`.
+   */
+  autosave?: boolean;
   /** Asks before such a change, resolving to whether to go on. */
   confirmChange?(what: ReactNode): Promise<boolean>;
 }
@@ -112,6 +121,7 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
   deleteAction,
   changeNote,
   keepInTab,
+  autosave: savesItself = false,
   confirmChange = alwaysConfirmed,
 }) => {
   const { confirm } = useModal();
@@ -178,7 +188,15 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
     saveAsDraft,
     isSaving,
     submitForm,
+    conflicts,
+    keepMine,
+    takeTheirs,
+    keptVersions,
+    autosave,
+    autosaveChanges,
+    autosaveState,
   } = useSaveProposalDraft({
+    versioned: savesItself,
     proposal,
     draft,
     fieldStates,
@@ -191,6 +209,8 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
     },
     callVocabulary,
   });
+
+  const autosaves = savesItself && proposal.state === 'draft' && !changeNote;
 
   const fixedDurationDays = useCallFixedDuration(proposal.call_uuid);
   const { data: canSubmit } = useProposalCanSubmit(proposal);
@@ -235,6 +255,11 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
         const isCompleted = (step: StepDefinition) =>
           isStepCompleted(step, values, refusedAnswers);
 
+        const unsaved = hasUnsavedChanges(dirtyFields, isSavedByDraft);
+        const changes =
+          autosaves && unsaved ? autosaveChanges(values) : undefined;
+        const savePending = Boolean(changes?.fields.length || changes?.files);
+
         return (
           // The answers are checked by the form, not the browser: a URL,
           // email or year input would otherwise cancel Submit on its own
@@ -275,8 +300,17 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
                     storageKey={keepInTab}
                     proposal={proposal}
                     checklist={checklistData}
+                    versions={keptVersions}
                   />
                 )}
+                <SaveConflicts
+                  conflicts={conflicts}
+                  values={values}
+                  questions={checklistData?.questions}
+                  labels={call?.proposal_field_config?.labels}
+                  onKeepMine={keepMine}
+                  onTakeTheirs={takeTheirs}
+                />
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
@@ -330,10 +364,18 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
                   }}
                   isSaving={isSaving}
                   uploading={uploading}
-                  hasUnsavedChanges={hasUnsavedChanges(
-                    dirtyFields,
-                    isSavedByDraft,
-                  )}
+                  hasUnsavedChanges={unsaved}
+                  saveStatus={
+                    autosaves && (
+                      <AutosaveStatus
+                        state={autosaveState}
+                        conflicts={conflicts.length}
+                        pending={savePending}
+                        unsaved={unsaved}
+                        invalid={Boolean(changes?.invalid)}
+                      />
+                    )
+                  }
                   editable={proposal.state === 'draft' || changesRequested}
                   changesRequested={changesRequested}
                   submitting={submitting}
@@ -361,6 +403,17 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
                 />
               </Layout.Sidebar>
             </Layout.Container>
+            {autosaves && (
+              <Autosave
+                pending={savePending}
+                paused={
+                  autosaveState.saving || isSaving || submitting || uploading
+                }
+                values={values}
+                state={autosaveState}
+                save={autosave}
+              />
+            )}
             <UnsavedChangesGuard
               block={block}
               isTracked={isSavedByDraft}

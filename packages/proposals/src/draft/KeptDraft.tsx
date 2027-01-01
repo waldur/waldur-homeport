@@ -1,22 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { ComponentProps, useEffect } from 'react';
 import { Proposal } from 'waldur-js-client';
 
 import { complianceFieldName } from '../stepForm/answers';
 
 import { isFieldEditable, isPartEditable } from './changeRequests';
+import { DETAIL_FIELDS } from './detailFields';
 import { proposalChecklistKey } from './formAnswers';
 import { holdsKeptInTab, isKeptInTab, KeptInTab } from './KeptInTab';
 import { useProposalDraft } from './useProposalDraft';
-
-const DETAIL_FIELDS = [
-  'name',
-  'description',
-  'project_summary',
-  'science_fields',
-  'contact_emails',
-  'requested_duration_months',
-];
 
 /** Keeps the proposal form's own fields in the tab until they are saved:
  * those the applicant may edit now, files left out. */
@@ -24,11 +16,13 @@ export const KeptDraft = ({
   storageKey,
   proposal,
   checklist,
+  versions,
 }: {
   storageKey: string;
   proposal: Proposal;
   /** As read under `proposalChecklistKey`. */
   checklist: ReturnType<typeof useProposalDraft>['checklistData'];
+  versions?: ComponentProps<typeof KeptInTab>['versions'];
 }) => {
   const queryClient = useQueryClient();
   const checklistKey = proposalChecklistKey(proposal.uuid);
@@ -45,6 +39,7 @@ export const KeptDraft = ({
   return (
     <KeptInTab
       storageKey={storageKey}
+      versions={versions}
       fields={[
         ...DETAIL_FIELDS.filter((name) => isFieldEditable(proposal, name)),
         ...(isPartEditable(proposal, 'compliance')
