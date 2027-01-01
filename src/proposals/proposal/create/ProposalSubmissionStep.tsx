@@ -3,8 +3,10 @@ import { FC, useCallback, useMemo } from 'react';
 import { Field, Form } from 'react-final-form';
 import { ProposalReview } from 'waldur-js-client';
 
+import { hasUnsavedChanges } from 'waldur-form';
 import { AnswerFileUploadContext } from 'waldur-projects';
 import {
+  ChangeRequestNotice,
   DRAFT_FORM_MUTATORS,
   isSavedByDraft,
   useProposalDraft,
@@ -14,7 +16,7 @@ import {
 import { AlertItem } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
-import { hasUnsavedChanges, NavigationBlocker } from '@/form/NavigationBlocker';
+import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -29,7 +31,6 @@ import {
   useConfirmApplicantChange,
 } from '../actingForApplicant';
 
-import { ChangeRequestNotice } from './ChangeRequestNotice';
 import { ComplianceCardStep } from './ComplianceCardStep';
 import {
   answerErrors,

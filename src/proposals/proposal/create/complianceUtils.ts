@@ -4,6 +4,5 @@ export {
   getMissingComplianceAnswers,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
-  proposalChecklistKey,
   proposalHasCompliance,
 } from 'waldur-proposals';

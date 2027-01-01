@@ -1,8 +1,7 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { proposalPublicCallsRetrieve } from 'waldur-js-client';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 

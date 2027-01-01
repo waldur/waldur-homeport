@@ -4740,7 +4740,7 @@
   },
   "Additional questions may appear based on your answers.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Additional quotas": {
@@ -25200,7 +25200,7 @@
   "Delete draft": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Delete endpoint": {
@@ -25648,7 +25648,7 @@
           "type": "string"
         }
       },
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Delete the gate {title}? Recoveries no longer stop there.": {
@@ -27612,7 +27612,7 @@
   "Draft deleted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Draft saved": {
@@ -67081,7 +67081,7 @@
   },
   "Proposal not available.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Proposal not found": {
@@ -72558,7 +72558,7 @@
   },
   "Request not available.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Request pausing of SLURM allocations": {},
@@ -101055,7 +101055,7 @@
   "Unable to delete the proposal.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Unable to delete the question.": {
@@ -101067,7 +101067,7 @@
   "Unable to delete the request.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Unable to delete the rule.": {
@@ -102091,7 +102091,7 @@
   "Unable to load the application form.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Unable to load the application options for this offering.": {
@@ -106259,7 +106259,7 @@
   },
   "Unsaved changes": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "integration"
     }
   },
   "Unset panel chair": {
@@ -121881,7 +121881,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "team"
     }
   },
   "{count} members": {

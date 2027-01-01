@@ -1,11 +1,10 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import { Form } from 'react-final-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';
+import { ComplianceFormStep } from './ComplianceFormStep';
 
 const question = (uuid: string, required: boolean) => ({
   uuid,
@@ -24,7 +23,7 @@ const render = (questions, values) => {
       onSubmit={vi.fn()}
       initialValues={values}
       render={() => (
-        <ProposalComplianceStepExpanded
+        <ComplianceFormStep
           id="step-compliance"
           params={{ proposal: { uuid: 'p1' }, values, isOpen: false }}
         />

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { ProposalWorkflowStepInstance } from 'waldur-js-client';
 
-import { useOpenFromRail } from 'waldur-proposals';
+import { ChangeRequestNotice, useOpenFromRail } from 'waldur-proposals';
 import { BaseButton } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -68,7 +68,6 @@ import { AwardedResourcesSection } from './AwardedResourcesSection';
 import { AwardResponseActions } from './AwardResponseActions';
 import { getOpenChangeRequests } from './changeRequests';
 import { StepContributionsSection } from './contributions/StepContributionsSection';
-import { ChangeRequestNotice } from './create/ChangeRequestNotice';
 import {
   ComplianceSummary,
   useShowsComplianceSection,
