@@ -1,22 +1,29 @@
 import { EnvelopeIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { Field, Form } from 'react-final-form';
+import { Form } from 'react-final-form';
 import {
   marketplaceOrdersSetConsumerInfo,
   type OrderConsumerInfoRequest,
   type OrderDetails,
 } from 'waldur-js-client';
 
-import { fileSerializer, formDataOptions } from '@/core/api';
-import { decodeFileName } from '@/core/utils';
+import { formDataOptions } from '@/core/api';
 import { MarkdownGroup, SubmitButton } from '@/form';
-import { FormGroup } from '@/form';
-import { AttachmentItem } from '@/form/upload/AttachmentItem';
-import { UploadContainer } from '@/form/upload/UploadContainer';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+
+import {
+  type OrderMessageAttachment,
+  OrderMessageAttachmentField,
+  serializeOrderMessageAttachment,
+} from './OrderMessageAttachmentField';
+
+type ConsumerInfoFormData = Omit<
+  OrderConsumerInfoRequest,
+  'consumer_message_attachment'
+> & { consumer_message_attachment?: OrderMessageAttachment };
 
 interface SetConsumerInfoDialogProps {
   resolve: {
@@ -31,15 +38,15 @@ export const SetConsumerInfoDialog: FC<SetConsumerInfoDialogProps> = ({
   const setConsumerMutation = useManagedMutation<
     any,
     any,
-    OrderConsumerInfoRequest
+    ConsumerInfoFormData
   >({
     mutationFn: async (formData) => {
       await marketplaceOrdersSetConsumerInfo({
         path: { uuid: resolve.order.uuid },
         body: {
           consumer_message: formData.consumer_message,
-          consumer_message_attachment: fileSerializer(
-            formData.consumer_message_attachment?.[0],
+          consumer_message_attachment: serializeOrderMessageAttachment(
+            formData.consumer_message_attachment,
           ),
         },
         ...formDataOptions,
@@ -80,48 +87,10 @@ export const SetConsumerInfoDialog: FC<SetConsumerInfoDialogProps> = ({
               placeholder={translate('Enter a message for the provider...')}
               label={translate('Message')}
             />
-            <FormGroup label={translate('Attachment (PDF)')}>
-              <Field name="consumer_message_attachment">
-                {({ input }) => (
-                  <>
-                    <UploadContainer
-                      onDrop={(files) => input.onChange(files)}
-                      message={translate('PDF (max. 10 MB)')}
-                      accept={{ 'application/pdf': ['.pdf'] }}
-                      multiple={false}
-                      maxSize={10 * 1024 * 1024}
-                    />
-                    {input.value?.length > 0 ? (
-                      <AttachmentItem
-                        attachment={{
-                          file: input.value[0],
-                          file_name: input.value[0].name,
-                          file_size: input.value[0].size,
-                          mime_type: input.value[0].type,
-                        }}
-                        onDelete={() => input.onChange([])}
-                      />
-                    ) : (
-                      !input.value &&
-                      resolve.order.consumer_message_attachment && (
-                        <AttachmentItem
-                          attachment={{
-                            file: resolve.order.consumer_message_attachment,
-                            file_name: decodeFileName(
-                              resolve.order.consumer_message_attachment
-                                .split('/')
-                                .pop(),
-                            ),
-                            mime_type: 'application/pdf',
-                          }}
-                          onDelete={() => input.onChange(null)}
-                        />
-                      )
-                    )}
-                  </>
-                )}
-              </Field>
-            </FormGroup>
+            <OrderMessageAttachmentField
+              name="consumer_message_attachment"
+              current={resolve.order.consumer_message_attachment}
+            />
           </ModalDialog>
         </form>
       )}
