@@ -1,9 +1,7 @@
 export {
   answerErrors,
-  complianceQuestionAnchorId,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
-  hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
   proposalChecklistKey,

@@ -1,6 +1,5 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { scrollToSection } from 'waldur-ui';
 
 import { useOpenFromRail } from './useOpenFromRail';

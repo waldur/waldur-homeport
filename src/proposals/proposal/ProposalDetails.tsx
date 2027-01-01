@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { ProposalWorkflowStepInstance } from 'waldur-js-client';
 
+import { useOpenFromRail } from 'waldur-proposals';
 import { BaseButton } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
@@ -105,7 +106,6 @@ import {
 } from './sectionOpen';
 import { stepActionAccess } from './stepActions';
 import { StepChecklistSection } from './StepChecklistSection';
-import { useOpenFromRail } from './useOpenFromRail';
 import { useProposalSections } from './useProposalSections';
 import { WithdrawProposalAction } from './WithdrawProposalAction';
 import { WorkflowStepActions } from './WorkflowStepActions';

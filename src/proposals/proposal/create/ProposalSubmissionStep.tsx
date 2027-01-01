@@ -5,26 +5,21 @@ import { ProposalReview } from 'waldur-js-client';
 
 import { AnswerFileUploadContext } from 'waldur-projects';
 import {
-  COMPLIANCE_STEP,
   DRAFT_FORM_MUTATORS,
-  getComplianceCards,
-  getQuestionStep,
-  isComplianceComplete,
   isSavedByDraft,
   useProposalDraft,
+  useProposalDraftSections,
   useSaveProposalDraft,
 } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
-import { useAccordionUrlState } from '@/core/useAccordionUrlState';
 import { hasUnsavedChanges, NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useCallFixedDuration } from '@/proposals/callQueries';
 import { requestListState, usesCallVocabulary } from '@/proposals/presentation';
-import { isRequestComplete } from '@/proposals/requestedResourceOptions';
 import { useProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 
@@ -33,33 +28,18 @@ import {
   useActingForApplicant,
   useConfirmApplicantChange,
 } from '../actingForApplicant';
-import {
-  anyFieldUnlocked,
-  isFieldEditable,
-  isPartEditable,
-} from '../changeRequests';
-import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
+import { ComplianceCardStep } from './ComplianceCardStep';
 import {
   answerErrors,
   getMissingComplianceAnswers,
-  hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
-import {
-  getFieldStates,
-  getMinimumDocuments,
-  isProposalFieldFilled,
-} from './proposalFields';
+import { getFieldStates } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
-import {
-  areRequestAnswersComplete,
-  useRequestAnswersCompletion,
-} from './resource-requests-step/requestAnswers';
-import { createComplianceCardStep, createProposalSteps } from './steps';
-import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
+import { createProposalSteps } from './steps';
 
 export const ProposalSubmissionStep: FC<{
   proposal;
@@ -82,7 +62,6 @@ export const ProposalSubmissionStep: FC<{
   const {
     checklistData,
     initialValues,
-    complianceParts,
     changeRequests,
     changesRequested,
     uploadAnswerFile,
@@ -90,85 +69,26 @@ export const ProposalSubmissionStep: FC<{
     uploading,
   } = draft;
 
-  // Only add compliance step if checklist has questions
-  const shouldAddComplianceStep =
-    checklistData &&
-    checklistData.questions &&
-    checklistData.questions.length > 0;
-
-  const complianceRequired = hasRequiredComplianceQuestion(
-    checklistData?.questions,
-  );
-
-  // Calculate steps based on whether proposal has meaningful compliance checklist
-  const formSteps = useMemo(() => {
-    // The compliance step is driven by the checklist query rather than the
-    // call's own flag, so a synthetic value stands in for it; the field config
-    // comes from the real call.
-    return createProposalSteps(
-      {
-        compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
-        proposal_field_config: call?.proposal_field_config,
-      },
-      { complianceRequired },
-    );
-  }, [shouldAddComplianceStep, complianceRequired, call]);
-  // Changes asked of a submitted proposal reopen only the sections holding
-  // a part they unlock; a draft shows them all.
-  const shownSteps = useMemo(() => {
-    if (!changesRequested) return formSteps;
-    const unlocked = (part: string) => isPartEditable(proposal, part);
-    const shown: Record<string, boolean> = {
-      'step-general': true,
-      'step-project': anyFieldUnlocked(changeRequests) || unlocked('documents'),
-      [COMPLIANCE_STEP]: unlocked('compliance'),
-      'step-resource-requests': unlocked('resources'),
-      'step-team': unlocked('team'),
-    };
-    return formSteps.filter((step) => shown[step.id] ?? false);
-  }, [formSteps, changesRequested, changeRequests, proposal]);
-
-  // Get panel IDs for accordion URL state management
-  const panelIds = useMemo(
-    () =>
-      shownSteps.flatMap((step) =>
-        step.id === COMPLIANCE_STEP && complianceParts
-          ? complianceParts.map((part) => part.id)
-          : step.id,
-      ),
-    [shownSteps, complianceParts],
-  );
-
-  // Manage accordion open/closed state via URL query params.
-  // Project details is open on arrival: it holds the first fields the
-  // applicant has to fill in, so an all-collapsed page gives no hint of where
-  // to start. An explicit `panels` param in the URL still wins.
-  const { isPanelOpen, togglePanel } = useAccordionUrlState(panelIds, [
-    'step-project',
-  ]);
-  // Picking a section in Progress opens it, as well as scrolling to it.
-  // Details overview does not fold: there is nothing to open.
-  const isSectionOpen = useCallback(
-    (id: string) => id === 'step-general' || isPanelOpen(id),
-    [isPanelOpen],
-  );
-  const openPanel = useCallback(
-    (id: string) => togglePanel(id, true),
-    [togglePanel],
-  );
-  const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
-  const stepOfQuestion = useCallback(
-    (uuid: string) => getQuestionStep(complianceParts, uuid),
-    [complianceParts],
-  );
-  const goToQuestion = useGoToComplianceQuestion(
-    isSectionOpen,
+  // Every request, not the page the table shows: the duration is the longest
+  // of all of them.
+  const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
+  const {
+    getPageSteps,
+    isStepCompleted,
+    showsCompliance,
+    isPanelOpen,
+    togglePanel,
     openPanel,
-    stepOfQuestion,
-  );
-  const showsCompliance = shownSteps.some(
-    (step) => step.id === COMPLIANCE_STEP,
-  );
+    openFromRail,
+    goToQuestion,
+  } = useProposalDraftSections({
+    proposal,
+    call,
+    draft,
+    resourceRows,
+    createSteps: createProposalSteps,
+    cardComponent: ComplianceCardStep,
+  });
 
   const fieldStates = useMemo(
     () => getFieldStates(call?.proposal_field_config),
@@ -216,14 +136,6 @@ export const ProposalSubmissionStep: FC<{
     callVocabulary: usesCallVocabulary(),
   });
 
-  // Every request, not the page the table shows: the duration is the longest
-  // of all of them.
-  const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
-  // Whether each request has answered the questions its offering asks.
-  const requestAnswersCompleted = useRequestAnswersCompletion(
-    proposal_uuid,
-    resourceRows,
-  );
   const fixedDurationDays = useCallFixedDuration(proposal.call_uuid);
   const { data: canSubmit } = useProposalCanSubmit(proposal);
 
@@ -259,70 +171,13 @@ export const ProposalSubmissionStep: FC<{
           dirtyFieldsSinceLastSubmit,
         );
 
-        // A card its conditions hide, or with nothing to show, drops out
-        // with its Progress entry.
-        const pageSteps = complianceParts
-          ? shownSteps.flatMap((step) =>
-              step.id === COMPLIANCE_STEP
-                ? getComplianceCards(
-                    complianceParts,
-                    checklistData.questions,
-                    values,
-                    checklistData.checklist?.name ||
-                      translate('Application form'),
-                    refusedAnswers,
-                  ).map(createComplianceCardStep)
-                : step,
-            )
-          : shownSteps;
+        const pageSteps = getPageSteps(values, refusedAnswers);
         const progressSteps = pageSteps.filter(
           (step) => !step.params?.card?.textOnly,
         );
 
-        const isStepCompleted = (step: StepDefinition): boolean => {
-          if (step.params?.card) {
-            return step.params.card.completed;
-          }
-          // Special handling for compliance step - real-time client-side validation
-          if (step.id === COMPLIANCE_STEP) {
-            return isComplianceComplete(checklistData, values, refusedAnswers);
-          }
-          // A row on its own is not a request. Attaching an offering creates
-          // one asking for nothing, which would otherwise tick this step green
-          // and let the applicant submit a proposal awarded zero of everything
-          // — validate_requested_amounts_present refuses exactly that. A
-          // required option of the offering left unanswered (a QoS, say) is
-          // refused the same way.
-          // Judged on every request: resources_init holds only the rows the
-          // table last fetched (one page, the filtered offering, the first page
-          // in templates mode). The full list is the query every add, edit
-          // and delete already invalidates; the table's rows stand in until it
-          // loads.
-          if (step.id === 'step-resource-requests') {
-            const rows = resourceRows ?? values?.resources_init ?? [];
-            return (
-              rows.length > 0 &&
-              rows.every(isRequestComplete) &&
-              areRequestAnswersComplete(rows, requestAnswersCompleted)
-            );
-          }
-          if (step.required && step.requiredFields?.length) {
-            // Of a submitted proposal, only what the changes asked for unlock,
-            // as the backend judges it: a gap in a field still locked is not
-            // the applicant's to fill.
-            return step.requiredFields.every(
-              (fieldName) =>
-                !isFieldEditable(proposal, fieldName) ||
-                isProposalFieldFilled(
-                  fieldName,
-                  values,
-                  proposal,
-                  getMinimumDocuments(call?.proposal_field_config),
-                ),
-            );
-          }
-          return true;
-        };
+        const isCompleted = (step: StepDefinition) =>
+          isStepCompleted(step, values, refusedAnswers);
 
         return (
           // The answers are checked by the form, not the browser: a URL,
@@ -381,7 +236,7 @@ export const ProposalSubmissionStep: FC<{
                           form,
                           change: form.change,
                           values,
-                          isCompleted: isStepCompleted(step),
+                          isCompleted: isCompleted(step),
                           isRequired: step.required,
                           isOpen: isPanelOpen(step.id),
                           refusedDocuments,
@@ -419,7 +274,7 @@ export const ProposalSubmissionStep: FC<{
                   editable={proposal.state === 'draft' || changesRequested}
                   changesRequested={changesRequested}
                   submitting={submitting}
-                  completedSteps={progressSteps.map(isStepCompleted)}
+                  completedSteps={progressSteps.map(isCompleted)}
                   hasValidationErrors={hasValidationErrors}
                   hasRefusedValues={saveRefused}
                   canSubmit={canSubmit}

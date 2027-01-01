@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from 'react';
-
 import { scrollToSection } from 'waldur-ui';
 
 // Where the rail itself scrolls a section's header to: ScrollSpyNav's

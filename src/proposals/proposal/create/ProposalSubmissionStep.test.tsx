@@ -38,18 +38,23 @@ vi.mock('@/proposals/useProposalResourceRows', () => ({
 // opening a section itself asks for the real hook (realAccordion).
 const togglePanel = vi.hoisted(() => vi.fn());
 const accordion = vi.hoisted(() => ({ real: false }));
-vi.mock('@/core/useAccordionUrlState', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/core/useAccordionUrlState')>();
-  return {
-    useAccordionUrlState: (
-      ...args: Parameters<typeof actual.useAccordionUrlState>
-    ) =>
-      accordion.real
-        ? actual.useAccordionUrlState(...args)
-        : { isPanelOpen: () => true, togglePanel },
-  };
-});
+vi.mock(
+  'waldur-proposals/src/draft/useAccordionUrlState',
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import('waldur-proposals/src/draft/useAccordionUrlState')
+      >();
+    return {
+      useAccordionUrlState: (
+        ...args: Parameters<typeof actual.useAccordionUrlState>
+      ) =>
+        accordion.real
+          ? actual.useAccordionUrlState(...args)
+          : { isPanelOpen: () => true, togglePanel },
+    };
+  },
+);
 
 // What the Project details step requires; a test sets it before rendering.
 const projectStep = vi.hoisted(() => ({

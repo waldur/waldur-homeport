@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { complianceQuestionAnchorId } from './complianceUtils';
+import { complianceQuestionAnchorId } from '../applicationForm/complianceCards';
 
 // An AccordionCard's body slides open over 250 ms: a question in a section
 // just opened is reached once it is laid out.
