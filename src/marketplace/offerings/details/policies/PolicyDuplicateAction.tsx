@@ -42,7 +42,7 @@ export const PolicyDuplicateAction = ({
           }
         : {
             scope: row.scope,
-            limits: row.limits,
+            component_limits_set: row.component_limits_set,
             actions: row.actions,
             period: row.period,
             organization_groups: row.organization_groups,
