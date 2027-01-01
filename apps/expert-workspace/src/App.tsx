@@ -4,10 +4,9 @@ import {
   UserCircleIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
-import { ReactNode, useEffect } from 'react';
-import { forgetOtherUsersSessionData } from 'waldur-auth-core';
+import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { appIcon, AppShell, useCurrentUser } from 'waldur-shell';
+import { appIcon, AppShell } from 'waldur-shell';
 import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 
 import { portal } from './links';
@@ -31,19 +30,6 @@ import {
  * entry for Back to stop at. */
 const open = (href: string) =>
   (window.location.pathname === href ? replace : navigate)(href);
-
-/**
- * Forgets the report drafts the tab holds of anyone but the user, such as
- * someone signed in before who left without signing out here. Inside
- * AppShell, which knows the user.
- */
-const OthersDraftsForgotten = () => {
-  const userUuid = useCurrentUser()?.uuid;
-  useEffect(() => {
-    if (userUuid) forgetOtherUsersSessionData(userUuid);
-  }, [userUuid]);
-  return null;
-};
 
 /** Tasks, with how much is waiting. Inside AppShell, which knows the user. */
 const TasksNavItem = ({ active }: { active: boolean }) => {
@@ -118,25 +104,22 @@ export const App = () => {
         }}
         logoutHref={portal.logout()}
         sidebarContent={
-          <>
-            <OthersDraftsForgotten />
-            <SidebarSection>
-              <TasksNavItem active={route.page === 'tasks'} />
-              <AppNavItem
-                page="proposals"
-                icon={<FileTextIcon size={20} weight="bold" />}
-                label={translate('My proposals')}
-                active={route.page === 'proposals'}
-              />
-              <PanelsNavItem active={route.page === 'panels'} />
-              <AppNavItem
-                page="profile"
-                icon={<UserCircleIcon size={20} weight="bold" />}
-                label={translate('Profile & availability')}
-                active={route.page === 'profile'}
-              />
-            </SidebarSection>
-          </>
+          <SidebarSection>
+            <TasksNavItem active={route.page === 'tasks'} />
+            <AppNavItem
+              page="proposals"
+              icon={<FileTextIcon size={20} weight="bold" />}
+              label={translate('My proposals')}
+              active={route.page === 'proposals'}
+            />
+            <PanelsNavItem active={route.page === 'panels'} />
+            <AppNavItem
+              page="profile"
+              icon={<UserCircleIcon size={20} weight="bold" />}
+              label={translate('Profile & availability')}
+              active={route.page === 'profile'}
+            />
+          </SidebarSection>
         }
       >
         {route.page === 'profile' ? (

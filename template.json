@@ -74653,12 +74653,12 @@
   },
   "Restored your answers not saved yet.": {
     "context": {
-      "feature_area": "report"
+      "feature_area": "draft"
     }
   },
   "Restored your answers not saved yet. Some were changed and saved elsewhere since, so those show the saved version.": {
     "context": {
-      "feature_area": "report"
+      "feature_area": "draft"
     }
   },
   "Restored {count} team members.": {
@@ -114770,7 +114770,7 @@
   },
   "Your answers not saved yet were changed and saved elsewhere since, so the form shows the saved version.": {
     "context": {
-      "feature_area": "report"
+      "feature_area": "draft"
     }
   },
   "Your application will be available in your dashboard with the relevant submitted information. If your application is rejected, it will remain available for 30 days so you can review the feedback. After this period, it will be automatically removed.": {
@@ -114830,6 +114830,11 @@
   "Your browser reports no built-in authenticator (Touch ID, Windows Hello). You can still enroll using a phone or a security key from the next prompt.": {
     "context": {
       "feature_area": "passkeys"
+    }
+  },
+  "Your changes are not saved. What you typed is kept in this tab and comes back when you return to this page, but files you added are not.": {
+    "context": {
+      "feature_area": "draft"
     }
   },
   "Your chat encryption changed in the meantime. Reload the chat.": {},

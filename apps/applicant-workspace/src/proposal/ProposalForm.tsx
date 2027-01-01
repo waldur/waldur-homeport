@@ -1,14 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ComponentProps, PropsWithChildren, useCallback } from 'react';
+import { USER_SESSION_PREFIX } from 'waldur-auth-core';
 import { formatJsx, translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
 import {
+  clearKeptInTab,
   createProposalSteps,
   DeleteDraftButton,
   ProposalDraftForm,
   ProposalSidebar,
   ProposalStepsCall,
 } from 'waldur-proposals';
+import { useCurrentUser } from 'waldur-shell';
 import { StepperLayout, TextLink } from 'waldur-ui';
 
 import { portal } from '../links';
@@ -17,6 +20,10 @@ import { block, navigate, pageHref, replace } from '../router';
 
 import { FormCard, SECTIONS } from './sections';
 import { SCROLL_PANE, useProposalSettings } from './settings';
+
+/** Where what is typed in a proposal and not saved yet is kept in the tab. */
+export const proposalDraftKey = (userUuid: string, proposalUuid: string) =>
+  `${USER_SESSION_PREFIX}applicant-workspace/proposal-draft:${userUuid}:${proposalUuid}`;
 
 const LAYOUT: ComponentProps<typeof ProposalDraftForm>['Layout'] = {
   Container: ({ children }: PropsWithChildren) => (
@@ -70,6 +77,8 @@ export const ProposalForm = ({
   canSubmit: boolean;
 }) => {
   const queryClient = useQueryClient();
+  const userUuid = useCurrentUser()?.uuid;
+  const keepInTab = userUuid && proposalDraftKey(userUuid, proposal.uuid);
   const { scienceDomainsEnabled } = useProposalSettings();
   const createSteps = useCallback<
     ComponentProps<typeof ProposalDraftForm>['createSteps']
@@ -102,11 +111,15 @@ export const ProposalForm = ({
       Sidebar={ProgressSidebar}
       block={block}
       onSubmitted={onSubmitted}
+      keepInTab={keepInTab}
       deleteAction={
         <DeleteDraftButton
           proposal={proposal}
           // Not asked about unsaved changes, and Back does not return to it.
-          onDeleted={() => replace(pageHref('proposals'))}
+          onDeleted={() => {
+            clearKeptInTab(keepInTab);
+            replace(pageHref('proposals'));
+          }}
         />
       }
     />

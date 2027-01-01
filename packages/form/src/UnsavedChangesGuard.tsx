@@ -19,6 +19,8 @@ export interface UnsavedChangesGuardProps {
    * browser's own: its wording and buttons cannot be changed.
    */
   warnOnUnload?: boolean;
+  /** What leaving does to the changes, where it does not lose them all. */
+  message?: string;
 }
 
 /** Whether any tracked field differs from the form's starting values. */
@@ -35,6 +37,7 @@ export const UnsavedChangesGuard = ({
   block,
   isTracked,
   warnOnUnload,
+  message,
 }: UnsavedChangesGuardProps) => {
   const { confirm } = useModal();
   const { dirtyFields, submitting, submitSucceeded, dirtySinceLastSubmit } =
@@ -61,9 +64,10 @@ export const UnsavedChangesGuard = ({
       try {
         await confirm(
           translate('Unsaved changes'),
-          translate(
-            'You have unsaved changes. If you leave this page, your changes will be lost.',
-          ),
+          message ??
+            translate(
+              'You have unsaved changes. If you leave this page, your changes will be lost.',
+            ),
           {
             size: 'sm',
             positiveButtonVariant: 'warning',
@@ -76,7 +80,7 @@ export const UnsavedChangesGuard = ({
         return false;
       }
     });
-  }, [blocking, block, confirm]);
+  }, [blocking, block, confirm, message]);
 
   useEffect(() => {
     if (!blocking || !warnOnUnload) return;

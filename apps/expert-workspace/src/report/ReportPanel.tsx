@@ -29,6 +29,7 @@ import { SectionCard } from 'waldur-layout';
 import { useNotify } from 'waldur-notifications';
 import { uploadingFilesReason } from 'waldur-projects';
 import {
+  clearKeptInTab,
   answeredQuestions,
   ApprovalStatusBadge,
   ApproveContributionActions,
@@ -69,7 +70,7 @@ import { useWorkflowStates } from '../proposal/queries';
 import { EXPERT_WORKSPACE_QUERY_KEY } from '../queries';
 import { block } from '../router';
 
-import { clearReportDraft, ReportDraft, reportDraftKey } from './reportDraft';
+import { ReportDraft, reportDraftKey } from './reportDraft';
 import {
   entryKey,
   isOwn,
@@ -382,7 +383,7 @@ const useDecline = (
       });
       // Its card stays, saying so, before the contributions read again
       // leave it out; one handed back goes, answers not saved and all.
-      clearReportDraft(
+      clearKeptInTab(
         reportDraftKey(
           userUuid,
           proposal.uuid,
@@ -1009,7 +1010,7 @@ const ReportBody = ({
     isWritableReport(proposal, step, contribution);
   // A report no longer the user's to change keeps no draft of it.
   useEffect(() => {
-    if (!editable) clearReportDraft(draftKey);
+    if (!editable) clearKeptInTab(draftKey);
   }, [editable, draftKey]);
   // Coming back to the page, the form's answers are read afresh rather
   // than taken from before: they may have been saved elsewhere since, and
