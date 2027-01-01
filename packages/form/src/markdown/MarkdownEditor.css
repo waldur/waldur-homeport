@@ -26,13 +26,21 @@
 
   .mdxeditor-source-editor .cm-scroller,
   .mdxeditor-diff-editor,
-  .editable-area {
+  .mdxeditor-contenteditable-wrapper {
     min-height: 200px;
     max-height: 400px;
     height: calc(100vh - 325px);
+
+    /* The element around the rich text scrolls, not the text itself: the link
+       dialog follows only the scrolling of elements around the text. */
     overflow-y: auto;
 
     --baseTextContrast: var(--text-primary);
+  }
+
+  /* A click below the last line still reaches the text. */
+  .editable-area {
+    min-height: 100%;
   }
 }
 
@@ -59,107 +67,31 @@
   &.dark-theme {
     --basePageBg: var(--baseBg);
   }
-}
 
-.linkDialogAnchor {
-  position: fixed;
-  background-color: highlight;
-  z-index: -1;
+  /* The editor's dialogs, as our forms: its own buttons are blue and grey, and
+     its fields show no focus. */
+  & form button[type='submit'] {
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
 
-  &[data-visible='true'] {
-    visibility: visible;
-  }
-
-  &[data-visible='false'] {
-    visibility: hidden;
-  }
-}
-
-.linkDialogPopoverContent {
-  filter: drop-shadow(
-    0 2px 2px color-mix(in srgb, var(--shadow-color) 20%, transparent)
-  );
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-0_5);
-  border-radius: var(--radius-medium);
-  border: 1px solid var(--baseBg);
-  background-color: var(--basePageBg);
-  padding: var(--spacing-1) var(--spacing-1);
-  font-size: var(--text-sm);
-}
-
-.linkDialogPreviewAnchor {
-  margin-right: var(--spacing-1);
-  display: flex;
-  align-items: center;
-  color: var(--accentText);
-  text-decoration: none;
-
-  @media (hover: hover) {
     &:hover {
-      color: var(--accentSolidHover);
+      background-color: var(--btn-primary-bg-hover);
     }
   }
 
-  border: 1px solid transparent;
+  & form button[type='reset'] {
+    background-color: var(--btn-tertiary-bg);
+    border-color: var(--btn-tertiary-border);
+    color: var(--btn-tertiary-text);
 
-  & span {
-    max-width: 182px;
-    overflow-x: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.popoverArrow {
-  fill: var(--basePageBg);
-}
-
-.tooltipContent {
-  z-index: 2;
-  position: relative;
-  border-radius: var(--radius-medium);
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: var(--text-xs);
-  background-color: var(--baseText);
-  color: var(--baseBase);
-
-  & svg {
-    fill: var(--baseText);
-  }
-}
-
-.actionButton {
-  border: 0;
-  background-color: transparent;
-  font-size: inherit;
-  appearance: none;
-  all: unset;
-  box-sizing: border-box;
-  cursor: default;
-
-  & svg {
-    display: block;
-  }
-
-  @media (hover: hover) {
     &:hover {
-      background-color: var(--baseBg);
+      background-color: var(--btn-tertiary-bg-hover);
     }
   }
 
-  &:active svg {
-    transform: translate(1px, 1px);
+  & form :is(input, button):focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 1px;
   }
-
-  &[data-state='on'],
-  &:active {
-    background-color: var(--baseBg);
-    color: var(--baseTextContrast);
-  }
-
-  padding: var(--spacing-1) var(--spacing-1);
-  border-radius: var(--radius-medium);
-  color: var(--baseTextContrast);
 }

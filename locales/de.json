@@ -10381,5 +10381,9 @@
   "Existing private clouds": "Bestehende Private Clouds",
   "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Den Antrag ablehnen? Seine Bearbeitung endet: Er verlässt den Workflow und kehrt nicht zu einem früheren Schritt zurück.",
   "A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.": "Ein negatives Ergebnis lehnt den Antrag ab: Seine Bearbeitung endet und er kehrt nicht zu einem früheren Schritt zurück.",
-  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": "Ein negatives Ergebnis storniert den Antrag: Seine Bearbeitung endet und er kehrt nicht zu einem früheren Schritt zurück."
+  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": "Ein negatives Ergebnis storniert den Antrag: Seine Bearbeitung endet und er kehrt nicht zu einem früheren Schritt zurück.",
+  "Link text": "Linktext",
+  "Link title": "Linktitel",
+  "Open {url} in a new window": "{url} in einem neuen Fenster öffnen",
+  "Shown when the pointer is over the link": "Wird angezeigt, wenn der Mauszeiger auf dem Link steht"
 }
