@@ -3,6 +3,22 @@ import { useCallback } from 'react';
 
 import { UnsavedChangesGuard, UnsavedChangesGuardProps } from 'waldur-form';
 
+/** Has the portal's router ask before the state `exiting` is left. */
+export const useBlockLeaving = (
+  exiting: string,
+): UnsavedChangesGuardProps['block'] => {
+  const router = useRouter();
+  return useCallback(
+    (leave) => {
+      const deregister = router.transitionService.onBefore({ exiting }, leave);
+      return () => {
+        deregister();
+      };
+    },
+    [router, exiting],
+  );
+};
+
 interface NavigationBlockerProps extends Omit<
   UnsavedChangesGuardProps,
   'block'
@@ -15,16 +31,6 @@ interface NavigationBlockerProps extends Omit<
 export const NavigationBlocker = ({
   exiting,
   ...props
-}: NavigationBlockerProps) => {
-  const router = useRouter();
-  const block = useCallback(
-    (leave: () => Promise<boolean>) => {
-      const deregister = router.transitionService.onBefore({ exiting }, leave);
-      return () => {
-        deregister();
-      };
-    },
-    [router, exiting],
-  );
-  return <UnsavedChangesGuard block={block} {...props} />;
-};
+}: NavigationBlockerProps) => (
+  <UnsavedChangesGuard block={useBlockLeaving(exiting)} {...props} />
+);

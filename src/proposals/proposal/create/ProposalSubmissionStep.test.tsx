@@ -29,7 +29,7 @@ const DirtyFields = () => {
 
 // Every request of the proposal, as the shared query returns them.
 const resourceRows = vi.hoisted(() => ({ current: undefined as any }));
-vi.mock('@/proposals/useProposalResourceRows', () => ({
+vi.mock('waldur-proposals/src/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: resourceRows.current }),
 }));
 
