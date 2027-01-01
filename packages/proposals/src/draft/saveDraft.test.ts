@@ -27,6 +27,15 @@ describe('toProjectDetailsBody', () => {
     expect(body).not.toHaveProperty('contact_emails');
   });
 
+  it('sends an emptied text as empty, where the proposal was read with it', () => {
+    const body = toProjectDetailsBody({ name: 'Title' }, asked, {
+      name: 'Title',
+      project_summary: 'Old',
+    });
+    expect(body).toMatchObject({ name: 'Title', project_summary: '' });
+    expect(body).not.toHaveProperty('description');
+  });
+
   it('sends an emptied field as empty, which clears it', () => {
     const body = toProjectDetailsBody({}, asked, { contact_emails: 'a@b.c' });
     expect(body.contact_emails).toBe('');
