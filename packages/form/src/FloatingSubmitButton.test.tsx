@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FloatingSubmitButton } from './FloatingSubmitButton';
 
-vi.mock('@/core/useOnScreen', () => ({ default: () => true }));
+vi.mock('./useOnScreen', () => ({ useOnScreen: () => true }));
 
 describe('FloatingSubmitButton', () => {
   afterEach(() => {

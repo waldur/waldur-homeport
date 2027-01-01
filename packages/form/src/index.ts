@@ -33,6 +33,8 @@ export * from './RangeDateField';
 export * from './RangeNumberField';
 export * from './RadioGroupField';
 export * from './SubmitButton';
+export * from './FloatingButton';
+export * from './FloatingSubmitButton';
 export * from './FilterBox';
 export * from './useDateFieldA11y';
 export * from './types';

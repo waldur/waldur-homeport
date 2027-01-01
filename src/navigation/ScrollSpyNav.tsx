@@ -11,17 +11,11 @@ import { Link } from '@/core/Link';
 
 export interface ScrollSpyNavProps extends BaseScrollSpyNavProps {}
 
-/**
- * Application-level ScrollSpyNav that integrates `waldur-ui`'s ScrollSpyNav
- * with `@uirouter/react` Link navigation.
- */
-export const ScrollSpyNav: FC<ScrollSpyNavProps> = ({
-  renderItem,
-  ...props
-}) => {
+/** Draws an entry as a UI-Router link to its section of the current page. */
+export const useScrollSpyLink = () => {
   const { state } = useCurrentStateAndParams();
 
-  const defaultRenderItem = useCallback(
+  return useCallback(
     ({
       item,
       className,
@@ -40,6 +34,17 @@ export const ScrollSpyNav: FC<ScrollSpyNavProps> = ({
     ),
     [state?.name],
   );
+};
+
+/**
+ * Application-level ScrollSpyNav that integrates `waldur-ui`'s ScrollSpyNav
+ * with `@uirouter/react` Link navigation.
+ */
+export const ScrollSpyNav: FC<ScrollSpyNavProps> = ({
+  renderItem,
+  ...props
+}) => {
+  const defaultRenderItem = useScrollSpyLink();
 
   return (
     <BaseScrollSpyNav renderItem={renderItem || defaultRenderItem} {...props} />

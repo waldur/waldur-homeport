@@ -24,7 +24,8 @@ vi.mock('./resource-requests-step/FormResourceRequestsStep', () => ({
 vi.mock('@/proposals/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: undefined }),
 }));
-vi.mock('@/form/FloatingSubmitButton', () => ({
+vi.mock('waldur-form', async (original) => ({
+  ...(await original<typeof import('waldur-form')>()),
   FloatingSubmitButton: ({ label, errors, disabled }) => (
     <button type="submit" title={errors?.join(' ')} disabled={disabled}>
       {label}
@@ -32,9 +33,6 @@ vi.mock('@/form/FloatingSubmitButton', () => ({
   ),
 }));
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
-vi.mock('@/proposals/ProposalCostTotal', () => ({
-  ProposalCostTotal: () => null,
-}));
 // Every section reads as open: jsdom does not rewrite the URL they open in.
 vi.mock('@/core/useAccordionUrlState', () => ({
   useAccordionUrlState: () => ({

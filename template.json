@@ -12324,7 +12324,7 @@
   },
   "Before you can submit": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Before you submit": {
@@ -17915,7 +17915,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Complete another step": {
@@ -17996,7 +17996,7 @@
   },
   "Complete what is listed under \"Before you can submit\".": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Complete your profile to continue": {
@@ -20203,7 +20203,7 @@
   },
   "Correct the fields marked as invalid.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Correct the highlighted fields to continue.": {
@@ -41104,7 +41104,7 @@
   },
   "Invalid answer": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Invalid credentials": {
@@ -54195,7 +54195,7 @@
   },
   "No unsaved changes": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "No update": {
@@ -55588,7 +55588,7 @@
   },
   "Not submitted": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Not submitted before its deadline": {
@@ -58053,7 +58053,7 @@
   },
   "Only a proposal manager can submit the proposal.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Only a required question has a minimum: an optional one may be left unanswered. Mark the question as required to set one.": {},
@@ -77841,7 +77841,7 @@
   },
   "Save your draft to check it again.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Saved": {
@@ -77894,7 +77894,7 @@
   },
   "Saving draft...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Saving in progress": {
@@ -82170,7 +82170,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Show all months": {
@@ -82367,7 +82367,7 @@
   },
   "Show fewer": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Show fields": {
@@ -85088,7 +85088,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Still thinking…": {

@@ -1,8 +1,6 @@
 import { FC, ReactNode } from 'react';
-
+import { translate } from 'waldur-i18n-runtime';
 import { ButtonVariant, Tooltip } from 'waldur-ui';
-
-import { translate } from '@/i18n';
 
 import { FieldErrorMessage } from './FieldError';
 import { FloatingButton } from './FloatingButton';

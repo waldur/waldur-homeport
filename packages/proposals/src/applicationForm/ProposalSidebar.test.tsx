@@ -1,14 +1,14 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { ProposalSidebar } from './ProposalSidebar';
 
 // The button with its reasons as its title, and the note its floating copy
 // carries below xl.
-vi.mock('@/form/FloatingSubmitButton', () => ({
+vi.mock('waldur-form', async (original) => ({
+  ...(await original<typeof import('waldur-form')>()),
   FloatingSubmitButton: ({ label, errors, floatingNote }) => (
     <>
       <button type="submit" title={errors?.join(' ')}>
@@ -18,10 +18,10 @@ vi.mock('@/form/FloatingSubmitButton', () => ({
     </>
   ),
 }));
-vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
 // The steps as plain buttons, each picking itself the way the rail does.
-vi.mock('@/wizard/FormSteps', () => ({
-  FormSteps: ({ steps, onSelect, className }) => (
+vi.mock('waldur-ui', async (original) => ({
+  ...(await original<typeof import('waldur-ui')>()),
+  StepNav: ({ steps, onSelect, className }) => (
     <div data-testid="steps" className={className}>
       {steps.map((step) => (
         <button key={step.id} type="button" onClick={() => onSelect?.(step.id)}>
@@ -31,7 +31,7 @@ vi.mock('@/wizard/FormSteps', () => ({
     </div>
   ),
 }));
-vi.mock('@/proposals/ProposalCostTotal', () => ({
+vi.mock('../requests/ProposalCostTotal', () => ({
   ProposalCostTotal: () => null,
 }));
 
@@ -363,5 +363,19 @@ describe('ProposalSidebar', () => {
       canSubmit: { ...refusal, error },
     });
     expect(submitReasons()).toContain(error);
+  });
+
+  it("shows the page's own footer only where the actions are", () => {
+    const { rerender } = renderSidebar(true, { footer: 'Terms of service' });
+    expect(screen.getByText('Terms of service')).toBeInTheDocument();
+
+    rerender(
+      <ProposalSidebar
+        steps={[]}
+        saveAsDraft={vi.fn()}
+        footer="Terms of service"
+      />,
+    );
+    expect(screen.queryByText('Terms of service')).not.toBeInTheDocument();
   });
 });

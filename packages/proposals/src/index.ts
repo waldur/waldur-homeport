@@ -89,6 +89,7 @@ export * from './applicationForm/UploadDocumentationFiles';
 export * from './applicationForm/ProjectDetailsCard';
 export * from './applicationForm/ProjectDetailsFields';
 export * from './applicationForm/ProjectDetailsSummary';
+export * from './applicationForm/ProposalSidebar';
 export * from './applicationForm/ComplianceSummary';
 export * from './applicationForm/earlierProposal';
 export * from './applicationForm/sectionOpen';

@@ -27,28 +27,30 @@ vi.mock('@/proposals/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: undefined }),
 }));
 // Submits whatever the stand-ins leave incomplete.
-vi.mock('@/form/FloatingSubmitButton', () => ({
+vi.mock('waldur-form', async (original) => ({
+  ...(await original<typeof import('waldur-form')>()),
   FloatingSubmitButton: ({ label }) => <button type="submit">{label}</button>,
 }));
-vi.mock('@/navigation/ScrollSpyNav', () => ({
-  ScrollSpyNav: ({ items, onSelect }) => (
-    <nav aria-label="Progress">
-      {items.map((item) => (
-        <button
-          type="button"
-          key={item.key}
-          onClick={() => onSelect?.(item.key)}
-        >
-          {item.title}
-        </button>
-      ))}
-    </nav>
-  ),
-}));
+vi.mock('waldur-ui', async (original) => {
+  const ui = await original<typeof import('waldur-ui')>();
+  return {
+    ...ui,
+    StepNav: ({ steps, onSelect }) => (
+      <nav aria-label="Progress">
+        {ui.getStepNavItems(steps).map((item) => (
+          <button
+            type="button"
+            key={item.key}
+            onClick={() => onSelect?.(item.key)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </nav>
+    ),
+  };
+});
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
-vi.mock('@/proposals/ProposalCostTotal', () => ({
-  ProposalCostTotal: () => null,
-}));
 
 const proposal = {
   uuid: 'p1',
