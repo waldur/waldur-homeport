@@ -2,9 +2,8 @@
 
 What someone applying to calls for proposals needs, as a standalone micro-app
 on `waldur-shell` (see `docs/micro-apps.md`). The plan is
-waldur/waldur-homeport#913. This app has its first two pages, My proposals and
-Open calls (waldur/waldur-homeport#919). A proposal still opens in the portal,
-until it can be written here (waldur/waldur-homeport#920).
+waldur/waldur-homeport#913. It holds My proposals, Open calls and the page of one
+proposal, where it is written and submitted (waldur/waldur-homeport#920).
 
 Every image holds it; users are offered it in Administration → User interface
 → Micro-apps. The menu lists it for every signed-in user where call management
@@ -21,13 +20,32 @@ applicant holds no role yet, so none is asked for.
 
 `as_role=applicant` keeps to the proposals whose team the user is on: someone
 who also evaluates or runs calls does not see those here. The section of tasks
-is left out when nothing waits, and the sidebar counts them.
+is left out when nothing waits, and the sidebar counts them. Changes to submit
+open here; every other task opens the portal at the section it is done in.
+
+## A proposal
+
+`proposals/<uuid>/`. A draft, or a proposal sent back for changes, is the
+portal's form (`ProposalDraftForm` in `packages/proposals`) for whoever on its
+team may edit it: project details, the call's application form, resource
+requests and the team. Leaving with unsaved changes asks first. Anything else
+is read: where the proposal is in its evaluation, and what was asked for.
+
+In the portal, which the page links to:
+
+- the response to reviews, released reports, the award and comments on a field
+  (waldur/waldur-homeport#923);
+- a proposal the user is not on the team of, staff included: this app never
+  changes one for its applicant;
+- a resource request whose offering asks for one of the option types only the
+  portal draws. Its dialog links there.
 
 ## Open calls
 
 `calls/`: the public calls with a round open now or opening later
 (`has_active_round`), as the portal's cards. Apply opens the portal's own
-dialog (`CreateProposalDialog` in `packages/proposals`), then the new proposal.
+dialog (`CreateProposalDialog` in `packages/proposals`), then the new proposal
+here.
 It is disabled, with the reason, when the user is not eligible, holds as many
 proposals as the call allows, or no round is open. On a portal that only lists
 calls (`marketplace.call_only`) it leads to the call's external site instead,

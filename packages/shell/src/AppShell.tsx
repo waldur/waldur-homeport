@@ -511,7 +511,9 @@ function AppShellContent({
               // An in-page nav (StepNav, ScrollSpyNav) scrolls this pane, not
               // the window: pass it as `container="[data-slot=shell-scroll]"`.
               data-slot="shell-scroll"
-              className="flex flex-1 flex-col overflow-y-auto [container-type:size] [--layout-sticky-top:0px] [--layout-sticky-height:100cqh]"
+              // `relative`: text for screen readers is placed absolutely, and
+              // would otherwise make the window scroll as well as the pane.
+              className="relative flex flex-1 flex-col overflow-y-auto [container-type:size] [--layout-sticky-top:0px] [--layout-sticky-height:100cqh]"
             >
               <ShellErrorBoundary>
                 {waitingForUser ? null : offered ? (

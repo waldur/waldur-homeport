@@ -20842,7 +20842,7 @@
   },
   "Could not load the proposal": {
     "context": {
-      "feature_area": "expert-workspace"
+      "feature_area": "applicant-workspace"
     }
   },
   "Could not load the rapporteurs of this proposal": {
@@ -34812,7 +34812,7 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Find an open call, start a proposal and follow your own.": {
+  "Find an open call, write and submit a proposal and follow your own.": {
     "context": {
       "feature_area": "applicant-workspace"
     }
@@ -41996,6 +41996,11 @@
   "It did not get access to your account.": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "It does not exist, or is not open to you.": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "It does not exist, or it requests none of your offerings.": {
@@ -49989,6 +49994,7 @@
   },
   "My proposals": {
     "context": {
+      "primary_ui_type": "text_content",
       "feature_area": "sidebar"
     }
   },
@@ -58697,6 +58703,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Open in the portal": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "Open issues": {
     "context": {
       "primary_ui_type": "label",
@@ -67086,7 +67097,7 @@
   },
   "Proposal not found": {
     "context": {
-      "feature_area": "provider-calls"
+      "feature_area": "applicant-workspace"
     }
   },
   "Proposal or round": {
@@ -92662,6 +92673,11 @@
       "feature_area": "inputs"
     }
   },
+  "The response to reviews, released reports and the award are in the portal.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "The response window has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -94994,6 +95010,11 @@
       "feature_area": "oauth"
     }
   },
+  "This app is for the people who apply. Open the proposal in the portal instead.": {
+    "context": {
+      "feature_area": "applicant-workspace"
+    }
+  },
   "This app is not available to you": {
     "context": {
       "feature_area": "shell"
@@ -95696,6 +95717,11 @@
   "This is an internal OpenStack service port. Deleting it may disrupt network services.": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "This is done in the portal.": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "This is my primary affiliation": {
@@ -113891,6 +113917,11 @@
   "You are not on its team. Lock it again when you are done.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "You are not on the team of this proposal": {
+    "context": {
+      "feature_area": "applicant-workspace"
     }
   },
   "You are on the first step": {

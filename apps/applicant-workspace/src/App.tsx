@@ -6,6 +6,7 @@ import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 import { portal } from './links';
 import { MyProposalsPage } from './pages/MyProposalsPage';
 import { OpenCallsPage } from './pages/OpenCallsPage';
+import { ProposalPage } from './pages/ProposalPage';
 import { useApplicantTasks } from './queries';
 import { navigate, pageHref, renderLink, replace, useRoute } from './router';
 
@@ -35,7 +36,7 @@ const MyProposalsNavItem = ({ active }: { active: boolean }) => {
  * holds no role yet.
  */
 export const App = () => {
-  const { page } = useRoute();
+  const { page, proposalUuid } = useRoute();
   return (
     <LinkProvider renderLink={renderLink}>
       <AppShell
@@ -44,7 +45,7 @@ export const App = () => {
           icon: appIcon('note-pencil'),
           title: translate('Applicant workspace'),
           description: translate(
-            'Find an open call, start a proposal and follow your own.',
+            'Find an open call, write and submit a proposal and follow your own.',
           ),
         }}
         logoutHref={portal.logout()}
@@ -60,7 +61,14 @@ export const App = () => {
           </SidebarSection>
         }
       >
-        {page === 'calls' ? <OpenCallsPage /> : <MyProposalsPage />}
+        {page === 'calls' ? (
+          <OpenCallsPage />
+        ) : proposalUuid ? (
+          // Keyed: nothing typed in one proposal's form reaches another's.
+          <ProposalPage key={proposalUuid} proposalUuid={proposalUuid} />
+        ) : (
+          <MyProposalsPage />
+        )}
       </AppShell>
     </LinkProvider>
   );
