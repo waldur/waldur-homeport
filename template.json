@@ -16610,6 +16610,11 @@
       "feature_area": "roles"
     }
   },
+  "Choose which to keep": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
   "Choose who gets the app first.": {
     "context": {
       "feature_area": "micro-apps"
@@ -42776,6 +42781,11 @@
       "feature_area": "options"
     }
   },
+  "Keep mine": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
   "Keep names": {
     "context": {
       "primary_ui_type": "label",
@@ -55094,6 +55104,12 @@
       "feature_area": "access"
     }
   },
+  "Not everything was saved: someone else changed the same field. Choose which version to keep at the top of the form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "draft"
+    }
+  },
   "Not fixed": {
     "context": {
       "feature_area": "configuration"
@@ -55436,7 +55452,32 @@
       "feature_area": "questions"
     }
   },
+  "Not saved yet": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
+  "Not saved. Trying again…": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
   "Not saved: one of its components is missing.": {},
+  "Not saved: someone else changed the same field.": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
+  "Not saved: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "draft"
+    }
+  },
   "Not sent": {
     "context": {
       "primary_ui_type": "label"
@@ -77893,6 +77934,21 @@
   "Saved paths the workflow must keep passing.": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Saved version": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
+  "Saved, except the fields marked as invalid.": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
+  "Saved, except what is not filled in completely.": {
+    "context": {
+      "feature_area": "draft"
     }
   },
   "Saves the offering, its components, plans and agent configuration as an offering template. Secrets, files, screenshots, organizations and resources are left out.": {
@@ -107877,6 +107933,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Use the saved one": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
   "Use the up and down arrow keys to move it, space or enter to drop it, escape to cancel.": {
     "context": {
       "feature_area": "call-designer"
@@ -115346,6 +115407,11 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "Your version": {
+    "context": {
+      "feature_area": "draft"
+    }
+  },
   "Your version ({version}) is affected.": {
     "context": {
       "variables": {
@@ -115354,6 +115420,11 @@
         }
       },
       "feature_area": "changelog"
+    }
+  },
+  "Your version is not saved. Choose which one to keep.": {
+    "context": {
+      "feature_area": "draft"
     }
   },
   "Your work in calls on your offerings.": {
@@ -119338,6 +119409,11 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "the server refused the changes.": {
+    "context": {
+      "feature_area": "draft"
     }
   },
   "the server refused these rules.": {
@@ -125738,6 +125814,19 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "{name} changed “{field}” while you were editing it": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "draft"
+    }
+  },
   "{name} has a problem": {
     "context": {
       "variables": {
@@ -130765,6 +130854,16 @@
   "“% of limit” is disabled because no limits exist on these offerings.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "“{field}” was changed by someone else while you were editing it": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "draft"
     }
   },
   "“{file}” could not be sent. Check your connection and try again.": {

@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { pick } from 'es-toolkit/compat';
+import { isEqual, pick } from 'es-toolkit/compat';
 import { FORM_ERROR } from 'final-form';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getErrorBody } from 'waldur-auth-core';
+import { getErrorBody, getFieldErrorMessages } from 'waldur-auth-core';
 import { translate } from 'waldur-i18n-runtime';
 import {
   Proposal,
@@ -20,9 +20,13 @@ import { duplicatesOfAttached } from '../applicationForm/documentDuplicates';
 import { type RefusedDocument } from '../applicationForm/DocumentsUpload';
 import { getFieldStates } from '../configuration/projectDetailsFields';
 import { documentDisplayName } from '../files';
+import { answerErrors } from '../stepForm/answers';
 
+import { afterFailure, AUTOSAVE_IDLE, AutosaveState } from './Autosave';
 import { anyFieldUnlocked, isPartEditable } from './changeRequests';
+import { DETAIL_FIELDS } from './detailFields';
 import {
+  fieldsSaveRefuses,
   phoneNumbersLeftOut,
   proposalChecklistKey,
   submitRefusals,
@@ -43,12 +47,20 @@ import {
 } from './saveDraft';
 import { invalidateProposalCanSubmit } from './useProposalCanSubmit';
 import { useProposalDraft } from './useProposalDraft';
+import { useVersionedSave } from './useVersionedSave';
+
+/** A failure that says nothing about what was sent: no connection, a server
+ * down or overloaded. Trying again may help. */
+const isPassingFailure = (error: any) => {
+  const status = error?.status ?? error?.response?.status;
+  return !status || status >= 500 || [408, 425, 429].includes(status);
+};
 
 interface SaveProposalDraftOptions {
   proposal: Proposal;
   draft: Pick<
     ReturnType<typeof useProposalDraft>,
-    'checklistData' | 'changeRequests' | 'changesRequested'
+    'checklistData' | 'changeRequests' | 'changesRequested' | 'initialValues'
   >;
   /** What the call asks for, from `getFieldStates`. */
   fieldStates: ReturnType<typeof getFieldStates>;
@@ -62,6 +74,12 @@ interface SaveProposalDraftOptions {
   onSubmitted: () => void;
   /** Whether notices say "proposal", or "access request". */
   callVocabulary: boolean;
+  /**
+   * Saves only what changed, and never over what someone else saved meanwhile
+   * (`useVersionedSave`); `autosave` then saves it without being asked. The
+   * proposal is read under the query key `['Proposal', uuid]`.
+   */
+  versioned?: boolean;
 }
 
 /**
@@ -84,13 +102,14 @@ interface SaveProposalDraftOptions {
  */
 export const useSaveProposalDraft = ({
   proposal,
-  draft: { checklistData, changeRequests, changesRequested },
+  draft: { checklistData, changeRequests, changesRequested, initialValues },
   fieldStates,
   refetch,
   openPanel,
   confirmSubmit,
   onSubmitted,
   callVocabulary,
+  versioned = false,
 }: SaveProposalDraftOptions) => {
   const { showError, showErrorResponse, showRedirectMessage, showSuccess } =
     useNotify();
@@ -102,6 +121,29 @@ export const useSaveProposalDraft = ({
   // The server's refusals standing when Submit was pressed: a submit clears
   // them as it starts, and one cancelled at its confirmation keeps them.
   const refusedBeforeSubmit = useRef<Record<string, unknown>>({});
+
+  const {
+    conflicts,
+    collect,
+    send,
+    hasConflicts,
+    keepMine,
+    takeTheirs,
+    keptVersions,
+  } = useVersionedSave({
+    enabled: versioned,
+    proposal,
+    draft: { initialValues, checklistData },
+    fieldStates,
+    formRef,
+  });
+  // One save at a time: the next one starts from what this one saved.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const inTurn = useCallback(<T>(task: () => Promise<T>): Promise<T> => {
+    const run = queue.current.then(task);
+    queue.current = run.catch(() => undefined);
+    return run;
+  }, []);
 
   // What Save as draft sent becomes the form's starting point, so none of it
   // counts as unsaved. keepDirtyOnReinitialize would otherwise hold on to it
@@ -122,6 +164,11 @@ export const useSaveProposalDraft = ({
   const markSaved = (saved: any, uploaded: File[]) => {
     const form = formRef.current;
     if (!form) return;
+    if (versioned) {
+      // Its starting values are the saved ones already.
+      releaseUploaded(uploaded);
+      return;
+    }
     form.batch(() => {
       form.initialize({
         ...saved,
@@ -136,6 +183,24 @@ export const useSaveProposalDraft = ({
   // for changes only the parts unlocked.
   const saveEditableParts = useCallback(
     async (formValues: any): Promise<AttachedDocuments> => {
+      if (versioned) {
+        return inTurn(async () => {
+          const outcome = await send({ withSuggestions: true });
+          if (outcome.detailsError) throw outcome.detailsError;
+          const attached = isPartEditable(proposal, 'documents')
+            ? await attachDocuments(
+                proposal_uuid,
+                // As they are now: a save before this one attached some.
+                formRef.current?.getState().values.supporting_documentation,
+              )
+            : NOTHING_ATTACHED;
+          return {
+            ...attached,
+            complianceError: outcome.answersError,
+            complianceFieldErrors: outcome.answerErrors,
+          };
+        });
+      }
       if (!changesRequested || anyFieldUnlocked(changeRequests)) {
         await proposalProposalsUpdateProjectDetails({
           path: { uuid: proposal_uuid },
@@ -164,6 +229,9 @@ export const useSaveProposalDraft = ({
       changeRequests,
       checklistData,
       fieldStates,
+      versioned,
+      inTurn,
+      send,
     ],
   );
 
@@ -240,7 +308,7 @@ export const useSaveProposalDraft = ({
     },
     // markSaved reads the form through a ref and needs no dependency.
 
-    [queryClient, proposal_uuid, refetch],
+    [queryClient, proposal_uuid, refetch, versioned],
   );
 
   // A refused file leaves the pending list: saving it again would be
@@ -385,9 +453,20 @@ export const useSaveProposalDraft = ({
     [openAnswers, showError, reportError],
   );
 
+  const reportConflicts = useCallback(
+    () =>
+      showError(
+        translate(
+          'Not everything was saved: someone else changed the same field. Choose which version to keep at the top of the form.',
+        ),
+      ),
+    [showError],
+  );
+
   const { mutate: saveAsDraft, isPending: isSaving } = useMutation({
     mutationFn: async (formValues: any) => {
       // What the last save refused is judged again by this one.
+      setAutosaveState(AUTOSAVE_IDLE);
       formRef.current?.mutators.setSubmitErrors(undefined);
       setRefusedDocuments([]);
       setRefusedSubmit([]);
@@ -417,6 +496,10 @@ export const useSaveProposalDraft = ({
         }
         // The refusal's notice says the rest was saved.
         if (refusedCount) return;
+        if (hasConflicts()) {
+          reportConflicts();
+          return;
+        }
         // Saved in part: a plain success would hide that the numbers typed
         // were not saved.
         const leftOut = phoneNumbersLeftOut(
@@ -494,6 +577,15 @@ export const useSaveProposalDraft = ({
           if (await settleAttached(formValues, attached)) {
             return { [FORM_ERROR]: 'documents' };
           }
+        }
+        // Submitting would send the version the applicant did not pick.
+        if (hasConflicts()) {
+          unsettled = undefined;
+          if (!attached.refused.length) {
+            await settleAttached(formValues, attached);
+          }
+          reportConflicts();
+          return { [FORM_ERROR]: 'conflict' };
         }
         if (changesRequested) {
           await proposalProposalsSubmitChanges({
@@ -583,6 +675,8 @@ export const useSaveProposalDraft = ({
       reloadCall,
       reportComplianceRefusal,
       reportDetailErrors,
+      hasConflicts,
+      reportConflicts,
       queryClient,
       openAnswers,
       showError,
@@ -590,6 +684,128 @@ export const useSaveProposalDraft = ({
       showSuccess,
     ],
   );
+
+  // Values the server refused, by field: not sent again until edited.
+  const [refusedValues, setRefusedValues] = useState<Record<string, unknown>>(
+    {},
+  );
+  const [autosaveState, setAutosaveState] =
+    useState<AutosaveState>(AUTOSAVE_IDLE);
+
+  /** The fields saving automatically leaves out as they are now. */
+  const isInvalid = (field: string, values: any, refused: string[]) =>
+    refused.includes(field) ||
+    (field === 'name' && !String(values.name ?? '').trim()) ||
+    (field in refusedValues && isEqual(refusedValues[field], values[field]));
+
+  // The form's values as saving automatically sends them, and what of them.
+  const autosaveChanges = (values: any) => {
+    const form = formRef.current;
+    const refused = form
+      ? fieldsSaveRefuses(form, checklistData?.questions)
+      : [];
+    const isHeldBack = (field: string) => isInvalid(field, values, refused);
+    const sent = form
+      ? withoutRefusedPhoneNumbers(
+          values,
+          form.getState().initialValues || {},
+          checklistData?.questions,
+        )
+      : values;
+    return {
+      isHeldBack,
+      fields: collect({ isHeldBack }).fields,
+      files: Object.values(values.supporting_documentation || {}).length,
+      invalid:
+        sent !== values || collect().fields.some((field) => isHeldBack(field)),
+    };
+  };
+
+  const markRefused = (
+    errors: Record<string, string | string[]>,
+    values: any,
+  ) => {
+    const form = formRef.current;
+    if (!form) return;
+    const { submitErrors, dirtyFieldsSinceLastSubmit } = form.getState();
+    form.mutators.setSubmitErrors(
+      {
+        ...answerErrors(undefined, submitErrors, dirtyFieldsSinceLastSubmit),
+        ...errors,
+      },
+      values,
+    );
+    form.mutators.touchFields(Object.keys(errors));
+  };
+
+  /** Saves what changed, saying nothing but in `autosaveState`. */
+  const autosave = () =>
+    inTurn(async () => {
+      const form = formRef.current;
+      if (!form || isLeft.current) return;
+      const { values } = form.getState();
+      const { isHeldBack, fields, files } = autosaveChanges(values);
+      if (!fields.length && !files) return;
+      setAutosaveState((state) => ({ ...state, saving: true }));
+      try {
+        const outcome = await send({ isHeldBack });
+        const { detailsError, answersError } = outcome;
+        const passing = [detailsError, answersError].find(
+          (error) => error && isPassingFailure(error),
+        );
+        if (passing) throw passing;
+        if (detailsError || answersError) {
+          const detailErrors = Object.fromEntries(
+            DETAIL_FIELDS.map((field) => [
+              field,
+              getFieldErrorMessages(detailsError, field).join(' '),
+            ]).filter(([, message]) => message),
+          );
+          const named = { ...detailErrors, ...outcome.answerErrors };
+          if (Object.keys(named).length) markRefused(named, values);
+          // A refusal that names no field is of all that was sent.
+          const unnamedDetails =
+            detailsError && !Object.keys(detailErrors).length;
+          const unnamedAnswers = answersError && !outcome.answerErrors;
+          const unnamed = outcome.failed.filter((field) =>
+            field.startsWith('compliance_') ? unnamedAnswers : unnamedDetails,
+          );
+          setRefusedValues((refused) => ({
+            ...refused,
+            ...pick(values, [...Object.keys(named), ...unnamed]),
+          }));
+          const reason = unnamedDetails ? detailsError : answersError;
+          setAutosaveState({
+            ...AUTOSAVE_IDLE,
+            refusal: unnamed.length
+              ? getErrorBody(reason)?.detail ||
+                translate('the server refused the changes.')
+              : undefined,
+          });
+          // Submitted or closed meanwhile, perhaps: shown as it is now.
+          if (unnamed.length) await refetch?.();
+          return;
+        }
+        if (files && isPartEditable(proposal, 'documents')) {
+          setRefusedDocuments([]);
+          const attached = await attachDocuments(
+            proposal_uuid,
+            form.getState().values.supporting_documentation,
+          );
+          await settleAttached(values, attached, true);
+        } else {
+          // What a co-author saved shows too, and whether it can be submitted.
+          refetch?.();
+          queryClient.invalidateQueries({
+            queryKey: proposalChecklistKey(proposal_uuid),
+          });
+          invalidateProposalCanSubmit(queryClient, proposal_uuid);
+        }
+        setAutosaveState(AUTOSAVE_IDLE);
+      } catch {
+        setAutosaveState((state) => afterFailure(state.failures));
+      }
+    });
 
   return {
     formRef,
@@ -599,5 +815,12 @@ export const useSaveProposalDraft = ({
     saveAsDraft,
     isSaving,
     submitForm,
+    conflicts,
+    keepMine,
+    takeTheirs,
+    keptVersions: versioned ? keptVersions : undefined,
+    autosave,
+    autosaveChanges,
+    autosaveState,
   };
 };
