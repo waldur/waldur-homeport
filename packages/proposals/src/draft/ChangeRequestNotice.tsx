@@ -1,13 +1,11 @@
 import { FC } from 'react';
+import { formatDateTime, translate } from 'waldur-i18n-runtime';
 import { ProposalChangeRequest, ProposalFieldLabels } from 'waldur-js-client';
-
-import { useCallFieldLabels } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
-import { formatDateTime } from '@/core/dateUtils';
-import { translate } from '@/i18n';
+import { useCallFieldLabels } from '../configuration/callFieldLabels';
 
-import { changeRequestPartLabel } from '../changeRequests';
+import { changeRequestPartLabel } from './changeRequests';
 
 const earliestDue = (requests: ProposalChangeRequest[]) =>
   requests
