@@ -123,14 +123,21 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({
 }) => {
   const initialValue = useRef(props.input?.value);
   const root = useRef<HTMLDivElement>(null);
-  // MDXEditor takes no attributes for its editable area, and draws a new one
-  // when the view changes between rich text and source: set it after every
-  // render, which follows each edit.
+  // MDXEditor takes no attributes for its editable area. It draws the area
+  // some time after this component mounts, and a new one when the view changes
+  // between rich text and source: mark each one as it appears.
   useEffect(() => {
-    root.current
-      ?.querySelector('[contenteditable]')
-      ?.setAttribute('aria-invalid', props.invalid ? 'true' : 'false');
-  });
+    const container = root.current;
+    if (!container) return;
+    const mark = () =>
+      container
+        .querySelector('[contenteditable]')
+        ?.setAttribute('aria-invalid', props.invalid ? 'true' : 'false');
+    mark();
+    const observer = new MutationObserver(mark);
+    observer.observe(container, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [props.invalid]);
   // The portal and the micro-apps both mark <html> with the theme.
   const dark = useAppliedTheme() === 'dark';
 
