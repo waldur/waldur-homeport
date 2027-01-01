@@ -77,6 +77,8 @@ import {
   followSessionEndInOtherTabs,
   peekReturnUrl,
   returnToMicroApp,
+  acceptReturnWithSession,
+  returnWithSession,
 } from './authNavigation';
 
 // clearAuthTokens (called by clearAuthCache) now lives in waldur-auth-core
@@ -705,6 +707,44 @@ describe('authNavigation', () => {
           expect(peekReturnUrl()).toBe(page);
         },
       );
+
+      describe('with a session already stored', () => {
+        const page = `${window.location.origin}/micro-app-poc/?x=1`;
+        const search = `?next=${encodeURIComponent(page)}`;
+
+        afterEach(() => vi.useRealTimers());
+
+        it('accepts a page of this origin, and keeps it', () => {
+          expect(acceptReturnWithSession(search)).toBe(true);
+          expect(peekReturnUrl()).toBe(page);
+        });
+
+        it('accepts nothing without next, whatever an earlier visit left', () => {
+          rememberReturnUrl(search);
+          expect(acceptReturnWithSession('')).toBe(false);
+        });
+
+        it('refuses another origin', () => {
+          expect(acceptReturnWithSession('?next=https://evil.example/')).toBe(
+            false,
+          );
+          expect(peekReturnUrl()).toBeUndefined();
+        });
+
+        it('does not send the visitor back to the same page at once', () => {
+          vi.useFakeTimers();
+          acceptReturnWithSession(search);
+          expect(returnWithSession()).toBe(true);
+
+          vi.advanceTimersByTime(60_000);
+          expect(acceptReturnWithSession(search)).toBe(false);
+          expect(peekReturnUrl()).toBeUndefined();
+          expect(acceptReturnWithSession(`${search}%26y=2`)).toBe(true);
+
+          vi.advanceTimersByTime(5 * 60_000);
+          expect(acceptReturnWithSession(search)).toBe(true);
+        });
+      });
 
       it('lets the gate page leave for it once, then forgets it', () => {
         window.sessionStorage.setItem(NEXT, page);
