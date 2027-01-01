@@ -1,11 +1,11 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ComponentProps } from 'react';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { ProjectDetailsStep } from './ProjectDetailsStep';
+import { ProjectDetailsCard } from './ProjectDetailsCard';
 
 // The upload block talks to the API and the dropzone; the counter does not.
 vi.mock('./UploadDocumentationFiles', () => ({
@@ -23,26 +23,28 @@ const renderStep = ({
   proposal = {},
   values = {},
   config = {},
-}: { proposal?: any; values?: any; config?: any } = {}) =>
+  ...props
+}: { proposal?: any; values?: any; config?: any } & Partial<
+  ComponentProps<typeof ProjectDetailsCard>
+> = {}) =>
   renderWithProviders(
     <Form onSubmit={() => undefined} initialValues={values}>
       {() => (
-        <ProjectDetailsStep
-          {...({
-            id: 'project-details',
-            params: {
-              isOpen: true,
-              proposal,
-              values,
-              call: { proposal_field_config: { ...fieldConfig, ...config } },
-            },
-          } as any)}
+        <ProjectDetailsCard
+          {...props}
+          id="project-details"
+          isOpen
+          isCompleted={false}
+          proposal={proposal}
+          values={values}
+          scienceDomainsEnabled={false}
+          call={{ proposal_field_config: { ...fieldConfig, ...config } } as any}
         />
       )}
     </Form>,
   );
 
-describe('ProjectDetailsStep', () => {
+describe('ProjectDetailsCard', () => {
   it.each([
     ['Name', 150, true],
     ['Summary', 1000, false],
@@ -88,6 +90,36 @@ describe('ProjectDetailsStep', () => {
       proposal: { supporting_documentation: [] },
     });
     expect(screen.getByText('1/4 fields filled')).toBeInTheDocument();
+  });
+
+  it('lets every field be tried without a proposal', () => {
+    renderStep({
+      proposal: null,
+      config: { field_supporting_documentation: 'optional' },
+    });
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBeEnabled();
+    expect(screen.getByText(/Click to upload/)).toBeInTheDocument();
+    expect(screen.queryByTestId('resubmission-field')).toBeNull();
+  });
+
+  it('locks the fields and hides the upload of a submitted proposal', () => {
+    renderStep({
+      proposal: { state: 'in_review' },
+      config: { field_supporting_documentation: 'optional' },
+    });
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled();
+    expect(screen.queryByText(/Click to upload/)).toBeNull();
+  });
+
+  it('names the project as the reader knows it, with what follows a field', () => {
+    renderStep({
+      isOwnProject: false,
+      renderAfter: (field) => <p>After {field}</p>,
+    });
+    expect(
+      screen.getByText('Basic information about the research project.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('After name')).toBeInTheDocument();
   });
 
   describe('contact emails', () => {

@@ -37,6 +37,7 @@ proposal domain built from them.
 | `facts/SubmissionDeadlineField`                    | By when a draft must be submitted                                                                                                                                                                      |
 | `facts/projectDuration`                            | How long the awarded project will run: `useProjectDuration`, `formatProjectDuration`                                                                                                                   |
 | `applicationForm/answeredForm`                     | A form as its saved answers show it: hidden questions left out, a group's too                                                                                                                          |
+| `applicationForm/ProjectDetailsCard`               | The Project details to fill in, with how many are filled; `ProjectDetailsFields` are its fields. Without a proposal every field can be tried, as in the Call designer's preview                        |
 | `applicationForm/DocumentationFiles`               | A proposal's attached documents, read-only; `UploadDocumentationFiles` adds and removes them, and the page says what to ask before a removal (`confirmRemoval`)                                        |
 | `applicationForm/ComplianceAnswers`                | The application form's answers read-only, under its headings                                                                                                                                           |
 | `review/reviewScale.ts`                            | The scale a call scores reviews on, and a score written against it                                                                                                                                     |
@@ -118,9 +119,8 @@ extension or final report asks.
 
 A submitted proposal is read in two shared cards, `ProjectDetailsSummary` and
 `ComplianceSummary` (the application form's answers). The first takes what a
-frontend adds: comments and a button per field (`reviewParts`), the documents,
-and the call team's changes (`panelAction`, `resubmissionAction`,
-`trackAction`). A page that keeps which of its cards are open puts
+frontend adds: comments and a button per field (`reviewParts`) and the call
+team's changes (`panelAction`, `resubmissionAction`, `trackAction`). A page that keeps which of its cards are open puts
 `SectionOpenProvider` around them; without it a card starts folded.
 
 Still in `src/` and next in line:

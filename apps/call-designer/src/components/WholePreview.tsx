@@ -25,7 +25,7 @@ import {
 } from '../queries';
 
 import {
-  ProjectDetailsCard,
+  ProjectDetailsPreview,
   ProjectTeamCard,
   ResourceRequestsCard,
 } from './ApplicationParts';
@@ -176,7 +176,7 @@ export const WholePreview = ({
         <div className="flex flex-col gap-4" data-testid="whole-preview">
           {parts ? (
             <>
-              <ProjectDetailsCard
+              <ProjectDetailsPreview
                 parts={parts}
                 values={values}
                 errors={errors}

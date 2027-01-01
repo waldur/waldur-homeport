@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import {
+  Proposal,
   proposalProposalsResubmissionCandidatesList,
   proposalProposalsSetResubmission,
 } from 'waldur-js-client';
-
-import { earlierProposalLabel } from 'waldur-proposals';
+import { useManagedMutation } from 'waldur-shell';
 import { FormField, FormLabel, FormText, Select } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { Proposal } from '@/proposals/types';
+import { earlierProposalLabel } from './earlierProposal';
 
 /**
  * On a draft of a call that evaluates resubmissions against the earlier
@@ -18,7 +17,7 @@ import { Proposal } from '@/proposals/types';
  * once, apart from the form. Not shown when there is none to name.
  */
 export const ResubmissionField: FC<{
-  proposal: Proposal;
+  proposal: Pick<Proposal, 'uuid' | 'state' | 'resubmission_of'>;
   refetch?(): void;
 }> = ({ proposal, refetch }) => {
   const queryKey = ['ResubmissionCandidates', proposal.uuid];

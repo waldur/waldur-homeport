@@ -7,9 +7,8 @@ import {
   getFieldStates,
   getMinimumDocuments,
   getRequiredFields,
-  getTrackedFields,
   isProposalFieldFilled,
-  ProjectDetailsFields,
+  ProjectDetailsCard,
   StepHeaderContent,
 } from 'waldur-proposals';
 import { SimpleTable } from 'waldur-table';
@@ -68,7 +67,7 @@ const PartCard = ({
   );
 };
 
-export const ProjectDetailsCard = ({
+export const ProjectDetailsPreview = ({
   parts: { call, scienceDomains },
   values,
   errors,
@@ -78,34 +77,26 @@ export const ProjectDetailsCard = ({
 }) => {
   // The editor behind the preview has a field named description too.
   const idPrefix = useId();
+  const [isOpen, setIsOpen] = useState(true);
   const states = getFieldStates(call.proposal_field_config, scienceDomains);
-  const asksDuration = asksForDuration(call);
-  const tracked = getTrackedFields(states, asksDuration);
-  const isFilled = (field: string) =>
-    isProposalFieldFilled(
-      field,
-      values,
-      undefined,
-      getMinimumDocuments(call.proposal_field_config),
-    );
   return (
-    <PartCard
-      title={translate('Project details')}
-      subtitle={translate('Basic information about your research project.')}
-      actions={
-        <StepHeaderContent
-          isCompleted={getRequiredFields(states, asksDuration).every(
-            (field) => isFilled(field) && !errors?.[field],
-          )}
-          metadata={translate('{filled}/{total} fields filled', {
-            filled: tracked.filter(isFilled).length,
-            total: tracked.length,
-          })}
-        />
-      }
-    >
-      <ProjectDetailsFields idPrefix={idPrefix} call={call} states={states} />
-    </PartCard>
+    <ProjectDetailsCard
+      idPrefix={idPrefix}
+      call={call}
+      scienceDomainsEnabled={scienceDomains}
+      values={values}
+      isCompleted={getRequiredFields(states, asksForDuration(call)).every(
+        (field) =>
+          isProposalFieldFilled(
+            field,
+            values,
+            undefined,
+            getMinimumDocuments(call.proposal_field_config),
+          ) && !errors?.[field],
+      )}
+      isOpen={isOpen}
+      onToggle={setIsOpen}
+    />
   );
 };
 

@@ -1,7 +1,6 @@
 export {
   anyFieldUnlocked,
   changeRequestPartLabel,
-  fieldPart,
   getOpenChangeRequests,
   getStepChangeRequest,
   isFieldEditable,
