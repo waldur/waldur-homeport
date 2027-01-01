@@ -4,13 +4,17 @@ import { FunctionComponent, useState } from 'react';
 
 import { BaseButton, Card, CardContent } from 'waldur-ui';
 
+import { returnToMicroApp } from '@/auth/authNavigation';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { PAGE_CONTAINER_BOUNDED_CLASSNAME } from '@/navigation/pageContainer';
 import { router } from '@/router';
 import { useNotify } from '@/store/notify';
-import { getBlockedNavigation } from '@/user/blockedNavigation';
+import {
+  clearBlockedNavigation,
+  getBlockedNavigation,
+} from '@/user/blockedNavigation';
 import { needsPasskeyEnrollment } from '@/user/passkeys/enforcement';
 import { UsersService } from '@/user/UsersService';
 import { useUser } from '@/workspace/hooks';
@@ -61,6 +65,11 @@ export const resumeAfterEnrolment = async ({
         'The passkey was registered, but your account still reports none. Reload the page to continue.',
       ),
     );
+    return;
+  }
+  // The sign-in came from a micro-app: it goes back there, a page of its own.
+  if (returnToMicroApp()) {
+    clearBlockedNavigation();
     return;
   }
   const blocked = getBlockedNavigation();

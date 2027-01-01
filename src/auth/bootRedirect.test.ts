@@ -58,6 +58,9 @@ function run({
   );
   const values = (obj: Record<string, string>) => ({
     getItem: (key: string) => (key in obj ? obj[key] : null),
+    setItem: (key: string, value: string) => {
+      obj[key] = value;
+    },
   });
   const win: Record<string, unknown> = {
     location: {
@@ -252,5 +255,44 @@ describe('boot-redirect.js', () => {
   it('survives storage accessors that throw', async () => {
     const { replace } = run({ storage: 'throwing-accessor' });
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(expectedUrl()));
+  });
+
+  describe("a micro-app's page to come back to", () => {
+    const page = `${ORIGIN}/ai-inference/keys/?tab=all#billing`;
+    const search = `?next=${encodeURIComponent(page)}`;
+
+    // The application, which would keep it, never runs before the visitor
+    // leaves for the identity provider.
+    it('keeps it for the tab before leaving for the identity provider', async () => {
+      const session: Record<string, string> = {};
+      const { replace } = run({ pathname: '/login/', search, session });
+      await vi.waitFor(() =>
+        expect(replace).toHaveBeenCalledWith(expectedUrl()),
+      );
+      expect(session['waldur/auth/next']).toBe(page);
+    });
+
+    it('leaves it to the application when it stays', async () => {
+      const session: Record<string, string> = {};
+      const { decision } = run({
+        pathname: '/login/',
+        search,
+        session,
+        probe: { type: 'basic', status: 404 },
+      });
+      await expect(decision).resolves.toBe(false);
+      expect(session).toEqual({});
+    });
+
+    it('still leaves when the tab has no storage to keep it in', async () => {
+      const { replace } = run({
+        pathname: '/login/',
+        search,
+        storage: 'throwing-accessor',
+      });
+      await vi.waitFor(() =>
+        expect(replace).toHaveBeenCalledWith(expectedUrl()),
+      );
+    });
   });
 });

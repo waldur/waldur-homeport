@@ -2,10 +2,11 @@ import { useCurrentStateAndParams } from '@uirouter/react';
 import { FunctionComponent, useEffect } from 'react';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { RedirectStorage } from '@/core/StorageManager';
 import { translate } from '@/i18n';
 import { useRequestToAccessOrganization } from '@/invitations/join-organization/submission';
 
-import { redirectOnSuccess } from '../authNavigation';
+import { forgetReturnUrl, redirectOnSuccess } from '../authNavigation';
 import { loginUser, exchangeToken } from '../AuthService';
 
 export const AuthLoginCompleted: FunctionComponent = () => {
@@ -18,7 +19,11 @@ export const AuthLoginCompleted: FunctionComponent = () => {
       // When a pending group invitation was submitted, checkAndRequest has
       // already navigated to its destination — don't clobber it.
       const handled = await checkAndRequest();
-      if (!handled) {
+      if (handled) {
+        // Drop the stored redirects so they can't fire on a later login.
+        RedirectStorage.remove();
+        forgetReturnUrl();
+      } else {
         await redirectOnSuccess();
       }
     }

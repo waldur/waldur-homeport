@@ -73,6 +73,7 @@ export function storeRedirect() {
       toState: router.globals.params.toState,
       toParams: toPlainParams(router.globals.params.toParams),
     });
+    forgetReturnUrl();
   }
 }
 
@@ -89,23 +90,33 @@ export function signInAgainHere(provider: string) {
       toState: current.name,
       toParams: toPlainParams({ ...router.globals.params }),
     });
+    forgetReturnUrl();
   }
   window.location.assign(getOauthURL({ provider }));
 }
 
 // Where an app outside the portal's router asked to return after sign-in
 // (a micro-app sends `/login/?next=<its page>`). Kept for the tab, so it
-// survives a round trip through an identity provider.
+// survives a round trip through an identity provider. public/boot-redirect.js
+// writes it too, unchecked, when it sends /login/ to the default identity
+// provider before this app runs: it is checked when it is read.
 const RETURN_URL_KEY = 'waldur/auth/next';
+
+// The first path segment, under the portal's base, of the pages that are a
+// step of signing in or out: returning to one would sign in again, or out.
+const SIGN_IN_STEP_SEGMENT =
+  /^(login|logout|login_completed|login_failed|logout_completed|logout_failed|oauth_login_completed|saml2_discovery_completed|passkey-required)$/;
 
 /**
  * `value` as an address to return to after sign-in, or undefined. Only this
- * origin's pages qualify, and not the sign-in or sign-out pages themselves:
- * anything else would let a link send people off-site after they log in.
+ * origin's pages under the portal's base qualify, and not a step of signing
+ * in or out: anything else would let a link send people off-site after they
+ * log in, or round the sign-in again.
  */
 export function safeReturnUrl(
   value: string | null | undefined,
   origin = window.location.origin,
+  base: string = import.meta.env.BASE_URL,
 ): string | undefined {
   if (!value) return undefined;
   let url: URL;
@@ -115,23 +126,57 @@ export function safeReturnUrl(
     return undefined;
   }
   if (url.origin !== origin) return undefined;
-  if (/^\/(login|logout)(\/|$)/.test(url.pathname)) return undefined;
+  const basePath = base.endsWith('/') ? base : `${base}/`;
+  if (!url.pathname.startsWith(basePath)) return undefined;
+  const segment = url.pathname.slice(basePath.length).split('/')[0];
+  if (SIGN_IN_STEP_SEGMENT.test(segment)) return undefined;
   return url.href;
 }
 
-/** Remember the sign-in page's `?next=`, when it is one of this origin's. */
+/**
+ * Remember the sign-in page's `?next=`, when it is one of this origin's. One
+ * that is not still replaces an older request: it is the newer intent.
+ */
 export function rememberReturnUrl(search = window.location.search) {
-  const next = safeReturnUrl(new URLSearchParams(search).get('next'));
+  const params = new URLSearchParams(search);
+  if (!params.has('next')) return;
+  const next = safeReturnUrl(params.get('next'));
   if (next) {
     window.sessionStorage.setItem(RETURN_URL_KEY, next);
+  } else {
+    forgetReturnUrl();
   }
 }
 
-const takeReturnUrl = () => {
-  const next = safeReturnUrl(window.sessionStorage.getItem(RETURN_URL_KEY));
+/** The page a micro-app asked to return to, if one is waiting. */
+export const peekReturnUrl = () =>
+  safeReturnUrl(window.sessionStorage.getItem(RETURN_URL_KEY));
+
+/**
+ * Forget the page a micro-app asked to return to. Whenever the portal records
+ * a page of its own to come back to, the newer intent wins; and a note left
+ * behind would otherwise send whoever signs in next in this tab to it.
+ */
+export const forgetReturnUrl = () =>
   window.sessionStorage.removeItem(RETURN_URL_KEY);
+
+/** The page a micro-app asked to return to, removed as it is read. */
+const takeReturnUrl = () => {
+  const next = peekReturnUrl();
+  forgetReturnUrl();
   return next;
 };
+
+/**
+ * Leave the portal for the page a micro-app asked to return to, if one is
+ * waiting. A full page load: the micro-app is a page of its own.
+ */
+export function returnToMicroApp(): boolean {
+  const returnUrl = takeReturnUrl();
+  if (!returnUrl) return false;
+  window.location.replace(returnUrl);
+  return true;
+}
 
 interface NavigationTarget {
   toState: string;
@@ -172,7 +217,6 @@ const REPLACE_LOCATION = { location: 'replace' as const };
  * hook (see core/authCoreSetup.ts), so no document reload is needed.
  */
 export async function redirectOnSuccess() {
-  const returnUrl = takeReturnUrl();
   const redirect = RedirectStorage.get();
   let intended: NavigationTarget = {
     toState: getLandingState(),
@@ -185,11 +229,11 @@ export async function redirectOnSuccess() {
     }
   }
   const target = resolvePostLoginTarget(getUser(store.getState()), intended);
-  // A page outside the portal (a micro-app) asked to come back, and no gate
-  // stands in the way: leave the portal for it.
-  if (returnUrl && target === intended) {
+  // A page outside the portal (a micro-app) asked to come back. With a gate
+  // in the way (passkey enrolment, an incomplete profile) the request is left
+  // waiting, and the gate page leaves for it once it is satisfied.
+  if (target === intended && returnToMicroApp()) {
     RedirectStorage.remove();
-    window.location.replace(returnUrl);
     return;
   }
   try {
@@ -270,5 +314,6 @@ export function localLogout() {
 export function explicitLogout() {
   RedirectStorage.remove();
   forgetUserSessionData();
+  forgetReturnUrl();
   localLogout();
 }

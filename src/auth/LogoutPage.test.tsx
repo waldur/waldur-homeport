@@ -6,6 +6,7 @@ import { apiAuthLogout } from 'waldur-js-client';
 import { closeDesktopNotifications } from '@/matrix/chat/desktopNotifications';
 import { removePushSubscription } from '@/matrix/chat/pushSubscription';
 
+import { forgetReturnUrl } from './authNavigation';
 import { LogoutPage } from './LogoutPage';
 
 vi.mock('@/matrix/chat/desktopNotifications', () => ({
@@ -17,7 +18,10 @@ vi.mock('@/matrix/chat/pushSubscription', () => ({
 vi.mock('@/realtime/useRealtimeConnection', () => ({
   teardownRealtimeConsumers: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('./authNavigation', () => ({ clearAuthCache: vi.fn() }));
+vi.mock('./authNavigation', () => ({
+  clearAuthCache: vi.fn(),
+  forgetReturnUrl: vi.fn(),
+}));
 
 describe('LogoutPage', () => {
   // A redirect to the identity provider's logout URL unloads the page before
@@ -57,6 +61,21 @@ describe('LogoutPage', () => {
       sessionStorage.getItem('waldur/user-session/app/draft:u1:c1'),
     ).toBeNull();
     sessionStorage.clear();
+  });
+
+  // Otherwise the next person to sign in in this tab would be sent to the
+  // micro-app the previous one was asked to return to.
+  it("forgets a micro-app's waiting request to come back", async () => {
+    const { go } = useRouter().stateService;
+    vi.mocked(go).mockClear();
+    vi.mocked(apiAuthLogout).mockResolvedValue({ data: {} } as Awaited<
+      ReturnType<typeof apiAuthLogout>
+    >);
+
+    render(<LogoutPage />);
+
+    await vi.waitFor(() => expect(go).toHaveBeenCalledWith('login'));
+    expect(forgetReturnUrl).toHaveBeenCalled();
   });
 
   // The DELETE needs the token the logout request revokes, and the realtime

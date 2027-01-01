@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { UIView, useCurrentStateAndParams } from '@uirouter/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { usersRetrieve } from 'waldur-js-client';
 
 import { IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
@@ -15,20 +15,15 @@ import { translate } from '@/i18n';
 import { LayoutSlot } from '@/navigation/slots';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
-import { router } from '@/router';
 import { UserProfileHero } from '@/user/dashboard/UserProfileHero';
 import { arePasskeysEnabled } from '@/user/passkeys/utils';
 import { useUser } from '@/workspace/hooks';
 import { checkIsStaffOrSupport } from '@/workspace/selectors';
 
-import {
-  clearBlockedNavigation,
-  getBlockedNavigation,
-  getStateLabel,
-} from './blockedNavigation';
 import { CompleteYourProfileBanner } from './CompleteYourProfileBanner';
 import { termsAcceptedOrImpersonating } from './termsGate';
 import { useProfileCompleteness } from './useProfileCompleteness';
+import { useResumeAfterProfileGate } from './useResumeAfterProfileGate';
 
 const UserDetailsTable = lazyComponent(() =>
   import('@/user/support/UserDetailsTable').then((module) => ({
@@ -151,36 +146,11 @@ export const UserManageContainer = ({ isPersonal }) => {
     [user, profileCompleteness],
   );
 
-  // Read once on mount: the gate stores the intent just before redirecting here.
-  const blockedPage = useMemo(() => {
-    const blocked = getBlockedNavigation();
-    return blocked
-      ? { ...blocked, label: getStateLabel(blocked.toState) }
-      : undefined;
-  }, []);
-
-  // Return the user to what they asked for, once the gate is satisfied. Only if
-  // they were *seen* blocked here: a server-side 428 can redirect someone who
-  // already looks valid, and resuming on mount would loop back into that 428.
-  const wasBlocked = useRef(false);
-  useEffect(() => {
-    if (!isPersonal || !blockedPage) {
-      return;
-    }
-    // Not loaded yet: `isValidUser` is falsy for lack of data, not because the
-    // user is actually blocked, so recording it here would be wrong.
-    if (!user || !profileCompleteness) {
-      return;
-    }
-    if (!isValidUser) {
-      wasBlocked.current = true;
-      return;
-    }
-    if (wasBlocked.current) {
-      clearBlockedNavigation();
-      router.stateService.go(blockedPage.toState, blockedPage.toParams);
-    }
-  }, [isPersonal, isValidUser, blockedPage, user, profileCompleteness]);
+  const blockedPage = useResumeAfterProfileGate({
+    isPersonal,
+    loaded: Boolean(user && profileCompleteness),
+    isValid: Boolean(isValidUser),
+  });
 
   const tabs = useMemo<PageBarTab[]>(
     () =>

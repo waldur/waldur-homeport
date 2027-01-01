@@ -167,6 +167,89 @@ A micro-app that crashes before `AppShell` mounts keeps the splash, whose
 `useBootSplashDismiss` higher up, or call `dismissBootSplash()` from the
 error screen, if the app has one of its own.
 
+## Authentication gate
+
+A micro-app shares the portal's session: it reads the same `waldur/auth/token`
+key (`createSharedStorage`). Signing in always happens on the portal's own
+sign-in page, and the user comes back to the exact micro-app page they were on,
+including its query and hash.
+
+**Turn it on with `requireSession: true`** in `mountMicroApp()`, for an app
+with no page an anonymous visitor may see:
+
+```ts
+mountMicroApp({ appName: 'ai-inference', App, requireSession: true });
+```
+
+A visitor with no stored token is then sent to sign in before the app renders:
+`mountMicroApp` skips rendering (`isRedirectingToSignIn()`), and the boot
+splash stays up until the page goes. Leave it off for an app with public pages.
+Without it, an anonymous visitor's requests fail with 401s and nothing
+redirects: `waldur-auth-core` ignores a 401 when no token is stored.
+
+**An expired session** (a token that `/users/me/` answers with 401) is sent to
+sign in either way. The dead token is dropped from shared storage first, as
+the portal does on a 401; otherwise the portal's sign-in page would take the
+visitor for signed in and send them to its front page.
+
+Requests carry the session only once the app's config request
+(`/api/configuration/`) has answered, as in the portal: that request goes out
+without it, so a dead token cannot fail it, and its answer says whether the
+header is `Token` or `Bearer` (`OIDC_ACCESS_TOKEN_ENABLED`). `mountMicroApp`
+renders the app after it (`whenSessionHeaderKnown()`), behind the boot splash.
+If the config request fails, or has not answered within 10 seconds, the app
+starts anyway: a password or passkey session is still sent as `Token`, and any
+other session, whose form is not known, is kept on a 401 rather than dropped,
+even if the config arrives later. `mountMicroApp` sets `onSessionExpired` to
+`portalLoginRedirect(appName)`; pass your own to override it.
+`bootstrapMicroApp()` called alone falls back to `/`, which keeps neither the
+page nor `ASSET_PATH`.
+
+**How the user comes back:**
+
+1. The micro-app sends `/login/?next=<its full URL>`
+   (`createPortalLinks(appName).login()`), under the portal's base, so
+   `ASSET_PATH` is respected.
+2. The sign-in page keeps `next` for the tab in sessionStorage
+   (`waldur/auth/next`, `rememberReturnUrl` in `src/auth/authNavigation.ts`),
+   so it survives a round trip through an OAuth/OIDC or SAML2 identity
+   provider. On a deployment with a default identity provider,
+   `public/boot-redirect.js` leaves for it before the portal has run, and
+   keeps `next` itself.
+3. Every sign-in method ends in `redirectOnSuccess()`, which leaves the portal
+   for that page with a full page load.
+4. If a fresh sign-in first has to enrol a passkey or complete the profile, the
+   request waits. The gate page goes back to the micro-app once it is
+   satisfied.
+
+The same `?next=` works for any link to the sign-in page, for example one
+written by hand.
+
+**What is accepted.** `safeReturnUrl` takes only a page on this origin under
+the portal's base path. It rejects other origins, protocol-relative
+(`//host`) and `javascript:` URLs, unparseable values, and the steps of
+signing in or out (`login/`, `logout/`, `login_completed/…`,
+`oauth_login_completed/…`, `saml2_discovery_completed/`, `passkey-required/`
+and the like). Anything else is dropped silently, and sign-in lands where it
+would have without it.
+
+**When it is forgotten:** on signing out, when an OAuth sign-in is diverted to
+an organization join request, once the user is on a page of the portal, and
+whenever the portal records a page of its own to return to (an expired session
+on a portal page), or the sign-in page is given a `next` it refuses. The most
+recent intent wins, and the next person to sign in in that tab is not sent to
+it. A request waiting behind a passkey or profile gate is kept.
+
+**Testing it locally** needs the micro-app and the portal on one origin, as in
+production: go through the root app's proxy
+([Testing the subpath locally](#testing-the-subpath-locally-with-hmr)). The
+micro-app's own dev server is another origin and does not see the portal's
+token.
+
+**Known gap.** `createSharedStorage` always reads `localStorage`, while the
+portal follows `ENV.authStorage`. A deployment that switched the portal to
+`sessionStorage` would leave every micro-app without the token.
+
 ## Build & serve pipeline
 
 Every `apps/*` member ships inside the **same production image** as the

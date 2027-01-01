@@ -1,4 +1,5 @@
 import {
+  clearAuthTokens,
   configureAuthCore,
   initApiClient,
   StorageAdapter,
@@ -47,8 +48,10 @@ export interface MicroAppBootstrapConfig {
    * — every micro-app reads this the same way, so there's rarely a reason
    * to override it. */
   apiUrl?: string;
-  /** Defaults to a plain same-origin redirect to '/' — the correct handoff
-   * for an app with no router of its own. Override for an app that has one. */
+  /** Defaults to a plain redirect to this origin's '/', which keeps neither
+   * the page nor ASSET_PATH. mountMicroApp, which every app starts with,
+   * passes portalLoginRedirect instead: the portal's sign-in page, and back
+   * to the same page afterwards. */
   onSessionExpired?: () => void;
   /** For an app with no page an anonymous visitor may see: with no stored
    * session it hands off to onSessionExpired at once, instead of loading
@@ -56,10 +59,16 @@ export interface MicroAppBootstrapConfig {
    * once the tab has had a session (auth-core's handleUnauthorizedResponse),
    * so a visitor who arrives signed out just sees the requests fail. */
   requireSession?: boolean;
-  /** True once the backend's plugin config has loaded — see AuthCoreConfig's
-   * own comment on why this must stay separate from isOidcAccessTokenEnabled.
-   * Defaults to `() => true`: most micro-apps have no such gate. */
+  /** Whether requests may carry the session yet: once the backend's plugin
+   * config has loaded, so that isOidcAccessTokenEnabled is known. Defaults to
+   * whether bootstrapMicroApp's own config request has answered, failed
+   * or hung. A 401 before then is ignored: the request went out without the
+   * session.
+   * An app that passes this should pass isOidcAccessTokenEnabled too; without
+   * it, a session other than a DRF token's is never dropped on a 401. */
   isConfigLoaded?: () => boolean;
+  /** Defaults to the backend's OIDC_ACCESS_TOKEN_ENABLED, read from the
+   * config bootstrapMicroApp fetches. */
   isOidcAccessTokenEnabled?: () => boolean;
   defaultFontFamily?: string;
   /** Plain SidebarStyle, not ConfiguredSidebarStyle — 'auto' ("match
@@ -82,6 +91,28 @@ export interface MicroAppBootstrapConfig {
    * need to pass this at all until a real DSN exists. */
   sentry?: SentryInitOptions;
 }
+
+let redirectingToSignIn = false;
+
+// The backend's plugin settings, once fetchRuntimeConfig() has answered: what
+// tells an OIDC session's header (Bearer) from a DRF token's (Token).
+let loadedPlugins: Record<string, any> | undefined;
+// Whether that request has answered, or failed. Until then no request carries
+// the session, as in the portal: the config request itself goes out without
+// it (a dead token would get it a 401), and the header's form is not known.
+let runtimeConfigSettled = false;
+// How long the app waits for that answer. A request that hangs would otherwise
+// keep it on the boot splash for good; after this it starts as it does when
+// the request fails, and an answer that still comes is applied then.
+const CONFIG_WAIT_MS = 10_000;
+// Whether that wait ran out, so requests went out with a header whose form was
+// a guess. An answer that comes later cannot tell which 401s those caused.
+let headerWasGuessed = false;
+let configSettled: Promise<unknown> = Promise.resolve();
+
+// Methods whose token is a DRF token, sent as `Token` whatever the deployment's
+// OIDC setting (auth-core's authHeader.ts).
+const DRF_TOKEN_METHODS = ['local', 'passkey'];
 
 /**
  * Bootstraps a micro-app's shared shell state in one call — auth/API
@@ -106,28 +137,65 @@ export function bootstrapMicroApp(
   config: MicroAppBootstrapConfig = {},
 ): Promise<RuntimeConfigData | undefined> {
   const languageStorage = createSharedStorage('i18n/lang');
+  loadedPlugins = undefined;
+  runtimeConfigSettled = false;
+  headerWasGuessed = false;
 
   // Readable API errors in toasts (showErrorResponse, useManagedMutation),
   // as the portal's own formatter gives it; an app may register its own.
   setErrorResponseFormatter(formatApiError);
 
   const tokenStorage = createSharedStorage('auth/token');
-  const onSessionExpired =
+  const methodStorage = createSharedStorage('auth/method');
+  const impersonationStorage = createSharedStorage('auth/impersonation');
+  const leave =
     config.onSessionExpired ??
     (() => {
       window.location.href = '/';
     });
+  const sendsSession = config.isConfigLoaded ?? (() => runtimeConfigSettled);
+  const isOidcAccessTokenEnabled =
+    config.isOidcAccessTokenEnabled ??
+    (() => Boolean(loadedPlugins?.WALDUR_CORE?.OIDC_ACCESS_TOKEN_ENABLED));
+  // Whether the header the session went out with is the one it needs. A DRF
+  // token is always `Token`; any other session's form comes from the
+  // backend's OIDC_ACCESS_TOKEN_ENABLED, which a failed config request never
+  // told us, and a late one only after requests had gone out.
+  const headerIsRight = () =>
+    DRF_TOKEN_METHODS.includes(methodStorage.get()) ||
+    config.isOidcAccessTokenEnabled !== undefined ||
+    (loadedPlugins !== undefined && !headerWasGuessed);
+  const dropSession = () => {
+    clearAuthTokens();
+    impersonationStorage.remove();
+    createSharedStorage('auth/token_expires_at').remove();
+  };
+  // The stored session is dead: drop it, as the portal does on a 401, before
+  // leaving. Left behind, it would make the portal's sign-in page take the
+  // visitor for signed in and send them on to its front page, forgetting the
+  // page they are to come back to. A 401 to a request sent without the
+  // session says nothing about it, and one that may come from a wrong header
+  // leaves the session alone: dropping it would sign every portal tab out.
+  const onSessionExpired = () => {
+    if (!sendsSession()) {
+      return;
+    }
+    if (headerIsRight()) {
+      dropSession();
+    }
+    leave();
+  };
 
   configureAuthCore({
     storage: {
       token: tokenStorage,
-      method: createSharedStorage('auth/method'),
-      impersonation: createSharedStorage('auth/impersonation'),
+      method: methodStorage,
+      impersonation: impersonationStorage,
       language: languageStorage,
     },
     getApiEndpoint: () => config.apiUrl ?? getApiUrlFromMeta(),
-    isConfigLoaded: config.isConfigLoaded ?? (() => true),
-    isOidcAccessTokenEnabled: config.isOidcAccessTokenEnabled ?? (() => false),
+    isConfigLoaded: sendsSession,
+    isOidcAccessTokenEnabled,
     onSessionExpired,
     // A request the API refuses until the user confirms it is them (revealing
     // an API key, say) asks in "Confirm it's you", which AppShell renders,
@@ -135,8 +203,10 @@ export function bootstrapMicroApp(
     onReauthenticationRequired: requestReauthentication,
   });
 
-  if (config.requireSession && !tokenStorage.get()) {
-    onSessionExpired();
+  redirectingToSignIn = Boolean(config.requireSession && !tokenStorage.get());
+  if (redirectingToSignIn) {
+    dropSession();
+    leave();
   }
 
   initApiClient();
@@ -144,10 +214,42 @@ export function bootstrapMicroApp(
   applySidebarStyle(config.defaultSidebarStyle ?? 'dark');
   initBrandTokens(config.defaultBrandColor ?? DEFAULT_BRAND_COLOR);
 
-  const finished = finishBootstrapAsync(languageStorage, config);
+  const request = fetchRuntimeConfig().then((runtimeConfig) => {
+    loadedPlugins = runtimeConfig.plugins ?? {};
+    return runtimeConfig;
+  });
+  configSettled = new Promise<void>((resolve) => {
+    const settle = () => {
+      clearTimeout(timer);
+      runtimeConfigSettled = true;
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      headerWasGuessed = true;
+      settle();
+    }, CONFIG_WAIT_MS);
+    request.then(settle, settle);
+  });
+  const finished = finishBootstrapAsync(languageStorage, config, request);
   bootstrapped = finished;
   return finished;
 }
+
+/**
+ * Whether bootstrapMicroApp() has just sent a visitor with no session to sign
+ * in (requireSession). The page is on its way out: an app that rendered now
+ * would mount for nothing and send requests that can only fail.
+ */
+export const isRedirectingToSignIn = () => redirectingToSignIn;
+
+/**
+ * Settles once bootstrapMicroApp()'s config request has answered, failed or
+ * taken longer than CONFIG_WAIT_MS, and requests carry the session from then
+ * on. Never rejects. An app renders after it (mountMicroApp waits), so none of
+ * its requests goes out without the session, or while the answer that tells
+ * the header's form may be about to come.
+ */
+export const whenSessionHeaderKnown = () => configSettled;
 
 // Resolved from the start, for an app that never calls bootstrapMicroApp().
 let bootstrapped: Promise<unknown> = Promise.resolve();
@@ -168,10 +270,11 @@ export const whenMicroAppBootstrapped = () => bootstrapped;
 async function finishBootstrapAsync(
   languageStorage: StorageAdapter,
   config: MicroAppBootstrapConfig,
+  request: Promise<RuntimeConfigData>,
 ): Promise<RuntimeConfigData | undefined> {
   let runtimeConfig: RuntimeConfigData | undefined;
   try {
-    runtimeConfig = await fetchRuntimeConfig();
+    runtimeConfig = await request;
 
     const fontFamily = runtimeConfig.plugins?.WALDUR_CORE?.FONT_FAMILY;
     if (fontFamily) {

@@ -1,7 +1,12 @@
 export { AppShell } from './AppShell';
 export type { AppShellBackLink, AppShellProps } from './AppShell';
 
-export { bootstrapMicroApp, whenMicroAppBootstrapped } from './bootstrap';
+export {
+  bootstrapMicroApp,
+  isRedirectingToSignIn,
+  whenSessionHeaderKnown,
+  whenMicroAppBootstrapped,
+} from './bootstrap';
 export type { MicroAppBootstrapConfig } from './bootstrap';
 
 export { createLazyComponent, lazyComponent } from './lazyComponent';

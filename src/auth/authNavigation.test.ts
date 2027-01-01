@@ -75,6 +75,8 @@ import {
   rememberReturnUrl,
   safeReturnUrl,
   followSessionEndInOtherTabs,
+  peekReturnUrl,
+  returnToMicroApp,
 } from './authNavigation';
 
 // clearAuthTokens (called by clearAuthCache) now lives in waldur-auth-core
@@ -548,11 +550,50 @@ describe('authNavigation', () => {
       expect(safeReturnUrl('javascript:alert(1)', origin)).toBeUndefined();
     });
 
-    it('refuses the sign-in and sign-out pages and nothing', () => {
-      expect(safeReturnUrl('/login/', origin)).toBeUndefined();
-      expect(safeReturnUrl('/logout/', origin)).toBeUndefined();
-      expect(safeReturnUrl('', origin)).toBeUndefined();
-      expect(safeReturnUrl(null, origin)).toBeUndefined();
+    it.each([
+      ['another origin', 'https://evil.example/ai-inference/'],
+      ['a protocol-relative URL', '//evil.example/ai-inference/'],
+      ['a javascript: URL', 'javascript:alert(1)'],
+      ['an unparseable value', 'http://[::1'],
+      ['the sign-in page', '/login/'],
+      ['the sign-in page without its slash', '/login'],
+      ['the sign-out page', '/logout/'],
+      ['a password or SAML2 callback', '/login_completed/abc/saml2/'],
+      ['an OAuth/OIDC callback', '/oauth_login_completed/keycloak/?code=1'],
+      ['the SAML2 discovery callback', '/saml2_discovery_completed/'],
+      ['a failed sign-in', '/login_failed/'],
+      ['a sign-out callback', '/logout_completed/'],
+      ['the passkey interstitial', '/passkey-required/'],
+      ['nothing', ''],
+      ['null', null],
+    ])('refuses %s', (_label, value) => {
+      expect(safeReturnUrl(value, origin)).toBeUndefined();
+    });
+
+    it('keeps a page whose name only starts like a sign-in step', () => {
+      expect(safeReturnUrl('/login-help/', origin)).toBe(
+        'https://portal.example/login-help/',
+      );
+    });
+
+    describe('under a base path (ASSET_PATH)', () => {
+      const base = '/portal/';
+
+      it('takes a page under the base', () => {
+        expect(
+          safeReturnUrl('/portal/ai-inference/keys/?x=1#h', origin, base),
+        ).toBe('https://portal.example/portal/ai-inference/keys/?x=1#h');
+      });
+
+      it.each([
+        ['outside the base', '/elsewhere/'],
+        ['the base without its slash', '/portal'],
+        ['a sibling sharing its prefix', '/portalx/ai-inference/'],
+        ['its sign-in page', '/portal/login/'],
+        ['its callback', '/portal/oauth_login_completed/keycloak/'],
+      ])('refuses %s', (_label, value) => {
+        expect(safeReturnUrl(value, origin, base)).toBeUndefined();
+      });
     });
 
     it("remembers the sign-in page's next for the tab", () => {
@@ -566,6 +607,141 @@ describe('authNavigation', () => {
       window.sessionStorage.clear();
       rememberReturnUrl('?next=https%3A%2F%2Fevil.example%2F');
       expect(window.sessionStorage.getItem('waldur/auth/next')).toBeNull();
+    });
+
+    it('lets a refused next replace an older request, and no next keep it', () => {
+      const page = `${window.location.origin}/ai-inference/`;
+      window.sessionStorage.setItem('waldur/auth/next', page);
+      // Back from an identity provider the user cancelled at: no next.
+      rememberReturnUrl('');
+      expect(window.sessionStorage.getItem('waldur/auth/next')).toBe(page);
+      rememberReturnUrl('?next=%2Flogin%2F');
+      expect(window.sessionStorage.getItem('waldur/auth/next')).toBeNull();
+    });
+
+    describe('after sign-in', () => {
+      const NEXT = 'waldur/auth/next';
+      const page = `${window.location.origin}/ai-inference/keys/?tab=all#billing`;
+      const original = window.location;
+      let replace: ReturnType<typeof vi.fn>;
+
+      beforeEach(() => {
+        window.sessionStorage.clear();
+        replace = vi.fn();
+        Object.defineProperty(window, 'location', {
+          value: {
+            origin: original.origin,
+            href: original.href,
+            pathname: original.pathname,
+            search: '',
+            hash: '',
+            replace,
+            assign: vi.fn(),
+          },
+          configurable: true,
+        });
+      });
+
+      afterEach(() => {
+        window.sessionStorage.clear();
+        Object.defineProperty(window, 'location', {
+          value: original,
+          configurable: true,
+        });
+      });
+
+      it('leaves the portal for the exact page, and forgets both requests', async () => {
+        window.sessionStorage.setItem(NEXT, page);
+        RedirectStorage.set({ toState: 'project.details', toParams: {} });
+
+        await redirectOnSuccess();
+
+        expect(replace).toHaveBeenCalledWith(page);
+        expect(router.stateService.go).not.toHaveBeenCalled();
+        expect(window.sessionStorage.getItem(NEXT)).toBeNull();
+        expect(RedirectStorage.get()).toBeNull();
+      });
+
+      it('ignores a request that is not safe and lands as before', async () => {
+        window.sessionStorage.setItem(NEXT, 'https://evil.example/');
+
+        await redirectOnSuccess();
+
+        expect(replace).not.toHaveBeenCalled();
+        expect(router.stateService.go).toHaveBeenCalledWith(
+          'profile.details',
+          {},
+          REPLACE,
+        );
+        expect(window.sessionStorage.getItem(NEXT)).toBeNull();
+      });
+
+      it.each([
+        [
+          'an incomplete profile',
+          () => isUserValidMock.mockReturnValue(false),
+          'profile-manage',
+        ],
+        [
+          'a passkey to enrol',
+          () => needsPasskeyEnrollmentMock.mockReturnValue(true),
+          'profile-passkeys-required',
+        ],
+      ])(
+        'keeps the request waiting behind %s',
+        async (_label, arrange, gate) => {
+          getUserMock.mockReturnValue({ uuid: 'u1' } as any);
+          arrange();
+          window.sessionStorage.setItem(NEXT, page);
+
+          await redirectOnSuccess();
+
+          expect(replace).not.toHaveBeenCalled();
+          expect(router.stateService.go).toHaveBeenCalledWith(
+            gate,
+            {},
+            REPLACE,
+          );
+          expect(peekReturnUrl()).toBe(page);
+        },
+      );
+
+      it('lets the gate page leave for it once, then forgets it', () => {
+        window.sessionStorage.setItem(NEXT, page);
+
+        expect(returnToMicroApp()).toBe(true);
+        expect(replace).toHaveBeenCalledWith(page);
+        expect(returnToMicroApp()).toBe(false);
+        expect(replace).toHaveBeenCalledTimes(1);
+      });
+
+      it('is forgotten on sign-out', () => {
+        window.sessionStorage.setItem(NEXT, page);
+
+        explicitLogout();
+
+        expect(window.sessionStorage.getItem(NEXT)).toBeNull();
+      });
+
+      it('gives way to a portal page the sign-in page was asked to resume', () => {
+        window.sessionStorage.setItem(NEXT, page);
+        router.globals.params = {
+          toState: 'project.details',
+          toParams: { uuid: '1' },
+        } as never;
+
+        storeRedirect();
+
+        expect(window.sessionStorage.getItem(NEXT)).toBeNull();
+      });
+
+      it('stays when the sign-in page has no portal page to resume', () => {
+        window.sessionStorage.setItem(NEXT, page);
+
+        storeRedirect();
+
+        expect(window.sessionStorage.getItem(NEXT)).toBe(page);
+      });
     });
   });
 });

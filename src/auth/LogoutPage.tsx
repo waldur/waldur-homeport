@@ -22,7 +22,7 @@ import { RedirectStorage } from '@/core/StorageManager';
 import { translate } from '@/i18n';
 import { closeDesktopNotifications } from '@/matrix/chat/desktopNotifications';
 
-import { clearAuthCache } from './authNavigation';
+import { clearAuthCache, forgetReturnUrl } from './authNavigation';
 import { releaseSession } from './releaseSession';
 
 export const LogoutPage: FunctionComponent = () => {
@@ -35,6 +35,7 @@ export const LogoutPage: FunctionComponent = () => {
     void releaseSession().then(() =>
       apiAuthLogout().then((response) => {
         RedirectStorage.remove();
+        forgetReturnUrl();
         clearAuthCache();
         // The redirect below can unload the page before the chat's own close
         // on user change runs; this posts to the worker at once.

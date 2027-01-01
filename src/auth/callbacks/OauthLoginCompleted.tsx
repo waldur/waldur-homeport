@@ -9,7 +9,7 @@ import { getQueryString } from '@/core/utils';
 import { translate } from '@/i18n';
 import { useRequestToAccessOrganization } from '@/invitations/join-organization/submission';
 
-import { redirectOnSuccess } from '../authNavigation';
+import { forgetReturnUrl, redirectOnSuccess } from '../authNavigation';
 import { exchangeToken, loginUser } from '../AuthService';
 
 export const OauthLoginCompleted: FunctionComponent = () => {
@@ -36,8 +36,9 @@ export const OauthLoginCompleted: FunctionComponent = () => {
         }
         if (handled) {
           // checkAndRequest already navigated to the request's destination;
-          // drop the stored redirect so it can't fire on a later login.
+          // drop the stored redirects so they can't fire on a later login.
           RedirectStorage.remove();
+          forgetReturnUrl();
         } else {
           await redirectOnSuccess();
         }
