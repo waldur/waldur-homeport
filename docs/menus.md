@@ -446,4 +446,4 @@ For an element that must look like a row without being one (a custom picker row)
 
 ## Enforcement
 
-The [rule](#rules) against importing Radix directly is enforced: `no-restricted-imports` in `eslint.config.js` rejects `@radix-ui/react-dropdown-menu` and `@radix-ui/react-popover` outside `packages/ui`. The one exception is `src/form/InsertLinkPopover.tsx`, a port of MDXEditor's own link dialog (styled by MDXEditor's CSS, with a popover arrow), marked with an `eslint-disable-next-line` comment that gives the reason.
+The [rule](#rules) against importing Radix directly is enforced: `no-restricted-imports` in `eslint.config.js` rejects `@radix-ui/react-dropdown-menu` and `@radix-ui/react-popover` outside `packages/ui`.

@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 // Every other test gets a textarea for the editor (test/mocks/markdown.tsx):
@@ -67,5 +68,50 @@ describe('MarkdownEditor', () => {
         'iframe, form, input, button[formaction], [ontoggle], [onerror], [style*="attacker"]',
       ),
     ).toHaveLength(0);
+  });
+
+  describe('link dialog', () => {
+    const openLink = async (value: string) => {
+      const onChange = vi.fn();
+      const onSubmit = vi.fn((event) => event.preventDefault());
+      render(
+        <form onSubmit={onSubmit}>
+          <MarkdownEditor input={{ value, onChange }} />
+        </form>,
+      );
+      const user = userEvent.setup();
+      await user.click(within(await editable()).getByText('rules'));
+      return { user, onChange, onSubmit };
+    };
+
+    it('keeps the text and title of a link when its URL changes', async () => {
+      const { user, onChange, onSubmit } = await openLink(
+        '[rules](https://example.com/a "Title")',
+      );
+      await user.click(
+        await screen.findByRole('button', { name: 'Edit link' }),
+      );
+      const url = await screen.findByRole('textbox', { name: 'URL' });
+      await user.clear(url);
+      await user.type(url, 'https://example.com/b{Enter}');
+      await waitFor(() =>
+        expect(onChange.mock.lastCall?.[0]).toBe(
+          '[rules](https://example.com/b "Title")',
+        ),
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    // The text may come from another user.
+    it.each(['javascript:alert(1)', 'data:text/html,x', 'vbscript:x'])(
+      'does not link its preview to %s',
+      async (url) => {
+        await openLink(`[rules](${url})`);
+        await screen.findByRole('button', { name: 'Edit link' });
+        for (const link of screen.getAllByRole('link')) {
+          expect(link.getAttribute('href')).toBe('about:blank');
+        }
+      },
+    );
   });
 });

@@ -28701,16 +28701,7 @@
       "feature_area": "details"
     }
   },
-  "Edit link": {
-    "context": {
-      "feature_area": "markdown"
-    }
-  },
-  "Edit link URL": {
-    "context": {
-      "feature_area": "markdown"
-    }
-  },
+  "Edit link": {},
   "Edit listener": {
     "context": {
       "feature_area": "openstack-lbaas"
@@ -44695,6 +44686,8 @@
       "feature_area": "mappings"
     }
   },
+  "Link text": {},
+  "Link title": {},
   "Link to Arrow license": {
     "context": {
       "feature_area": "resources"
@@ -58997,6 +58990,15 @@
         }
       },
       "feature_area": "steps"
+    }
+  },
+  "Open {url} in a new window": {
+    "context": {
+      "variables": {
+        "url": {
+          "type": "url"
+        }
+      }
     }
   },
   "Open-ended": {
@@ -82973,6 +82975,7 @@
       "feature_area": "offering-requests"
     }
   },
+  "Shown when the pointer is over the link": {},
   "Shown when the value does not match the pattern. Leave empty to show the pattern itself.": {
     "context": {
       "feature_area": "options"

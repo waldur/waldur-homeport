@@ -36,7 +36,7 @@ import { FC, useEffect, useMemo, useRef } from 'react';
 import { FieldInputProps } from 'react-final-form';
 import { useAppliedTheme } from 'waldur-design-tokens/react';
 
-import InsertLinkPopover from './InsertLinkPopover';
+import { editorTranslation } from './editorTranslation';
 
 import '@mdxeditor/editor/style.css';
 import './MarkdownEditor.css';
@@ -157,9 +157,7 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({
         : []),
       headingsPlugin(),
       linkPlugin(),
-      linkDialogPlugin({
-        LinkDialog: () => <InsertLinkPopover />,
-      }),
+      linkDialogPlugin(),
       tablePlugin(),
       thematicBreakPlugin(),
       codeBlockPlugin({ defaultCodeBlockLanguage: '' }),
@@ -200,6 +198,7 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({
         onChange={props.input?.onChange}
         onBlur={props.onBlur}
         plugins={plugins}
+        translation={editorTranslation}
       />
     </div>
   );

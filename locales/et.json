@@ -12670,5 +12670,9 @@
   "Existing private clouds": "Olemasolevad privaatpilved",
   "Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.": "Kas lükata taotlus tagasi? Selle menetlemine lõpeb: taotlus lahkub töövoost ega lähe tagasi varasemale sammule.",
   "A negative outcome rejects the proposal: its processing stops and it does not go back to an earlier step.": "Negatiivne tulemus lükkab taotluse tagasi: selle menetlemine lõpeb ja see ei lähe tagasi varasemale sammule.",
-  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": "Negatiivne tulemus tühistab taotluse: selle menetlemine lõpeb ja see ei lähe tagasi varasemale sammule."
+  "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": "Negatiivne tulemus tühistab taotluse: selle menetlemine lõpeb ja see ei lähe tagasi varasemale sammule.",
+  "Link text": "Lingi tekst",
+  "Link title": "Lingi pealkiri",
+  "Open {url} in a new window": "Ava {url} uues aknas",
+  "Shown when the pointer is over the link": "Kuvatakse, kui kursor on lingi kohal"
 }

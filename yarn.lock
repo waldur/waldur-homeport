@@ -16334,8 +16334,6 @@ __metadata:
     "@mdxeditor/editor": "npm:^5.1.3"
     "@monaco-editor/react": "npm:^4.7.0"
     "@phosphor-icons/react": "npm:^2.1.7"
-    "@radix-ui/react-popover": "npm:^1.1.19"
-    "@radix-ui/react-tooltip": "npm:^1.2.16"
     "@types/luxon": "npm:^3.7.2"
     attr-accept: "npm:^3.0.0"
     classnames: "npm:^2.2.5"
