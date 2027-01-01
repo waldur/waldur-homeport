@@ -90,6 +90,7 @@ export const OverviewSection: FC<OfferingSectionProps> = (props) => {
           />
           <MarkdownEditField
             name="description"
+            offeringUuid={props.offering.uuid}
             label={translate('Description')}
             description={translate('Provide a brief overview of the offering.')}
             renderValue={(value) => <FormattedHtml html={value} />}
@@ -98,6 +99,7 @@ export const OverviewSection: FC<OfferingSectionProps> = (props) => {
           />
           <MarkdownEditField
             name="full_description"
+            offeringUuid={props.offering.uuid}
             label={translate('Full description')}
             description={translate(
               'Add a detailed explanation of what the offering includes.',

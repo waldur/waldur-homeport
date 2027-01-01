@@ -197,6 +197,21 @@ describe('OverviewSection', () => {
     await testEditField(user, 'full_description', 'New full description');
   });
 
+  it.each(['description', 'full_description'])(
+    'passes the offering to the %s editor, which needs it to upload images',
+    async (fieldName) => {
+      const user = userEvent.setup();
+      const { openDialog } = useModal();
+      vi.mocked(openDialog).mockClear();
+
+      renderComponent();
+      await user.click(screen.getByTestId(`edit-${fieldName}`));
+
+      const { fieldProps } = vi.mocked(openDialog).mock.calls[0][1].resolve;
+      expect(fieldProps.offeringUuid).toBe('offering-uuid');
+    },
+  );
+
   it('allows editing link fields (privacy_policy_link, access_url, documentation_url, helpdesk_url)', async () => {
     const user = userEvent.setup();
     vi.mocked(marketplaceProviderOfferingsUpdateOverview).mockResolvedValue(
