@@ -49,7 +49,8 @@ vi.mock('./resource-requests-step/FormResourceRequestsStep', () => ({
 vi.mock('@/proposals/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: undefined }),
 }));
-vi.mock('@/form/FloatingSubmitButton', () => ({
+vi.mock('waldur-form', async (original) => ({
+  ...(await original<typeof import('waldur-form')>()),
   FloatingSubmitButton: ({ label, errors }) => (
     <button type="submit" title={errors?.join(' ')}>
       {label}
@@ -57,21 +58,22 @@ vi.mock('@/form/FloatingSubmitButton', () => ({
   ),
 }));
 // The Progress panel's entries, each findable by its step id.
-vi.mock('@/navigation/ScrollSpyNav', () => ({
-  ScrollSpyNav: ({ items }) => (
-    <div data-testid="progress">
-      {items.map((item) => (
-        <div key={item.key} data-testid={`tab-${item.key}`}>
-          {item.title}
-        </div>
-      ))}
-    </div>
-  ),
-}));
+vi.mock('waldur-ui', async (original) => {
+  const ui = await original<typeof import('waldur-ui')>();
+  return {
+    ...ui,
+    StepNav: ({ steps }) => (
+      <div data-testid="progress">
+        {ui.getStepNavItems(steps).map((item) => (
+          <div key={item.key} data-testid={`tab-${item.key}`}>
+            {item.title}
+          </div>
+        ))}
+      </div>
+    ),
+  };
+});
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
-vi.mock('@/proposals/ProposalCostTotal', () => ({
-  ProposalCostTotal: () => null,
-}));
 
 const proposal = {
   uuid: 'p1',
