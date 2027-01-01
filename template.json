@@ -90409,6 +90409,11 @@
       "feature_area": "callbacks"
     }
   },
+  "The identity provider sent a sign-in token that is too long for this portal. Please contact support.": {
+    "context": {
+      "feature_area": "callbacks"
+    }
+  },
   "The identity provider's response could not be processed. Please try again or contact support.": {
     "context": {
       "feature_area": "callbacks"
