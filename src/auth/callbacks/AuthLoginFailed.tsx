@@ -137,6 +137,10 @@ export const getLoginFailureMessage = (code: unknown): string => {
       return translate(
         'This sign-in cannot be completed for this email address. Please contact support.',
       );
+    case 'oidc_token_too_long':
+      return translate(
+        'The identity provider sent a sign-in token that is too long for this portal. Please contact support.',
+      );
     default:
       return translate('Sign-in could not be completed. Please try again.');
   }

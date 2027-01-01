@@ -81,6 +81,12 @@ describe('AuthLoginFailed', () => {
     );
   });
 
+  it('sends the user to support when the token is too long, as a retry would fail too', () => {
+    expect(renderQuery('code=oidc_token_too_long').textContent).toBe(
+      'The identity provider sent a sign-in token that is too long for this portal. Please contact support.',
+    );
+  });
+
   it('shows the configured block message, with its URL linked', () => {
     core.OIDC_BLOCK_CREATION_OF_UNINVITED_USERS_RESPONSE_MESSAGE =
       'Apply at https://access.example.eu/ for access.';
