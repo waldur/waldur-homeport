@@ -41,7 +41,7 @@ const setup = ({
   questions = [] as any[],
   changeRequests = [] as any[],
   resourceRows = [] as any[] | null,
-  call = {},
+  call = {} as ProposalStepsCall,
 } = {}) =>
   renderHookWithProviders(() =>
     useProposalDraftSections({
@@ -134,6 +134,32 @@ describe('useProposalDraftSections', () => {
         project_summary: 'B',
       }),
     ).toBe(true);
+  });
+
+  it('asks for the project length where the call offers lengths', () => {
+    const filled = { name: 'A', project_summary: 'B' };
+    const call = { allowed_duration_months: [12, 24] };
+    const draft = setup({ call });
+    expect(isCompleted(draft, 'step-project', filled)).toBe(false);
+    expect(
+      isCompleted(draft, 'step-project', {
+        ...filled,
+        requested_duration_months: 12,
+      }),
+    ).toBe(true);
+
+    // Still locked while other changes are made: not the applicant's to fill.
+    const changeRequests = [{ unlocked_parts: ['field:name'] }];
+    const changes = setup({
+      call,
+      changeRequests,
+      proposal: {
+        uuid: 'p1',
+        state: 'in_review',
+        open_change_requests: changeRequests,
+      } as any,
+    });
+    expect(isCompleted(changes, 'step-project', filled)).toBe(true);
   });
 
   it('judges resource requests on every request, not the rows the table shows', () => {

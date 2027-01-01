@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { CallProposalFieldConfig, Proposal } from 'waldur-js-client';
+import { Proposal } from 'waldur-js-client';
 import { StepDefinition } from 'waldur-wizard';
 
 import {
@@ -34,7 +34,10 @@ import { useProposalDraft } from './useProposalDraft';
 
 interface ProposalDraftSectionsOptions {
   proposal: Proposal;
-  call?: { proposal_field_config?: CallProposalFieldConfig };
+  call?: Pick<
+    ProposalStepsCall,
+    'proposal_field_config' | 'allowed_duration_months'
+  >;
   draft: ReturnType<typeof useProposalDraft>;
   /** Every request of the proposal, not the page a table shows. */
   resourceRows: any[] | undefined;
@@ -85,12 +88,13 @@ export const useProposalDraftSections = ({
   // Calculate steps based on whether proposal has meaningful compliance checklist
   const formSteps = useMemo(() => {
     // The compliance step is driven by the checklist query rather than the
-    // call's own flag, so a synthetic value stands in for it; the field config
-    // comes from the real call.
+    // call's own flag, so a synthetic value stands in for it; what Project
+    // details asks for comes from the real call.
     return createSteps(
       {
         compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
         proposal_field_config: call?.proposal_field_config,
+        allowed_duration_months: call?.allowed_duration_months,
       },
       { complianceRequired },
     );
