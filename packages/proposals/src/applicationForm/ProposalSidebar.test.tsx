@@ -1,7 +1,9 @@
 import { renderWithProviders } from '@/test/harness';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, onTestFinished } from 'vitest';
+
+import { setRoleNameSource } from '../roleNames';
 
 import { ProposalSidebar } from './ProposalSidebar';
 
@@ -66,10 +68,21 @@ describe('ProposalSidebar', () => {
       screen.queryByRole('button', { name: 'Submit' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText('Only a proposal manager can submit the proposal.'),
+      screen.getByText('Only the proposal manager can submit the proposal.'),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Save as draft' }),
+    ).toBeInTheDocument();
+  });
+
+  it('names a renamed manager role as staff do', () => {
+    setRoleNameSource((role) =>
+      role === 'PROPOSAL.MANAGER' ? 'Lead applicant' : undefined,
+    );
+    onTestFinished(() => setRoleNameSource(() => undefined));
+    renderSidebar(false);
+    expect(
+      screen.getByText('Only the Lead applicant can submit the proposal.'),
     ).toBeInTheDocument();
   });
 

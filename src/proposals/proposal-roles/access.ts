@@ -4,6 +4,8 @@ import {
   User,
 } from 'waldur-js-client';
 
+import { renamedRole } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
@@ -149,9 +151,15 @@ export const moveLeadRefusal = ({
   if (!lead || lead.user_uuid === userUuid || lead.uuid === to?.uuid) {
     return undefined;
   }
-  return translate(
-    'The role has a lead: only its lead hands it over, or the call manager moves it.',
-  );
+  const manager = renamedRole('CALL.MANAGER');
+  return manager
+    ? translate(
+        'The role has a lead: only its lead hands it over, or the {manager} moves it.',
+        { manager },
+      )
+    : translate(
+        'The role has a lead: only its lead hands it over, or the call manager moves it.',
+      );
 };
 
 /**
@@ -166,7 +174,12 @@ export const revokeHolderRefusal = ({
   changesAny: boolean;
   userUuid: string | undefined;
   holder: Holder;
-}): string | undefined =>
-  changesAny || holder.user_uuid === userUuid
-    ? undefined
+}): string | undefined => {
+  if (changesAny || holder.user_uuid === userUuid) return undefined;
+  const manager = renamedRole('CALL.MANAGER');
+  return manager
+    ? translate('Only the {manager} takes a role away from someone else.', {
+        manager,
+      })
     : translate('Only the call manager takes a role away from someone else.');
+};

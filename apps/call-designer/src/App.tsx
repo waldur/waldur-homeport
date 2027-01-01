@@ -14,7 +14,7 @@ import {
 import { useEffect, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, ScopeSwitcher } from 'waldur-layout';
-import { setEvaluatorRolesHref } from 'waldur-proposals';
+import { setEvaluatorRolesHref, useRoleNames } from 'waldur-proposals';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
   IBreadcrumbItem,
@@ -203,6 +203,7 @@ const PageBreadcrumbs = ({
 
 export const App = () => {
   useMatrixChatCheck();
+  useRoleNames();
   const route = useRoute();
   const { callUuid } = route;
   const onSteps = route.page === 'steps' || route.page === 'step';

@@ -164,7 +164,9 @@ describe('ProposalTeamSection', () => {
     renderSection(holder(RoleEnum.PROPOSAL_ADMIN));
     expect(dropdownProps.value).toBeNull();
     expect(
-      screen.getByText('Only a proposal manager can change the proposal team.'),
+      screen.getByText(
+        'Only the proposal manager can change the proposal team.',
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText('Invitations')).not.toBeInTheDocument();
     expect(screen.queryByText('Team changes')).not.toBeInTheDocument();

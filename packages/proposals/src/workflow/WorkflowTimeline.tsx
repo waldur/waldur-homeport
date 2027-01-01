@@ -16,6 +16,7 @@ import { EditorLoading } from 'waldur-projects';
 import { Panel, ProgressStep, ProgressSteps } from 'waldur-ui';
 
 import { useOfferingAssessments } from '../contributions/queries';
+import { callManagerLabel } from '../roleNames';
 
 import { getApplicantTimeline } from './applicantTimeline';
 import {
@@ -728,7 +729,9 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
           waiting. */}
       {showDetails && awaitingManualAdvance && (
         <div className="text-quaternary small mt-1.5 px-3 pb-2.5">
-          {translate('Awaiting call manager approval to advance.')}
+          {translate('Awaiting {manager} approval to advance.', {
+            manager: callManagerLabel(),
+          })}
         </div>
       )}
     </Panel>

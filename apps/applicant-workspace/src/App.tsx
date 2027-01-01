@@ -1,5 +1,6 @@
 import { FileTextIcon, MegaphoneIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
+import { useRoleNames } from 'waldur-proposals';
 import { appIcon, AppShell } from 'waldur-shell';
 import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 
@@ -36,6 +37,7 @@ const MyProposalsNavItem = ({ active }: { active: boolean }) => {
  * holds no role yet.
  */
 export const App = () => {
+  useRoleNames();
   const { page, proposalUuid } = useRoute();
   return (
     <LinkProvider renderLink={renderLink}>
