@@ -20,9 +20,9 @@ import {
   TextLink,
 } from 'waldur-ui';
 
-import { proposalUrl } from '../links';
+import { taskUrl } from '../links';
 import { useApplicantTasks } from '../queries';
-import { pageHref } from '../router';
+import { pageHref, proposalHref } from '../router';
 
 const fetchProposals = createFetcher(proposalProposalsList);
 
@@ -63,9 +63,7 @@ const getTaskColumns = (): Column<MyTask>[] => [
   {
     title: translate('What to do'),
     render: ({ row }) => (
-      <TextLink to={proposalUrl(row.proposal_uuid, row.target_section)}>
-        {row.needed_label}
-      </TextLink>
+      <TextLink to={taskUrl(row)}>{row.needed_label}</TextLink>
     ),
   },
   { title: translate('Proposal'), render: ({ row }) => row.proposal_name },
@@ -106,7 +104,7 @@ const nameColumn = (): Column<Proposal> => ({
   id: 'proposal',
   title: translate('Proposal'),
   render: ({ row }) => (
-    <TextLink to={proposalUrl(row.uuid)}>{row.name}</TextLink>
+    <TextLink to={proposalHref(row.uuid)}>{row.name}</TextLink>
   ),
 });
 

@@ -252,6 +252,7 @@ export { ContributionFormFrame } from './stepForm/ContributionForm';
 export * from './team/ProposalTeamCard';
 export { AddMemberDialog } from './team/AddMemberDialog';
 export { AddProposalMemberMenu } from './team/AddProposalMemberMenu';
+export type { InviteToProposal } from './team/AddProposalMemberMenu';
 export { ManagerHandOverHint } from './team/ManagerHandOverHint';
 export * from './team/teamRules';
 export { useProposalTeamRules } from './team/useProposalTeamRules';

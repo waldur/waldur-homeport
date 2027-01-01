@@ -7,7 +7,7 @@
   "waldur": {
     "icon": "note-pencil",
     "title": "Applicant workspace",
-    "description": "Find an open call, start a proposal and follow your own.",
+    "description": "Find an open call, write and submit a proposal and follow your own.",
     "visibleTo": {
       "features": [
         "marketplace.show_call_management_functionality"

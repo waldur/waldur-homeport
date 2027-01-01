@@ -1,24 +1,26 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { translate } from 'waldur-i18n-runtime';
 import { PublicCall } from 'waldur-js-client';
 import { isFeatureOn } from 'waldur-projects';
 import { CreateProposalDialog, useCallApplication } from 'waldur-proposals';
-import { useCurrentUser } from 'waldur-shell';
+import { GRANTS_QUERY_KEY, useCurrentUser } from 'waldur-shell';
 import { BaseButton, useModal } from 'waldur-ui';
 
-import { proposalUrl } from './links';
 import { useDeploymentConfig } from './queries';
+import { navigate, proposalHref } from './router';
 
 /** Where applying happens on the call's external site, not in Waldur. */
 const CALL_ONLY = 'marketplace.call_only';
 
 /**
- * Starts a proposal in the call's open round, or says why the user cannot.
- * The proposal opens in the portal until it is written in this app.
+ * Starts a proposal in the call's open round and opens it, or says why the
+ * user cannot.
  */
 export const StartProposalButton = ({ call }: { call: PublicCall }) => {
   const userUuid = useCurrentUser()?.uuid;
   const { data: config, isError } = useDeploymentConfig();
   const { openDialog } = useModal();
+  const queryClient = useQueryClient();
   const callOnly = Boolean(config) && isFeatureOn(config, CALL_ONLY);
   const { activeRound, disabledReason } = useCallApplication({
     call,
@@ -38,8 +40,11 @@ export const StartProposalButton = ({ call }: { call: PublicCall }) => {
         call,
         round: activeRound,
         config,
-        onCreated: (proposalUuid: string) =>
-          window.location.assign(proposalUrl(proposalUuid)),
+        onCreated: (proposalUuid: string) => {
+          // The author's role on it is new.
+          queryClient.invalidateQueries({ queryKey: GRANTS_QUERY_KEY });
+          navigate(proposalHref(proposalUuid));
+        },
       },
     });
   };

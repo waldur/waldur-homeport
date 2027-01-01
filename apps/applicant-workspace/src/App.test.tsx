@@ -3,12 +3,19 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { configureApiClient } from 'waldur-api-client';
 import {
   externalLinksList,
   proposalMyTasksList,
   proposalProposalsList,
+  proposalProposalsListUsersList,
+  proposalProposalsResourcesList,
+  proposalProposalsRetrieve,
+  proposalProposalsWorkflowStatesList,
   proposalPublicCallsCheckEligibilityRetrieve,
   proposalPublicCallsList,
+  proposalPublicCallsRetrieve,
+  rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
 import { CreateProposalDialog } from 'waldur-proposals';
@@ -59,6 +66,54 @@ const call = (extra = {}) => ({
   ...extra,
 });
 
+const proposal = (extra = {}) => ({
+  uuid: 'p1',
+  name: 'Quantum study',
+  state: 'submitted',
+  call_uuid: 'call-1',
+  call_name: 'Regular access',
+  round: { uuid: 'r1', name: 'Round 1' },
+  change_requests: [],
+  ...extra,
+});
+
+/** Puts the user on the proposal's team, as its manager. */
+const joinTeam = () => {
+  vi.mocked(rolesList).mockResolvedValue(
+    page([
+      {
+        uuid: 'role-1',
+        name: 'PROPOSAL.MANAGER',
+        description: 'Proposal manager',
+        content_type: 'proposal',
+        is_active: true,
+        permissions: ['PROPOSAL.MANAGE', 'PROPOSAL.UPDATE'],
+      },
+    ]),
+  );
+  vi.mocked(usersMeRetrieve).mockResolvedValue({
+    data: {
+      uuid: 'me',
+      is_staff: false,
+      permissions: [
+        {
+          role_name: 'PROPOSAL.MANAGER',
+          scope_type: 'proposal',
+          scope_uuid: 'p1',
+        },
+      ],
+      micro_apps: { 'applicant-workspace': true },
+    },
+  } as any);
+};
+
+const openProposal = (extra = {}) => {
+  vi.mocked(proposalProposalsRetrieve).mockResolvedValue({
+    data: proposal(extra),
+  } as any);
+  renderApp('/proposals/p1/');
+};
+
 // The test setup mocks window.location, which the History API leaves alone.
 const setUrl = (url: string) => {
   window.location.href = new URL(url, 'http://localhost/').href;
@@ -100,6 +155,18 @@ describe('Applicant workspace', () => {
     vi.mocked(proposalProposalsList).mockResolvedValue(page([]));
     vi.mocked(proposalPublicCallsList).mockResolvedValue(page([call()]));
     vi.mocked(fetchRuntimeConfig).mockResolvedValue({} as any);
+    configureApiClient({ apiEndpoint: 'http://localhost:8080/' });
+    vi.mocked(rolesList).mockResolvedValue(page([]));
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: call(),
+    } as any);
+    for (const list of [
+      proposalProposalsListUsersList,
+      proposalProposalsResourcesList,
+      proposalProposalsWorkflowStatesList,
+    ]) {
+      vi.mocked(list).mockResolvedValue(page([]));
+    }
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -199,5 +266,71 @@ describe('Applicant workspace', () => {
     );
     expect(assign).toHaveBeenCalledWith('https://calls.example.org/');
     expect(useModal().openDialog).not.toHaveBeenCalled();
+  });
+
+  it('sends only changes to submit to its own page of the proposal', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        task('changes', { needed: 'submit_changes' }),
+        task('respond', {
+          needed: 'respond',
+          target_section: 'step-response',
+        }),
+      ]),
+    );
+    renderApp();
+    const changes = await screen.findByRole('link', { name: 'Task changes' });
+    expect(changes.getAttribute('href')).toBe('/proposals/p-changes/');
+    expect(
+      screen.getByRole('link', { name: 'Task respond' }).getAttribute('href'),
+    ).toMatch(/\/proposals\/p-respond\/#step-response$/);
+  });
+
+  it('opens a draft in the form, to submit', async () => {
+    joinTeam();
+    openProposal({ state: 'draft' });
+    // The phone's floating copy is in the page too.
+    expect(
+      await screen.findAllByRole('button', { name: /^Submit/ }),
+    ).not.toHaveLength(0);
+    expect(screen.getByRole('button', { name: /Delete/ })).toBeTruthy();
+  });
+
+  it('shows a submitted proposal to read', async () => {
+    joinTeam();
+    openProposal();
+    expect(await screen.findByText('On this page')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Submit/ })).toBeNull();
+  });
+
+  it('keeps a draft of an archived call read-only', async () => {
+    joinTeam();
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: call({ state: 'archived' }),
+    } as any);
+    openProposal({ state: 'draft' });
+    expect(await screen.findByText('This call is archived')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Submit/ })).toBeNull();
+  });
+
+  it('sends someone who is not on the team to the portal', async () => {
+    openProposal({ state: 'draft' });
+    expect(
+      await screen.findByText('You are not on the team of this proposal'),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: /Open in the portal/ })
+        .getAttribute('href'),
+    ).toMatch(/\/proposals\/p1\/$/);
+    expect(screen.queryByRole('button', { name: /^Submit/ })).toBeNull();
+  });
+
+  it('says a proposal is not open to the user', async () => {
+    vi.mocked(proposalProposalsRetrieve).mockRejectedValue({
+      response: { status: 404 },
+    });
+    renderApp('/proposals/p1/');
+    expect(await screen.findByText('Proposal not found')).toBeTruthy();
   });
 });

@@ -29,7 +29,7 @@ export {
 export { UserMenu } from './UserMenu';
 export type { CurrentUser } from './UserMenu';
 
-export { useGrants } from './useGrants';
+export { GRANTS_QUERY_KEY, useGrants } from './useGrants';
 export { useManagedMutation } from './useManagedMutation';
 export type { ManagedMutationProps } from './useManagedMutation';
 export { useBatchMutation } from './useBatchMutation';
