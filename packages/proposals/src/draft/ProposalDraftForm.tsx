@@ -9,7 +9,7 @@ import {
 import { translate } from 'waldur-i18n-runtime';
 import { Proposal, ProposalReview } from 'waldur-js-client';
 import { AnswerFileUploadContext } from 'waldur-projects';
-import { AlertItem, useModal } from 'waldur-ui';
+import { AlertItem, ScrollContainer, useModal } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
 import { ProposalSidebarProps } from '../applicationForm/ProposalSidebar';
@@ -58,9 +58,12 @@ export interface ProposalDraftFormProps {
   /** What draws a card of an application form that has sections. */
   cardComponent: StepDefinition['component'];
   Layout: ProposalDraftFormLayout;
+  /** What scrolls the sections, where it is not the window; keep it stable.
+   * `Sidebar` needs it too. */
+  scrollContainer?: ScrollContainer;
   /** `ProposalSidebar`, with the page's links and terms. */
   Sidebar: ComponentType<
-    Omit<ProposalSidebarProps, 'renderStepLink' | 'footer'>
+    Omit<ProposalSidebarProps, 'renderStepLink' | 'scrollContainer' | 'footer'>
   >;
   /** Has the page's router ask before the form is left unsaved. */
   block: UnsavedChangesGuardProps['block'];
@@ -94,6 +97,7 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
   createSteps,
   cardComponent,
   Layout,
+  scrollContainer,
   Sidebar,
   block,
   onSubmitted,
@@ -134,6 +138,7 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
     resourceRows,
     createSteps,
     cardComponent,
+    scrollContainer,
   });
 
   const fieldStates = useMemo(

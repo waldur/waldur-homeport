@@ -10,7 +10,7 @@ import { PortalRequestPresentation } from '@/proposals/PortalRequestPresentation
 export const ProposalSidebar: FC<
   Omit<
     ComponentProps<typeof SharedProposalSidebar>,
-    'renderStepLink' | 'footer'
+    'renderStepLink' | 'scrollContainer' | 'footer'
   >
 > = (props) => {
   const renderStepLink = useScrollSpyLink();

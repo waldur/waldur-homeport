@@ -7,6 +7,7 @@
  * comes in as props, and links go through waldur-ui's LinkProvider.
  */
 export * from './types';
+export * from './archivedCall';
 export * from './outcomes';
 export * from './facts/EndingField';
 export * from './facts/ProposalBadge';

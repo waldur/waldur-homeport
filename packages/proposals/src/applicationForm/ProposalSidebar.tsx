@@ -85,6 +85,8 @@ export interface ProposalSidebarProps {
   onSelectMissingAnswer?(uuid: string): void;
   /** Draws a section's entry in Progress as the page's own router link. */
   renderStepLink?: StepNavProps['renderItem'];
+  /** What scrolls the sections, where it is not the window. */
+  scrollContainer?: StepNavProps['container'];
   /** Below the actions, such as the terms the applicant agrees to. */
   footer?: ReactNode;
 }
@@ -316,6 +318,7 @@ export const ProposalSidebar = (props: ProposalSidebarProps) => {
             onSelect={props.onSelectStep}
             className={longForm?.nav}
             renderItem={props.renderStepLink}
+            container={props.scrollContainer}
           />
         </Panel>
         {/* In view wherever the applicant has scrolled to. Renders nothing when
