@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +13,7 @@ import { configureApiClient } from 'waldur-api-client';
 import {
   externalLinksList,
   proposalMyTasksList,
+  proposalProposalsChecklistRetrieve,
   proposalProposalsList,
   proposalProposalsListUsersList,
   proposalProposalsResourcesList,
@@ -24,6 +31,7 @@ import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
 import { App } from './App';
+import { proposalDraftKey } from './proposal/ProposalForm';
 import { replace } from './router';
 
 vi.mock('waldur-runtime-config', async (original) => ({
@@ -294,6 +302,85 @@ describe('Applicant workspace', () => {
       await screen.findAllByRole('button', { name: /^Submit/ }),
     ).not.toHaveLength(0);
     expect(screen.getByRole('button', { name: /Delete/ })).toBeTruthy();
+  });
+
+  describe('what is typed in a draft and not saved', () => {
+    const key = proposalDraftKey('me', 'p1');
+    const kept = () => JSON.parse(window.sessionStorage.getItem(key) ?? 'null');
+    const nameField = () =>
+      screen.findByDisplayValue<HTMLInputElement>('Quantum study');
+
+    beforeEach(() => {
+      window.sessionStorage.clear();
+      joinTeam();
+      vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+        data: null,
+      } as any);
+    });
+
+    it('is back after a reload, saying so', async () => {
+      openProposal({ state: 'draft' });
+      await userEvent.type(await nameField(), ' two');
+      await waitFor(() =>
+        expect(kept()).toEqual({
+          name: { value: 'Quantum study two', saved: 'Quantum study' },
+        }),
+      );
+      cleanup();
+      openProposal({ state: 'draft' });
+      const input =
+        await screen.findByDisplayValue<HTMLInputElement>('Quantum study two');
+      await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+      expect(input.value).toBe('Quantum study');
+      expect(kept()).toBeNull();
+    });
+
+    it('gives way to what was saved elsewhere since', async () => {
+      window.sessionStorage.setItem(
+        key,
+        JSON.stringify({ name: { value: 'Mine', saved: 'Older' } }),
+      );
+      openProposal({ state: 'draft' });
+      const input = await nameField();
+      expect(
+        await screen.findByText(/changed and saved elsewhere since/),
+      ).toBeTruthy();
+      expect(input.value).toBe('Quantum study');
+    });
+
+    it('brings back an answer of a section not open', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+        data: call({ compliance_checklist: 'c1' }),
+      } as any);
+      vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+        data: {
+          checklist: { uuid: 'c1', name: 'Form' },
+          completion: {},
+          questions: [
+            { uuid: 'q1', question_type: 'text_input', description: 'Aims' },
+            { uuid: 'q2', question_type: 'file', description: 'Plan' },
+          ],
+        },
+      } as any);
+      const answer = { value: 'Mine', saved: null };
+      window.sessionStorage.setItem(
+        key,
+        JSON.stringify({ compliance_q1: answer, compliance_q2: answer }),
+      );
+      openProposal({ state: 'draft' });
+      await screen.findByText('Restored your answers not saved yet.');
+      // A file is not kept.
+      await waitFor(() => expect(kept()).toEqual({ compliance_q1: answer }));
+    });
+
+    it('is said to be kept when leaving the page', async () => {
+      vi.mocked(useModal().confirm).mockRejectedValue(undefined);
+      openProposal({ state: 'draft' });
+      await userEvent.type(await nameField(), ' two');
+      await userEvent.click(screen.getByRole('link', { name: 'My proposals' }));
+      const [, body] = vi.mocked(useModal().confirm).mock.calls[0];
+      expect(body).toContain('kept in this tab');
+    });
   });
 
   it('shows a submitted proposal to read', async () => {

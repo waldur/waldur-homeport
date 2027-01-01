@@ -21,6 +21,8 @@ import { useProposalResourceRows } from '../useProposalResourceRows';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import { hasValueSaveRefuses } from './formAnswers';
+import { KeptDraft } from './KeptDraft';
+import { clearKeptInTab } from './KeptInTab';
 import { ProposalStepsCall } from './proposalSteps';
 import { DRAFT_FORM_MUTATORS, isSavedByDraft } from './saveDraft';
 import { useProposalCanSubmit } from './useProposalCanSubmit';
@@ -73,6 +75,12 @@ export interface ProposalDraftFormProps {
   deleteAction?: ReactNode;
   /** Said where the viewer changes the proposal for its applicant. */
   changeNote?: string;
+  /**
+   * Keeps what is typed and not saved yet in the tab under this key
+   * (`KeptInTab`), to bring it back when the form opens again. The proposal
+   * is then read under the query key `['Proposal', uuid]`.
+   */
+  keepInTab?: string;
   /** Asks before such a change, resolving to whether to go on. */
   confirmChange?(what: ReactNode): Promise<boolean>;
 }
@@ -103,6 +111,7 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
   onSubmitted,
   deleteAction,
   changeNote,
+  keepInTab,
   confirmChange = alwaysConfirmed,
 }) => {
   const { confirm } = useModal();
@@ -176,7 +185,10 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
     refetch,
     openPanel,
     confirmSubmit,
-    onSubmitted,
+    onSubmitted: () => {
+      clearKeptInTab(keepInTab);
+      onSubmitted();
+    },
     callVocabulary,
   });
 
@@ -256,6 +268,13 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
                     title={translate('You are editing for the applicant')}
                     body={changeNote}
                     data-testid="editing-for-applicant"
+                  />
+                )}
+                {keepInTab && (
+                  <KeptDraft
+                    storageKey={keepInTab}
+                    proposal={proposal}
+                    checklist={checklistData}
                   />
                 )}
                 {changesRequested && (
@@ -346,6 +365,12 @@ export const ProposalDraftForm: FC<ProposalDraftFormProps> = ({
               block={block}
               isTracked={isSavedByDraft}
               warnOnUnload
+              message={
+                keepInTab &&
+                translate(
+                  'Your changes are not saved. What you typed is kept in this tab and comes back when you return to this page, but files you added are not.',
+                )
+              }
             />
           </form>
         );

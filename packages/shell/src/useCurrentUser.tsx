@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { forgetOtherUsersSessionData } from 'waldur-auth-core';
 // waldur-js-client is deliberately absent from this package's package.json —
 // see the comment on the same import in
 // packages/api-client/src/requestHelpers.ts.
@@ -108,6 +109,9 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
     usersMeRetrieve()
       .then((result) => {
         if (cancelled || !result.data) return;
+        // What someone signed in before typed in this tab, and left without
+        // signing out here.
+        forgetOtherUsersSessionData(result.data.uuid);
         setUser(toCurrentUser(result.data));
       })
       .catch(() => {})
