@@ -9,6 +9,7 @@ import {
   ProviderOfferingDetails as Offering,
 } from 'waldur-js-client';
 
+import { requiredArray } from '@/core/validators';
 import { policyPeriodOptions } from '@/customer/cost-policies/utils';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
@@ -33,6 +34,18 @@ interface PolicyCreateDialogProps {
   >;
 }
 
+/**
+ * A policy is for all organizations or for some groups. Checked here and not
+ * on the groups field, which is not there while the groups are loading or
+ * when they could not be loaded.
+ */
+const validate = (
+  values: Partial<OfferingCostPolicyFormData | OfferingUsagePolicyFormData>,
+) =>
+  values.apply_to_all
+    ? {}
+    : { organization_groups: requiredArray(values.organization_groups) };
+
 export const PolicyCreateDialog: FC<PolicyCreateDialogProps> = ({
   type,
   offering,
@@ -46,14 +59,19 @@ export const PolicyCreateDialog: FC<PolicyCreateDialogProps> = ({
     async (
       formData: OfferingCostPolicyFormData | OfferingUsagePolicyFormData,
     ) => {
+      // The backend takes one or the other. Groups picked before the switch was
+      // turned on are still in the form.
+      const body = formData.apply_to_all
+        ? { ...formData, organization_groups: [] }
+        : formData;
       try {
         if (type === 'cost') {
           await marketplaceOfferingEstimatedCostPoliciesCreate({
-            body: formData as OfferingCostPolicyFormData,
+            body: body as OfferingCostPolicyFormData,
           });
         } else {
           await marketplaceOfferingUsagePoliciesCreate({
-            body: formData as OfferingUsagePolicyFormData,
+            body: body as OfferingUsagePolicyFormData,
           });
         }
         closeDialog();
@@ -86,6 +104,7 @@ export const PolicyCreateDialog: FC<PolicyCreateDialogProps> = ({
   return (
     <Form
       onSubmit={onSubmit}
+      validate={validate}
       initialValues={initialValues}
       mutators={{ ...arrayMutators }}
       render={({

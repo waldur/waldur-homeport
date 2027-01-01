@@ -12674,5 +12674,7 @@
   "Link text": "Lingi tekst",
   "Link title": "Lingi pealkiri",
   "Open {url} in a new window": "Ava {url} uues aknas",
-  "Shown when the pointer is over the link": "Kuvatakse, kui kursor on lingi kohal"
+  "Shown when the pointer is over the link": "Kuvatakse, kui kursor on lingi kohal",
+  "Apply to all organizations": "Kehtib kõigile asutustele",
+  "Every organization": "Kõik asutused"
 }

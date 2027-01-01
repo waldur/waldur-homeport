@@ -38,6 +38,7 @@ export const PolicyDuplicateAction = ({
             limit_cost: row.limit_cost,
             actions: row.actions,
             period: row.period,
+            apply_to_all: row.apply_to_all,
             organization_groups: row.organization_groups,
           }
         : {
@@ -45,6 +46,7 @@ export const PolicyDuplicateAction = ({
             component_limits_set: row.component_limits_set,
             actions: row.actions,
             period: row.period,
+            apply_to_all: row.apply_to_all,
             organization_groups: row.organization_groups,
           },
     [row, type],

@@ -71,7 +71,9 @@ export const PoliciesTable: FC<TableProps> = ({ columns, ...props }) => {
         {
           title: translate('Organization groups'),
           render: ({ row }) =>
-            groupsLoading ? (
+            row.apply_to_all ? (
+              <>{translate('Every organization')}</>
+            ) : groupsLoading ? (
               <LoadingSpinner />
             ) : groupsError ? (
               <LoadingErred loadData={refetchGroups} />

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { FormRenderProps } from 'react-final-form';
+import { FormRenderProps, useField } from 'react-final-form';
 import { ProviderOfferingDetails as Offering } from 'waldur-js-client';
 
 import { FormField } from 'waldur-ui';
@@ -9,7 +9,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
 import { policyPeriodOptions } from '@/customer/cost-policies/utils';
-import { NumberGroup, SelectGroup } from '@/form';
+import { BooleanGroup, NumberGroup, SelectGroup } from '@/form';
 import { translate } from '@/i18n';
 import { useOrganizationGroups } from '@/marketplace/common/utils';
 
@@ -36,6 +36,7 @@ export const PolicyCreateForm: FC<PolicyCreateFormProps> = (props) => {
     data: organizationGroups,
     refetch: refetchGroups,
   } = useOrganizationGroups();
+  const applyToAll = useField('apply_to_all').input.value;
 
   return (
     <div>
@@ -75,7 +76,12 @@ export const PolicyCreateForm: FC<PolicyCreateFormProps> = (props) => {
         label={translate('Period')}
         required
       />
-      {groupsLoading ? (
+      <BooleanGroup
+        name="apply_to_all"
+        label={translate('Apply to all organizations')}
+        spaceless={applyToAll}
+      />
+      {applyToAll ? null : groupsLoading ? (
         <LoadingSpinner />
       ) : groupsError ? (
         <LoadingErred
@@ -92,7 +98,6 @@ export const PolicyCreateForm: FC<PolicyCreateFormProps> = (props) => {
           simpleValue
           isMulti
           spaceless
-          validate={required}
           label={translate('Organization groups')}
           required
         />

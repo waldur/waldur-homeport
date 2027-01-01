@@ -7895,6 +7895,11 @@
       "feature_area": "policies"
     }
   },
+  "Apply to all organizations": {
+    "context": {
+      "feature_area": "policies"
+    }
+  },
   "Apply to call": {
     "context": {
       "feature_area": "proposals"
