@@ -21,7 +21,7 @@ vi.mock('./ProposalTeamStep', () => ({ ProposalTeamStep: () => null }));
 vi.mock('./resource-requests-step/FormResourceRequestsStep', () => ({
   FormResourceRequestsStep: () => null,
 }));
-vi.mock('@/proposals/useProposalResourceRows', () => ({
+vi.mock('waldur-proposals/src/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: undefined }),
 }));
 vi.mock('waldur-form', async (original) => ({

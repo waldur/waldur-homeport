@@ -9502,7 +9502,7 @@
   },
   "Are you sure you want to submit the access request?": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Are you sure you want to submit the order?": {
@@ -9512,7 +9512,7 @@
   },
   "Are you sure you want to submit the proposal?": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Are you sure you want to synchronize {count} resources?": {
@@ -77836,7 +77836,7 @@
   },
   "Save your changes to the project details, application form and documents.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Save your draft to check it again.": {
@@ -85580,7 +85580,7 @@
   },
   "Submit the changes? Every open request for changes is answered, the parts unlocked are locked again and the proposal goes back to its evaluators.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "Submit the job": {
@@ -113775,7 +113775,7 @@
   },
   "You are editing for the applicant": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "draft"
     }
   },
   "You are editing {owner}’s proposal": {

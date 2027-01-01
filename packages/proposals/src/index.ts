@@ -105,6 +105,7 @@ export * from './draft/proposalSteps';
 export * from './draft/useProposalDraftSections';
 export * from './draft/useOpenFromRail';
 export * from './draft/useSaveProposalDraft';
+export * from './draft/ProposalDraftForm';
 export * from './reviewer/OrcidLogo';
 export * from './reviewer/useReviewerProfile';
 export * from './reviewer/useUpdateReviewerProfile';
