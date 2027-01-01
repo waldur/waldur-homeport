@@ -17,6 +17,13 @@
     --basePageBg: var(--baseBg);
   }
 
+  /* HTML in the text keeps its class names, so text by another user could name
+     our utility classes (`fixed inset-0`) and cover the page. Containment keeps
+     fixed elements inside the editable area. */
+  .editable-area {
+    contain: layout paint;
+  }
+
   .mdxeditor-source-editor .cm-scroller,
   .mdxeditor-diff-editor,
   .editable-area {
