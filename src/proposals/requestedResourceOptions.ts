@@ -2,8 +2,6 @@ import { getRequestOptionSummary as sharedGetRequestOptionSummary } from 'waldur
 
 import { ENV } from '@/core/config';
 
-export { isRequestComplete } from 'waldur-proposals';
-
 /** The shared summary, with this portal's currency. */
 export const getRequestOptionSummary = (
   row: Parameters<typeof sharedGetRequestOptionSummary>[0],

@@ -1,7 +1,8 @@
 import { renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { complianceQuestionAnchorId } from './complianceUtils';
+import { complianceQuestionAnchorId } from '../applicationForm/complianceCards';
+
 import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
 const mountQuestion = (html: string) => {

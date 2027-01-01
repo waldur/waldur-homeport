@@ -34,7 +34,7 @@ vi.mock('waldur-form', async (original) => ({
 }));
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
 // Every section reads as open: jsdom does not rewrite the URL they open in.
-vi.mock('@/core/useAccordionUrlState', () => ({
+vi.mock('waldur-proposals/src/draft/useAccordionUrlState', () => ({
   useAccordionUrlState: () => ({
     isPanelOpen: () => true,
     togglePanel: vi.fn(),

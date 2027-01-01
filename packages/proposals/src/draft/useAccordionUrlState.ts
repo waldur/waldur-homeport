@@ -1,9 +1,8 @@
-import { useCurrentStateAndParams } from '@uirouter/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const PANELS_PARAM = 'panels';
 
-// Update URL without triggering UIRouter state transition
+// Update URL without a transition of the page's router
 const updateUrlParam = (paramName: string, value: string) => {
   const url = new URL(window.location.href);
   if (value === '') {
@@ -40,15 +39,13 @@ export const useAccordionUrlState = (
   panelIds: string[],
   defaultOpenPanels: string[] = [],
 ) => {
-  const { params } = useCurrentStateAndParams();
-
   // Parse initial open panels from URL or use defaults
   const initialOpenPanels = useMemo((): Set<string> => {
     // Read from URL directly for initial state
     const urlParams = new URLSearchParams(window.location.search);
-    const panelsParam = urlParams.get(PANELS_PARAM) ?? params[PANELS_PARAM];
+    const panelsParam = urlParams.get(PANELS_PARAM);
 
-    if (panelsParam === undefined || panelsParam === null) {
+    if (panelsParam === null) {
       // No param in URL - use defaults
       return new Set(defaultOpenPanels);
     }
@@ -59,7 +56,7 @@ export const useAccordionUrlState = (
     }
 
     // Parse comma-separated panel IDs, filtering to valid ones
-    const parsedPanels = (panelsParam as string)
+    const parsedPanels = panelsParam
       .split(',')
       .filter((id) => panelIds.includes(id));
     return new Set(parsedPanels);
