@@ -1,18 +1,14 @@
 import { EnvelopeIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { Field, Form } from 'react-final-form';
+import { Form } from 'react-final-form';
 import {
   marketplaceOrdersSetProviderInfo,
   OrderDetails,
   OrderProviderInfoRequest,
 } from 'waldur-js-client';
 
-import { fileSerializer, formDataOptions } from '@/core/api';
-import { decodeFileName } from '@/core/utils';
+import { formDataOptions } from '@/core/api';
 import { MarkdownGroup, SubmitButton, StringGroup } from '@/form';
-import { FormGroup } from '@/form';
-import { AttachmentItem } from '@/form/upload/AttachmentItem';
-import { UploadContainer } from '@/form/upload/UploadContainer';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -25,6 +21,17 @@ import {
   TABLE_PUBLIC_ORDERS,
 } from '../list/constants';
 
+import {
+  type OrderMessageAttachment,
+  OrderMessageAttachmentField,
+  serializeOrderMessageAttachment,
+} from './OrderMessageAttachmentField';
+
+type ProviderInfoFormData = Omit<
+  OrderProviderInfoRequest,
+  'provider_message_attachment'
+> & { provider_message_attachment?: OrderMessageAttachment };
+
 interface SetProviderInfoDialogProps {
   resolve: {
     order: OrderDetails;
@@ -35,19 +42,15 @@ interface SetProviderInfoDialogProps {
 export const SetProviderInfoDialog: FC<SetProviderInfoDialogProps> = ({
   resolve,
 }) => {
-  const providerMutation = useManagedMutation<
-    any,
-    any,
-    OrderProviderInfoRequest
-  >({
+  const providerMutation = useManagedMutation<any, any, ProviderInfoFormData>({
     mutationFn: (formData) =>
       marketplaceOrdersSetProviderInfo({
         path: { uuid: resolve.order.uuid },
         body: {
           provider_message: formData.provider_message,
           provider_message_url: formData.provider_message_url || '',
-          provider_message_attachment: fileSerializer(
-            formData.provider_message_attachment?.[0],
+          provider_message_attachment: serializeOrderMessageAttachment(
+            formData.provider_message_attachment,
           ),
         },
         ...formDataOptions,
@@ -100,48 +103,10 @@ export const SetProviderInfoDialog: FC<SetProviderInfoDialogProps> = ({
               placeholder="https://"
               label={translate('URL')}
             />
-            <FormGroup label={translate('Attachment (PDF)')}>
-              <Field name="provider_message_attachment">
-                {({ input }) => (
-                  <>
-                    <UploadContainer
-                      onDrop={(files) => input.onChange(files)}
-                      message={translate('PDF (max. 10 MB)')}
-                      accept={{ 'application/pdf': ['.pdf'] }}
-                      multiple={false}
-                      maxSize={10 * 1024 * 1024}
-                    />
-                    {input.value?.length > 0 ? (
-                      <AttachmentItem
-                        attachment={{
-                          file: input.value[0],
-                          file_name: input.value[0].name,
-                          file_size: input.value[0].size,
-                          mime_type: input.value[0].type,
-                        }}
-                        onDelete={() => input.onChange([])}
-                      />
-                    ) : (
-                      !input.value &&
-                      resolve.order.provider_message_attachment && (
-                        <AttachmentItem
-                          attachment={{
-                            file: resolve.order.provider_message_attachment,
-                            file_name: decodeFileName(
-                              resolve.order.provider_message_attachment
-                                .split('/')
-                                .pop(),
-                            ),
-                            mime_type: 'application/pdf',
-                          }}
-                          onDelete={() => input.onChange(null)}
-                        />
-                      )
-                    )}
-                  </>
-                )}
-              </Field>
-            </FormGroup>
+            <OrderMessageAttachmentField
+              name="provider_message_attachment"
+              current={resolve.order.provider_message_attachment}
+            />
           </ModalDialog>
         </form>
       )}
