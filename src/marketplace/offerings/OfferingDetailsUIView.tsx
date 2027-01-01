@@ -18,6 +18,8 @@ import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
 import { TENANT_TYPE } from '@/openstack/constants';
 import { offersSlurmPeriodicPolicy } from '@/site-agent/constants';
 
+import { useSlurmPolicies } from './update/policies/useSlurmPolicies';
+
 const OfferingDashboard = lazyComponent(() =>
   import('./details/dashboard/OfferingDashboard').then((module) => ({
     default: module.OfferingDashboard,
@@ -121,7 +123,10 @@ const TenantHypervisorsTab = lazyComponent(() =>
   })),
 );
 
-const getTabs = (offering: Offering): PageBarTab[] => {
+const getTabs = (
+  offering: Offering,
+  showSlurmPolicy: boolean,
+): PageBarTab[] => {
   return [
     {
       title: translate('Dashboard'),
@@ -265,7 +270,7 @@ const getTabs = (offering: Offering): PageBarTab[] => {
           component: OfferingUsagePolicies,
           visible: true,
         },
-        offersSlurmPeriodicPolicy(offering)
+        showSlurmPolicy
           ? {
               key: 'slurm-policy',
               title: translate('SLURM policy'),
@@ -322,9 +327,19 @@ export const OfferingDetailsUIView = ({
     refetchPlansUsage();
   }, [refetchOffering, refetchPlansUsage]);
 
+  const offering: Offering | undefined = offeringData?.offering;
+  // A policy stays in force when the offering's SLURM policy option is
+  // switched off, so its tab stays as long as there is one.
+  const offersSlurmPolicy = !!offering && offersSlurmPeriodicPolicy(offering);
+  const { data: slurmPolicies } = useSlurmPolicies(
+    offering?.uuid,
+    !offersSlurmPolicy,
+  );
+  const showSlurmPolicy = offersSlurmPolicy || slurmPolicies?.length > 0;
+
   const tabs = useMemo(
-    () => (offeringData?.offering ? getTabs(offeringData.offering) : []),
-    [offeringData?.offering],
+    () => (offering ? getTabs(offering, showSlurmPolicy) : []),
+    [offering, showSlurmPolicy],
   );
   const { tabSpec } = usePageTabsTransmitter(tabs);
 

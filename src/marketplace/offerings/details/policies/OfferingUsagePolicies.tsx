@@ -1,14 +1,11 @@
 import { FC, useMemo } from 'react';
-import {
-  marketplaceOfferingUsagePoliciesList,
-  ProviderOfferingDetails as Offering,
-} from 'waldur-js-client';
+import { ProviderOfferingDetails as Offering } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { createFetcher } from '@/table/api';
 import { useTable } from '@/table/useTable';
 
+import { fetchGeneralUsagePolicies } from './fetchGeneralUsagePolicies';
 import { PoliciesTable } from './PoliciesTable';
 import { PolicyDeleteAction } from './PolicyDeleteButton';
 import { PolicyDuplicateAction } from './PolicyDuplicateAction';
@@ -25,7 +22,7 @@ export const OfferingUsagePolicies: FC<OfferingUsagePoliciesProps> = ({
   const tableProps = useTable({
     table: 'OfferingUsagePoliciesList',
     filter: filter,
-    fetchData: createFetcher(marketplaceOfferingUsagePoliciesList),
+    fetchData: fetchGeneralUsagePolicies,
     queryField: 'query',
   });
 

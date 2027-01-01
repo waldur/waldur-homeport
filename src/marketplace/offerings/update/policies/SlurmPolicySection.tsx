@@ -5,14 +5,12 @@ import {
   PlayIcon,
   QuestionIcon,
 } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import arrayMutators from 'final-form-arrays';
 import { FC, useState, useEffect, useMemo, useCallback } from 'react';
 import { Field, Form, useFormState, useForm } from 'react-final-form';
 import { components } from 'react-select';
 import {
   marketplaceSlurmPeriodicUsagePoliciesCreate,
-  marketplaceSlurmPeriodicUsagePoliciesList,
   marketplaceSlurmPeriodicUsagePoliciesDestroy,
   marketplaceSlurmPeriodicUsagePoliciesPartialUpdate,
   LimitTypeEnum,
@@ -58,6 +56,7 @@ import {
   recordToArray,
   arrayToRecord,
 } from './TresBillingWeightsField';
+import { useSlurmPolicies } from './useSlurmPolicies';
 
 const SlurmPolicyPreviewDialog = lazyComponent(() =>
   import('./SlurmPolicyPreviewDialog').then((m) => ({
@@ -442,17 +441,7 @@ export const SlurmPolicySection: FC<OfferingSectionProps> = ({
     data: existingPolicies,
     isLoading: policiesLoading,
     refetch: refetchPolicies,
-  } = useQuery({
-    queryKey: ['slurm-policies', offering?.uuid],
-    queryFn: async () => {
-      if (!offering) return null;
-      const response = await marketplaceSlurmPeriodicUsagePoliciesList({
-        query: { scope_uuid: offering.uuid },
-      });
-      return response.data;
-    },
-    enabled: !!offering,
-  });
+  } = useSlurmPolicies(offering?.uuid);
 
   // Update policy enabled state based on existing policies
   useEffect(() => {
