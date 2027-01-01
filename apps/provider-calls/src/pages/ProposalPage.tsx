@@ -12,22 +12,17 @@ import {
 } from 'waldur-js-client';
 import { Page, PageHeader, SectionCard } from 'waldur-layout';
 import {
-  CallNameRow,
-  CreatedByRow,
   fetchProposalWorkflowStates,
   getFieldLabel,
   isContributionListed,
   latestInstanceOfEachStep,
-  ProjectDurationRow,
   ProposalBadge,
+  ProposalOverviewCard,
   proposalWorkflowStatesKey,
-  RoundDeadlineRow,
-  RoundReferenceRow,
   ScienceFieldsRow,
   SubmittedRow,
   useCallEvaluationStart,
   useCallFieldLabels,
-  useProjectDuration,
   useProposalContributions,
   WorkflowTimeline,
 } from 'waldur-proposals';
@@ -40,9 +35,7 @@ import {
   LoadingSpinner,
   NoResult,
   Panel,
-  PropertyList,
   SingleProperty,
-  StepCard,
   StepNav,
   StepperLayout,
   useBreadcrumbs,
@@ -121,7 +114,6 @@ export const ProposalPage = ({
     queryKey: proposalWorkflowStatesKey(proposalUuid),
     queryFn: () => fetchProposalWorkflowStates(proposalUuid),
   });
-  const duration = useProjectDuration(proposal.data);
   const evaluationStart = useCallEvaluationStart(proposal.data?.call_uuid);
   const labels = useCallFieldLabels(proposal.data?.call_uuid);
   const contributions = useProposalContributions(proposalUuid);
@@ -245,26 +237,10 @@ export const ProposalPage = ({
           fixed-width side column from xl. */}
       <StepperLayout.Container className="pb-0">
         <StepperLayout.Body>
-          {/* As the portal's "Details overview" (ProposalDetailsOverviewStep):
-              a StepCard, its rows in two columns where there is room. */}
-          <StepCard id={SECTIONS.details} title={translate('Details overview')}>
-            <PropertyList
-              variant="summary"
-              termWidth="md"
-              className="grid grid-cols-[repeat(auto-fit,minmax(max(min(380px,100%),calc((100%_-_20px)/2)),1fr))] gap-x-5 text-sm"
-            >
-              <CallNameRow name={data.call_name} />
-              <RoundDeadlineRow round={data.round} />
-              <RoundReferenceRow name={data.round?.name} />
-              <ProjectDurationRow
-                duration={duration}
-                chosen={Boolean(data.requested_duration_months)}
-              />
-              <CreatedByRow proposal={data} />
-              <ScienceFieldsRow proposal={data} labels={labels} />
-              <SubmittedRow proposal={data} />
-            </PropertyList>
-          </StepCard>
+          <ProposalOverviewCard id={SECTIONS.details} proposal={data}>
+            <ScienceFieldsRow proposal={data} labels={labels} />
+            <SubmittedRow proposal={data} />
+          </ProposalOverviewCard>
 
           {/* As the portal's proposal page (StepContributionsSection): one
               collapsible card per step, "{step}: contributions", with the

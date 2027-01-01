@@ -1,21 +1,15 @@
 import { ClipboardTextIcon, EyeIcon } from '@phosphor-icons/react';
 import { ProposalWorkflowStepInstance } from 'waldur-js-client';
 
-import {
-  CallNameRow,
-  CreatedByRow,
-  ProjectDurationRow,
-  RoundDeadlineRow,
-  RoundReferenceRow,
-  useProjectDuration,
-} from 'waldur-proposals';
-import { BaseButton, PropertyList, StepCard } from 'waldur-ui';
+import { ProposalOverviewCard } from 'waldur-proposals';
+import { BaseButton } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { PortalRequestPresentation } from '@/proposals/PortalRequestPresentation';
 // This card renders in the submission form, the read-only detail view and the
 // call-manager view alike, so the gate is the deployment's presentation
 // policy, never which page it happens to be mounted in.
@@ -100,84 +94,54 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
   const hasReviewStep =
     (workflowStates?.some(isReviewStep) ?? false) ||
     props.params.reviews?.length > 0;
-  const projectDuration = useProjectDuration(proposal);
   // Given on the call team's view only, to lead back to the call.
   const call: Call | undefined = props.params.managedCall;
   const user = useUser();
   return (
-    <StepCard
-      id={props.id}
-      title={translate('Details overview')}
-      actions={
-        <div className="flex gap-1.5">
-          {((canViewReviews && hasReviewStep) || applicantReadsReviews) && (
-            <ReviewsButton
-              proposal={proposal}
-              workflowStates={workflowStates}
-              forApplicant={applicantReadsReviews && !canViewReviews}
-              refetch={props.params.refetch}
+    <PortalRequestPresentation>
+      <ProposalOverviewCard
+        id={props.id}
+        proposal={proposal}
+        callName={
+          call && canAccessCallManagement(user, call) ? (
+            <Link
+              state="protected-call.manage"
+              params={{ call_uuid: call.uuid }}
+              label={proposal.call_name}
             />
-          )}
-          {/* Without call context the dialog holds only review tabs; with no
+          ) : undefined
+        }
+        roundName={
+          proposal.round?.name && call && canOpenCallEditPage(user, call) ? (
+            <Link
+              state="protected-call.main"
+              params={{ call_uuid: call.uuid, tab: 'rounds' }}
+              label={proposal.round.name}
+            />
+          ) : undefined
+        }
+        actions={
+          <div className="flex gap-1.5">
+            {((canViewReviews && hasReviewStep) || applicantReadsReviews) && (
+              <ReviewsButton
+                proposal={proposal}
+                workflowStates={workflowStates}
+                forApplicant={applicantReadsReviews && !canViewReviews}
+                refetch={props.params.refetch}
+              />
+            )}
+            {/* Without call context the dialog holds only review tabs; with no
               reviews either it opens empty, so don't offer it. */}
-          {(showsCallContext() || props.params.reviews?.length > 0) && (
-            <DetailsOverviewButton
-              proposal={proposal}
-              reviews={props.params.reviews}
-              workflowStates={workflowStates}
-            />
-          )}
-        </div>
-      }
-    >
-      <PropertyList
-        variant="summary"
-        termWidth="md"
-        className="grid grid-cols-[repeat(auto-fit,minmax(max(min(380px,100%),calc((100%_-_20px)/2)),1fr))] gap-x-5 text-sm"
-      >
-        {showsCallContext() && (
-          <CallNameRow
-            name={
-              call && canAccessCallManagement(user, call) ? (
-                <Link
-                  state="protected-call.manage"
-                  params={{ call_uuid: call.uuid }}
-                  label={proposal.call_name}
-                />
-              ) : (
-                proposal.call_name
-              )
-            }
-          />
-        )}
-        <RoundDeadlineRow
-          round={proposal.round}
-          callVocabulary={showsCallContext()}
-        />
-        {showsCallContext() && (
-          <RoundReferenceRow
-            name={
-              proposal.round?.name &&
-              call &&
-              canOpenCallEditPage(user, call) ? (
-                <Link
-                  state="protected-call.main"
-                  params={{ call_uuid: call.uuid, tab: 'rounds' }}
-                  label={proposal.round.name}
-                />
-              ) : (
-                proposal.round?.name
-              )
-            }
-          />
-        )}
-        <ProjectDurationRow
-          duration={projectDuration}
-          chosen={Boolean(proposal.requested_duration_months)}
-          callVocabulary={showsCallContext()}
-        />
-        <CreatedByRow proposal={proposal} />
-      </PropertyList>
-    </StepCard>
+            {(showsCallContext() || props.params.reviews?.length > 0) && (
+              <DetailsOverviewButton
+                proposal={proposal}
+                reviews={props.params.reviews}
+                workflowStates={workflowStates}
+              />
+            )}
+          </div>
+        }
+      />
+    </PortalRequestPresentation>
   );
 };

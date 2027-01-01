@@ -73866,7 +73866,7 @@
   "Resource requests": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create"
+      "feature_area": "steps"
     }
   },
   "Resource requests has been updated.": {
@@ -74293,7 +74293,7 @@
   },
   "Resources requested for this access request.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "requests"
     }
   },
   "Resources requested for this access request: {chosen}.": {
@@ -74303,12 +74303,12 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "requests"
     }
   },
   "Resources requested for this proposal.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "requests"
     }
   },
   "Resources requested for this proposal: {chosen}.": {
@@ -74318,7 +74318,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "requests"
     }
   },
   "Resources requested for your project.": {
