@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { scrollToSection } from 'waldur-ui';
+import { ScrollContainer, scrollToSection } from 'waldur-ui';
 
 // Where the rail itself scrolls a section's header to: ScrollSpyNav's
 // default offset, which FormSteps keeps.
@@ -22,10 +22,13 @@ const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown'] as const;
  * closed -- the last section of a short page -- and the opened body makes
  * the room. A section already open is left as it is, and a reader who
  * scrolls in the meantime keeps their place.
+ *
+ * `container`: what scrolls, where it is not the window; keep it stable.
  */
 export const useOpenFromRail = (
   isOpen: (id: string) => boolean,
   open: (id: string) => void,
+  container?: ScrollContainer,
 ) => {
   const cancelPending = useRef<() => void>(undefined);
   useEffect(() => () => cancelPending.current?.(), []);
@@ -47,7 +50,7 @@ export const useOpenFromRail = (
       };
       const scroll = () => {
         cancel();
-        scrollToSection(id, { offset: RAIL_SCROLL_OFFSET });
+        scrollToSection(id, { offset: RAIL_SCROLL_OFFSET, container });
       };
       function onSlideEnd(event: TransitionEvent) {
         if (event.propertyName === SLIDE_PROPERTY) scroll();
@@ -59,6 +62,6 @@ export const useOpenFromRail = (
       const timer = setTimeout(scroll, SLIDE_FALLBACK_MS);
       cancelPending.current = cancel;
     },
-    [isOpen, open],
+    [isOpen, open, container],
   );
 };

@@ -38,6 +38,7 @@ approving an order.
 | `plan/billingPeriods`      | The periods a price is shown for, and how many plan units each spans                                                   |
 | `plan/prepaidTotalDisplay` | Prepaid components shown as one total; the months a subscription runs                                                  |
 | `plan/discountFormula`     | Volume discount tiers, to and from the formula stored                                                                  |
+| `plan/orderStartDate`      | When an order may start: its bounds, and whether it is required (`OrderStartDateRow` asks)                             |
 | `plan/componentQuantity`   | An amount of a component as text                                                                                       |
 | `plan/orderPrices`         | The prices of the plan and limits an order form holds                                                                  |
 | `plan/prepaidCost`         | What a prepaid component costs, and how that is worked out                                                             |

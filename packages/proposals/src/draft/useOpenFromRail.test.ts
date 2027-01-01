@@ -57,6 +57,18 @@ describe('useOpenFromRail', () => {
     expect(scrollToSection).toHaveBeenCalledTimes(1);
   });
 
+  it('scrolls the pane it is given instead of the window', () => {
+    const { result } = renderHook(() =>
+      useOpenFromRail(() => false, vi.fn(), '#pane'),
+    );
+    result.current('step-team');
+    vi.advanceTimersByTime(1000);
+    expect(scrollToSection).toHaveBeenCalledWith('step-team', {
+      offset: 100,
+      container: '#pane',
+    });
+  });
+
   it('scrolls after a while when the section does not slide', () => {
     const { pick } = setup();
     pick('step-team');

@@ -235,6 +235,11 @@ export type { PrepaidConstraints } from './plan/prepaidConstraints';
 export { PrepaidMonthsModeProvider } from './plan/prepaidDurationMode';
 export { ReadOnlyComponentsProvider } from './plan/readOnlyComponents';
 export { useOrderPrices } from './plan/orderPrices';
+export {
+  isOrderStartDateRequired,
+  useOrderStartDateBounds,
+} from './plan/orderStartDate';
+export { OrderStartDateRow } from './plan/components/OrderStartDateRow';
 export { ComponentEditRow2 } from './plan/components/ComponentEditRow';
 export { getLimitFieldError } from './plan/components/MeasuredUnitInput';
 export { PlanDescriptionButton } from './plan/components/PlanDescriptionButton';

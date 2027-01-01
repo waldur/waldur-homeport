@@ -39849,25 +39849,25 @@
   "In 1 month": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "steps"
+      "feature_area": "plan"
     }
   },
   "In 1 week": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "steps"
+      "feature_area": "plan"
     }
   },
   "In 2 weeks": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "steps"
+      "feature_area": "plan"
     }
   },
   "In 3 months": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "steps"
+      "feature_area": "plan"
     }
   },
   "In Atlassian Administration, open Directory, then Service accounts, and create an OAuth 2.0 credential for the service account with the scopes read:servicedesk-request, write:servicedesk-request, manage:servicedesk-customer, read:jira-work, write:jira-work and read:jira-user. The service account needs a Jira Service Management agent license and the Service Desk Team role on the project.": {

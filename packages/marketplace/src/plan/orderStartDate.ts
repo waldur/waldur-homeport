@@ -1,30 +1,32 @@
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 
-import { ENV } from '@/core/config';
-import { translate } from '@/i18n';
-import { Project } from '@/workspace/types';
-
-export interface OrderStartDatePluginOptions {
-  is_order_start_date_required?: boolean;
+/** The project a resource is ordered in; its dates bound the start. */
+interface StartDateProject {
+  start_date?: string | null;
+  end_date?: string | null;
 }
 
 /**
  * Whether orders for new resources of this offering must carry a start date.
- * The offering option counts only while the deployment allows start dates,
- * as the API enforces it only then.
+ * The offering option counts only while the deployment allows start dates
+ * (`ENABLE_ORDER_START_DATE`), as the API enforces it only then.
  */
-export const isOrderStartDateRequired = (offering?: {
-  plugin_options?: OrderStartDatePluginOptions | object;
-}): boolean =>
+export const isOrderStartDateRequired = (
+  offering: { plugin_options?: object } | undefined,
+  enabled: boolean,
+): boolean =>
   Boolean(
-    ENV.plugins.WALDUR_CORE.ENABLE_ORDER_START_DATE &&
-    (offering?.plugin_options as OrderStartDatePluginOptions | undefined)
-      ?.is_order_start_date_required,
+    enabled &&
+    (
+      offering?.plugin_options as
+        { is_order_start_date_required?: boolean } | undefined
+    )?.is_order_start_date_required,
   );
 
 export const getOrderStartDateBounds = (
-  project: Pick<Project, 'start_date' | 'end_date'> | undefined,
+  project: StartDateProject | undefined,
   isRequired = false,
   now: DateTime = DateTime.local(),
 ) => {
@@ -80,7 +82,7 @@ export const getOrderStartDatePresets = (
     .map(({ label, date }) => ({ label, value: date.toJSDate() }));
 
 export const useOrderStartDateBounds = (
-  project: Pick<Project, 'start_date' | 'end_date'> | undefined,
+  project: StartDateProject | undefined,
   isRequired = false,
 ) =>
   useMemo(() => {

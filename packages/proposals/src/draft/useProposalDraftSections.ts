@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
+import { ScrollContainer } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
 import {
@@ -48,6 +49,8 @@ interface ProposalDraftSectionsOptions {
   ): StepDefinition[];
   /** What draws a card of an application form that has sections. */
   cardComponent: StepDefinition['component'];
+  /** What scrolls, where it is not the window; keep it stable. */
+  scrollContainer?: ScrollContainer;
 }
 
 /** A card of a call's form that has sections, in place of the single
@@ -74,6 +77,7 @@ export const useProposalDraftSections = ({
   resourceRows,
   createSteps,
   cardComponent,
+  scrollContainer,
 }: ProposalDraftSectionsOptions) => {
   const { checklistData, complianceParts, changeRequests, changesRequested } =
     draft;
@@ -142,7 +146,11 @@ export const useProposalDraftSections = ({
     (id: string) => togglePanel(id, true),
     [togglePanel],
   );
-  const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
+  const openFromRail = useOpenFromRail(
+    isSectionOpen,
+    openPanel,
+    scrollContainer,
+  );
   const stepOfQuestion = useCallback(
     (uuid: string) => getQuestionStep(complianceParts, uuid),
     [complianceParts],
