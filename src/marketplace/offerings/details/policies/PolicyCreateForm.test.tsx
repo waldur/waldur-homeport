@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   marketplaceOfferingEstimatedCostPoliciesCreate,
+  marketplaceOfferingUsagePoliciesCreate,
   organizationGroupsList,
 } from 'waldur-js-client';
 
@@ -182,6 +183,110 @@ describe('PolicyCreateDialog', () => {
         });
         expect(refetch).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('Organizations the policy applies to', () => {
+    const usagePolicy = (values) => ({
+      scope: 'test-offering-url',
+      component_limits_set: [{ type: 'cpu', limit: 10 }],
+      actions: 'block_creation_of_new_resources',
+      period: 2,
+      ...values,
+    });
+
+    const changeLimit = async () => {
+      const limit = screen.getByLabelText('Limit 1');
+      await userEvent.clear(limit);
+      await userEvent.type(limit, '20');
+    };
+
+    const allOrganizations = () =>
+      screen.getByRole('checkbox', { name: /Apply to all organizations/ });
+
+    beforeEach(() => {
+      vi.mocked(marketplaceOfferingUsagePoliciesCreate).mockResolvedValue(
+        {} as any,
+      );
+    });
+
+    it('keeps a policy for all organizations when it is duplicated', async () => {
+      renderComponent(
+        'usage',
+        refetch,
+        usagePolicy({ apply_to_all: true, organization_groups: [] }),
+      );
+      expect(allOrganizations()).toBeChecked();
+      expect(screen.queryByText('Organization groups')).not.toBeInTheDocument();
+
+      await changeLimit();
+      await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+      await waitFor(() =>
+        expect(marketplaceOfferingUsagePoliciesCreate).toHaveBeenCalledWith({
+          body: expect.objectContaining({
+            apply_to_all: true,
+            organization_groups: [],
+          }),
+        }),
+      );
+    });
+
+    it('needs a group when the policy is not for all organizations', async () => {
+      renderComponent(
+        'usage',
+        refetch,
+        usagePolicy({ apply_to_all: false, organization_groups: [] }),
+      );
+      await waitForSpinner();
+
+      await changeLimit();
+
+      expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+      await userEvent.click(allOrganizations());
+      expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled();
+    });
+
+    it('needs a group also when the groups cannot be loaded', async () => {
+      vi.mocked(organizationGroupsList).mockRejectedValue(new Error('Failed'));
+      renderComponent(
+        'usage',
+        refetch,
+        usagePolicy({ apply_to_all: true, organization_groups: [] }),
+      );
+      await changeLimit();
+      expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled();
+
+      await userEvent.click(allOrganizations());
+
+      expect(
+        await screen.findByText('Unable to load organization groups.'),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+    });
+
+    it('drops the picked groups when the policy is made for all', async () => {
+      renderComponent(
+        'usage',
+        refetch,
+        usagePolicy({
+          apply_to_all: false,
+          organization_groups: ['group-1-url'],
+        }),
+      );
+      await waitForSpinner();
+
+      await userEvent.click(allOrganizations());
+      await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+      await waitFor(() =>
+        expect(marketplaceOfferingUsagePoliciesCreate).toHaveBeenCalledWith({
+          body: expect.objectContaining({
+            apply_to_all: true,
+            organization_groups: [],
+          }),
+        }),
+      );
     });
   });
 

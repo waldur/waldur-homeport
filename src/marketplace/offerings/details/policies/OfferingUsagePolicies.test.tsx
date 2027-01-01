@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { combineReducers, legacy_createStore as createStore } from 'redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  marketplaceOfferingEstimatedCostPoliciesList,
   marketplaceOfferingUsagePoliciesList,
   marketplaceSlurmPeriodicUsagePoliciesList,
   organizationGroupsList,
@@ -16,6 +17,7 @@ import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
 import { fetchGeneralUsagePolicies } from './fetchGeneralUsagePolicies';
+import { OfferingCostPolicies } from './OfferingCostPolicies';
 import { OfferingUsagePolicies } from './OfferingUsagePolicies';
 
 const policy = (uuid: string, type: string, limit: number) => ({
@@ -29,7 +31,7 @@ const policy = (uuid: string, type: string, limit: number) => ({
   component_limits_set: [{ type, limit }],
 });
 
-const general = policy('general', 'cpu', 10);
+const general = { ...policy('general', 'cpu', 10), apply_to_all: true };
 const slurm = policy('slurm', 'gpu', 20);
 
 const mockPolicies = (usagePolicies: any[], slurmPolicies: any[]) => {
@@ -98,7 +100,7 @@ describe('fetchGeneralUsagePolicies', () => {
   });
 });
 
-describe('OfferingUsagePolicies', () => {
+describe('Policies of an offering', () => {
   const openDialog = vi.fn();
 
   beforeEach(() => {
@@ -114,7 +116,7 @@ describe('OfferingUsagePolicies', () => {
     } as any);
   });
 
-  it('leaves SLURM policies out and keeps the limits of a duplicate', async () => {
+  it('leaves SLURM policies out and keeps the settings of a duplicate', async () => {
     mockPolicies([slurm, general], [slurm]);
     renderWithProviders(
       <Provider store={createStore(combineReducers({ tables: tablesReducer }))}>
@@ -126,6 +128,7 @@ describe('OfferingUsagePolicies', () => {
 
     expect(await screen.findByText('cpu: 10')).toBeInTheDocument();
     expect(screen.queryByText('gpu: 20')).not.toBeInTheDocument();
+    expect(screen.getByText('Every organization')).toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId('actions-toggle'));
     await userEvent.click(await screen.findByText('Duplicate'));
@@ -133,6 +136,30 @@ describe('OfferingUsagePolicies', () => {
     await waitFor(() => expect(openDialog).toHaveBeenCalledOnce());
     expect(openDialog.mock.calls[0][1].initialValues).toMatchObject({
       component_limits_set: [{ type: 'cpu', limit: 10 }],
+      apply_to_all: true,
+    });
+  });
+
+  it('keeps a cost policy for all organizations when it is duplicated', async () => {
+    vi.mocked(marketplaceOfferingEstimatedCostPoliciesList).mockResolvedValue(
+      mockListResponse([{ ...general, limit_cost: 55 }]),
+    );
+    renderWithProviders(
+      <Provider store={createStore(combineReducers({ tables: tablesReducer }))}>
+        <OfferingCostPolicies
+          offering={{ uuid: 'offering-uuid', url: 'offering-url' } as any}
+        />
+      </Provider>,
+    );
+
+    expect(await screen.findByText('Every organization')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('actions-toggle'));
+    await userEvent.click(await screen.findByText('Duplicate'));
+
+    await waitFor(() => expect(openDialog).toHaveBeenCalledOnce());
+    expect(openDialog.mock.calls[0][1].initialValues).toMatchObject({
+      limit_cost: 55,
+      apply_to_all: true,
     });
   });
 });
