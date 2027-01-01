@@ -46,7 +46,9 @@ takes is optional with a sane default, down to the API URL itself (reads
 the same `VITE_API_URL`-backed `<meta name="api-url">` tag
 `waldur-homeport`'s own `index.html` uses — see `.env.example`) and the
 brand color (the backend's own real `BRAND_COLOR` setting default) — this
-app passes none of them, only its name and root component.
+app passes only its name, its root component and `requireSession: true`,
+which sends a signed-out visitor to the portal's sign-in page and back
+(see `docs/micro-apps.md`, "Authentication gate").
 
 Internally, `bootstrapMicroApp()` runs a synchronous half before returning
 (some of it sets CSS custom properties/attributes read from first paint,

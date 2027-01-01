@@ -8,6 +8,7 @@ const {
   mockCheckAndRequest,
   mockRedirectGet,
   mockRedirectRemove,
+  mockForgetReturnUrl,
 } = vi.hoisted(() => ({
   mockExchangeToken: vi.fn(),
   mockLoginUser: vi.fn(),
@@ -15,6 +16,7 @@ const {
   mockCheckAndRequest: vi.fn(),
   mockRedirectGet: vi.fn(),
   mockRedirectRemove: vi.fn(),
+  mockForgetReturnUrl: vi.fn(),
 }));
 
 vi.mock('../AuthService', () => ({
@@ -24,6 +26,7 @@ vi.mock('../AuthService', () => ({
 
 vi.mock('../authNavigation', () => ({
   redirectOnSuccess: mockRedirectOnSuccess,
+  forgetReturnUrl: mockForgetReturnUrl,
 }));
 
 vi.mock('@/invitations/join-organization/submission', () => ({
@@ -64,6 +67,9 @@ describe('OauthLoginCompleted', () => {
 
     await waitFor(() => expect(mockCheckAndRequest).toHaveBeenCalled());
     await waitFor(() => expect(mockRedirectRemove).toHaveBeenCalled());
+    // A micro-app's request to come back would otherwise fire on a later
+    // sign-in in this tab.
+    expect(mockForgetReturnUrl).toHaveBeenCalled();
     expect(mockRedirectOnSuccess).not.toHaveBeenCalled();
   });
 
@@ -74,6 +80,7 @@ describe('OauthLoginCompleted', () => {
 
     await waitFor(() => expect(mockRedirectOnSuccess).toHaveBeenCalled());
     expect(mockRedirectRemove).not.toHaveBeenCalled();
+    expect(mockForgetReturnUrl).not.toHaveBeenCalled();
   });
 
   it('should not run the invitation check when redirecting to the invitation route', async () => {

@@ -2,7 +2,12 @@ import { RejectType } from '@uirouter/react';
 
 import store from '@/store/store';
 
-import { clearAuthCache, resolvePostLoginTarget } from './auth/authNavigation';
+import {
+  clearAuthCache,
+  forgetReturnUrl,
+  isSignInStep,
+  resolvePostLoginTarget,
+} from './auth/authNavigation';
 import * as AuthService from './auth/AuthService';
 import { getLandingState } from './auth/landingState';
 import { MatomoInstance } from './core/matomo';
@@ -167,6 +172,9 @@ export function attachTransitions() {
             toState: toStateName,
             toParams: cleanObject(transition.params()),
           });
+          // The newer intent than a micro-app's request still waiting in
+          // the tab.
+          forgetReturnUrl();
           return false;
         }
         return transition.router.stateService.target('errorPage.serverError');
@@ -378,6 +386,11 @@ export function attachTransitions() {
         toState: transition.to().name,
         toParams: transition.to().params,
       });
+      // As in authCoreSetup's onSessionExpired: a return waiting behind a
+      // sign-in step or gate page is still the one to resume.
+      if (!isSignInStep(transition.to().name)) {
+        forgetReturnUrl();
+      }
       clearAuthCache();
       return goTo('login');
     }
@@ -429,6 +442,10 @@ export function attachTransitions() {
         toState: transition.to().name,
         toParams: transition.params(),
       });
+      // Once the user is on a page of the portal, a micro-app's request to
+      // come back after an earlier sign-in is stale. Gate pages are never
+      // resumable, so a request waiting behind one is kept.
+      forgetReturnUrl();
     }
   });
 }

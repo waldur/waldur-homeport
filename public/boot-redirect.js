@@ -44,6 +44,22 @@
     }
   }
 
+  // A micro-app sends its visitors to /login/?next=<its page>. The
+  // application keeps that for the tab (RETURN_URL_KEY in
+  // src/auth/authNavigation.ts) and goes back to it after sign-in; leaving for
+  // the identity provider from here, before the application has run, would
+  // lose it. Copied as it is: the application checks it when it reads it.
+  function keepReturnUrl(next) {
+    if (!next) {
+      return;
+    }
+    try {
+      win.sessionStorage.setItem('waldur/auth/next', next);
+    } catch {
+      // No storage: the visitor lands on the portal instead.
+    }
+  }
+
   // A token on its own is not a session: it may have expired while the tab was
   // closed. The application records the expiry it was told by /users/me/, and
   // an expired one is treated as no session at all, so the visitor takes the
@@ -132,6 +148,7 @@
       if (response.status !== 204) {
         return false;
       }
+      keepReturnUrl(params.get('next'));
       location.replace(target);
       return true;
     })

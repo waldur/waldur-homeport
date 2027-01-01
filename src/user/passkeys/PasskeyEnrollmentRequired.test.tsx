@@ -12,11 +12,13 @@ const {
   getBlockedNavigationMock,
   clearBlockedNavigationMock,
   needsPasskeyEnrollmentMock,
+  returnToMicroAppMock,
 } = vi.hoisted(() => ({
   refreshCurrentUserMock: vi.fn(),
   getBlockedNavigationMock: vi.fn(),
   clearBlockedNavigationMock: vi.fn(),
   needsPasskeyEnrollmentMock: vi.fn(),
+  returnToMicroAppMock: vi.fn(),
 }));
 
 // `@/modal/actions`, `@/store/notify`, `@/router` / `@uirouter/react` and
@@ -28,6 +30,10 @@ vi.mock('@/user/UsersService', () => ({
 vi.mock('@/user/blockedNavigation', () => ({
   getBlockedNavigation: getBlockedNavigationMock,
   clearBlockedNavigation: clearBlockedNavigationMock,
+}));
+
+vi.mock('@/auth/authNavigation', () => ({
+  returnToMicroApp: returnToMicroAppMock,
 }));
 
 vi.mock('@/user/passkeys/enforcement', () => ({
@@ -65,6 +71,7 @@ describe('PasskeyEnrollmentRequired', () => {
     refreshCurrentUserMock.mockResolvedValue(enrolled);
     needsPasskeyEnrollmentMock.mockReturnValue(false);
     getBlockedNavigationMock.mockReturnValue(null);
+    returnToMicroAppMock.mockReturnValue(false);
     goMock.mockResolvedValue(undefined);
     getStateMock.mockImplementation((name: string) => ({ name }) as any);
   });
@@ -100,6 +107,29 @@ describe('PasskeyEnrollmentRequired', () => {
     expect(goMock).toHaveBeenCalledWith('project.details', { uuid: '1' });
     // Arrival clears the intent (transitions.ts onSuccess), not this page.
     expect(clearBlockedNavigationMock).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the micro-app the sign-in came from, before any portal page', async () => {
+    getBlockedNavigationMock.mockReturnValue({
+      toState: 'project.details',
+      toParams: { uuid: '1' },
+    });
+    returnToMicroAppMock.mockReturnValue(true);
+
+    await resumeAfterEnrolment(notify());
+
+    expect(returnToMicroAppMock).toHaveBeenCalledTimes(1);
+    expect(goMock).not.toHaveBeenCalled();
+    // The page is left behind for good: nothing will arrive to clear it.
+    expect(clearBlockedNavigationMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not leave for the micro-app while a passkey is still owed', async () => {
+    needsPasskeyEnrollmentMock.mockReturnValue(true);
+
+    await resumeAfterEnrolment(notify());
+
+    expect(returnToMicroAppMock).not.toHaveBeenCalled();
   });
 
   it('falls back to the default page when the remembered state no longer exists', async () => {

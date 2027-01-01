@@ -7,7 +7,11 @@ import { requestReauthentication } from 'waldur-shell';
 
 import { isDemoPresetsEnabled } from '@/administration/demo-presets/gate';
 import { startDemoReset } from '@/administration/demo-presets/resetState';
-import { localLogout } from '@/auth/authNavigation';
+import {
+  forgetReturnUrl,
+  isSignInStep,
+  localLogout,
+} from '@/auth/authNavigation';
 import { resetSessionState } from '@/auth/sessionReset';
 import { router } from '@/router';
 import { UsersService } from '@/user/UsersService';
@@ -21,6 +25,17 @@ import {
   RedirectStorage,
 } from './StorageManager';
 import { cleanObject } from './utils';
+
+/**
+ * A portal page the session ended on is the newer intent than a micro-app's
+ * request still waiting in the tab. A step of signing in is not: the sign-in
+ * page itself, or a gate the micro-app's request is waiting behind.
+ */
+const forgetUnlessSignInStep = (stateName: string) => {
+  if (!isSignInStep(stateName)) {
+    forgetReturnUrl();
+  }
+};
 
 /**
  * Wires waldur-auth-core to this app's router/storage/store. Must run once,
@@ -58,7 +73,9 @@ export function setupAuthCore() {
           toState: target.name(),
           toParams: target.params(),
         });
+        forgetUnlessSignInStep(target.name());
       } else if (router.globals.$current.name === 'login') {
+        // Still on the sign-in page: a micro-app's ?next= stays its target.
         RedirectStorage.set(router.globals.params as any);
       } else if (router.globals.$current.name) {
         RedirectStorage.set({
@@ -67,6 +84,7 @@ export function setupAuthCore() {
             ? cleanObject(router.globals.params)
             : undefined,
         });
+        forgetUnlessSignInStep(router.globals.$current.name);
       }
       localLogout();
     },

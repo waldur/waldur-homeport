@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configureAuthCore } from 'waldur-auth-core';
 
-import { localLogout } from '@/auth/authNavigation';
+import { forgetReturnUrl, localLogout } from '@/auth/authNavigation';
 import { resetSessionState } from '@/auth/sessionReset';
 import { router } from '@/router';
 import { UsersService } from '@/user/UsersService';
@@ -15,7 +15,13 @@ vi.mock('waldur-auth-core', async (importOriginal) => ({
 }));
 // `@/router` is globally mocked (test/mocks/router.js); only authNavigation
 // needs a local mock so we can assert on localLogout.
-vi.mock('@/auth/authNavigation', () => ({ localLogout: vi.fn() }));
+vi.mock('@/auth/authNavigation', () => ({
+  forgetReturnUrl: vi.fn(),
+  // The sign-in steps these tests use; the real list is tested with it.
+  isSignInStep: (name: string) =>
+    ['login', 'profile-manage', 'profile-passkeys-required'].includes(name),
+  localLogout: vi.fn(),
+}));
 vi.mock('@/auth/sessionReset', () => ({ resetSessionState: vi.fn() }));
 vi.mock('@/user/UsersService', () => ({
   UsersService: { refreshCurrentUser: vi.fn() },
@@ -55,6 +61,7 @@ describe('setupAuthCore', () => {
     router.globals.transition = undefined;
     vi.mocked(configureAuthCore).mockClear();
     vi.mocked(localLogout).mockClear();
+    vi.mocked(forgetReturnUrl).mockClear();
     vi.mocked(resetSessionState).mockClear();
     vi.mocked(UsersService.refreshCurrentUser).mockClear();
   });
@@ -67,6 +74,54 @@ describe('setupAuthCore', () => {
     config.onSessionExpired();
 
     expect(localLogout).toHaveBeenCalledTimes(1);
+  });
+
+  // The portal page the session ended on is the newer intent: a micro-app's
+  // request to come back, still waiting in the tab, must not win over it.
+  it('forgets a waiting micro-app return when it records a portal page', async () => {
+    const { setupAuthCore } = await import('./authCoreSetup');
+    setupAuthCore();
+    router.globals.$current.name = 'project.details';
+
+    vi.mocked(configureAuthCore).mock.calls[0][0].onSessionExpired();
+
+    expect(forgetReturnUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['profile-manage', 'profile-passkeys-required'])(
+    'keeps a micro-app return waiting behind the %s gate',
+    async (gate) => {
+      const { setupAuthCore } = await import('./authCoreSetup');
+      setupAuthCore();
+      router.globals.$current.name = gate;
+
+      vi.mocked(configureAuthCore).mock.calls[0][0].onSessionExpired();
+
+      expect(forgetReturnUrl).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps a waiting micro-app return while heading to the sign-in page', async () => {
+    const { setupAuthCore } = await import('./authCoreSetup');
+    setupAuthCore();
+    router.globals.transition = {
+      to: () => ({ name: 'login' }),
+      targetState: () => ({ name: () => 'login', params: () => ({}) }),
+    } as any;
+
+    vi.mocked(configureAuthCore).mock.calls[0][0].onSessionExpired();
+
+    expect(forgetReturnUrl).not.toHaveBeenCalled();
+  });
+
+  it('keeps a waiting micro-app return while still on the sign-in page', async () => {
+    const { setupAuthCore } = await import('./authCoreSetup');
+    setupAuthCore();
+    router.globals.$current.name = 'login';
+
+    vi.mocked(configureAuthCore).mock.calls[0][0].onSessionExpired();
+
+    expect(forgetReturnUrl).not.toHaveBeenCalled();
   });
 
   describe('a second 401 after the logout', () => {

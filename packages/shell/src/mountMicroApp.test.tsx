@@ -3,7 +3,12 @@ import { act, screen } from '@testing-library/react';
 import { useStore } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { bootstrapMicroApp, whenMicroAppBootstrapped } from './bootstrap';
+import {
+  bootstrapMicroApp,
+  isRedirectingToSignIn,
+  whenMicroAppBootstrapped,
+  whenSessionHeaderKnown,
+} from './bootstrap';
 import {
   createMicroAppQueryClient,
   mountMicroApp,
@@ -13,7 +18,9 @@ import { ReauthenticationCancelled } from './reauthentication/api';
 
 vi.mock('./bootstrap', () => ({
   bootstrapMicroApp: vi.fn(),
+  isRedirectingToSignIn: vi.fn(() => false),
   whenMicroAppBootstrapped: vi.fn(() => Promise.resolve()),
+  whenSessionHeaderKnown: vi.fn(() => Promise.resolve()),
 }));
 
 afterEach(() => {
@@ -80,7 +87,7 @@ describe('createMicroAppQueryClient', () => {
 });
 
 describe('mountMicroApp', () => {
-  it('bootstraps, then renders the app with a query client and a store', () => {
+  it('bootstraps, then renders the app with a query client and a store', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     const App = () => {
@@ -92,13 +99,14 @@ describe('mountMicroApp', () => {
         </span>
       );
     };
-    act(() => {
+    await act(() => {
       mountMicroApp({
         appName: 'provider-calls',
         App,
         container,
         requireSession: true,
       });
+      return Promise.resolve();
     });
     expect(screen.getByText('ready')).toBeInTheDocument();
     const config = vi.mocked(bootstrapMicroApp).mock.calls[0][0];
@@ -108,7 +116,8 @@ describe('mountMicroApp', () => {
 
   it('renders the app again once bootstrapped, so text it translated before the dictionary loaded is redone', async () => {
     let finishBootstrap: () => void = () => undefined;
-    vi.mocked(whenMicroAppBootstrapped).mockReturnValueOnce(
+    // Not just once: StrictMode runs the app's effects twice.
+    vi.mocked(whenMicroAppBootstrapped).mockReturnValue(
       new Promise<undefined>((resolve) => {
         finishBootstrap = () => resolve(undefined);
       }),
@@ -123,13 +132,59 @@ describe('mountMicroApp', () => {
     );
     const container = document.createElement('div');
     document.body.appendChild(container);
-    act(() => {
+    await act(() => {
       mountMicroApp({ appName: 'expert-workspace', App, container });
+      return Promise.resolve();
     });
     expect(screen.getByText('Expert workspace')).toBeInTheDocument();
     dictionaryLoaded = true;
     finishBootstrap();
     expect(await screen.findByText('Ekspertide tööruum')).toBeInTheDocument();
+  });
+
+  // The page is on its way to the sign-in page: mounting would only send
+  // requests that fail, from an app nobody will see.
+  it('renders nothing while the bootstrap sends a visitor to sign in', () => {
+    vi.mocked(isRedirectingToSignIn).mockReturnValueOnce(true);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const App = vi.fn(() => <span>app</span>);
+    act(() => {
+      mountMicroApp({
+        appName: 'ai-inference',
+        App,
+        container,
+        requireSession: true,
+      });
+    });
+    expect(App).not.toHaveBeenCalled();
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  // Its first requests would go out without the session, or with a header
+  // whose form (Token or Bearer) is not known yet.
+  it('renders the app only once the config request has answered', async () => {
+    let answer: () => void = () => undefined;
+    vi.mocked(whenSessionHeaderKnown).mockReturnValueOnce(
+      new Promise<void>((resolve) => (answer = resolve)),
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    await act(() => {
+      mountMicroApp({
+        appName: 'ai-inference',
+        App: () => <span>app</span>,
+        container,
+      });
+      return Promise.resolve();
+    });
+    expect(container).toBeEmptyDOMElement();
+
+    await act(() => {
+      answer();
+      return Promise.resolve();
+    });
+    expect(screen.getByText('app')).toBeInTheDocument();
   });
 
   it("keeps an app's own session-expired handler", () => {

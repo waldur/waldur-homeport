@@ -260,6 +260,11 @@ describe('Profile validity transition guard', () => {
         uuid: 'abc',
       });
 
+      window.sessionStorage.setItem(
+        'waldur/auth/next',
+        `${window.location.origin}/ai-inference/`,
+      );
+
       const result = await profileValidityHook.callback(transition);
 
       expect(result).toBe(false);
@@ -268,6 +273,8 @@ describe('Profile validity transition guard', () => {
         toState: 'organization.dashboard',
         toParams: { uuid: 'abc' },
       });
+      // The portal page is the newer intent than a micro-app's request.
+      expect(window.sessionStorage.getItem('waldur/auth/next')).toBeNull();
     });
   });
 
@@ -391,11 +398,28 @@ describe('Redirect persistence on success', () => {
     });
   });
 
+  it("forgets a micro-app's stale request once on a page of the portal", () => {
+    const hook = findRedirectHook();
+    window.sessionStorage.setItem(
+      'waldur/auth/next',
+      `${window.location.origin}/ai-inference/`,
+    );
+
+    hook.callback({
+      ...createMockTransition('project.details', { uuid: '1' }),
+      to: () => ({ name: 'project.details', data: { auth: true } }),
+    });
+
+    expect(window.sessionStorage.getItem('waldur/auth/next')).toBeNull();
+  });
+
   it.each(['profile-manage', 'profile-passkeys-required'])(
     'never remembers the gate page %s as a login destination',
     (gate) => {
       const hook = findRedirectHook();
       mockRedirectStorageSet.mockClear();
+      const page = `${window.location.origin}/ai-inference/`;
+      window.sessionStorage.setItem('waldur/auth/next', page);
 
       hook.callback({
         ...createMockTransition(gate),
@@ -403,6 +427,9 @@ describe('Redirect persistence on success', () => {
       });
 
       expect(mockRedirectStorageSet).not.toHaveBeenCalled();
+      // A micro-app's request waiting behind the gate is kept.
+      expect(window.sessionStorage.getItem('waldur/auth/next')).toBe(page);
+      window.sessionStorage.clear();
     },
   );
 });
@@ -438,8 +465,12 @@ describe('Transition error fallback', () => {
   // UI-Router defines onError with LOG_REJECTED_RESULT, so a TargetState
   // returned from the hook is discarded and never navigates. The hook has to
   // call go() itself; these assertions are on go() for that reason.
-  const erred = (detail: any = {}, type = RejectType.ERROR) => ({
-    ...createMockTransition('some-state'),
+  const erred = (
+    detail: any = {},
+    type = RejectType.ERROR,
+    state = 'some-state',
+  ) => ({
+    ...createMockTransition(state),
     error: () => ({ type, detail }),
   });
 
@@ -479,13 +510,32 @@ describe('Transition error fallback', () => {
   });
 
   it('saves the destination and sends 401 to login', () => {
+    window.sessionStorage.setItem(
+      'waldur/auth/next',
+      `${window.location.origin}/ai-inference/`,
+    );
+
     errorHook.callback(erred({ status: 401 }));
 
+    expect(window.sessionStorage.getItem('waldur/auth/next')).toBeNull();
     expect(mockRedirectStorageSet).toHaveBeenCalledWith({
       toState: 'some-state',
       toParams: expect.any(Function),
     });
     expect(mockGo).toHaveBeenCalledWith('login', undefined, undefined);
+  });
+
+  it('keeps the micro-app return on a 401 behind a gate page', () => {
+    const next = `${window.location.origin}/ai-inference/`;
+    window.sessionStorage.setItem('waldur/auth/next', next);
+
+    errorHook.callback(
+      erred({ status: 401 }, RejectType.ERROR, 'profile-passkeys-required'),
+    );
+
+    expect(window.sessionStorage.getItem('waldur/auth/next')).toBe(next);
+    expect(mockGo).toHaveBeenCalledWith('login', undefined, undefined);
+    window.sessionStorage.removeItem('waldur/auth/next');
   });
 
   // A transition also "fails" when the user clicks a second link while the

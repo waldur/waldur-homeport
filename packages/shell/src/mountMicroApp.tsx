@@ -10,8 +10,10 @@ import { createTablesStore } from 'waldur-table';
 
 import {
   bootstrapMicroApp,
+  isRedirectingToSignIn,
   MicroAppBootstrapConfig,
   whenMicroAppBootstrapped,
+  whenSessionHeaderKnown,
 } from './bootstrap';
 import { createPortalLinks } from './portalLinks';
 import { ReauthenticationCancelled } from './reauthentication/api';
@@ -94,8 +96,10 @@ const RenderedAgainWhenBootstrapped = ({ App }: { App: ComponentType }) => {
  *
  * Starts a micro-app: the shared bootstrap (session, language, theme,
  * branding), then `App` rendered inside a query client and the Redux store
- * waldur-table keeps its page, sorting and filters in. Called once, at
- * module scope of the app's `main.tsx`.
+ * waldur-table keeps its page, sorting and filters in, once the config
+ * request has answered. Nothing is rendered when the bootstrap has sent a
+ * visitor with no session to sign in. Called
+ * once, at module scope of the app's `main.tsx`.
  */
 export const mountMicroApp = ({
   appName,
@@ -110,14 +114,24 @@ export const mountMicroApp = ({
   });
   const queryClient = createMicroAppQueryClient(queryKey);
   const tablesStore = createTablesStore();
-  createRoot(container ?? document.getElementById('root')!).render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <Provider store={tablesStore}>
-          <RenderedAgainWhenBootstrapped App={App} />
-        </Provider>
-      </QueryClientProvider>
-    </StrictMode>,
-  );
+  // A visitor with no session is on the way to sign in (requireSession):
+  // the boot splash stays up until the page goes, and the app never mounts.
+  if (isRedirectingToSignIn()) {
+    return { queryClient, tablesStore };
+  }
+  // The app's requests carry the session only once the config has said how
+  // (Token or Bearer); rendered earlier, its first requests would go out
+  // without it. The boot splash covers the wait.
+  void whenSessionHeaderKnown().then(() => {
+    createRoot(container ?? document.getElementById('root')!).render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <Provider store={tablesStore}>
+            <RenderedAgainWhenBootstrapped App={App} />
+          </Provider>
+        </QueryClientProvider>
+      </StrictMode>,
+    );
+  });
   return { queryClient, tablesStore };
 };
