@@ -1,12 +1,15 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { combineReducers, createStore } from 'redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   marketplacePublicOfferingsK8sSitesRetrieve,
   marketplacePublicOfferingsList,
+  openstackFlavorsList,
 } from 'waldur-js-client';
 
-import { useModal } from '@/modal/actions';
+import { tablesReducer } from '@/table/store';
 import { renderWithProviders } from '@/test/harness';
 
 import {
@@ -606,6 +609,16 @@ describe('K8sClusterConfigurationForm', () => {
           offeringUuid="k8s-offering"
           input={{ name: 'k8s', value, onChange: mockOnChange } as any}
         />,
+        {
+          // The flavor picker's table keeps its page there.
+          wrapper: ({ children }) => (
+            <Provider
+              store={createStore(combineReducers({ tables: tablesReducer }))}
+            >
+              {children}
+            </Provider>
+          ),
+        },
       );
 
     it('shows the sites read-only instead of an infrastructure selector', async () => {
@@ -654,24 +667,21 @@ describe('K8sClusterConfigurationForm', () => {
       await userEvent.click(
         screen.getByRole('button', { name: /Select\.\.\./ }),
       );
-      const { openDialog } = vi.mocked(useModal)();
-      const [, dialogProps] = vi.mocked(openDialog).mock.calls[0] as any;
-      // The picker lists the flavors every site has, not one offering's own.
-      expect(dialogProps.resolve.commonFlavors).toEqual({
-        key: 'k8s-offering-cluster-3-datacenter',
-        flavors: mockSites('3-datacenter').flavors,
+      // The picker lists the flavors every site has, not one offering's own,
+      // less the one below the worker minimums.
+      const picker = await screen.findByRole('dialog', {
+        name: 'Select OpenStack flavor: Dedicated worker, all sites',
       });
-      expect(dialogProps.resolve.offeringUuid).toBe('tallinn');
-      expect(dialogProps.resolve.allSites).toBe(true);
+      expect(await within(picker).findByText('large')).toBeInTheDocument();
+      expect(within(picker).queryByText('small')).not.toBeInTheDocument();
+      expect(openstackFlavorsList).not.toHaveBeenCalled();
 
-      act(() =>
-        dialogProps.resolve.onFlavorSelect({
-          uuid: 'tallinn-large',
-          name: 'large',
-          vcpus: 8,
-          ram: 32768,
-          disk: 20480,
-        }),
+      await userEvent.click(within(picker).getByRole('radio'));
+      await userEvent.click(
+        within(picker).getByRole('button', { name: 'Select flavor' }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
       );
       await userEvent.click(
         screen.getByRole('button', { name: /Add node group/ }),
