@@ -1475,6 +1475,11 @@
   },
   "A minimal guaranteed credit reduction per month.": {},
   "A minimum amount deducted monthly, calculated based on the end date. Updated on the start of the month.": {},
+  "A name in the zone, such as www, or @ for the zone itself.": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "A negative outcome cancels the proposal: its processing stops and it does not go back to an earlier step.": {
     "context": {
       "feature_area": "workflow"
@@ -1816,6 +1821,7 @@
       "feature_area": "views"
     }
   },
+  "A single label of letters, digits and hyphens.": {},
   "A site's own availability (power, network, the cloud's control plane) is the promise of the offering that defines the site, usually the cloud the machines run in. Copies in one site share its failures.": {
     "context": {
       "feature_area": "analysis"
@@ -3387,6 +3393,11 @@
       "feature_area": "steps"
     }
   },
+  "Add DNS record": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "Add QoS profile": {
     "context": {
       "feature_area": "qos"
@@ -4188,6 +4199,11 @@
   "Add question": {
     "context": {
       "feature_area": "onboarding-setup"
+    }
+  },
+  "Add record": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Add redundancy": {
@@ -6008,6 +6024,15 @@
   "All your citizenships": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "All {count} of its records are deleted with it.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "All {count} roles carry a machine-readable code, sit on the scope their name claims, and are bound to the organization that owns them.": {
@@ -19675,6 +19700,7 @@
   },
   "Contact email": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "create"
     }
   },
@@ -21462,6 +21488,11 @@
   "Create Customer Mapping": {
     "context": {
       "feature_area": "mappings"
+    }
+  },
+  "Create DNS zone": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Create LEXIS Link for the resource {resourceName}": {
@@ -23654,6 +23685,12 @@
       "feature_area": "integration"
     }
   },
+  "DNS name": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "openstack-floating-ips"
+    }
+  },
   "DNS name servers": {
     "context": {
       "feature_area": "actions"
@@ -23662,6 +23699,29 @@
   "DNS nameservers": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "DNS record": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
+  "DNS zone": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "openstack-dns"
+    }
+  },
+  "DNS zone creation has been scheduled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "openstack-dns"
+    }
+  },
+  "DNS zones": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "openstack-dns"
     }
   },
   "DOI": {
@@ -24749,6 +24809,12 @@
   "Default Resource Sizing": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Default TTL": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "openstack-dns"
     }
   },
   "Default Volume Sizes": {
@@ -26305,6 +26371,12 @@
       "feature_area": "site-agent"
     }
   },
+  "Designate keeps this record itself: it cannot be changed.": {},
+  "Designate refuses while the project still has records in the zone.": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "Designates whether the user can access admin site.": {
     "context": {
       "feature_area": "create-user-steps"
@@ -27395,6 +27467,7 @@
   },
   "Domain name": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "details"
     }
   },
@@ -29667,6 +29740,11 @@
       "feature_area": "agent-import"
     }
   },
+  "Empty uses the zone’s default TTL.": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "Empty when the store has none.": {
     "context": {
       "feature_area": "settings"
@@ -29691,6 +29769,16 @@
   "Enable DHCP": {
     "context": {
       "feature_area": "openstack-subnet"
+    }
+  },
+  "Enable DNS": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Enable DNS as a Service (Designate) for this offering. When enabled, the DNS zones tab will be visible in the VPC Networking section.": {
+    "context": {
+      "feature_area": "openstack"
     }
   },
   "Enable Data Access tab showing who can access user profile data.": {
@@ -30765,6 +30853,7 @@
       "feature_area": "options"
     }
   },
+  "Enter at least one record.": {},
   "Enter at most {count} networks.": {
     "context": {
       "variables": {
@@ -35365,6 +35454,12 @@
     }
   },
   "Floating IP count": {},
+  "Floating IP creation has been scheduled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "actions"
+    }
+  },
   "Floating IP is being attached.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -36252,6 +36347,11 @@
   "Full text search": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Fully qualified name of the zone. The trailing dot is added when missing.": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Function": {
@@ -42421,6 +42521,7 @@
     }
   },
   "Items on every invoice, closed ones included, are rewritten to name the target offering, plan and component. Use it when past invoices should read as if the target had always been used. Amounts never change.": {},
+  "Its 1 record is deleted with it.": {},
   "Its actions run at the next evaluation of the policy.": {
     "context": {
       "feature_area": "cost-policies"
@@ -58033,6 +58134,11 @@
       "feature_area": "manage"
     }
   },
+  "One per line: addresses for A and AAAA, a name for CNAME, quoted text for TXT, priority and host for MX (10 mail.example.org.), priority, weight, port and host for SRV (10 5 443 host.example.org.), flags, tag and value for CAA (0 issue \"letsencrypt.org\").": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "One point or a list per request.": {
     "context": {
       "feature_area": "metrics"
@@ -58051,6 +58157,11 @@
   "One proposal manager per proposal": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "One record per line.": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "One record per month, created when consumption for this license is synced from Arrow.": {
@@ -59888,6 +59999,11 @@
       "feature_area": "common"
     }
   },
+  "Optional: allocate from the external network of this router.": {
+    "context": {
+      "feature_area": "actions"
+    }
+  },
   "Optional: bind an object inside the resource rather than the whole resource.": {
     "context": {
       "feature_area": "infosystem"
@@ -59906,6 +60022,11 @@
   "Optional: only offerings of this type, such as OpenStack.Instance.": {
     "context": {
       "feature_area": "admin"
+    }
+  },
+  "Optional: publish the address in this zone. It cannot be changed later.": {
+    "context": {
+      "feature_area": "actions"
     }
   },
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
@@ -61362,6 +61483,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
+    }
+  },
+  "Owner project": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Owner role": {
@@ -66954,6 +67080,17 @@
     }
   },
   "Project workspace": {},
+  "Project {id}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "id": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "openstack-dns"
+    }
+  },
   "Project {project_link} has been created.": {
     "context": {
       "primary_ui_type": "title",
@@ -68370,6 +68507,16 @@
       "feature_area": "proposal"
     }
   },
+  "Published as {example}.": {
+    "context": {
+      "variables": {
+        "example": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "actions"
+    }
+  },
   "Published before all decisions were made": {
     "context": {
       "feature_area": "rounds"
@@ -68388,6 +68535,11 @@
   "Published for the whole round at once": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Published in the zone’s SOA record.": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Published on the offering and applied to your resources of it. These cannot be changed here.": {
@@ -69979,6 +70131,12 @@
       "feature_area": "lifecycle"
     }
   },
+  "Record creation has been scheduled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "openstack-dns"
+    }
+  },
   "Record notification has been sent to organization owners.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -70070,6 +70228,7 @@
   },
   "Records": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "debug"
     }
   },
@@ -76887,7 +77046,7 @@
   "Router": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "modal"
+      "feature_area": "search"
     }
   },
   "Router IPs": {
@@ -80076,7 +80235,7 @@
   },
   "Select router...": {
     "context": {
-      "feature_area": "modal"
+      "feature_area": "actions"
     }
   },
   "Select row": {
@@ -80970,6 +81129,11 @@
   "Sequential scans": {
     "context": {
       "feature_area": "database-stats"
+    }
+  },
+  "Serial": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Serve the remote MCP endpoint (/mcp) from the `waldur mcp_server` process, so AI agent clients can act as the signed-in user.": {},
@@ -82062,7 +82226,12 @@
   },
   "Share": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "openstack-dns"
+    }
+  },
+  "Share DNS zone": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Share DR status": {
@@ -82209,6 +82378,11 @@
       "feature_area": "integration"
     }
   },
+  "Shared with 1 tenant": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "Shared with other mail of this call": {
     "context": {
       "feature_area": "notifications"
@@ -82222,6 +82396,21 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "Shared with this tenant": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
+  "Shared with {count} tenants": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "openstack-dns"
     }
   },
   "Shared wording": {
@@ -82253,7 +82442,14 @@
   },
   "Sharing": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "title",
+      "feature_area": "openstack-dns"
+    }
+  },
+  "Sharing of the zone has been scheduled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "openstack-dns"
     }
   },
   "Shell command": {
@@ -87035,6 +87231,12 @@
   "TRES limits": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "TTL": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "openstack-dns"
     }
   },
   "Tab": {
@@ -94132,6 +94334,11 @@
     }
   },
   "The template's own sizing.": {},
+  "The tenant may then add records of its own to the zone. Only this tenant can change or delete the zone.": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "The termination date ({date}) has passed. This resource is scheduled for termination.": {
     "context": {
       "variables": {
@@ -94474,6 +94681,9 @@
       "feature_area": "steps"
     }
   },
+  "The zone is not shared with any tenant.": {},
+  "The zone is shared with this tenant by another project: only its owner can change it.": {},
+  "The zone is shared with this tenant: only records the tenant created can be changed.": {},
   "The {count} busiest reviewers": {
     "context": {
       "variables": {
@@ -97078,6 +97288,11 @@
       "feature_area": "call-designer"
     }
   },
+  "This tenant": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
   "This ticket's provider helpdesk has been removed from Waldur. Deleting removes the file from Waldur only; any copy on the provider's helpdesk stays.": {
     "context": {
       "feature_area": "attachments"
@@ -97474,6 +97689,11 @@
   "Time slot": {
     "context": {
       "feature_area": "booking"
+    }
+  },
+  "Time to live of records that set none. Empty uses Designate’s default.": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "Time waited at the gate": {
@@ -100188,6 +100408,12 @@
       "feature_area": "feature-rules"
     }
   },
+  "Unable to create DNS zone.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "openstack-dns"
+    }
+  },
   "Unable to create OpenStack load balancer.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100395,6 +100621,12 @@
       "feature_area": "actions"
     }
   },
+  "Unable to create floating IP.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "actions"
+    }
+  },
   "Unable to create group invitation.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100536,6 +100768,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "projects"
+    }
+  },
+  "Unable to create record.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "openstack-dns"
     }
   },
   "Unable to create remote synchronization.": {
@@ -104337,6 +104575,12 @@
       "feature_area": "actions"
     }
   },
+  "Unable to share the zone.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "openstack-dns"
+    }
+  },
   "Unable to show console log.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -104794,6 +105038,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Unable to unshare the zone.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "openstack-dns"
     }
   },
   "Unable to unsilence action.": {
@@ -106546,6 +106796,22 @@
   "Unsettled only": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Unshare": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
+  "Unshare DNS zone": {
+    "context": {
+      "feature_area": "openstack-dns"
+    }
+  },
+  "Unsharing of the zone has been scheduled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "openstack-dns"
     }
   },
   "Unsigned": {
@@ -115627,6 +115893,11 @@
   "Zero": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "Zone": {
+    "context": {
+      "feature_area": "openstack-dns"
     }
   },
   "[{\"value\": \"us\", \"label\": \"United States\"}, {\"value\": \"eu\", \"label\": \"European Union\"}]": {
@@ -130200,6 +130471,17 @@
         }
       },
       "feature_area": "workflow-description"
+    }
+  },
+  "{type} records": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "type": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "openstack-dns"
     }
   },
   "{type} script got an error": {

@@ -45,6 +45,8 @@ export const FloatingIpsList: FunctionComponent<{ resourceScope }> = ({
         'project_uuid',
         'port_fixed_ips',
         'backend_id',
+        'dns_name',
+        'dns_domain',
       ],
     }),
     [resourceScope],
@@ -81,6 +83,20 @@ export const FloatingIpsList: FunctionComponent<{ resourceScope }> = ({
             row.port_fixed_ips && row.port_fixed_ips.length > 0
               ? row.port_fixed_ips.map((fip) => fip.ip_address).join(', ')
               : '',
+        },
+        {
+          title: translate('DNS name'),
+          // Only where Neutron publishes floating IPs in Designate.
+          visible: (tableProps.rows ?? []).some((row) => row.dns_name),
+          render: ({ row }) => (
+            <>
+              {renderFieldOrDash(
+                row.dns_name ? `${row.dns_name}.${row.dns_domain}` : null,
+              )}
+            </>
+          ),
+          copyField: (row) =>
+            row.dns_name ? `${row.dns_name}.${row.dns_domain}` : '',
         },
         {
           title: translate('Mapped public IP'),

@@ -37,10 +37,18 @@ import { MARKETPLACE_RANCHER } from '@/rancher/cluster/create/constants';
 import { getTabs } from '@/resource/tabs/registry';
 import { getResourceAccessEndpoints } from '@/resource/utils';
 
-function isOfferingLbaasEnabled(offering: Offering): boolean {
-  return Boolean(
-    (offering.plugin_options as { lbaas_enabled?: boolean } | undefined)
-      ?.lbaas_enabled,
+// Optional OpenStack services: the provider says whether the cloud has them,
+// and the tab of one it does not have is left out.
+const OPTIONAL_TENANT_TABS = {
+  load_balancers: 'lbaas_enabled',
+  dns_zones: 'dns_enabled',
+} as const;
+
+function isTenantTabEnabled(offering: Offering, key: string): boolean {
+  const option = OPTIONAL_TENANT_TABS[key];
+  return (
+    !option ||
+    Boolean((offering.plugin_options as Record<string, unknown>)?.[option])
   );
 }
 
@@ -249,16 +257,13 @@ export const getResourceTabs = ({
 
   if (scope) {
     const resourceTabs = getTabs(scope.resource_type) as any[];
-    if (
-      resource.offering_type === TENANT_TYPE &&
-      !isOfferingLbaasEnabled(offering)
-    ) {
+    if (resource.offering_type === TENANT_TYPE) {
       const filteredTabs = resourceTabs.map((tab) =>
         tab.key === 'networking'
           ? {
               ...tab,
-              children: tab.children?.filter(
-                (child: any) => child.key !== 'load_balancers',
+              children: tab.children?.filter((child: any) =>
+                isTenantTabEnabled(offering, child.key),
               ),
             }
           : tab,
