@@ -305,6 +305,7 @@ describe('Expert workspace: writing a report', () => {
     vi.mocked(usersMeRetrieve).mockResolvedValue({
       data: {
         uuid: ME,
+        agreement_date: '2026-01-01T00:00:00Z',
         is_staff: false,
         permissions: [],
         call_positions: ['evaluator_role'],

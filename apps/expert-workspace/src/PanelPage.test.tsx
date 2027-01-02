@@ -96,6 +96,7 @@ describe('Expert workspace: Panel', () => {
     vi.mocked(usersMeRetrieve).mockResolvedValue({
       data: {
         uuid: 'chair-1',
+        agreement_date: '2026-01-01T00:00:00Z',
         full_name: 'Chair One',
         is_staff: false,
         permissions: [],

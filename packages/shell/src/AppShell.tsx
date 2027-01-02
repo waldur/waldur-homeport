@@ -32,6 +32,8 @@ import {
   cn,
 } from 'waldur-ui';
 
+import { AccountGate } from './AccountGate';
+import { getAccountStep } from './accountStep';
 import { whenMicroAppBootstrapped } from './bootstrap';
 import { AppFeedbackButton } from './MicroAppFeedback';
 import {
@@ -183,7 +185,11 @@ export function AppShell(props: AppShellProps) {
     <CurrentUserProvider>
       <ShellThemeProvider>
         <ShellLanguageProvider>
-          <AppShellContent {...props} runtimeConfig={runtimeConfig} />
+          <AppShellContent
+            {...props}
+            bootstrapped={bootstrapped}
+            runtimeConfig={runtimeConfig}
+          />
         </ShellLanguageProvider>
       </ShellThemeProvider>
     </CurrentUserProvider>
@@ -341,6 +347,7 @@ function AppShellContent({
   logo,
   appName,
   onShortcutsClick,
+  bootstrapped,
   runtimeConfig,
   app,
   sidebarHeader,
@@ -353,7 +360,10 @@ function AppShellContent({
   logoutHref,
   footer,
   children,
-}: AppShellProps & { runtimeConfig?: RuntimeConfigData }) {
+}: AppShellProps & {
+  bootstrapped: boolean;
+  runtimeConfig?: RuntimeConfigData;
+}) {
   const currentUser = useCurrentUser();
   const viewer = useMemo(
     () =>
@@ -380,7 +390,6 @@ function AppShellContent({
   // their requests for a user the app turns out to be off for.
   // Its navigation and switcher go too: they would change nothing.
   const registry = useMicroAppEntry(portalBase(appBaseUrl(), appName), appName);
-  const waitingForUser = Boolean(appName) && (!userSettled || !registry.loaded);
   // Opened by its address, an app also needs the features it lists in the
   // registry (visibleTo.features), as its quick shortcut does: switched off
   // for the user, it is not offered, whoever they are.
@@ -388,6 +397,20 @@ function AppShellContent({
     !viewer ||
     (isMicroAppOffered(appName, viewer, features) &&
       (!registry.entry || hasMicroAppFeatures(registry.entry, features)));
+  // The terms are not accepted, or the profile is incomplete: that comes
+  // before any page of the app, as in the portal, and its navigation goes as
+  // well.
+  const accountStep = getAccountStep(
+    currentUser,
+    runtimeConfig?.plugins?.WALDUR_CORE?.ENABLED_USER_PROFILE_ATTRIBUTES,
+  );
+  const usable = offered && !accountStep;
+  const waitingForUser =
+    Boolean(appName) &&
+    (!userSettled ||
+      !registry.loaded ||
+      // Which missing fields count is in the configuration.
+      (!bootstrapped && Boolean(currentUser?.missingProfileFields.length)));
   const appShortcuts = useAppShortcuts({
     baseUrl: appBaseUrl(),
     currentApp: appName,
@@ -441,9 +464,9 @@ function AppShellContent({
                 </QuickShortcutsMenu>
               )}
               {app ? <SidebarAppHeader {...app} /> : null}
-              {offered ? sidebarHeader : null}
+              {usable ? sidebarHeader : null}
             </SidebarHeader>
-            <SidebarContent>{offered ? sidebarContent : null}</SidebarContent>
+            <SidebarContent>{usable ? sidebarContent : null}</SidebarContent>
           </Sidebar>
 
           <SidebarInset className="min-h-0">
@@ -451,8 +474,8 @@ function AppShellContent({
               left={
                 <>
                   <MobileSidebarToggle />
-                  {offered && backLink ? <BackLink {...backLink} /> : null}
-                  {offered && orgSwitcher ? (
+                  {usable && backLink ? <BackLink {...backLink} /> : null}
+                  {usable && orgSwitcher ? (
                     <LeadingSwitcher first={!backLink}>
                       {orgSwitcher}
                     </LeadingSwitcher>
@@ -516,8 +539,10 @@ function AppShellContent({
               className="relative flex flex-1 flex-col overflow-y-auto [container-type:size] [--layout-sticky-top:0px] [--layout-sticky-height:100cqh]"
             >
               <ShellErrorBoundary>
-                {waitingForUser ? null : offered ? (
+                {waitingForUser ? null : usable ? (
                   children
+                ) : offered ? (
+                  <AccountGate appName={appName} pending={accountStep} />
                 ) : (
                   <EmptyState
                     className="m-auto"

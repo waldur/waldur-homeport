@@ -257,6 +257,26 @@ token.
 portal follows `ENV.authStorage`. A deployment that switched the portal to
 `sessionStorage` would leave every micro-app without the token.
 
+## Terms of service and profile gate
+
+Before an app's pages, `AppShell` asks a signed-in user for what the portal
+asks for too (`isUserValid` in `src/user/UsersService.ts`):
+
+1. **The terms of service**, while `/users/me/` has no `agreement_date`. They
+   are accepted in the app, and its page opens then.
+2. **A complete profile**, while `profile_completeness` names a missing field
+   the profile page shows (`ENABLED_USER_PROFILE_ATTRIBUTES`). The app lists
+   the fields and links to the portal, which comes back to the app's page once
+   nothing is missing: the link is `createPortalLinks(appName).login()`, and
+   the sign-in page sends a user with a session through the profile gate
+   ([Authentication gate](#authentication-gate)).
+
+Until then neither the app's pages nor its navigation render. Staff and support
+are never held back; staff impersonating a user are not held back by missing
+terms, which they may not accept for the user. An app has nothing to do for it,
+but a mocked user in its tests needs an `agreement_date`. Like the portal's,
+the gate is in the browser only: the API does not enforce the terms.
+
 ## Build & serve pipeline
 
 Every `apps/*` member ships inside the **same production image** as the
