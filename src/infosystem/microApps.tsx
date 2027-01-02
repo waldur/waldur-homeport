@@ -2,14 +2,7 @@ import { useCurrentStateAndParams } from '@uirouter/react';
 import { FC, useEffect } from 'react';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
-
-/**
- * Where the infosystem micro-apps live: under the portal's own base, as
- * nginx serves every apps/* member (docs/micro-apps.md), so the URL follows
- * a relocated deployment too.
- */
-const appUrl = (app: string, path = '') =>
-  `${import.meta.env.BASE_URL}${app}/${path}`;
+import { appUrl } from '@/core/microApps';
 
 const withQuery = (path: string, query: Record<string, unknown>) => {
   const search = new URLSearchParams();

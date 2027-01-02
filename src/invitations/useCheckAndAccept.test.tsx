@@ -1,5 +1,5 @@
 /* eslint-disable import/order */
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { userInvitationsAccept } from 'waldur-js-client';
 import { InvitationTokenStorage } from '@/core/StorageManager';
@@ -32,6 +32,10 @@ vi.mock('@/user/UsersService', () => ({
   getCurrentUser: (...args) => mockGetCurrentUser(...args),
 }));
 
+vi.mock('./openInvitedProposal', () => ({
+  openInvitedProposal: vi.fn(() => false),
+}));
+
 vi.mock('./InvitationConfirmDialog', () => ({
   InvitationConfirmDialog: 'InvitationConfirmDialog',
 }));
@@ -39,6 +43,7 @@ vi.mock('./InvitationConfirmDialog', () => ({
 import { useNotify } from '@/store/notify';
 import { createTestWrapper } from '@/test/harness';
 
+import { openInvitedProposal } from './openInvitedProposal';
 import { useCheckAndAccept } from './useCheckAndAccept';
 
 describe('useCheckAndAccept', () => {
@@ -138,6 +143,31 @@ describe('useCheckAndAccept', () => {
       expect(userInvitationsAccept).toHaveBeenCalledWith({
         path: { uuid: 'test-uuid' },
       });
+    });
+
+    it('stays out of the portal page when the app opens the proposal', async () => {
+      vi.mocked(openInvitedProposal).mockReturnValueOnce(true);
+      vi.mocked(userInvitationsAccept).mockResolvedValue({ data: {} } as any);
+      mockRefreshCurrentUser.mockResolvedValue({ permissions: [] });
+      const { result } = renderHook(() => useCheckAndAccept('test-uuid'), {
+        wrapper: createTestWrapper().wrapper,
+      });
+      act(() => {
+        result.current.checkAndAccept();
+      });
+      await waitFor(() => expect(useModal().openDialog).toHaveBeenCalled());
+      const invitation = { scope_type: 'proposal', scope_uuid: 'proposal-1' };
+      act(() => {
+        vi.mocked(useModal().openDialog).mock.calls[0][1].resolve.onConfirm({
+          invitation,
+        });
+      });
+      await waitFor(() =>
+        expect(openInvitedProposal).toHaveBeenCalledWith(invitation),
+      );
+      // Asked after the user was read again: the role may offer the app.
+      expect(mockRefreshCurrentUser).toHaveBeenCalled();
+      expect(router.stateService.go).not.toHaveBeenCalled();
     });
 
     it('lands a proposal member on the proposal, not the organization', async () => {

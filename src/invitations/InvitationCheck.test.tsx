@@ -1,11 +1,13 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { userInvitationsAccept } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
 import { createTestWrapper } from '@/test/harness';
 
 import { useInvitationCheck } from './InvitationCheck';
+import { openInvitedProposal } from './openInvitedProposal';
 
 const mockIsAuthenticated = vi.fn();
 const mockGetCurrentUser = vi.fn();
@@ -47,6 +49,8 @@ vi.mock('@/user/UsersService', () => ({
 vi.mock('./InvitationConfirmDialog', () => ({
   InvitationConfirmDialog: 'InvitationConfirmDialog',
 }));
+
+vi.mock('./openInvitedProposal', () => ({ openInvitedProposal: vi.fn() }));
 
 vi.mock('./join-organization/submission', () => ({
   useRequestToAccessOrganization: () => ({
@@ -122,6 +126,22 @@ describe('useInvitationCheck', () => {
         }),
         backdrop: 'static',
       }),
+    );
+  });
+
+  it('takes the user to an invited proposal once accepted, not before', async () => {
+    vi.mocked(userInvitationsAccept).mockResolvedValue({ data: {} } as any);
+    mockInvitationTokenGet.mockReturnValue('inv-token-123');
+    setupHook();
+    await waitFor(() => expect(useModal().openDialog).toHaveBeenCalled());
+
+    const invitation = { scope_type: 'proposal', scope_uuid: 'proposal-1' };
+    vi.mocked(useModal().openDialog).mock.calls[0][1].resolve.onConfirm({
+      invitation,
+    });
+    expect(openInvitedProposal).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(openInvitedProposal).toHaveBeenCalledWith(invitation),
     );
   });
 

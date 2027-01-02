@@ -13,6 +13,7 @@ import { useSetUser } from '@/workspace/hooks';
 
 import { InvitationConfirmDialog } from './InvitationConfirmDialog';
 import { useRequestToAccessOrganization } from './join-organization/submission';
+import { openInvitedProposal } from './openInvitedProposal';
 
 /**
  * React component that handles post-login invitation acceptance and
@@ -65,8 +66,12 @@ export const useInvitationCheck = () => {
           openDialog(InvitationConfirmDialog, {
             resolve: {
               token,
-              onConfirm: () => {
-                acceptMutation.mutate(token);
+              onConfirm: ({ invitation }) => {
+                acceptMutation.mutate(token, {
+                  onSuccess: () => {
+                    openInvitedProposal(invitation);
+                  },
+                });
               },
               onCancel: () => {
                 InvitationTokenStorage.remove();
