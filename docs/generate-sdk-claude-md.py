@@ -182,8 +182,6 @@ def generate_tag_summary(tag_stats):
         "invoice-items": "Invoice line items",
         "support": "Support tickets",
         "vmware": "VMware virtualization",
-        "aws": "Amazon Web Services",
-        "digitalocean": "DigitalOcean",
         "rancher": "Rancher Kubernetes",
         "openportal": "OpenPortal integration",
         "remote-waldur": "Remote Waldur federation",
