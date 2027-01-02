@@ -1,6 +1,6 @@
 import { getIn, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useEffect, useRef, useState } from 'react';
 import { Form, FormSpy } from 'react-final-form';
 import { SubmitButton } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
@@ -69,6 +69,24 @@ const mutators = {
   push: withOptionKeys('push'),
   remove: withOptionKeys('remove'),
   move: withOptionKeys('move'),
+};
+
+/**
+ * Tells the page the form's values, after rendering: the page may keep them
+ * in state, which React does not allow while another component renders.
+ */
+const ValuesReporter: FC<{
+  values: ChecklistQuestionForm;
+  onChange(values: ChecklistQuestionForm): void;
+}> = ({ values, onChange }) => {
+  // Only new values are told. The page may pass a new function each time it
+  // renders, which telling it makes it do.
+  const latest = useRef(onChange);
+  latest.current = onChange;
+  useEffect(() => {
+    latest.current(values);
+  }, [values]);
+  return null;
 };
 
 export const QuestionForm: FC<QuestionFormProps> = ({
@@ -217,12 +235,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               />
             )}
             {onValuesChange && (
-              <FormSpy
-                subscription={{ values: true }}
-                onChange={({ values }) =>
-                  onValuesChange(values as ChecklistQuestionForm)
-                }
-              />
+              <ValuesReporter values={values} onChange={onValuesChange} />
             )}
             {layout === 'panel' ? (
               <section
@@ -231,13 +244,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               >
                 <h2
                   tabIndex={-1}
-                  className="scroll-mb-24 border-b border-secondary px-6 py-4 text-lg font-semibold"
+                  className="scroll-mb-48 border-b border-secondary px-6 py-4 text-lg font-semibold"
                 >
                   {title}
                 </h2>
                 {/* The scroll margin keeps a focused field clear of the
-                  buttons below. */}
-                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 **:scroll-mb-24">
+                  buttons below, also when they take three lines. */}
+                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 **:scroll-mb-48">
                   {lock.answers && (
                     <AlertItem
                       type="floating"
@@ -253,11 +266,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                   {tabs}
                 </div>
                 {/* In view while the panel ends below the page's visible
-                  area, as StickyActionBar is. */}
-                <div className="sticky bottom-0 z-10 flex items-center gap-2 rounded-b-xl border-t border-secondary bg-primary px-6 py-4">
+                  area, as StickyActionBar is. The buttons wrap one by one
+                  on a phone, or when their labels are long. */}
+                <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-secondary bg-primary px-6 py-4">
                   <div className="me-auto">{panelActions}</div>
                   <BaseButton
                     variant="tertiary"
+                    size="lg"
                     label={translate('Cancel')}
                     disabled={submitting}
                     disabledReason={translate('The question is being saved.')}

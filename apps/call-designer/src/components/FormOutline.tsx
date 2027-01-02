@@ -263,7 +263,6 @@ const OutlineItem = (props: ItemProps) => {
           className={cn(
             ROW_CLASSES,
             'flex flex-col gap-1.5 hover:bg-secondary',
-            type === 'section' && 'border-brand/40',
             (selected || props.lifted === question.uuid) && SELECTED_CLASSES,
           )}
         >
