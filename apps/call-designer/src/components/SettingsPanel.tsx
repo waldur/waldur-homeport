@@ -102,6 +102,10 @@ const DeleteButton = ({
   return (
     <BaseButton
       variant="text-danger"
+      size="lg"
+      // In line with the fields, and narrow enough for the panel's buttons
+      // to stay on one line while Save changes shows its spinner.
+      className="-ms-2 px-2"
       label={translate('Delete')}
       iconNode={<TrashIcon weight="bold" />}
       pending={remove.isPending}
