@@ -143,6 +143,7 @@ export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
           <PropertyItem
             label={translate("Reviewer's reason")}
             value={review.decline_reason}
+            hideIfEmpty={false}
           />
         </>
       )}

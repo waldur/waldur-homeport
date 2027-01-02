@@ -33,6 +33,9 @@ describe('NotifyProposalsDialog', () => {
     const user = userEvent.setup();
 
     await user.click(screen.getByLabelText(/The whole proposal team/));
+    expect(
+      screen.getByText('Message the teams of 2 proposals'),
+    ).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Subject/), 'Missing annex');
     await user.type(screen.getByLabelText(/Message/), 'Please upload it.');
     await user.click(screen.getByRole('button', { name: 'Send' }));
@@ -48,7 +51,42 @@ describe('NotifyProposalsDialog', () => {
         },
       }),
     );
+    await waitFor(() =>
+      expect(useNotify().showSuccess).toHaveBeenCalledWith(
+        'The message is being sent to the teams of 2 proposals.',
+      ),
+    );
   });
+
+  it.each([
+    [
+      undefined,
+      'Message the team of 1 proposal',
+      'The message is being sent to the team of 1 proposal.',
+    ],
+    [
+      'Lattice QCD',
+      'Message the team of Lattice QCD',
+      'The message is being sent to the team of Lattice QCD.',
+    ],
+  ])(
+    'names the team of one proposal (%s) in the title and the toast',
+    async (proposalName, title, sent) => {
+      vi.mocked(proposalProtectedCallsNotifyProposals).mockResolvedValue({
+        data: { proposals_notified: 1, skipped_proposals: [] },
+      } as any);
+      render({ proposalUuids: ['p1'], proposalName });
+      const user = userEvent.setup();
+      await user.click(screen.getByLabelText(/The whole proposal team/));
+      expect(screen.getByText(title)).toBeInTheDocument();
+      await user.type(screen.getByLabelText(/Subject/), 'Annex');
+      await user.type(screen.getByLabelText(/^Message/), 'Upload it.');
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      await waitFor(() =>
+        expect(useNotify().showSuccess).toHaveBeenCalledWith(sent),
+      );
+    },
+  );
 
   it('addresses the applicant unless told otherwise', () => {
     render();

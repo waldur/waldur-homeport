@@ -12680,5 +12680,14 @@
   "Open {url} in a new window": "Ava {url} uues aknas",
   "Shown when the pointer is over the link": "Kuvatakse, kui kursor on lingi kohal",
   "Apply to all organizations": "Kehtib kõigile asutustele",
-  "Every organization": "Kõik asutused"
+  "Every organization": "Kõik asutused",
+  "Complete step": "Lõpeta samm",
+  "Reject proposal": "Lükka taotlus tagasi",
+  "Reject proposal {name}": "Lükka taotlus {name} tagasi",
+  "Message the team of 1 proposal": "Saada sõnum 1 taotluse meeskonnale",
+  "Message the team of {name}": "Saada sõnum taotluse {name} meeskonnale",
+  "Message the teams of {count} proposals": "Saada sõnum {count} taotluse meeskondadele",
+  "The message is being sent to the team of 1 proposal.": "Sõnumit saadetakse 1 taotluse meeskonnale.",
+  "The message is being sent to the team of {name}.": "Sõnumit saadetakse taotluse {name} meeskonnale.",
+  "The message is being sent to the teams of {count} proposals.": "Sõnumit saadetakse {count} taotluse meeskondadele."
 }

@@ -9,6 +9,7 @@ import {
   phaseOpenedAt,
   stagePositions,
   stageStillOpen,
+  stepsStartedByAdvance,
 } from './stages';
 
 describe('workflow stages', () => {
@@ -163,5 +164,82 @@ describe('stageStillOpen', () => {
     expect(
       stageStillOpen(technical, steps as any, false, 'allocation_decision'),
     ).toBe(false);
+  });
+});
+
+describe('stepsStartedByAdvance', () => {
+  const step = (key: string, order: number, overrides = {}) =>
+    ({
+      step: key,
+      step_name: key,
+      order,
+      stage: order,
+      status: 'pending',
+      run_uuid: null,
+      run_condition: {},
+      ...overrides,
+    }) as any;
+  const check = step('check', 0, { status: 'completed' });
+  const started = (steps: any[], current = 'check', run?: string) =>
+    stepsStartedByAdvance(steps, current, run).map((item) => item.step);
+
+  it('names every step of the next stage', () => {
+    expect(
+      started([
+        check,
+        step('disabled', 1, { status: 'skipped' }),
+        step('review', 2, { stage: 2 }),
+        step('technical', 3, { stage: 2 }),
+        step('decision', 4),
+      ]),
+    ).toEqual(['review', 'technical']);
+  });
+
+  it('names nothing when a step of that stage has a run condition', () => {
+    const conditional = {
+      stage: 1,
+      run_condition: { step: 'check', tracks: ['priority'] },
+    };
+    expect(
+      started([check, step('ethics', 1, conditional), step('review', 2)]),
+    ).toEqual([]);
+    expect(
+      started([
+        check,
+        step('review', 1, { stage: 1 }),
+        step('ethics', 2, conditional),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('is not put off by a condition further on', () => {
+    expect(
+      started([
+        check,
+        step('review', 1),
+        step('ethics', 2, { run_condition: { step: 'review' } }),
+      ]),
+    ).toEqual(['review']);
+  });
+
+  it('keeps to the path the proposal is on', () => {
+    const steps = [
+      check,
+      step('report', 5, { run_uuid: 'run-1', status: 'completed' }),
+      step('report_check', 6, { run_uuid: 'run-1' }),
+      step('other_run', 7, { run_uuid: 'run-2' }),
+    ];
+    expect(started(steps)).toEqual([]);
+    expect(started(steps, 'report', 'run-1')).toEqual(['report_check']);
+  });
+
+  it('leaves out a pending step before the one it is parked on', () => {
+    expect(
+      started([
+        step('early', 0),
+        step('check', 1, { status: 'completed' }),
+        step('review', 2),
+      ]),
+    ).toEqual(['review']);
   });
 });

@@ -132,7 +132,7 @@ describe('CompleteWorkflowStepDialog budget', () => {
       screen.getByLabelText(/Reason for overriding the budget/),
       'Strategic',
     );
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Complete step' }));
 
     await waitFor(() =>
       expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalledWith({
@@ -157,7 +157,7 @@ describe('CompleteWorkflowStepDialog budget', () => {
       await screen.findByText(/only staff may override it/),
     ).toBeInTheDocument();
     await approve(user);
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await user.click(screen.getByRole('button', { name: 'Complete step' }));
 
     await waitFor(() =>
       expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalled(),

@@ -34,7 +34,7 @@ import {
 import { ReopenDecisionDialog } from '../workflow/ReopenDecisionDialog';
 import { RequestChangesDialog } from '../workflow/RequestChangesDialog';
 import { ScoreGateAlert } from '../workflow/ScoreGate';
-import { activeStepsOf, groupByStage } from '../workflow/stages';
+import { activeStepsOf, stepsStartedByAdvance } from '../workflow/stages';
 import { PassingLineAlert } from '../workflow/StepScore';
 
 import { changeRequestPartLabel, getStepChangeRequest } from './changeRequests';
@@ -81,16 +81,19 @@ export const WorkflowStepActions: FC<WorkflowStepActionsProps> = ({
   });
 
   const activeSteps = useMemo(() => activeStepsOf(data), [data]);
-  // Parked for a manual advance, the next stage still to start: advancing
-  // starts it, and the card says so.
-  const nextSteps = useMemo(
+  // Parked for a manual advance: the steps advancing starts, which the card
+  // names where they are certain.
+  const nextStepName = useMemo(
     () =>
-      groupByStage(
-        (data ?? []).filter((step) => step.status !== 'skipped'),
-      ).find((stage) => stage.every((step) => step.status === 'pending')) ?? [],
-    [data],
+      stepsStartedByAdvance(
+        data,
+        proposal.workflow_step,
+        proposal.open_run_uuid,
+      )
+        .map((step) => step.step_name)
+        .join(', '),
+    [data, proposal.workflow_step, proposal.open_run_uuid],
   );
-  const nextStepName = nextSteps.map((step) => step.step_name).join(', ');
   const completes = (step: ProposalWorkflowStepInstance) =>
     typeof completesActiveStep === 'function'
       ? completesActiveStep(step)
@@ -134,7 +137,10 @@ interface StepActionsCardProps {
   /** All the proposal's steps, for the passing lines it is below. */
   steps?: ProposalWorkflowStepInstance[];
   completesActiveStep?: boolean;
-  /** The step(s) a manual advance starts, named under the card's title. */
+  /**
+   * The step(s) a manual advance starts, named under the card's title; empty
+   * when it is not certain which will.
+   */
   nextStepName?: string;
   /** The first card carries the proposal's own actions and the section id. */
   first: boolean;
@@ -203,12 +209,14 @@ const StepActionsCard: FC<StepActionsCardProps> = ({
       }),
     refetch,
     confirmation: {
-      title: translate('Confirmation'),
+      title: translate('Reject proposal {name}', { name: proposal.name }),
       body: translate(
         'Reject the proposal? Its processing stops: it leaves the workflow and does not go back to an earlier step.',
       ),
       options: {
-        positiveButton: translate('Confirm'),
+        type: 'danger',
+        positiveButton: translate('Reject'),
+        positiveButtonVariant: 'danger',
         showInput: true,
         inputLabel: translate('Rejection reason'),
         inputPlaceholder: translate('Enter reason for rejection'),

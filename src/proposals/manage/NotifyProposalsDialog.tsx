@@ -59,6 +59,14 @@ const getTitle = (
       ? translate('Message the reviewers of 1 proposal')
       : translate('Message the reviewers of {count} proposals', { count });
   }
+  if (recipients === 'team') {
+    if (proposalName) {
+      return translate('Message the team of {name}', { name: proposalName });
+    }
+    return count === 1
+      ? translate('Message the team of 1 proposal')
+      : translate('Message the teams of {count} proposals', { count });
+  }
   if (proposalName) {
     return translate('Message the applicants of {name}', {
       name: proposalName,
@@ -85,6 +93,19 @@ const getSentMessage = (
       ? translate('The message is being sent to the reviewers of 1 proposal.')
       : translate(
           'The message is being sent to the reviewers of {count} proposals.',
+          { count },
+        );
+  }
+  if (recipients === 'team') {
+    if (proposalName) {
+      return translate('The message is being sent to the team of {name}.', {
+        name: proposalName,
+      });
+    }
+    return count === 1
+      ? translate('The message is being sent to the team of 1 proposal.')
+      : translate(
+          'The message is being sent to the teams of {count} proposals.',
           { count },
         );
   }
