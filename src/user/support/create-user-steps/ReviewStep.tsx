@@ -1,15 +1,12 @@
 import { FC } from 'react';
 import { useFormState } from 'react-final-form';
 
+import { getGenderChoices, getOrganizationTypeOptions } from 'waldur-form';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 import { WizardModal, WizardStepProps } from 'waldur-wizard';
 
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
-import {
-  getGenderChoices,
-  getOrganizationTypeOptions,
-} from '@/user/support/aai-constants';
 import { isProfileAttributeEnabled } from '@/user/support/profileAttributes';
 
 import { UserFormData, UserFormDialogData } from '../UserFormTypes';

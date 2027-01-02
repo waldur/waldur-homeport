@@ -4,6 +4,10 @@ import { Field, useField, useForm } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 
 import {
+  getOrganizationTypeOptions,
+  MultiCountrySelectField,
+} from 'waldur-form';
+import {
   BaseButton,
   Card,
   CardContent,
@@ -15,7 +19,6 @@ import {
 
 import { RestrictionTagsField } from '@/core/restrictions/RestrictionTagsField';
 import { FormGroup } from '@/form';
-import { MultiCountrySelectField } from '@/form/MultiCountrySelectField';
 import { AsyncSelectField, Select } from '@/form/select';
 import { translate } from '@/i18n';
 import {
@@ -28,7 +31,6 @@ import { RemovalActionButton } from '@/table/RemovalActionButton';
 import {
   getAffiliationOptions,
   getAssuranceLevelOptions,
-  getOrganizationTypeOptions,
 } from '@/user/support/aai-constants';
 import {
   isProfileAttributeEnabled,

@@ -552,6 +552,7 @@ own lists ([proposals](../packages/proposals/README.md),
 | Money, dates, sizes, yes/no and lists in a row   | `useFormatMoney` (`waldur-shell`); `formatDateValue`, `formatFileSizeValue`, `formatBooleanValue`, … (`waldur-ui`) | see left             |
 | A status                                         | `StatusBadge` with a map, or `createStatusBadge`                                                                   | `waldur-ui`          |
 | An object as a card with its logo or initials    | `ModelCard1`, `ImagePlaceholder`                                                                                   | `waldur-ui`          |
+| A field of the user's own profile                | `getProfileField`, `profileFieldLabel`                                                                             | `waldur-form`        |
 
 An app keeps its own pages, its navigation and the choice of which fields it
 shows. For the rest:

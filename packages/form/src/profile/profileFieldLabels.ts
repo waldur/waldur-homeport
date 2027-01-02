@@ -1,7 +1,6 @@
 import { translate } from 'waldur-i18n-runtime';
 
-// As the portal's profile page labels them (UserProfileTabs.tsx), for the
-// user to find them there.
+// Every field the operator can require, also those a user cannot fill in.
 const getLabels = (): Record<string, string> => ({
   username: translate('Username'),
   email: translate('Email'),

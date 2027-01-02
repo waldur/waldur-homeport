@@ -1,5 +1,7 @@
 import { FC, ReactNode, useMemo } from 'react';
 
+import { getOrganizationTypeOptions } from 'waldur-form';
+
 import { useEditFieldContext } from '@/form/EditFieldContext';
 import { MultiCountrySelectEditField, withEditField } from '@/form/editFields';
 import { translate } from '@/i18n';
@@ -8,7 +10,6 @@ import {
   formatOrganizationType,
   getAffiliationOptions,
   getAssuranceLevelOptions,
-  getOrganizationTypeOptions,
 } from '@/user/support/aai-constants';
 import {
   isProfileAttributeEnabled,

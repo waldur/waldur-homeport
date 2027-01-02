@@ -41,10 +41,12 @@ export * from './useDateFieldA11y';
 export * from './types';
 export * from './required';
 export * from './composeValidators';
+export * from './clearToBlank';
 export * from './select';
 export * from './SelectMultiBooleanGroup';
 export * from './TimeSelectField';
 export * from './CountrySelectField';
+export * from './MultiCountrySelectField';
 export * from './EmailField';
 export * from './formatPhoneNumber';
 export * from './PhoneNumberField';
@@ -61,6 +63,7 @@ export * from './upload/FileDownloader';
 export * from './upload/types';
 export * from './upload/UploadContainer';
 export * from './editField';
+export * from './profile';
 
 // Group components combining field adapter with FormGroup and Field
 export const StringGroup = withFormGroup(StringField);

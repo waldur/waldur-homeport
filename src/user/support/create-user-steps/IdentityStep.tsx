@@ -1,17 +1,17 @@
 import { FC } from 'react';
 import { Field } from 'react-final-form';
 
-import { WizardModal, WizardStepProps } from 'waldur-wizard';
-
-import { SelectGroup, StringGroup, CountrySelectGroup } from '@/form';
-import { FormGroup } from '@/form';
-import { MultiCountrySelectField } from '@/form/MultiCountrySelectField';
-import { translate } from '@/i18n';
 import {
   getGenderChoices,
   getOrganizationTypeOptions,
   getPersonalTitleOptions,
-} from '@/user/support/aai-constants';
+  MultiCountrySelectField,
+} from 'waldur-form';
+import { WizardModal, WizardStepProps } from 'waldur-wizard';
+
+import { SelectGroup, StringGroup, CountrySelectGroup } from '@/form';
+import { FormGroup } from '@/form';
+import { translate } from '@/i18n';
 import { isProfileAttributeEnabled } from '@/user/support/profileAttributes';
 
 import { getLockReason, lockedProps, lockedSelectProps } from './lockedFields';

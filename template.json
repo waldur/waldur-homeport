@@ -5971,7 +5971,7 @@
   },
   "All the user's citizenships": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "All time": {
@@ -6007,7 +6007,7 @@
   },
   "All your citizenships": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "All {count} roles carry a machine-readable code, sit on the scope their name claims, and are bound to the organization that owns them.": {
@@ -21318,7 +21318,7 @@
   "Country of residence": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Country of residence field": {
@@ -26219,7 +26219,7 @@
   },
   "Describe the user's role or position within the organization": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Describe what this profile covers": {
@@ -26249,7 +26249,7 @@
   },
   "Describe your role or position within the organization": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Description": {
@@ -27172,22 +27172,22 @@
   },
   "Display the user's first name on their profile": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Display the user's last name on their profile": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Display your first name on your profile": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Display your last name on your profile": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Distant co-authorship": {
@@ -36478,7 +36478,7 @@
   "Gender": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Gender field": {
@@ -41121,7 +41121,7 @@
   "International": {},
   "International format with country code, e.g. +1 202 555 1234": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Interval": {
@@ -42645,7 +42645,6 @@
   },
   "Job position": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "users"
     }
   },
@@ -50449,7 +50448,6 @@
   },
   "Native name": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "details"
     }
   },
@@ -60295,7 +60293,7 @@
   "Organization VAT code": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Organization VAT code field": {
@@ -60312,7 +60310,7 @@
   "Organization address": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Organization address field": {
@@ -60354,7 +60352,7 @@
   "Organization country": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Organization country field": {
@@ -60551,7 +60549,7 @@
   "Organization registry code": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Organization registry code field": {
@@ -63337,7 +63335,7 @@
   "Personal title": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Personal title field": {
@@ -63662,7 +63660,7 @@
   "Place of birth": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "support"
+      "feature_area": "create-user-steps"
     }
   },
   "Place of birth field": {
@@ -84244,12 +84242,12 @@
   },
   "Specify the name of the organization the user is affiliated with": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Specify the name of the organization you are affiliated with": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Specify where the offering is hosted.": {
@@ -94268,12 +94266,12 @@
   },
   "The type of organization the user belongs to": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The type of organization you belong to": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The type of the offerings created from the template.": {
@@ -94319,52 +94317,52 @@
   },
   "The user's current country of residence": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's date of birth": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's gender": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's honorific title": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's organization VAT code": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's organization address": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's organization country": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's organization registry code": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's place of birth": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The user's primary nationality": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "The username and POSIX attributes are managed on the provider account and shared with the provider’s other offerings.": {
@@ -115137,7 +115135,7 @@
   "Your confirmation is needed.": {},
   "Your current country of residence": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your current email is:": {
@@ -115147,7 +115145,7 @@
   },
   "Your date of birth": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your deadlines": {
@@ -115216,13 +115214,13 @@
   "Your first name, last name and date of birth are checked against the company's signatories in Dun & Bradstreet's Nordic Right to Sign service.": {},
   "Your gender": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your goals and intended outcomes": {},
   "Your honorific title (Mr, Ms, Dr, Prof, etc.)": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your identity is not confirmed by your login: it is entered here or can be edited in your profile. The business register is still checked, but staff review your application before the organization is created. To be verified automatically, sign in with a service that confirms your identity, such as a national eID.": {
@@ -115301,22 +115299,22 @@
   "Your organization details will be manually reviewed by our team. You can provide supporting documents to speed up the process.": {},
   "Your organization's VAT code": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your organization's country": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your organization's postal address": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your organization's registry code": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your organization’s call organizers and staff make them.": {
@@ -115379,7 +115377,7 @@
   },
   "Your place of birth": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your prepaid period will be from {start} to {end}.": {
@@ -115397,7 +115395,7 @@
   },
   "Your primary nationality": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "profile"
     }
   },
   "Your profile is incomplete for this offering.": {

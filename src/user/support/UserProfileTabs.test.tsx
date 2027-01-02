@@ -46,14 +46,11 @@ vi.mock('waldur-ui', async () => {
         {children}
       </div>
     )),
+    CountryFlag: vi.fn(({ countryCode }) => (
+      <span data-testid={`flag-${countryCode}`}>Flag: {countryCode}</span>
+    )),
   };
 });
-
-vi.mock('@/marketplace/common/CountryFlag', () => ({
-  CountryFlag: vi.fn(({ countryCode }) => (
-    <span data-testid={`flag-${countryCode}`}>Flag: {countryCode}</span>
-  )),
-}));
 
 vi.mock('./useUpdateUser', () => ({
   useUpdateUser: () => ({ callback: mockUpdateUserCallback }),
