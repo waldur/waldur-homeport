@@ -1,41 +1,29 @@
 import { Fragment, ReactNode, useCallback, useMemo } from 'react';
 import { User } from 'waldur-js-client';
 
+import { type EditableProfileField, getProfileField } from 'waldur-form';
 import { Badge, PropertyItem, Tooltip } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
-import { formatDate } from '@/core/dateUtils';
 import { composeValidators, email, required } from '@/core/validators';
 import { StaffOnlyIndicator } from '@/customer/details/StaffOnlyIndicator';
 import { isFeatureVisible } from '@/features/connect';
 import { UserFeatures } from '@/FeaturesEnums';
 import {
   BooleanEditField,
-  CountryEditField,
-  DateEditField,
   EditFieldProvider,
-  MultiCountrySelectEditField,
-  PhoneNumberEditField,
-  SelectEditField,
   StringEditField,
   TextEditField,
 } from '@/form/editFields';
 import { TabbedSection } from '@/form/TabbedSection';
-import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
-import { CountryFlag } from '@/marketplace/common/CountryFlag';
 import { KeyValueButton } from '@/marketplace/resources/KeyValueButton';
 import { useModal } from '@/modal/actions';
 import { propVal } from '@/property/propertyFields';
 import { formatUserStatus } from '@/user/support/utils';
 import { useUser } from '@/workspace/hooks';
 
-import {
-  formatAssuranceUri,
-  getGenderChoices,
-  getOrganizationTypeOptions,
-  getPersonalTitleOptions,
-} from './aai-constants';
+import { formatAssuranceUri } from './aai-constants';
 import { ChangeEmailButton } from './ChangeEmailButton';
 import { getProtectedFieldProps } from './getProtectedFieldProps';
 import { isProfileAttributeEnabled } from './profileAttributes';
@@ -145,42 +133,55 @@ const FieldList = ({
   );
 };
 
-const buildBasicFields = ({
-  user,
-  currentUser,
-  disabled,
-  disabledReason,
-  isSelf,
-}: FieldBuilderContext): ProfileField[] => {
-  const firstNameProps = getProtectedFieldProps(
+// Shown whatever the operator enabled.
+const ALWAYS_SHOWN: EditableProfileField[] = [
+  'first_name',
+  'last_name',
+  'phone_number',
+  'organization',
+  'job_title',
+];
+
+/** A row for a field the user fills in, as waldur-form defines it. */
+const buildEditableField = (
+  { user, disabled, isSelf }: FieldBuilderContext,
+  name: EditableProfileField,
+): ProfileField => {
+  const { EditField, label, description, inputProps, renderValue } =
+    getProfileField(name, isSelf);
+  const protectedProps = getProtectedFieldProps(
     user,
-    'first_name',
-    isRequired('first_name'),
-    user.first_name,
+    name,
+    isRequired(name),
+    user[name],
   );
-  const lastNameProps = getProtectedFieldProps(
-    user,
-    'last_name',
-    isRequired('last_name'),
-    user.last_name,
-  );
-  const nativeNameProps = getProtectedFieldProps(
-    user,
-    'native_name',
-    isRequired('native_name'),
-    user.native_name,
-  );
+  return {
+    name,
+    label,
+    enabled: ALWAYS_SHOWN.includes(name) || isProfileAttributeEnabled(name),
+    value: user[name],
+    node: (
+      <EditField
+        name={name}
+        label={label}
+        required={isRequired(name)}
+        disabled={disabled || protectedProps.isProtected}
+        description={description}
+        {...inputProps}
+        {...protectedProps}
+        renderValue={protectedProps.renderValue || renderValue}
+      />
+    ),
+  };
+};
+
+const buildBasicFields = (ctx: FieldBuilderContext): ProfileField[] => {
+  const { user, currentUser, disabled, disabledReason, isSelf } = ctx;
   const emailProps = getProtectedFieldProps(
     user,
     'email',
     isRequired('email'),
     user.email,
-  );
-  const phoneProps = getProtectedFieldProps(
-    user,
-    'phone_number',
-    isRequired('phone_number'),
-    user.phone_number,
   );
 
   return [
@@ -197,61 +198,9 @@ const buildBasicFields = ({
         />
       ),
     },
-    {
-      name: 'first_name',
-      label: translate('First name'),
-      enabled: true,
-      value: user.first_name,
-      node: (
-        <StringEditField
-          name="first_name"
-          label={translate('First name')}
-          required={isRequired('first_name')}
-          disabled={disabled || firstNameProps.isProtected}
-          description={
-            isSelf
-              ? translate('Display your first name on your profile')
-              : translate("Display the user's first name on their profile")
-          }
-          {...firstNameProps}
-        />
-      ),
-    },
-    {
-      name: 'last_name',
-      label: translate('Last name'),
-      enabled: true,
-      value: user.last_name,
-      node: (
-        <StringEditField
-          name="last_name"
-          label={translate('Last name')}
-          required={isRequired('last_name')}
-          disabled={disabled || lastNameProps.isProtected}
-          description={
-            isSelf
-              ? translate('Display your last name on your profile')
-              : translate("Display the user's last name on their profile")
-          }
-          {...lastNameProps}
-        />
-      ),
-    },
-    {
-      name: 'native_name',
-      label: translate('Native name'),
-      enabled: isProfileAttributeEnabled('native_name'),
-      value: user.native_name,
-      node: (
-        <StringEditField
-          name="native_name"
-          label={translate('Native name')}
-          required={isRequired('native_name')}
-          disabled={disabled || nativeNameProps.isProtected}
-          {...nativeNameProps}
-        />
-      ),
-    },
+    buildEditableField(ctx, 'first_name'),
+    buildEditableField(ctx, 'last_name'),
+    buildEditableField(ctx, 'native_name'),
     {
       name: 'email',
       label: translate('Email'),
@@ -298,479 +247,33 @@ const buildBasicFields = ({
           />
         ),
     },
-    {
-      name: 'phone_number',
-      label: translate('Phone number'),
-      enabled: true,
-      value: user.phone_number,
-      node: (
-        <PhoneNumberEditField
-          name="phone_number"
-          label={translate('Phone number')}
-          required={isRequired('phone_number')}
-          disabled={disabled || phoneProps.isProtected}
-          description={translate(
-            'International format with country code, e.g. +1 202 555 1234',
-          )}
-          {...phoneProps}
-        />
-      ),
-    },
+    buildEditableField(ctx, 'phone_number'),
   ];
 };
 
-const buildPersonalFields = ({
-  user,
-  disabled,
-  isSelf,
-}: FieldBuilderContext): ProfileField[] => {
-  const titleProps = getProtectedFieldProps(
-    user,
-    'personal_title',
-    isRequired('personal_title'),
-    user.personal_title,
-  );
-  const genderProps = getProtectedFieldProps(
-    user,
-    'gender',
-    isRequired('gender'),
-    user.gender,
-  );
-  const birthDateProps = getProtectedFieldProps(
-    user,
-    'birth_date',
-    isRequired('birth_date'),
-    user.birth_date,
-  );
-  const placeOfBirthProps = getProtectedFieldProps(
-    user,
-    'place_of_birth',
-    isRequired('place_of_birth'),
-    user.place_of_birth,
-  );
+const buildPersonalFields = (ctx: FieldBuilderContext): ProfileField[] => [
+  buildEditableField(ctx, 'personal_title'),
+  buildEditableField(ctx, 'gender'),
+  buildEditableField(ctx, 'birth_date'),
+  buildEditableField(ctx, 'place_of_birth'),
+];
 
+const buildGeographicFields = (ctx: FieldBuilderContext): ProfileField[] => [
+  buildEditableField(ctx, 'country_of_residence'),
+  buildEditableField(ctx, 'nationality'),
+  buildEditableField(ctx, 'nationalities'),
+];
+
+const buildOrganizationFields = (ctx: FieldBuilderContext): ProfileField[] => {
+  const { user, disabled } = ctx;
   return [
-    {
-      name: 'personal_title',
-      label: translate('Personal title'),
-      enabled: isProfileAttributeEnabled('personal_title'),
-      value: user.personal_title,
-      node: (
-        <SelectEditField
-          name="personal_title"
-          label={translate('Personal title')}
-          options={getPersonalTitleOptions()}
-          simpleValue
-          parse={clearToBlank}
-          required={isRequired('personal_title')}
-          disabled={disabled || titleProps.isProtected}
-          description={
-            isSelf
-              ? translate('Your honorific title (Mr, Ms, Dr, Prof, etc.)')
-              : translate("The user's honorific title")
-          }
-          {...titleProps}
-        />
-      ),
-    },
-    {
-      name: 'gender',
-      label: translate('Gender'),
-      enabled: isProfileAttributeEnabled('gender'),
-      value: user.gender,
-      node: (
-        <SelectEditField
-          name="gender"
-          label={translate('Gender')}
-          options={getGenderChoices()}
-          simpleValue
-          parse={clearToBlank}
-          required={isRequired('gender')}
-          disabled={disabled || genderProps.isProtected}
-          description={
-            isSelf ? translate('Your gender') : translate("The user's gender")
-          }
-          {...genderProps}
-        />
-      ),
-    },
-    {
-      name: 'birth_date',
-      label: translate('Birth date'),
-      enabled: isProfileAttributeEnabled('birth_date'),
-      value: user.birth_date,
-      node: (
-        <DateEditField
-          name="birth_date"
-          label={translate('Birth date')}
-          required={isRequired('birth_date')}
-          disabled={disabled || birthDateProps.isProtected}
-          description={
-            isSelf
-              ? translate('Your date of birth')
-              : translate("The user's date of birth")
-          }
-          renderValue={(val) => (val ? formatDate(val) : '')}
-          captionLayout="dropdown"
-          maxDate="today"
-          {...birthDateProps}
-        />
-      ),
-    },
-    {
-      name: 'place_of_birth',
-      label: translate('Place of birth'),
-      enabled: isProfileAttributeEnabled('place_of_birth'),
-      value: user.place_of_birth,
-      node: (
-        <StringEditField
-          name="place_of_birth"
-          label={translate('Place of birth')}
-          required={isRequired('place_of_birth')}
-          disabled={disabled || placeOfBirthProps.isProtected}
-          description={
-            isSelf
-              ? translate('Your place of birth')
-              : translate("The user's place of birth")
-          }
-          {...placeOfBirthProps}
-        />
-      ),
-    },
-  ];
-};
-
-const buildGeographicFields = ({
-  user,
-  disabled,
-  isSelf,
-}: FieldBuilderContext): ProfileField[] => {
-  const countryProps = getProtectedFieldProps(
-    user,
-    'country_of_residence',
-    isRequired('country_of_residence'),
-    user.country_of_residence,
-  );
-  const nationalityProps = getProtectedFieldProps(
-    user,
-    'nationality',
-    isRequired('nationality'),
-    user.nationality,
-  );
-  const nationalitiesProps = getProtectedFieldProps(
-    user,
-    'nationalities',
-    isRequired('nationalities'),
-    user.nationalities,
-  );
-
-  return [
-    {
-      name: 'country_of_residence',
-      label: translate('Country of residence'),
-      enabled: isProfileAttributeEnabled('country_of_residence'),
-      value: user.country_of_residence,
-      node: (
-        <CountryEditField
-          name="country_of_residence"
-          label={translate('Country of residence')}
-          parse={clearToBlank}
-          required={isRequired('country_of_residence')}
-          disabled={disabled || countryProps.isProtected}
-          description={
-            isSelf
-              ? translate('Your current country of residence')
-              : translate("The user's current country of residence")
-          }
-          {...countryProps}
-          renderValue={
-            countryProps.renderValue ||
-            ((value) =>
-              value ? (
-                <>
-                  <CountryFlag countryCode={value} fontSize={14} /> {value}
-                </>
-              ) : null)
-          }
-        />
-      ),
-    },
-    {
-      name: 'nationality',
-      label: translate('Nationality'),
-      enabled: isProfileAttributeEnabled('nationality'),
-      value: user.nationality,
-      node: (
-        <CountryEditField
-          name="nationality"
-          label={translate('Nationality')}
-          parse={clearToBlank}
-          required={isRequired('nationality')}
-          disabled={disabled || nationalityProps.isProtected}
-          description={
-            isSelf
-              ? translate('Your primary nationality')
-              : translate("The user's primary nationality")
-          }
-          {...nationalityProps}
-          renderValue={
-            nationalityProps.renderValue ||
-            ((value) =>
-              value ? (
-                <>
-                  <CountryFlag countryCode={value} fontSize={14} /> {value}
-                </>
-              ) : null)
-          }
-        />
-      ),
-    },
-    {
-      name: 'nationalities',
-      label: translate('Nationalities'),
-      enabled: isProfileAttributeEnabled('nationalities'),
-      value: user.nationalities,
-      node: (
-        <MultiCountrySelectEditField
-          name="nationalities"
-          label={translate('Nationalities')}
-          required={isRequired('nationalities')}
-          disabled={disabled || nationalitiesProps.isProtected}
-          description={
-            isSelf
-              ? translate('All your citizenships')
-              : translate("All the user's citizenships")
-          }
-          {...nationalitiesProps}
-          renderValue={
-            nationalitiesProps.renderValue ||
-            ((value) =>
-              Array.isArray(value) && value.length > 0 ? (
-                <span className="flex flex-wrap gap-1.5">
-                  {(value as string[]).map((code) => (
-                    <Badge key={code} variant="neutral" tone="outline">
-                      <CountryFlag countryCode={code} fontSize={14} /> {code}
-                    </Badge>
-                  ))}
-                </span>
-              ) : null)
-          }
-        />
-      ),
-    },
-  ];
-};
-
-const buildOrganizationFields = ({
-  user,
-  disabled,
-  isSelf,
-}: FieldBuilderContext): ProfileField[] => {
-  const orgProps = getProtectedFieldProps(
-    user,
-    'organization',
-    isRequired('organization'),
-    user.organization,
-  );
-  const orgCountryProps = getProtectedFieldProps(
-    user,
-    'organization_country',
-    isRequired('organization_country'),
-    user.organization_country,
-  );
-  const orgTypeProps = getProtectedFieldProps(
-    user,
-    'organization_type',
-    isRequired('organization_type'),
-    user.organization_type,
-  );
-  const orgRegistryProps = getProtectedFieldProps(
-    user,
-    'organization_registry_code',
-    isRequired('organization_registry_code'),
-    user.organization_registry_code,
-  );
-  const orgVatProps = getProtectedFieldProps(
-    user,
-    'organization_vat_code',
-    isRequired('organization_vat_code'),
-    user.organization_vat_code,
-  );
-  const orgAddressProps = getProtectedFieldProps(
-    user,
-    'organization_address',
-    isRequired('organization_address'),
-    user.organization_address,
-  );
-  const jobProps = getProtectedFieldProps(
-    user,
-    'job_title',
-    isRequired('job_title'),
-    user.job_title,
-  );
-
-  return [
-    {
-      name: 'organization',
-      label: translate('Organization name'),
-      enabled: true,
-      value: user.organization,
-      node: (
-        <StringEditField
-          name="organization"
-          label={translate('Organization name')}
-          required={isRequired('organization')}
-          disabled={disabled || orgProps.isProtected}
-          description={
-            isSelf
-              ? translate(
-                  'Specify the name of the organization you are affiliated with',
-                )
-              : translate(
-                  'Specify the name of the organization the user is affiliated with',
-                )
-          }
-          {...orgProps}
-        />
-      ),
-    },
-    {
-      name: 'organization_country',
-      label: translate('Organization country'),
-      enabled: isProfileAttributeEnabled('organization_country'),
-      value: user.organization_country,
-      node: (
-        <CountryEditField
-          name="organization_country"
-          label={translate('Organization country')}
-          parse={clearToBlank}
-          required={isRequired('organization_country')}
-          disabled={disabled || orgCountryProps.isProtected}
-          description={
-            isSelf
-              ? translate("Your organization's country")
-              : translate("The user's organization country")
-          }
-          {...orgCountryProps}
-          renderValue={
-            orgCountryProps.renderValue ||
-            ((value) =>
-              value ? (
-                <>
-                  <CountryFlag countryCode={value} fontSize={14} /> {value}
-                </>
-              ) : null)
-          }
-        />
-      ),
-    },
-    {
-      name: 'organization_type',
-      label: translate('Organization type'),
-      enabled: isProfileAttributeEnabled('organization_type'),
-      value: user.organization_type,
-      node: (
-        <SelectEditField
-          name="organization_type"
-          label={translate('Organization type')}
-          options={getOrganizationTypeOptions()}
-          simpleValue
-          parse={clearToBlank}
-          required={isRequired('organization_type')}
-          disabled={disabled || orgTypeProps.isProtected}
-          description={
-            isSelf
-              ? translate('The type of organization you belong to')
-              : translate('The type of organization the user belongs to')
-          }
-          {...orgTypeProps}
-        />
-      ),
-    },
-    {
-      name: 'organization_registry_code',
-      label: translate('Organization registry code'),
-      enabled: isProfileAttributeEnabled('organization_registry_code'),
-      value: user.organization_registry_code,
-      node: (
-        <StringEditField
-          name="organization_registry_code"
-          label={translate('Organization registry code')}
-          required={isRequired('organization_registry_code')}
-          disabled={disabled || orgRegistryProps.isProtected}
-          description={
-            isSelf
-              ? translate("Your organization's registry code")
-              : translate("The user's organization registry code")
-          }
-          {...orgRegistryProps}
-        />
-      ),
-    },
-    {
-      name: 'organization_vat_code',
-      label: translate('Organization VAT code'),
-      enabled: isProfileAttributeEnabled('organization_vat_code'),
-      value: user.organization_vat_code,
-      node: (
-        <StringEditField
-          name="organization_vat_code"
-          label={translate('Organization VAT code')}
-          required={isRequired('organization_vat_code')}
-          disabled={disabled || orgVatProps.isProtected}
-          description={
-            isSelf
-              ? translate("Your organization's VAT code")
-              : translate("The user's organization VAT code")
-          }
-          {...orgVatProps}
-        />
-      ),
-    },
-    {
-      name: 'organization_address',
-      label: translate('Organization address'),
-      enabled: isProfileAttributeEnabled('organization_address'),
-      value: user.organization_address,
-      node: (
-        <StringEditField
-          name="organization_address"
-          label={translate('Organization address')}
-          required={isRequired('organization_address')}
-          disabled={disabled || orgAddressProps.isProtected}
-          description={
-            isSelf
-              ? translate("Your organization's postal address")
-              : translate("The user's organization address")
-          }
-          {...orgAddressProps}
-        />
-      ),
-    },
-    {
-      name: 'job_title',
-      label: translate('Job position'),
-      enabled: true,
-      value: user.job_title,
-      node: (
-        <StringEditField
-          name="job_title"
-          label={translate('Job position')}
-          required={isRequired('job_title')}
-          disabled={disabled || jobProps.isProtected}
-          description={
-            isSelf
-              ? translate(
-                  'Describe your role or position within the organization',
-                )
-              : translate(
-                  "Describe the user's role or position within the organization",
-                )
-          }
-          {...jobProps}
-        />
-      ),
-    },
+    buildEditableField(ctx, 'organization'),
+    buildEditableField(ctx, 'organization_country'),
+    buildEditableField(ctx, 'organization_type'),
+    buildEditableField(ctx, 'organization_registry_code'),
+    buildEditableField(ctx, 'organization_vat_code'),
+    buildEditableField(ctx, 'organization_address'),
+    buildEditableField(ctx, 'job_title'),
     {
       name: 'affiliations',
       label: translate('Affiliations'),

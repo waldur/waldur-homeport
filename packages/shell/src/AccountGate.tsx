@@ -1,4 +1,5 @@
 import { ReactNode, useState } from 'react';
+import { profileFieldLabel } from 'waldur-form';
 import { formatJsx, translate } from 'waldur-i18n-runtime';
 // waldur-js-client is deliberately absent from this package's package.json —
 // see the comment on the same import in
@@ -14,7 +15,6 @@ import {
 
 import type { AccountStep } from './accountStep';
 import { createPortalLinks } from './portalLinks';
-import { profileFieldLabel } from './profileFieldLabels';
 import { useCurrentUser, useReloadCurrentUser } from './useCurrentUser';
 import { useManagedMutation } from './useManagedMutation';
 

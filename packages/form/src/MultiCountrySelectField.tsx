@@ -2,12 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import { components, MultiValueGenericProps } from 'react-select';
 import { customersCountriesList } from 'waldur-js-client';
+import { CountryFlag, WindowedSelect } from 'waldur-ui';
 
-import { STALE_TIME } from '@/core/constants';
-import { CountryFlag } from '@/marketplace/common/CountryFlag';
-
-import { WindowedSelect } from './select';
 import { FormField } from './types';
+
+const STALE_TIME = 5 * 60_000;
 
 interface CountryOption {
   label: string;

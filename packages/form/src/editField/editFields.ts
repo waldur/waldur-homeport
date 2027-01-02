@@ -2,6 +2,7 @@ import { CommaSeparatedListField } from '../CommaSeparatedListField';
 import { CountrySelectField } from '../CountrySelectField';
 import { DateField } from '../DateField';
 import { EmailField } from '../EmailField';
+import { MultiCountrySelectField } from '../MultiCountrySelectField';
 import { NumberField } from '../NumberField';
 import { PhoneNumberField } from '../PhoneNumberField';
 import { SecretField } from '../SecretField';
@@ -42,4 +43,7 @@ export const CountryEditField = withEditField(
 export const PhoneNumberEditField = withEditField(
   PhoneNumberField,
   SHOWS_FIELD_ERROR,
+);
+export const MultiCountrySelectEditField = withEditField(
+  MultiCountrySelectField,
 );
