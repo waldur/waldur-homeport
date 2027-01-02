@@ -242,6 +242,7 @@ export {
 export { OrderStartDateRow } from './plan/components/OrderStartDateRow';
 export { ComponentEditRow2 } from './plan/components/ComponentEditRow';
 export { getLimitFieldError } from './plan/components/MeasuredUnitInput';
+export { InPlaceDialog } from './plan/components/InPlaceDialog';
 export { PlanDescriptionButton } from './plan/components/PlanDescriptionButton';
 export { PriceTooltip } from './plan/components/PriceTooltip';
 export type { PriceTooltipProps } from './plan/components/PriceTooltip';

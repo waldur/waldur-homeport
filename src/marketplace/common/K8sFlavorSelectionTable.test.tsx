@@ -3,8 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openstackFlavorsList } from 'waldur-js-client';
 
-import { useModal } from '@/modal/actions';
-
 import { K8sFlavorSelectionTable } from './K8sFlavorSelectionTable';
 
 const tableOptions = vi.hoisted(() => ({ current: undefined as any }));
@@ -50,9 +48,7 @@ const openPicker = async (nodeGroupType: 'worker' | 'storage') => {
     />,
   );
   await userEvent.click(screen.getByRole('button', { name: /Select\.\.\./ }));
-  const { openDialog } = vi.mocked(useModal)();
-  const [Dialog, props] = vi.mocked(openDialog).mock.calls[0] as any;
-  render(<Dialog {...props} />);
+  await screen.findByRole('dialog');
   const { rows } = await tableOptions.current.fetchData({
     currentPage: 1,
     pageSize: 10,

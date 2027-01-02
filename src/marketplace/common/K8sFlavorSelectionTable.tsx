@@ -1,8 +1,9 @@
 import { CheckIcon, XIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Form } from 'react-final-form';
 import { OpenStackFlavor, openstackFlavorsList } from 'waldur-js-client';
 
+import { InPlaceDialog } from 'waldur-marketplace';
 import { HelpIcon, buttonVariants, cn } from 'waldur-ui';
 
 import { UI_STALE_TIME } from '@/core/constants';
@@ -11,7 +12,6 @@ import { required } from '@/core/validators';
 import { FilterBox } from '@/form/FilterBox';
 import { SubmitButton } from '@/form/SubmitButton';
 import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { createClientPaginatedFetcher, createFetcher } from '@/table/api';
@@ -43,34 +43,36 @@ interface K8sFlavorSelectionTableProps {
   allSites?: boolean;
 }
 
-interface FlavorSelectionModalProps {
-  resolve: {
-    offeringUuid: string;
-    onFlavorSelect: (flavor: LocalOpenStackFlavor) => void;
-    nodeGroupType: K8sNodeGroupType;
-    datacenterName: string;
-    minimalSettings?: K8sDefaultConfiguration;
-    commonFlavors?: CommonFlavorSource;
-    allSites?: boolean;
-  };
-  initialValues?: {
-    flavor: OpenStackFlavor;
-  };
+interface FlavorSelectionModalProps extends K8sFlavorSelectionTableProps {
+  onHide: () => void;
 }
 
 const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
-  resolve: {
-    offeringUuid,
-    onFlavorSelect,
-    nodeGroupType,
-    datacenterName,
-    minimalSettings,
-    commonFlavors,
-    allSites,
-  },
-  initialValues,
+  offeringUuid,
+  selectedFlavor,
+  onFlavorSelect,
+  nodeGroupType,
+  datacenterName,
+  minimalSettings,
+  commonFlavors,
+  allSites,
+  onHide,
 }) => {
-  const { closeDialog } = useModal();
+  // Kept from when the picker opened: a new object would reset the form, and
+  // the flavor just picked, whenever the form around it renders again.
+  const [initialValues] = useState(() =>
+    selectedFlavor
+      ? {
+          flavor: {
+            uuid: selectedFlavor.uuid,
+            name: selectedFlavor.name,
+            cores: selectedFlavor.vcpus,
+            ram: selectedFlavor.ram,
+            disk: selectedFlavor.disk,
+          } as OpenStackFlavor,
+        }
+      : undefined,
+  );
   const [query, setQuery] = useState('');
 
   // Common flavors are already in memory: filtered here by the worker
@@ -147,7 +149,7 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
       disk: flavor.disk || 0,
     };
     onFlavorSelect(localFlavor);
-    closeDialog();
+    onHide();
   };
 
   const workerRequirements = runsWorkloads(nodeGroupType)
@@ -157,6 +159,7 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
   return (
     <Form onSubmit={handleConfirmSelection} initialValues={initialValues}>
       {({ handleSubmit, invalid, submitting }) => (
+        // handleSubmit keeps the event from the form the picker sits in.
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={
@@ -237,53 +240,27 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
   );
 };
 
-export const K8sFlavorSelectionTable: React.FC<
-  K8sFlavorSelectionTableProps
-> = ({
-  offeringUuid,
-  selectedFlavor,
-  onFlavorSelect,
-  nodeGroupType,
-  datacenterName,
-  minimalSettings,
-  commonFlavors,
-  allSites,
-}) => {
-  const { openDialog } = useModal();
-  const openModal = () =>
-    openDialog(FlavorSelectionModal, {
-      resolve: {
-        offeringUuid: offeringUuid,
-        onFlavorSelect: onFlavorSelect,
-        nodeGroupType: nodeGroupType,
-        datacenterName: datacenterName,
-        minimalSettings: minimalSettings,
-        commonFlavors,
-        allSites,
-      },
-      initialValues: selectedFlavor
-        ? {
-            flavor: {
-              uuid: selectedFlavor.uuid,
-              name: selectedFlavor.name,
-              cores: selectedFlavor.vcpus,
-              ram: selectedFlavor.ram,
-              disk: selectedFlavor.disk,
-            } as OpenStackFlavor,
-          }
-        : undefined,
-      size: 'lg',
-    });
+/**
+ * Shows the flavor of a node group and opens the picker in place: the options
+ * form may itself be in the app's one dialog, which openDialog would replace.
+ */
+export const K8sFlavorSelectionTable: React.FC<K8sFlavorSelectionTableProps> = (
+  props,
+) => {
+  const { offeringUuid, selectedFlavor, onFlavorSelect } = props;
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="grid">
       <button
+        ref={buttonRef}
         type="button"
         className={cn(
           buttonVariants({ variant: 'text-primary', size: 'lg' }),
           'ellipsis justify-start gap-1.5',
         )}
-        onClick={openModal}
+        onClick={() => setOpen(true)}
         disabled={!offeringUuid}
       >
         <span className="ellipsis">
@@ -317,6 +294,13 @@ export const K8sFlavorSelectionTable: React.FC<
           />
         )}
       </button>
+      <InPlaceDialog
+        open={open}
+        onHide={() => setOpen(false)}
+        buttonRef={buttonRef}
+      >
+        <FlavorSelectionModal {...props} onHide={() => setOpen(false)} />
+      </InPlaceDialog>
     </div>
   );
 };
