@@ -542,7 +542,14 @@ function AppShellContent({
                 {waitingForUser ? null : usable ? (
                   children
                 ) : offered ? (
-                  <AccountGate appName={appName} pending={accountStep} />
+                  <AccountGate
+                    appName={appName}
+                    pending={accountStep}
+                    protectedMethods={
+                      runtimeConfig?.plugins?.WALDUR_CORE
+                        ?.PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS
+                    }
+                  />
                 ) : (
                   <EmptyState
                     className="m-auto"

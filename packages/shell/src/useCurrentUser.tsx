@@ -27,6 +27,11 @@ export interface CurrentUser {
   termsAccepted: boolean;
   /** The profile fields the operator requires and the user has not filled. */
   missingProfileFields: string[];
+  /** What locks profile fields: see isProfileFieldLocked in waldur-form. */
+  identityProviderFields: string[];
+  registrationMethod: string;
+  /** The identity provider's name, when it has one. */
+  identityProviderLabel: string;
   /** The names of the user's active roles, for the quick shortcuts menu's
    * visibility rules (see microApps.ts). */
   roleNames: string[];
@@ -84,6 +89,9 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   ipAddress: data.ip_address,
   termsAccepted: Boolean(data.agreement_date),
   missingProfileFields: data.profile_completeness?.missing_fields ?? [],
+  identityProviderFields: data.identity_provider_fields ?? [],
+  registrationMethod: data.registration_method ?? '',
+  identityProviderLabel: data.identity_provider_label ?? '',
   roleNames: activeRoleNames(data.permissions),
   positions: data.call_positions ?? [],
   features: data.features,

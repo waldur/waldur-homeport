@@ -265,11 +265,17 @@ asks for too (`isUserValid` in `src/user/UsersService.ts`):
 1. **The terms of service**, while `/users/me/` has no `agreement_date`. They
    are accepted in the app, and its page opens then.
 2. **A complete profile**, while `profile_completeness` names a missing field
-   the profile page shows (`ENABLED_USER_PROFILE_ATTRIBUTES`). The app lists
-   the fields and links to the portal, which comes back to the app's page once
-   nothing is missing: the link is `createPortalLinks(appName).login()`, and
-   the sign-in page sends a user with a session through the profile gate
-   ([Authentication gate](#authentication-gate)).
+   the profile page shows (`ENABLED_USER_PROFILE_ATTRIBUTES`). The user fills
+   in the missing fields in the app, with the inputs the portal's profile page
+   uses (`getProfileField` in `waldur-form`), and the page opens once nothing
+   is missing. Three kinds of field have no input there:
+   - Locked by the identity provider: the app says that it did not send them.
+   - Email: the app links to the portal, which comes back to the app's page
+     once nothing is missing. The link is `createPortalLinks(appName).login()`,
+     and the sign-in page sends a user with a session through the profile gate
+     ([Authentication gate](#authentication-gate)).
+   - Shown but not editable on the profile page, such as affiliations: the app
+     names them and refers the user to support.
 
 Until then neither the app's pages nor its navigation render. Staff and support
 are never held back; staff impersonating a user are not held back by missing

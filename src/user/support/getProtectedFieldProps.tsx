@@ -1,6 +1,7 @@
 import { LockSimpleIcon } from '@phosphor-icons/react';
 import { User } from 'waldur-js-client';
 
+import { isProfileFieldLocked } from 'waldur-form';
 import { WarningTip } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
@@ -12,19 +13,17 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { formatIsdName } from './IsdBadges';
 
-const fieldIsProtected = (user: User, field: string) =>
-  (user.identity_provider_fields || []).includes(field) ||
-  (
-    ENV.plugins.WALDUR_CORE.PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS || []
-  ).includes(user.registration_method);
-
 export const getProtectedFieldProps = (
   user: User,
   field: string,
   required: boolean,
   value: any,
 ) => {
-  const isProtected = fieldIsProtected(user, field);
+  const isProtected = isProfileFieldLocked(
+    user,
+    field,
+    ENV.plugins.WALDUR_CORE.PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS ?? [],
+  );
   const isEmpty =
     value === null ||
     value === undefined ||
