@@ -6,7 +6,7 @@ This document describes the architectural flow for handling invitations in the W
 
 There are three primary concepts involving invitations and access requests:
 
-1. **User Invitations (`useCheckAndAccept`)**: Specific invitations sent directly to a user's email or via a direct link. When accepted, the user immediately gains the defined role.
+1. **User Invitations (`useCheckAndAccept`)**: Specific invitations sent directly to a user's email or via a direct link. When accepted, the user immediately gains the defined role. They land on the page of what they were invited to (`getInvitationLandingState`); for a proposal, in the Applicant workspace when that app is offered to them (`openInvitedProposal`), and on the portal's proposal page otherwise.
 2. **Group Invitations / Organization Join Requests (`useRequestToAccessOrganization`)**: Open or restricted invitations (often public links) that allow users to request access to an organization. Depending on the configuration, these might be automatically approved or sent to organization owners for manual review.
 3. **Permission Requests (`useSubmitPermissionRequest`)**: A generalized action where a user requests access to a specific resource (often tied to group invitations internally).
 

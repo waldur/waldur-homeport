@@ -13,6 +13,7 @@ import { useSetUser } from '@/workspace/hooks';
 
 import { getInvitationLandingState } from './getInvitationLandingState';
 import { InvitationConfirmDialog } from './InvitationConfirmDialog';
+import { openInvitedProposal } from './openInvitedProposal';
 
 export function useCheckAndAccept(token: string) {
   const router = useRouter();
@@ -73,6 +74,7 @@ export function useCheckAndAccept(token: string) {
               acceptMutation.mutate(undefined, {
                 onSuccess: () => {
                   UsersService.refreshCurrentUser().then((user) => {
+                    if (openInvitedProposal(invitation)) return;
                     const { state, params } = getInvitationLandingState(
                       invitation,
                       user,

@@ -3,7 +3,7 @@ import { User } from 'waldur-js-client';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
 
-interface InvitationScope {
+export interface InvitationScope {
   scope_type?: string | null;
   scope_uuid?: string | null;
   customer_uuid?: string | null;
