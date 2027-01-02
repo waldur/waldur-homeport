@@ -47,7 +47,7 @@ describe('ReviewDetails', () => {
     expect(screen.getByText('I work with the PI.')).toBeInTheDocument();
   });
 
-  it('leaves the reason out when the reviewer gave none', () => {
+  it('shows a dash when the reviewer gave no reason', () => {
     renderWithProviders(
       <ReviewDetails
         review={{
@@ -62,7 +62,10 @@ describe('ReviewDetails', () => {
     expect(
       screen.getByText('Not submitted before its deadline'),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Reviewer's reason/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Reviewer's reason/)).toBeInTheDocument();
+    // What a screen reader reads for the dash; the only empty row.
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('Not specified')).toBeInTheDocument();
   });
 
   it('does not tell the applicant, who never gets the reason', () => {

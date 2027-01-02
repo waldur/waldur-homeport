@@ -84,4 +84,29 @@ describe('SuggestedMatches', () => {
       });
     });
   });
+
+  it('cannot be fired again while a link request is running', async () => {
+    const user = userEvent.setup();
+    vi.mocked(adminArrowCustomerMappingsLinkResource).mockReturnValue(
+      new Promise(() => {}) as any,
+    );
+    renderComponent({ mappingUuid, suggestions: mockSuggestions });
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0]);
+    await user.click(await screen.findByRole('menuitem', { name: /Link/ }));
+    await waitFor(() =>
+      expect(adminArrowCustomerMappingsLinkResource).toHaveBeenCalledTimes(1),
+    );
+
+    // Neither on the same row nor on another.
+    for (const index of [0, 1]) {
+      await user.click(
+        screen.getAllByRole('button', { name: 'Actions' })[index],
+      );
+      const link = await screen.findByRole('menuitem', { name: /Link/ });
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+      await user.keyboard('{Escape}');
+    }
+    expect(adminArrowCustomerMappingsLinkResource).toHaveBeenCalledTimes(1);
+  });
 });

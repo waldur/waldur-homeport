@@ -44,6 +44,40 @@ export const groupByStage = <
     return groups;
   }, []);
 
+type PathStep = Pick<
+  ProposalWorkflowStepInstance,
+  'status' | 'step' | 'step_name' | 'stage' | 'order'
+> &
+  Partial<Pick<ProposalWorkflowStepInstance, 'run_uuid' | 'run_condition'>>;
+
+/**
+ * The steps a manual advance starts, when they are certain: the first stage
+ * still pending after the step the proposal is parked on (`currentStepKey`),
+ * on the same path -- the evaluation, or the post-award run that is open.
+ *
+ * Empty when one of them has a run condition. The backend checks it on
+ * advancing, and may then skip the step and start a later one.
+ */
+export const stepsStartedByAdvance = <T extends PathStep>(
+  steps: T[] | null | undefined,
+  currentStepKey?: string | null,
+  runUuid?: string | null,
+): T[] => {
+  const path = (steps ?? []).filter(
+    (step) => (step.run_uuid ?? null) === (runUuid ?? null),
+  );
+  const current = path.find((step) => step.step === currentStepKey);
+  const [next = []] = groupByStage(
+    path.filter(
+      (step) =>
+        step.status === 'pending' && (!current || step.order > current.order),
+    ),
+  );
+  return next.some((step) => Object.keys(step.run_condition ?? {}).length > 0)
+    ? []
+    : next;
+};
+
 type StageStep = StagedStep & Pick<ProposalWorkflowStepInstance, 'step'>;
 
 /**

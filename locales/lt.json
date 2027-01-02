@@ -10499,5 +10499,14 @@
   "Shown when the pointer is over the link": "Rodoma, kai žymeklis yra virš nuorodos",
   "Edit link": "Redaguoti nuorodą",
   "Remove link": "Pašalinti nuorodą",
-  "Copied!": "Nukopijuota!"
+  "Copied!": "Nukopijuota!",
+  "Complete step": "Užbaigti žingsnį",
+  "Reject proposal": "Atmesti paraišką",
+  "Reject proposal {name}": "Atmesti paraišką {name}",
+  "Message the team of 1 proposal": "Rašyti 1 paraiškos komandai",
+  "Message the team of {name}": "Rašyti {name} komandai",
+  "Message the teams of {count} proposals": "Rašyti paraiškų komandoms (paraiškų: {count})",
+  "The message is being sent to the team of 1 proposal.": "Pranešimas siunčiamas 1 paraiškos komandai.",
+  "The message is being sent to the team of {name}.": "Pranešimas siunčiamas {name} komandai.",
+  "The message is being sent to the teams of {count} proposals.": "Pranešimas siunčiamas paraiškų komandoms (paraiškų: {count})."
 }

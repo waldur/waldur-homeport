@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  proposalProposalsRejectWorkflowStep,
   proposalProposalsReopenDecision,
   proposalProposalsWorkflowStatesList,
 } from 'waldur-js-client';
@@ -117,6 +118,35 @@ describe('WorkflowStepActions reopen decision', () => {
       decision_held: false,
     });
     expect(await screen.findByText('Next: Questions')).toBeInTheDocument();
+  });
+
+  it('does not name a next step that a run condition may skip', async () => {
+    vi.mocked(useUser).mockReturnValue(callManager as any);
+    vi.mocked(proposalProposalsWorkflowStatesList).mockResolvedValue({
+      data: [
+        { uuid: 'a', order: 1, status: 'completed', step_name: 'Assignment' },
+        {
+          uuid: 'b',
+          order: 2,
+          status: 'pending',
+          step_name: 'Ethics review',
+          run_condition: { step: 'assignment', outcomes: ['flagged'] },
+        },
+        { uuid: 'c', order: 3, status: 'pending', step_name: 'Review' },
+      ],
+    } as any);
+    renderActions({
+      uuid: 'conditional-uuid',
+      awaiting_manual_advance: true,
+      decision_held: false,
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Advance workflow/ }),
+    );
+    expect(screen.queryByText(/^Next:/)).not.toBeInTheDocument();
+    expect(vi.mocked(useModal().confirm).mock.lastCall?.[1]).toBe(
+      'Advance the proposal to the next workflow step?',
+    );
   });
 
   it('is not offered when no decision is held', () => {
@@ -254,6 +284,30 @@ describe('WorkflowStepActions current step', () => {
     expect(
       screen.queryByTestId('step-ready-to-complete'),
     ).not.toBeInTheDocument();
+  });
+
+  it('names the proposal and the action when rejecting at the step', async () => {
+    vi.mocked(useModal().confirm).mockRejectedValueOnce(undefined);
+    renderFor(
+      callManager,
+      {},
+      { proposal: { ...proposal, decision_held: false, name: 'Lattice QCD' } },
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Reject at step/ }),
+    );
+
+    const [title, , options] = vi.mocked(useModal().confirm).mock
+      .lastCall as any;
+    expect(title).toBe('Reject proposal Lattice QCD');
+    expect(options).toMatchObject({
+      type: 'danger',
+      positiveButton: 'Reject',
+      positiveButtonVariant: 'danger',
+      inputRequired: true,
+    });
+    // Canceled: nothing is sent.
+    expect(proposalProposalsRejectWorkflowStep).not.toHaveBeenCalled();
   });
 
   it('tells the completer once every contribution is in', async () => {

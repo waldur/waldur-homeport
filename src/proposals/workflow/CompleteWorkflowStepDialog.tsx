@@ -202,6 +202,11 @@ export const CompleteWorkflowStepDialog: FC<
     ],
   });
 
+  // An outcome that cancels the proposal is not named on the button: beside
+  // Cancel, "Cancel proposal" reads as a second way out.
+  const rejects = (outcome?: string) =>
+    step.on_negative === 'reject' && isNegativeOutcome(outcome);
+
   return (
     <Form<CompleteStepFormValues>
       initialValues={initialValues}
@@ -218,7 +223,12 @@ export const CompleteWorkflowStepDialog: FC<
                 <CloseDialogButton variant="tertiary" />
                 <SubmitButton
                   submitting={completeStep.isPending}
-                  label={translate('Confirm')}
+                  variant={rejects(values.outcome) ? 'danger' : 'primary'}
+                  label={
+                    rejects(values.outcome)
+                      ? translate('Reject proposal')
+                      : translate('Complete step')
+                  }
                 />
               </>
             }

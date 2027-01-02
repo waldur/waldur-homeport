@@ -10385,5 +10385,14 @@
   "Link text": "Linktext",
   "Link title": "Linktitel",
   "Open {url} in a new window": "{url} in einem neuen Fenster öffnen",
-  "Shown when the pointer is over the link": "Wird angezeigt, wenn der Mauszeiger auf dem Link steht"
+  "Shown when the pointer is over the link": "Wird angezeigt, wenn der Mauszeiger auf dem Link steht",
+  "Complete step": "Schritt abschließen",
+  "Reject proposal": "Antrag ablehnen",
+  "Reject proposal {name}": "Antrag {name} ablehnen",
+  "Message the team of 1 proposal": "Team von 1 Antrag benachrichtigen",
+  "Message the team of {name}": "Team von {name} benachrichtigen",
+  "Message the teams of {count} proposals": "Teams von {count} Anträgen benachrichtigen",
+  "The message is being sent to the team of 1 proposal.": "Die Nachricht wird an das Team von 1 Antrag gesendet.",
+  "The message is being sent to the team of {name}.": "Die Nachricht wird an das Team von {name} gesendet.",
+  "The message is being sent to the teams of {count} proposals.": "Die Nachricht wird an die Teams von {count} Anträgen gesendet."
 }

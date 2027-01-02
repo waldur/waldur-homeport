@@ -119,6 +119,7 @@ export const SuggestedMatches: FC<SuggestedMatchesProps> = ({
                   <ActionItem
                     title={translate('Link')}
                     iconNode={<LinkSimpleIcon weight="bold" />}
+                    disabled={linkResourceMutation.isPending}
                     action={() =>
                       linkResourceMutation.mutate({
                         resourceUuid: row.resource_uuid,

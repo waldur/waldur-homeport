@@ -17985,7 +17985,9 @@
   },
   "Complete step": {
     "context": {
-      "feature_area": "proposal"
+      "primary_ui_type": "submit_button",
+      "feature_area": "proposal",
+      "action_type": "create"
     }
   },
   "Complete step: {name}": {
@@ -48391,6 +48393,31 @@
       "feature_area": "manage"
     }
   },
+  "Message the team of 1 proposal": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Message the team of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
+  "Message the teams of {count} proposals": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
   "Message to the applicant": {
     "context": {
       "feature_area": "workflow"
@@ -70474,6 +70501,24 @@
       "feature_area": "roles"
     }
   },
+  "Reject proposal": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "workflow",
+      "action_type": "create"
+    }
+  },
+  "Reject proposal {name}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
   "Reject publication": {
     "context": {
       "primary_ui_type": "title",
@@ -91079,6 +91124,31 @@
       "variables": {
         "name": {
           "type": "string"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent to the team of 1 proposal.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent to the team of {name}.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
+  "The message is being sent to the teams of {count} proposals.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
         }
       },
       "feature_area": "manage"
