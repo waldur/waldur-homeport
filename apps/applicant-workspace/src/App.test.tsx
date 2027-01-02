@@ -12,6 +12,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureApiClient } from 'waldur-api-client';
 import {
   externalLinksList,
+  proposalProposalsAwardedResourcesList,
+  proposalProposalsCompleteWorkflowStep,
+  proposalProposalsOfferingAssessmentsList,
+  proposalProposalsWithdraw,
   proposalMyTasksList,
   proposalProposalsChecklistRetrieve,
   proposalProposalsList,
@@ -398,6 +402,178 @@ describe('Applicant workspace', () => {
     openProposal();
     expect(await screen.findByText('On this page')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Submit/ })).toBeNull();
+  });
+
+  describe('after submission', () => {
+    const offering = {
+      uuid: 'o1',
+      offering_name: 'HPC Standard',
+      components: [{ type: 'cpu', name: 'CPU', billing_type: 'limit' }],
+    };
+    const award = {
+      uuid: 'a1',
+      requested_resource: 'r1',
+      requested_offering: offering,
+      limits: { cpu: 5 },
+      attributes: {},
+    };
+    const steps = (...rows: object[]) =>
+      vi.mocked(proposalProposalsWorkflowStatesList).mockResolvedValue(
+        page(
+          rows.map((row, index) => ({
+            uuid: `s${index}`,
+            call_step_uuid: `cs${index}`,
+            step: `step-${index}`,
+            step_name: `Step ${index}`,
+            ...row,
+          })),
+        ),
+      );
+    const decided = {
+      is_allocation_decision: true,
+      kind: 'decision',
+      status: 'completed',
+      outcome_reason: 'Less time than asked for.',
+    };
+    const awaitsAnswer = {
+      kind: 'applicant_action',
+      outcome_set: 'acceptance',
+      status: 'active',
+    };
+
+    beforeEach(() => {
+      joinTeam();
+      vi.mocked(proposalProposalsAwardedResourcesList).mockResolvedValue(
+        page([award]),
+      );
+      vi.mocked(proposalProposalsOfferingAssessmentsList).mockResolvedValue(
+        page([]),
+      );
+      vi.mocked(proposalProposalsResourcesList).mockResolvedValue(
+        page([{ ...award, uuid: 'r1', limits: { cpu: 10 } }]),
+      );
+      vi.mocked(useModal().confirm).mockResolvedValue({ input: '' } as any);
+    });
+
+    it('accepts an award in the app, showing what it grants', async () => {
+      steps(decided, awaitsAnswer);
+      vi.mocked(proposalProposalsCompleteWorkflowStep).mockResolvedValue(
+        {} as any,
+      );
+      openProposal({ state: 'in_review' });
+      const accept = await screen.findByRole('button', {
+        name: 'Accept award',
+      });
+      expect(
+        await screen.findByText('The award differs from your request'),
+      ).toBeTruthy();
+      expect(screen.getByText('Less time than asked for.')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Withdraw/ })).toBeNull();
+      const tasksRead = vi.mocked(proposalMyTasksList).mock.calls.length;
+      await userEvent.click(accept);
+      await waitFor(() =>
+        expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalledWith({
+          path: { uuid: 'p1' },
+          body: { step_uuid: 's1', outcome: 'accepted' },
+        }),
+      );
+      // The sidebar's count of what waits goes down.
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalMyTasksList).mock.calls.length,
+        ).toBeGreaterThan(tasksRead),
+      );
+    });
+
+    it('offers no answer to an award that did not load', async () => {
+      steps(decided, awaitsAnswer);
+      vi.mocked(proposalProposalsAwardedResourcesList).mockRejectedValue(
+        new Error('down'),
+      );
+      openProposal({ state: 'in_review' });
+      expect(await screen.findAllByText('Awarded resources')).not.toHaveLength(
+        0,
+      );
+      expect(screen.queryByRole('button', { name: /award$/ })).toBeNull();
+    });
+
+    it('withdraws a proposal under evaluation', async () => {
+      steps({ kind: 'decision', status: 'active' });
+      vi.mocked(proposalProposalsWithdraw).mockResolvedValue({} as any);
+      openProposal({ state: 'in_review' });
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Withdraw proposal' }),
+      );
+      await waitFor(() =>
+        expect(proposalProposalsWithdraw).toHaveBeenCalledWith({
+          path: { uuid: 'p1' },
+          body: { reason: '' },
+        }),
+      );
+    });
+
+    it('does not ask for an award not released yet', async () => {
+      steps({ ...decided, status: 'active', outcome_reason: '' });
+      openProposal({ state: 'in_review' });
+      await screen.findByRole('button', { name: 'Withdraw proposal' });
+      expect(proposalProposalsAwardedResourcesList).not.toHaveBeenCalled();
+      expect(screen.queryAllByText('Awarded resources')).toHaveLength(0);
+    });
+
+    it('lets a member who is no manager read and not answer', async () => {
+      const { data } = await usersMeRetrieve();
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          ...data,
+          permissions: [
+            {
+              role_name: 'PROPOSAL.MEMBER',
+              scope_type: 'proposal',
+              scope_uuid: 'p1',
+            },
+          ],
+        },
+      } as any);
+      vi.mocked(rolesList).mockResolvedValue(
+        page([
+          {
+            uuid: 'role-2',
+            name: 'PROPOSAL.MEMBER',
+            content_type: 'proposal',
+            is_active: true,
+            permissions: [],
+          },
+        ]),
+      );
+      steps(decided, awaitsAnswer);
+      openProposal({ state: 'in_review' });
+      expect(await screen.findAllByText('Awarded resources')).not.toHaveLength(
+        0,
+      );
+      expect(screen.queryByRole('button', { name: /award$/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Withdraw/ })).toBeNull();
+    });
+
+    it('leads from an accepted proposal to its project', async () => {
+      steps(decided);
+      openProposal({
+        state: 'accepted',
+        project: 'http://localhost:8080/api/projects/abc123/',
+      });
+      const link = await screen.findByRole('link', {
+        name: /Open the project/,
+      });
+      expect(link.getAttribute('href')).toMatch(/\/projects\/abc123\/$/);
+    });
+
+    it('says why a proposal was rejected', async () => {
+      steps({ ...decided, outcome: 'rejected' });
+      vi.mocked(proposalProposalsAwardedResourcesList).mockResolvedValue(
+        page([]),
+      );
+      openProposal({ state: 'rejected' });
+      expect(await screen.findByText('Less time than asked for.')).toBeTruthy();
+    });
   });
 
   it('keeps a draft of an archived call read-only', async () => {

@@ -13,7 +13,7 @@ import { usesCallVocabulary } from './presentation';
  * project to take a narrower setting from, so only the global feature counts.
  * Where it is on, a cost column or line is left out rather than shown empty.
  */
-export const pricesConcealed = () =>
+const pricesConcealed = () =>
   isFeatureVisible(MarketplaceFeatures.conceal_prices);
 
 /** Gives the shared resource request components this portal's settings. */

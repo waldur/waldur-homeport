@@ -181,6 +181,14 @@ export {
   getRequestedPrepaidMonths,
 } from './requests/prepaidDuration';
 export { isAwardComparable } from './awards/awardComparison';
+export * from './awards/AllocationDecisionComment';
+export * from './awards/AwardComparisonCells';
+export * from './awards/AwardedDurationItem';
+export * from './awards/awardedResources';
+export * from './awards/AwardedResourcesTable';
+export * from './awards/AwardResponseActions';
+export * from './awards/useAwardComparison';
+export * from './awards/WithdrawProposalAction';
 export type {
   AwardChange,
   AwardComparisonRow,

@@ -1,7 +1,14 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
 import {
+  actsForApplicant,
+  AllocationDecisionComment,
+  asCostRow,
+  AWARDED_RESOURCES_SECTION_ID,
+  AwardResponseActions,
+  canWithdrawProposal,
   COMPLIANCE_STEP,
   ComplianceSummary,
   ProjectDetailsSummary,
@@ -15,14 +22,42 @@ import {
   useOpenFromRail,
   useProposalResourceRows,
   useShowsComplianceSection,
+  WithdrawProposalAction,
 } from 'waldur-proposals';
 import { AccordionCard, Panel, StepNav, StepperLayout } from 'waldur-ui';
 
+import { APPLICANT_WORKSPACE_QUERY_KEY, useProposalViewer } from '../queries';
+
+import { AwardCard, useReleasedAward } from './Award';
 import { ProposalTeam } from './ProposalTeam';
 import { SCROLL_PANE, useProposalSettings } from './settings';
 
-/** A proposal nobody types in: what was asked for, and by whom. */
-export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
+/** A proposal nobody types in: what was asked for and by whom, and once it is
+ * decided what was awarded, with the applicant's answer to it. */
+export const ProposalSummary = ({
+  proposal,
+  refetch,
+}: {
+  proposal: Proposal;
+  refetch(): unknown;
+}) => {
+  const queryClient = useQueryClient();
+  const { viewer } = useProposalViewer();
+  const {
+    comparison,
+    awarded,
+    awardRows,
+    isLoading: isAwardLoading,
+    isShown: showsAward,
+  } = useReleasedAward(proposal);
+  // What waits for the user changes with their answer too.
+  const reload = () =>
+    Promise.all([
+      refetch(),
+      queryClient.invalidateQueries({
+        queryKey: [APPLICANT_WORKSPACE_QUERY_KEY, 'tasks'],
+      }),
+    ]).then(() => undefined);
   const { scienceDomainsEnabled, presentation } = useProposalSettings();
   const hasForm = useShowsComplianceSection(proposal);
   const { data: resourceRows } = useProposalResourceRows(proposal.uuid);
@@ -31,6 +66,7 @@ export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
   const [opened, setOpened] = useState<Record<string, boolean>>({
     'step-general': true,
     'step-project': true,
+    [AWARDED_RESOURCES_SECTION_ID]: true,
   });
   const openState = useMemo(
     () => ({
@@ -50,10 +86,32 @@ export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
     SCROLL_PANE,
   );
 
+  const answer = (
+    <AwardResponseActions
+      proposal={proposal}
+      canAnswer={actsForApplicant(viewer, proposal)}
+      refetch={reload}
+      awardRows={awardRows}
+    />
+  );
+
   return (
     <SectionOpenProvider value={openState}>
       <StepperLayout.Container className="pb-0">
         <StepperLayout.Body>
+          {proposal.state === 'rejected' ? (
+            <AllocationDecisionComment proposalUuid={proposal.uuid} />
+          ) : null}
+          {showsAward ? (
+            <AwardCard
+              proposal={proposal}
+              comparison={comparison}
+              // Not before what is answered can be read.
+              answer={comparison.awards.isError ? null : answer}
+            />
+          ) : isAwardLoading ? null : (
+            answer
+          )}
           <ProposalOverviewCard id="step-general" proposal={proposal}>
             {proposal.submitted_at ? (
               <SubmittedRow proposal={proposal} />
@@ -70,7 +128,7 @@ export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
               callVocabulary={presentation.callVocabulary}
             />
           ) : null}
-          <ResourceRequestsSummary proposal={proposal} />
+          <ResourceRequestsSummary proposal={proposal} awardRows={awardRows} />
           <AccordionCard
             id="step-team"
             title={translate('Project team')}
@@ -91,6 +149,14 @@ export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
               container={SCROLL_PANE}
               onSelect={openFromRail}
               steps={[
+                ...(showsAward
+                  ? [
+                      {
+                        id: AWARDED_RESOURCES_SECTION_ID,
+                        label: translate('Awarded resources'),
+                      },
+                    ]
+                  : []),
                 { id: 'step-general', label: translate('Details overview') },
                 { id: 'step-project', label: translate('Project details') },
                 ...(hasForm
@@ -109,15 +175,30 @@ export const ProposalSummary = ({ proposal }: { proposal: Proposal }) => {
               ]}
             />
           </Panel>
-          {/* Not once awarded: the award, in the portal, may differ. */}
-          {proposal.state === 'accepted' ? null : (
-            <ProposalCostTotal
-              rows={resourceRows ?? []}
-              fixedDurationDays={fixedDurationDays}
-              chosenDurationMonths={proposal.requested_duration_months}
-              panel
-            />
-          )}
+          <ProposalCostTotal
+            // Once awarded, what the award costs, less what was declined of it.
+            rows={
+              awarded.length
+                ? awarded
+                    .filter((item) => item.applicant_response !== 'declined')
+                    .map(asCostRow)
+                : (resourceRows ?? [])
+            }
+            fixedDurationDays={fixedDurationDays}
+            chosenDurationMonths={
+              proposal.awarded_duration_months ??
+              proposal.requested_duration_months
+            }
+            title={
+              awarded.length ? translate('Summary of the award') : undefined
+            }
+            panel
+          />
+          <WithdrawProposalAction
+            proposal={proposal}
+            canWithdraw={canWithdrawProposal(viewer, proposal)}
+            refetch={reload}
+          />
         </StepperLayout.Aside>
       </StepperLayout.Container>
     </SectionOpenProvider>

@@ -2315,7 +2315,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Accept \"{name}\"? The awarded resources will be provisioned. They differ from what was requested; see Awarded resources.": {
@@ -2325,7 +2325,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Accept \"{name}\"? The requested resources will be provisioned.": {
@@ -2335,7 +2335,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Accept & continue": {
@@ -2361,13 +2361,13 @@
   },
   "Accept at least one item. To decline everything, decline the award instead.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Accept award": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "proposal",
+      "feature_area": "awards",
       "action_type": "create"
     }
   },
@@ -2401,7 +2401,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Accept the contribution": {
@@ -6829,7 +6829,7 @@
   },
   "Amounts": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "An IPv4 or IPv6 network with its prefix length, for example 192.168.42.0/24 or 2001:db8::/64.": {
@@ -11688,7 +11688,7 @@
   "Award accepted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Award approved for provisioning.": {
@@ -11710,7 +11710,7 @@
   "Award declined.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Award duration": {
@@ -11843,6 +11843,7 @@
   },
   "Awarded resources": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "call-management"
     }
   },
@@ -15500,7 +15501,7 @@
   },
   "Changed": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Changed by": {
@@ -17720,7 +17721,7 @@
   },
   "Comment on the allocation decision": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Comment on this question": {
@@ -17820,7 +17821,7 @@
   },
   "Compare the amounts and offerings under Awarded resources before you respond.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Compare versions": {
@@ -24586,7 +24587,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Decline assignment": {
@@ -24598,7 +24599,7 @@
   "Decline award": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Decline invitation": {
@@ -24653,7 +24654,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Decline the contribution": {
@@ -24700,7 +24701,7 @@
   },
   "Declined by applicant": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Declined by the reviewer": {
@@ -30740,12 +30741,12 @@
   },
   "Enter a reason for declining": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Enter a reason for declining the award": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Enter a remote role name and select a local role first": {
@@ -51680,7 +51681,7 @@
   },
   "No amount awarded yet.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "No amounts were asked for in this round.": {
@@ -56034,7 +56035,7 @@
   },
   "Nothing is awarded yet.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Nothing is created or billed until then.": {},
@@ -56281,7 +56282,7 @@
   },
   "Nothing would be accepted": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Nothing would change": {
@@ -59172,6 +59173,11 @@
     }
   },
   "Open the project": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
+  "Open the project in the portal": {
     "context": {
       "feature_area": "proposal"
     }
@@ -67491,7 +67497,7 @@
   "Proposal withdrawn.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Proposal {state}": {
@@ -69852,7 +69858,7 @@
   },
   "Reason (optional)": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Reason (optional, recorded in internal notes)": {
@@ -69872,7 +69878,7 @@
   },
   "Reason for declining": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Reason for ending early": {
@@ -72696,7 +72702,7 @@
   "Request accepted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Request access": {
@@ -72744,7 +72750,7 @@
   "Request declined.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal",
+      "feature_area": "awards",
       "has_api_calls": true
     }
   },
@@ -73024,7 +73030,7 @@
   "Request withdrawn.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Request {mode} of offering": {
@@ -73180,7 +73186,7 @@
   "Requested offerings, matched by offering and provider name on import.": {},
   "Requested on": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Requested on this offering": {
@@ -73246,7 +73252,7 @@
   },
   "Requested:": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Requested: {amount}": {
@@ -88785,7 +88791,7 @@
   },
   "The award differs from your request": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "The award exceeds the budget": {
@@ -88847,7 +88853,7 @@
   },
   "The awarded resources will be provisioned. You may decline the items below: switch an item off to decline it, and it is not provisioned.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "The backend may not keep this precision": {
@@ -93090,7 +93096,7 @@
       "feature_area": "inputs"
     }
   },
-  "The response to reviews, released reports and the award are in the portal.": {
+  "The response to reviews and released reports are in the portal.": {
     "context": {
       "feature_area": "applicant-workspace"
     }
@@ -98066,7 +98072,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "ToS acceptance statistics": {
@@ -99610,7 +99616,7 @@
   "Unable to accept the award.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to accept the contribution.": {
@@ -99622,7 +99628,7 @@
   "Unable to accept the request.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to accept the terms of service.": {
@@ -101058,7 +101064,7 @@
   "Unable to decline the award.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to decline the contribution.": {
@@ -101076,7 +101082,7 @@
   "Unable to decline the request.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to decline.": {
@@ -106151,13 +106157,13 @@
   "Unable to withdraw the proposal.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to withdraw the request.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Unable to withdraw the run.": {
@@ -113313,7 +113319,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Withdraw \"{name}\"? Its review stops, and you would need to request access again.": {
@@ -113323,7 +113329,7 @@
           "type": "string"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Withdraw disclosure": {
@@ -113345,13 +113351,13 @@
   "Withdraw proposal": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "Withdraw request": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "reviewer"
     }
   },
   "Withdraw the request for {name}?": {
@@ -116400,7 +116406,7 @@
   },
   "awarded resources": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "becomes": {
@@ -118384,7 +118390,7 @@
   },
   "none": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "none yet": {
@@ -119194,7 +119200,7 @@
           "type": "number"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "requests": {
@@ -127959,7 +127965,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "{plan}: {price}": {
@@ -131048,7 +131054,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "proposal"
+      "feature_area": "awards"
     }
   },
   "{value} GB": {

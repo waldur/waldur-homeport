@@ -137,6 +137,12 @@ frontend adds: comments and a button per field (`reviewParts`) and the call
 team's changes (`panelAction`, `resubmissionAction`, `trackAction`). A page that keeps which of its cards are open puts
 `SectionOpenProvider` around them; without it a card starts folded.
 
+The award is in `awards/`: set against the request (`useAwardComparison`,
+`AwardedResourcesTable`), and the applicant's answer to it
+(`AwardResponseActions`) or way out before it (`WithdrawProposalAction`). Who may
+act comes in as a prop, from `teamRules`. Changing an award is the call team's,
+and stays in the portal's `AwardedResourcesSection`.
+
 Still in `src/` and next in line:
 
 - The portal's `StepInputsSection` and `ReleasedReportsSection` cards:

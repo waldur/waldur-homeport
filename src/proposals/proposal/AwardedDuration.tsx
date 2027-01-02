@@ -1,6 +1,7 @@
 import { FC, useMemo } from 'react';
 import { proposalProposalsSetAwardedDuration } from 'waldur-js-client';
 
+import { AwardedDurationItem } from 'waldur-proposals';
 import { PropertyItem, Select } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -52,7 +53,6 @@ export const AwardedDuration: FC<{
   });
 
   const awarded = proposal.awarded_duration_months;
-  const requested = proposal.requested_duration_months;
   const confirmChange = useConfirmApplicantChange(proposal);
   const change = async (months: number) => {
     if (months === awarded) return;
@@ -65,40 +65,26 @@ export const AwardedDuration: FC<{
     );
     if (confirmed) mutate(months);
   };
-  if (!awarded && !(editable && allowed.length)) {
-    return null;
+  if (!editable || !allowed.length) {
+    return <AwardedDurationItem proposal={proposal} />;
   }
-  const differs = Boolean(awarded && requested && awarded !== requested);
 
   return (
     <PropertyItem
       variant="summary"
       label={translate('Awarded duration')}
       value={
-        editable && allowed.length ? (
-          <div className="max-w-60">
-            <Select
-              inputId="awarded_duration_months"
-              aria-label={translate('Awarded duration')}
-              options={options}
-              value={options.find((option) => option.value === awarded)}
-              onChange={(option: any) => option && change(option.value)}
-              isClearable={false}
-              isDisabled={isPending}
-            />
-          </div>
-        ) : (
-          <>
-            {formatPrepaidMonths(awarded)}
-            {differs && (
-              <span className="text-quaternary ms-1.5 text-xs">
-                {translate('Requested: {duration}', {
-                  duration: formatPrepaidMonths(requested),
-                })}
-              </span>
-            )}
-          </>
-        )
+        <div className="max-w-60">
+          <Select
+            inputId="awarded_duration_months"
+            aria-label={translate('Awarded duration')}
+            options={options}
+            value={options.find((option) => option.value === awarded)}
+            onChange={(option: any) => option && change(option.value)}
+            isClearable={false}
+            isDisabled={isPending}
+          />
+        </div>
       }
     />
   );

@@ -1,57 +1,34 @@
 import { PencilSimpleIcon, PlusCircleIcon } from '@phosphor-icons/react';
-import { useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useMemo } from 'react';
 import {
   AwardedResource,
-  OfferingAssessment,
   proposalProposalsAwardedResourcesDestroy,
 } from 'waldur-js-client';
 
-import { AccordionCard, BaseButton, PropertyList } from 'waldur-ui';
+import { AwardedResourcesTable, useAwardComparison } from 'waldur-proposals';
+import { AccordionCard, BaseButton } from 'waldur-ui';
 
+import { ENV } from '@/core/config';
 import { lazyComponent } from '@/core/lazyComponent';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import {
-  asCostRow,
   AwardComparisonRow,
   awardDiffers,
   awardedResourcesKey,
   AWARDED_RESOURCES_SECTION_ID,
-  compareAward,
   isAwardSectionShown,
-  useAwardedResources,
 } from '@/proposals/awardedResources';
-import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
-import { getRequestedResourceCost } from '@/proposals/requestedResourceCost';
-import {
-  pricesConcealed,
-  RequestedResourceCostLabel,
-} from '@/proposals/RequestedResourceCostLabel';
+import { PortalRequestPresentation } from '@/proposals/PortalRequestPresentation';
 import { RankingRecommendation } from '@/proposals/round/ranking/RankingRecommendation';
 import { Proposal } from '@/proposals/types';
-import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { ExpandableContainer } from '@/table/ExpandableContainer';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useTable } from '@/table/useTable';
-import { renderFieldOrDash } from '@/table/utils';
 
 import { useConfirmApplicantChange } from './actingForApplicant';
-import {
-  AwardAmountsComparison,
-  AwardDetails,
-  AwardOfferingCell,
-} from './AwardComparison';
 import { AwardedDuration } from './AwardedDuration';
-import { OfferingAssessmentNote } from './contributions/OfferingAssessmentNote';
-import { useOfferingAssessments } from './contributions/queries';
 import { OwnOfferingsNote } from './OwnOfferingsNote';
 import { sectionOpenProps, useSectionOpenState } from './sectionOpen';
 
@@ -60,46 +37,6 @@ const AwardedResourceFormDialog = lazyComponent(() =>
     default: module.AwardedResourceFormDialog,
   })),
 );
-
-/** The assessments of the offering the item was requested on, by step. */
-const assessmentsFor = (
-  row: AwardComparisonRow,
-  assessments: Record<string, OfferingAssessment[]>,
-) =>
-  assessments[(row.requested ?? row.awarded)?.requested_offering?.uuid ?? ''] ??
-  [];
-
-// One line a row; the plan, options, amounts and who changed an item are in
-// its expanded row, as other tables keep their details.
-const getColumns = (): Column<AwardComparisonRow>[] => [
-  {
-    title: translate('Offering'),
-    render: ({ row }) => <AwardOfferingCell row={row} />,
-    width: '40%',
-  },
-  ...(pricesConcealed()
-    ? []
-    : [
-        {
-          title: translate('Estimated cost'),
-          render: ({ row }) =>
-            row.awarded ? (
-              <RequestedResourceCostLabel
-                cost={getRequestedResourceCost(asCostRow(row.awarded))}
-              />
-            ) : (
-              <>{renderFieldOrDash(null)}</>
-            ),
-          width: '20%',
-        },
-      ]),
-  {
-    title: translate('Description'),
-    render: ({ row }) => <>{renderFieldOrDash(row.awarded?.description)}</>,
-    // The widths add up to the card beside the progress rail.
-    width: pricesConcealed() ? '60%' : '40%',
-  },
-];
 
 const AwardItemActions: FC<{
   row: AwardedResource;
@@ -193,64 +130,12 @@ export const AwardedResourcesSection: FC<AwardedResourcesSectionProps> = ({
 }) => {
   const openState = useSectionOpenState();
   const { openDialog } = useModal();
-  const queryClient = useQueryClient();
-  const awards = useAwardedResources(proposal.uuid, true);
-  const requests = useProposalResourceRows(proposal.uuid);
-  // The per-offering technical assessment, beside what is awarded on each
-  // offering: the call manager decides with its outcomes and conditions.
-  const { data: assessmentList } = useOfferingAssessments(proposal.uuid);
-  const columns = useMemo(() => getColumns(), []);
-  const assessments = useMemo(
-    () =>
-      (assessmentList ?? []).reduce<Record<string, OfferingAssessment[]>>(
-        (byOffering, assessment) => {
-          (byOffering[assessment.requested_offering_uuid] ??= []).push(
-            assessment,
-          );
-          return byOffering;
-        },
-        {},
-      ),
-    [assessmentList],
+  const comparison = useAwardComparison(
+    proposal.uuid,
+    true,
+    ENV.plugins?.WALDUR_CORE?.CURRENCY_NAME,
   );
-  // showMissingOptions: the call manager editing the award is told what a
-  // line still lacks; an applicant or reviewer reading it cannot act on that.
-  const expandableRow = useMemo(
-    () =>
-      ({ row }: { row: AwardComparisonRow }) => (
-        <ExpandableContainer className="flex flex-col gap-6">
-          <PropertyList variant="summary" termWidth="175px">
-            <AwardDetails row={row} showMissingOptions={editable}>
-              {assessmentsFor(row, assessments).map((assessment) => (
-                <OfferingAssessmentNote
-                  key={assessment.contribution_uuid}
-                  assessment={assessment}
-                />
-              ))}
-            </AwardDetails>
-          </PropertyList>
-          <AwardAmountsComparison row={row} requests={requests.data} />
-        </ExpandableContainer>
-      ),
-    [assessments, editable, requests.data],
-  );
-
-  const rows = useMemo(
-    () =>
-      awards.data ? compareAward(requests.data ?? [], awards.data) : undefined,
-    [awards.data, requests.data],
-  );
-
-  // The rows live in the queries above; the version puts a change to either
-  // into the table's query key, so an edit refreshes the table.
-  const version = `${awards.dataUpdatedAt}-${requests.dataUpdatedAt}`;
-  const filter = useMemo(() => ({ version }), [version]);
-  const tableProps = useTable({
-    table: `ProposalAwardedResources-${proposal.uuid}`,
-    fetchData: () =>
-      Promise.resolve({ rows: rows ?? [], resultCount: rows?.length ?? 0 }),
-    filter,
-  });
+  const { awards, requests, rows } = comparison;
 
   // A component identity per proposal, not per render: a fresh inline
   // component would remount every row's menu on each render.
@@ -345,40 +230,14 @@ export const AwardedResourcesSection: FC<AwardedResourcesSectionProps> = ({
         requests={requests.data}
         editable={editable}
       />
-      {requests.isLoading ? (
-        <LoadingSpinner />
-      ) : awards.error ? (
-        <LoadingErred
-          loadData={() =>
-            queryClient.invalidateQueries({
-              queryKey: awardedResourcesKey(proposal.uuid),
-            })
-          }
-        />
-      ) : (
-        <Table<AwardComparisonRow>
-          // The table redraws a row only when its data changes, never for a
-          // new rowActions alone, so completing the decision would leave the
-          // menu on every row. Mount a fresh table when editing opens or
-          // closes.
-          key={editable ? 'editable' : 'read-only'}
-          {...tableProps}
-          // A short list, shown whole.
-          hasPagination={false}
-          className={PROPOSAL_FLUSH_TABLE_CLASS}
-          cardBordered={false}
-          title={null}
-          hasActionBar={false}
-          hideRefresh
-          placeholderHasRetry={false}
-          minHeight="auto"
-          verboseName={translate('awarded resources')}
-          emptyMessage={translate('Nothing is awarded yet.')}
-          columns={columns}
-          expandableRow={expandableRow}
+      <PortalRequestPresentation>
+        <AwardedResourcesTable
+          proposalUuid={proposal.uuid}
+          comparison={comparison}
+          editable={editable}
           rowActions={rowActions}
         />
-      )}
+      </PortalRequestPresentation>
     </AccordionCard>
   );
 };

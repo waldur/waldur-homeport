@@ -1,7 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { proposalProposalsAwardedResourcesList } from 'waldur-js-client';
+import {
+  proposalProposalsAwardedResourcesList,
+  proposalProposalsWorkflowStatesList,
+} from 'waldur-js-client';
 
 import { awardedResourcesKey } from '@/proposals/awardedResources';
 import { createTestQueryClient, renderWithProviders } from '@/test/harness';
@@ -9,20 +12,6 @@ import { useUser } from '@/workspace/hooks';
 
 import { ProposalDetails } from './ProposalDetails';
 
-vi.mock('../workflow/queries', () => ({
-  proposalWorkflowStatesKey: (uuid: string) => ['proposalWorkflowStates', uuid],
-  fetchProposalWorkflowStates: () =>
-    Promise.resolve([
-      {
-        step: 'allocation_decision',
-        kind: 'decision',
-        outcome_set: 'approval',
-        is_allocation_decision: true,
-        status: 'completed',
-        outcome: 'approved',
-      },
-    ]),
-}));
 vi.mock('@/proposals/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: [] }),
 }));
@@ -132,6 +121,18 @@ describe('ProposalDetails award while the decision is held', () => {
     } as any);
     vi.mocked(proposalProposalsAwardedResourcesList).mockResolvedValue({
       data: [award],
+    } as any);
+    vi.mocked(proposalProposalsWorkflowStatesList).mockResolvedValue({
+      data: [
+        {
+          step: 'allocation_decision',
+          kind: 'decision',
+          outcome_set: 'approval',
+          is_allocation_decision: true,
+          status: 'completed',
+          outcome: 'approved',
+        },
+      ],
     } as any);
   });
 
