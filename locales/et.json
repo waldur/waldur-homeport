@@ -5237,7 +5237,7 @@
   "{percentage}% uploaded": "{percentage}% üles laaditud",
   "{price} per {unit}": "{price} {unit} eest",
   "{projectName} project has been moved to {organizationName} organization.": "{projectName} projekt on teisaldatud {organizationName} asutusse.",
-  "{relative} ago, {date}": "{relative} tagasi, {date}",
+  "{relative}, {date}": "{relative}, {date}",
   "{resourceName} resource has been moved to {projectName} project.": "{resourceName} ressurss on teisaldatud projekti {projectName}.",
   "{resourceName} resource has been updated successfully.": "{resourceName} ressurssi on edukalt uuendatud.",
   "{resourceType} has been deleted.": "{resourceType} on kustutatud.",
