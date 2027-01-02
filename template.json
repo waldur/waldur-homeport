@@ -128421,19 +128421,6 @@
       "feature_area": "debug"
     }
   },
-  "{relative} ago, {date}": {
-    "context": {
-      "variables": {
-        "relative": {
-          "type": "unknown"
-        },
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "issues"
-    }
-  },
   "{relative} · policy": {
     "context": {
       "variables": {
@@ -128453,6 +128440,19 @@
           "type": "date"
         }
       }
+    }
+  },
+  "{relative}, {date}": {
+    "context": {
+      "variables": {
+        "relative": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "issues"
     }
   },
   "{remaining} left": {

@@ -107,7 +107,7 @@ export const IssueDetailsContent: FunctionComponent<
             />
             <PropertyItem
               label={translate('Created')}
-              value={translate('{relative} ago, {date}', {
+              value={translate('{relative}, {date}', {
                 relative: formatRelative(issue.created),
                 date: formatDateTime(issue.created),
               })}

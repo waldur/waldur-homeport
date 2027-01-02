@@ -5482,7 +5482,7 @@
   "{offeringName} offering has been moved to {organizationName} organization.": "L'offre {offeringName} a été déplacée vers l'organisation {organizationName}.",
   "{price} per {unit}": "{price} par {unit}",
   "{projectName} project has been moved to {organizationName} organization.": "Le projet {projectName} a été déplacé vers l'organisation {organizationName}.",
-  "{relative} ago, {date}": "il y a {relative}, le {date}",
+  "{relative}, {date}": "{relative}, le {date}",
   "{resourceName} resource has been moved to {projectName} project.": "La ressource {resourceName} a été déplacée vers le projet {projectName}.",
   "{resourceName} resource has been updated successfully.": "La ressource {resourceName} a été mise à jour avec succès.",
   "{resource_link} creation has been scheduled by {user_link}.": "La création de {resource_link} a été planifiée par {user_link}.",

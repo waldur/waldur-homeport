@@ -5342,7 +5342,7 @@
   "{percentage}% uploaded": "{percentage}% įkelta",
   "{price} per {unit}": "{price} už {unit}",
   "{projectName} project has been moved to {organizationName} organization.": "{projectName} projektas perkeltas į {organizationName} organizaciją.",
-  "{relative} ago, {date}": "prieš {relative}, {date}",
+  "{relative}, {date}": "{relative}, {date}",
   "{resourceName} resource has been moved to {projectName} project.": "Išteklius {resourceName} perkeltas į projektą {projectName}.",
   "{resourceName} resource has been updated successfully.": "{resourceName} išteklius sėkmingai atnaujintas.",
   "{resourceType} has been deleted.": "{resourceType} buvo ištrinta.",
