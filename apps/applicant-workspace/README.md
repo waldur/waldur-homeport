@@ -20,9 +20,9 @@ applicant holds no role yet, so none is asked for.
 
 `as_role=applicant` keeps to the proposals whose team the user is on: someone
 who also evaluates or runs calls does not see those here. The section of tasks
-is left out when nothing waits, and the sidebar counts them. Changes to submit
-and an award to answer open here; every other task opens the portal at the
-section it is done in.
+is left out when nothing waits, and the sidebar counts them. Changes to submit,
+a response to reviews and an award to answer open here; every other task opens
+the portal at the section it is done in.
 
 ## A proposal
 
@@ -39,6 +39,12 @@ typed is kept in the tab until it is saved (`KeptInTab` in
 evaluation, what was asked for, and once the decision is released, what was
 awarded or why it was rejected.
 
+The response to reviews (`ResponseStepCard`) shows what the reviews say and the
+form to answer them, and the reports released to the applicant are read below
+it. The proposal's author gives the response: the API keeps one per person and
+takes that of whoever submits, so a second manager's answers would be dropped.
+The others read it once it is submitted.
+
 A manager of the proposal withdraws it while it is evaluated
 (`WithdrawProposalAction`), and accepts or declines its award
 (`AwardResponseActions`), by the portal's own rules. An accepted proposal links
@@ -46,8 +52,8 @@ to its project in the portal.
 
 In the portal, which the page links to:
 
-- the response to reviews, released reports and comments on a field
-  (waldur/waldur-homeport#923);
+- comments on a field, and the work after the award: extensions and final
+  reports;
 - a proposal the user is not on the team of, staff included: this app never
   changes one for its applicant;
 - a resource request whose offering asks for one of the option types only the

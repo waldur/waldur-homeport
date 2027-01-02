@@ -30,7 +30,6 @@ export {
   stepChecklistKey,
   stepChecklistQuery,
 } from 'waldur-proposals';
-export type { StepChecklistActions } from 'waldur-proposals';
 
 /** Rich text with images where the portal's features show them. */
 const PORTAL_COMPONENTS = { rich_text: PortalRichTextAnswer };

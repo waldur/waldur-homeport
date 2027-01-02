@@ -5,8 +5,7 @@ import { proposalHref } from './router';
 
 /**
  * Links into the portal for what this app does not hold: a call's page, and
- * of a proposal the response to its reviews and released reports
- * (waldur/waldur-homeport#923).
+ * of a proposal the work after its award, such as extensions and reports.
  */
 export const portal = createPortalLinks('applicant-workspace');
 
@@ -36,10 +35,13 @@ export const projectUrl = (project: string) =>
 export const isApplicantTask = (task: MyTask) =>
   task.view === 'applicant' && Boolean(task.proposal_uuid);
 
-/** Whether a task is done on the app's own page: the changes asked for, and
- * the answer to an award. */
-export const isDoneHere = (task: Pick<MyTask, 'needed'>) =>
-  task.needed === 'submit_changes' || task.needed === 'accept_award';
+/** Whether a task is done on the app's own page: the changes asked for, the
+ * response to reviews and the answer to an award. A response in an extension
+ * or a final report is the portal's. */
+export const isDoneHere = (task: Pick<MyTask, 'needed' | 'phase'>) =>
+  task.needed === 'submit_changes' ||
+  task.needed === 'accept_award' ||
+  (task.needed === 'respond' && (task.phase ?? 'evaluation') === 'evaluation');
 
 /** Where a task is done. */
 export const taskUrl = (task: MyTask) =>

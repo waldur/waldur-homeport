@@ -15,12 +15,14 @@ import {
   ProposalCostTotal,
   ProposalOverviewCard,
   ResourceRequestsSummary,
+  responseSectionId,
   SectionOpenProvider,
   sectionOpenProps,
   SubmittedRow,
   useCallFixedDuration,
   useOpenFromRail,
   useProposalResourceRows,
+  useReleasedReports,
   useShowsComplianceSection,
   WithdrawProposalAction,
 } from 'waldur-proposals';
@@ -30,10 +32,16 @@ import { APPLICANT_WORKSPACE_QUERY_KEY, useProposalViewer } from '../queries';
 
 import { AwardCard, useReleasedAward } from './Award';
 import { ProposalTeam } from './ProposalTeam';
+import {
+  RELEASED_REPORTS_SECTION_ID,
+  ReleasedReportsCard,
+  ResponseCard,
+  useResponseSteps,
+} from './Reviews';
 import { SCROLL_PANE, useProposalSettings } from './settings';
 
-/** A proposal nobody types in: what was asked for and by whom, and once it is
- * decided what was awarded, with the applicant's answer to it. */
+/** A proposal submitted: what was asked for and by whom, the response to its
+ * reviews, and once it is decided what was awarded, with the answer to it. */
 export const ProposalSummary = ({
   proposal,
   refetch,
@@ -50,6 +58,14 @@ export const ProposalSummary = ({
     isLoading: isAwardLoading,
     isShown: showsAward,
   } = useReleasedAward(proposal);
+  const { steps, responseSteps } = useResponseSteps(proposal);
+  const reports = useReleasedReports(proposal.uuid);
+  const showsReports = reports.isError || Boolean(reports.data?.length);
+  const canAnswer = actsForApplicant(viewer, proposal);
+  // The API keeps a response per person and takes the one of whoever submits,
+  // so two managers would overwrite each other: the author gives it, as in
+  // the portal.
+  const isAuthor = Boolean(viewer) && viewer.uuid === proposal.created_by_uuid;
   // What waits for the user changes with their answer too.
   const reload = () =>
     Promise.all([
@@ -70,7 +86,10 @@ export const ProposalSummary = ({
   });
   const openState = useMemo(
     () => ({
-      isOpen: (id: string) => Boolean(opened[id]),
+      // A response or a report is there to be read: open until folded.
+      isOpen: (id: string) =>
+        opened[id] ??
+        (id.startsWith('step-response-') || id === RELEASED_REPORTS_SECTION_ID),
       setOpen: (id: string, open: boolean) =>
         setOpened((current) => ({ ...current, [id]: open })),
     }),
@@ -89,7 +108,7 @@ export const ProposalSummary = ({
   const answer = (
     <AwardResponseActions
       proposal={proposal}
-      canAnswer={actsForApplicant(viewer, proposal)}
+      canAnswer={canAnswer}
       refetch={reload}
       awardRows={awardRows}
     />
@@ -112,6 +131,18 @@ export const ProposalSummary = ({
           ) : isAwardLoading ? null : (
             answer
           )}
+          {responseSteps.map((step) => (
+            <ResponseCard
+              key={step.uuid}
+              proposal={proposal}
+              step={step}
+              steps={steps}
+              isAuthor={isAuthor}
+              canAnswer={isAuthor && canAnswer}
+              refetch={reload}
+            />
+          ))}
+          <ReleasedReportsCard proposal={proposal} />
           <ProposalOverviewCard id="step-general" proposal={proposal}>
             {proposal.submitted_at ? (
               <SubmittedRow proposal={proposal} />
@@ -154,6 +185,18 @@ export const ProposalSummary = ({
                       {
                         id: AWARDED_RESOURCES_SECTION_ID,
                         label: translate('Awarded resources'),
+                      },
+                    ]
+                  : []),
+                ...responseSteps.map((step) => ({
+                  id: responseSectionId(step),
+                  label: step.step_name,
+                })),
+                ...(showsReports
+                  ? [
+                      {
+                        id: RELEASED_REPORTS_SECTION_ID,
+                        label: translate('Feedback'),
                       },
                     ]
                   : []),

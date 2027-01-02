@@ -93096,11 +93096,6 @@
       "feature_area": "inputs"
     }
   },
-  "The response to reviews and released reports are in the portal.": {
-    "context": {
-      "feature_area": "applicant-workspace"
-    }
-  },
   "The response window has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -112032,6 +112027,11 @@
   "What the call awards per component and round.": {
     "context": {
       "feature_area": "resource-pools"
+    }
+  },
+  "What the call released to you, such as the consolidated report or final feedback.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "What the call's managers and panel chairs pick experts by.": {
