@@ -27,7 +27,6 @@ import { translate } from '@/i18n';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
-import { useUser, useProject } from '@/workspace/hooks';
 import { Project, User } from '@/workspace/types';
 
 async function getProjectCostData(project: Project) {
@@ -191,16 +190,6 @@ export const canEditProject = (
     permission: PermissionEnum.UPDATE_PROJECT,
     projectId: context?.project?.uuid,
   });
-
-export const useHasProjectPermission = (permission) => {
-  const user = useUser();
-  const project = useProject();
-
-  return hasPermission(user, {
-    projectId: project?.uuid,
-    permission,
-  });
-};
 
 /** The kinds of project to offer, as waldur-projects lists them. */
 export const projectKindOptions = () =>

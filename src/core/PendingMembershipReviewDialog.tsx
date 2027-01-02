@@ -32,7 +32,7 @@ export const PendingMembershipReviewDialog: FunctionComponent<
       if (scope === 'customer') {
         return customerPermissionsReviewsClose({ path: { uuid: reviewId } });
       }
-      // #892 mockup: a PI or deputy may have completed it while this was open.
+      // A co-manager may have completed it while this was open.
       const { data: review } = await projectPermissionsReviewsRetrieve({
         path: { uuid: reviewId },
       });
@@ -50,7 +50,10 @@ export const PendingMembershipReviewDialog: FunctionComponent<
           )
         : showSuccess(translate('Membership review has been completed.')),
     errorMessage: translate('Unable to complete review.'),
-    invalidateQueries: [{ queryKey: ['MembershipReviewWarningBar'] }],
+    invalidateQueries: [
+      { queryKey: ['MembershipReviewWarningBar'] },
+      { queryKey: ['ConfirmationDrawerToggle'] },
+    ],
   });
 
   const title = translate('Membership review');

@@ -7,13 +7,9 @@ import { BaseButton } from 'waldur-ui';
 
 import { formatDate } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
-import { isFeatureVisible } from '@/features/connect';
-import { CustomerFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { LayoutWarningBar } from '@/navigation/LayoutWarningBar';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
 import { useProject, useUser } from '@/workspace/hooks';
 
 const PendingMembershipReviewDialog = lazyComponent(() =>
@@ -21,12 +17,6 @@ const PendingMembershipReviewDialog = lazyComponent(() =>
     default: module.PendingMembershipReviewDialog,
   })),
 );
-
-/** A review still pending a month after it opened is overdue. */
-const OVERDUE_AFTER_DAYS = 30;
-
-export const isReviewOverdue = (created: string) =>
-  (Date.now() - new Date(created).getTime()) / 86400000 > OVERDUE_AFTER_DAYS;
 
 export const MembershipReviewWarningBar: FC = () => {
   const project = useProject();
@@ -36,30 +26,25 @@ export const MembershipReviewWarningBar: FC = () => {
 
   const isProjectPage =
     state?.name?.startsWith('project.') || state?.name?.startsWith('project-');
-  // The reviewers ReviewCheck opens the review for.
-  const isReviewer =
-    Boolean(project && user) &&
-    !user.is_staff &&
-    isFeatureVisible(CustomerFeatures.show_permission_reviews) &&
-    hasPermission(user, {
-      permission: PermissionEnum.REVIEW_PROJECT_MEMBERSHIP,
-      projectId: project.uuid,
-    });
-
+  // The backend decides who is asked, as for the pop-up and Pending tasks.
   const { data: review } = useQuery({
-    queryKey: ['MembershipReviewWarningBar', project?.uuid],
+    queryKey: ['MembershipReviewWarningBar', project?.uuid, user?.uuid],
     queryFn: () =>
       projectPermissionsReviewsList({
-        query: { project_uuid: project.uuid, is_pending: true },
+        query: {
+          project_uuid: project.uuid,
+          is_pending: true,
+          assigned_to_me: true,
+        },
       }).then((response) => response.data[0] ?? null),
-    enabled: isReviewer,
+    enabled: Boolean(project && user),
   });
 
-  if (!isProjectPage || !isReviewer || !review) {
+  if (!isProjectPage || !review) {
     return null;
   }
 
-  const isOverdue = isReviewOverdue(review.created);
+  const isOverdue = review.is_overdue;
   const openReview = () =>
     openDialog(PendingMembershipReviewDialog, {
       resolve: { reviewId: review.uuid, scope: 'project' },

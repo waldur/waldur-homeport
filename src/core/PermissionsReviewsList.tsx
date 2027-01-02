@@ -1,4 +1,9 @@
 import { FunctionComponent } from 'react';
+import {
+  CustomerPermissionReview,
+  ProjectPermissionReview,
+  ReviewedMember,
+} from 'waldur-js-client';
 
 import { Badge, PropertyItem } from 'waldur-ui';
 
@@ -15,17 +20,21 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { useProject } from '@/workspace/hooks';
 
-// #892 mockup: who was confirmed and removed is new data the review list does
-// not carry yet.
-const MembershipReviewExpandableRow: FunctionComponent<{ row }> = ({ row }) => (
+const memberNames = (members: ReviewedMember[]) =>
+  members.map((member) => member.full_name || member.email);
+
+/** Who was confirmed and who was removed, as recorded on completion. */
+const MembershipReviewExpandableRow: FunctionComponent<{
+  row: ProjectPermissionReview | CustomerPermissionReview;
+}> = ({ row }) => (
   <ExpandableContainer asTable>
     <PropertyItem
       label={translate('Confirmed')}
-      value={propVal.list(row.confirmed_members)}
+      value={propVal.list(memberNames(row.confirmed_members))}
     />
     <PropertyItem
       label={translate('Removed')}
-      value={propVal.list(row.removed_members)}
+      value={propVal.list(memberNames(row.removed_members))}
     />
   </ExpandableContainer>
 );

@@ -35548,7 +35548,27 @@
       "feature_area": "blocks"
     }
   },
+  "Follow the organization ({value})": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
   "Follows the micro-apps feature": {},
+  "Follows the organization ({value})": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
   "Font family used in the UI.": {},
   "For": {
     "context": {
@@ -44029,6 +44049,16 @@
   "Leave empty to clear the round’s chair of this panel.": {
     "context": {
       "feature_area": "panels"
+    }
+  },
+  "Leave empty to follow the organization ({value}).": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage"
     }
   },
   "Leave empty to include every Arrow resource.": {
@@ -57781,7 +57811,8 @@
   },
   "On": {
     "context": {
-      "feature_area": "s3-browser"
+      "primary_ui_type": "label",
+      "feature_area": "manage"
     }
   },
   "On Synapse, add the YAML file to app_service_config_files and restart the homeserver": {
@@ -58014,6 +58045,11 @@
   "Once per round": {
     "context": {
       "feature_area": "schedule"
+    }
+  },
+  "Once per session, when a reviewer opens the project. The project bar and Pending tasks show it either way.": {
+    "context": {
+      "feature_area": "membership-review"
     }
   },
   "Once start date is reached, invitations and orders are processed.": {
@@ -61424,16 +61460,6 @@
   "Overrides the offering's default goal.": {
     "context": {
       "feature_area": "metrics"
-    }
-  },
-  "Overrides the organization setting (organization default: {value}).": {
-    "context": {
-      "variables": {
-        "value": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "manage"
     }
   },
   "Overrun": {
@@ -83075,6 +83101,11 @@
   "Show the projects' OpenStack tenants from these offerings only. Leave empty for every tenant.": {
     "context": {
       "feature_area": "micro-apps"
+    }
+  },
+  "Show the review as a pop-up": {
+    "context": {
+      "feature_area": "membership-review"
     }
   },
   "Show the staff diagnostics page listing tenants with duplicate per-tenant OpenStack offerings.": {

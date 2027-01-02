@@ -299,7 +299,6 @@ export const states: StateDeclaration[] = [
     data: {
       skipBreadcrumb: true,
       breadcrumb: () => translate('Membership reviews'),
-      feature: ProjectFeatures.show_permission_reviews,
     },
   },
 ];

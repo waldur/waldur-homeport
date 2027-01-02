@@ -35,6 +35,8 @@ export const UserRemoveButton: React.FC<UserRemoveButtonProps> = ({
     successMessage: translate('Team member has been removed.'),
     errorMessage: translate('Unable to delete team member.'),
     refetch,
+    // Removing someone during a membership review keeps the review open.
+    closeModal: false,
     confirmation: {
       title: translate('Confirmation'),
       body: translate('Are you sure you want to remove {userName}?', {
