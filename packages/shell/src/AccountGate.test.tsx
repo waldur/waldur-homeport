@@ -98,19 +98,102 @@ describe('AccountGate', () => {
     expect(Page).not.toHaveBeenCalled();
   });
 
-  it('asks for the profile after the terms, with a way back to the app', async () => {
+  it('asks for the profile after the terms', async () => {
     vi.mocked(usersMeRetrieve)
       .mockResolvedValueOnce(me(INCOMPLETE))
       .mockResolvedValue(me({ ...ACCEPTED, ...INCOMPLETE }));
     renderShell();
     await accept();
     expect(
-      await screen.findByText('Missing required fields: First name, Last name'),
+      await screen.findByRole('heading', {
+        name: 'Complete your profile to continue',
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to profile' })).toHaveAttribute(
-      'href',
-      `/login/?next=${encodeURIComponent(window.location.href)}`,
-    );
     expect(Page).not.toHaveBeenCalled();
+  });
+
+  describe('with an incomplete profile', () => {
+    const incomplete = (missing_fields: string[], overrides = {}) =>
+      me({
+        ...ACCEPTED,
+        profile_completeness: { missing_fields },
+        ...overrides,
+      });
+    const save = () =>
+      userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    it('opens the page once the missing fields are filled in', async () => {
+      vi.mocked(usersMeRetrieve)
+        .mockResolvedValueOnce(incomplete(['first_name', 'last_name']))
+        .mockResolvedValue(me(ACCEPTED));
+      renderShell();
+      await userEvent.type(await screen.findByLabelText(/First name/), 'Ada');
+      await userEvent.type(screen.getByLabelText(/Last name/), 'Lovelace');
+      expect(screen.getAllByRole('textbox')).toHaveLength(2);
+      await save();
+      expect(await screen.findByText('Page')).toBeInTheDocument();
+      expect(usersPartialUpdate).toHaveBeenCalledExactlyOnceWith({
+        path: { uuid: 'u1' },
+        body: { first_name: 'Ada', last_name: 'Lovelace' },
+      });
+    });
+
+    it('does not take spaces for an answer', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue(incomplete(['first_name']));
+      renderShell();
+      await userEvent.type(await screen.findByLabelText(/First name/), '  ');
+      await save();
+      expect(
+        await screen.findByText('This field is required.'),
+      ).toBeInTheDocument();
+      expect(usersPartialUpdate).not.toHaveBeenCalled();
+    });
+
+    it('keeps the answers and says why when they are refused', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue(incomplete(['first_name']));
+      vi.mocked(usersPartialUpdate).mockRejectedValue({
+        status: 400,
+        first_name: ['Too long.'],
+      });
+      renderShell();
+      await userEvent.type(await screen.findByLabelText(/First name/), 'Ada');
+      await save();
+      expect(await screen.findByText('Too long.')).toBeInTheDocument();
+      expect(screen.getByLabelText(/First name/)).toHaveValue('Ada');
+      expect(useNotify().showErrorResponse).toHaveBeenCalledWith(
+        expect.anything(),
+        'Unable to save your profile.',
+      );
+      expect(Page).not.toHaveBeenCalled();
+    });
+
+    it('has no input for what the identity provider sends', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue(
+        incomplete(['first_name'], {
+          identity_provider_fields: ['first_name'],
+          identity_provider_label: 'MyAccessID',
+        }),
+      );
+      renderShell();
+      expect(
+        await screen.findByText(
+          /Your identity provider, MyAccessID, did not send: First name\./,
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    });
+
+    it('sends the user to the portal and back for the email', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue(incomplete(['email']));
+      renderShell();
+      expect(
+        await screen.findByRole('link', { name: 'Go to profile' }),
+      ).toHaveAttribute(
+        'href',
+        `/login/?next=${encodeURIComponent(window.location.href)}`,
+      );
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
   });
 });

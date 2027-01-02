@@ -1,39 +1,17 @@
-import { ReactNode, useState } from 'react';
-import { profileFieldLabel } from 'waldur-form';
+import { useState } from 'react';
 import { formatJsx, translate } from 'waldur-i18n-runtime';
 // waldur-js-client is deliberately absent from this package's package.json —
 // see the comment on the same import in
 // packages/api-client/src/requestHelpers.ts.
 import { usersPartialUpdate } from 'waldur-js-client';
-import {
-  BaseButton,
-  buttonVariants,
-  Card,
-  CardContent,
-  Checkbox,
-} from 'waldur-ui';
+import { BaseButton, Checkbox } from 'waldur-ui';
 
 import type { AccountStep } from './accountStep';
+import { GateCard } from './GateCard';
 import { createPortalLinks } from './portalLinks';
+import { ProfileStep } from './ProfileStep';
 import { useCurrentUser, useReloadCurrentUser } from './useCurrentUser';
 import { useManagedMutation } from './useManagedMutation';
-
-const GateCard = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <div className="m-auto w-full max-w-[480px] p-4">
-    <Card>
-      <CardContent className="flex flex-col items-start gap-4">
-        <h1 className="m-0 text-lg font-semibold text-primary">{title}</h1>
-        {children}
-      </CardContent>
-    </Card>
-  </div>
-);
 
 /** A page of the portal in a new tab: the app stays open beside it. */
 const NewTabLink = ({ href, children }: { href: string; children: string }) => (
@@ -95,41 +73,23 @@ const TermsStep = ({ appName }: { appName: string }) => {
   );
 };
 
-const ProfileStep = ({
-  appName,
-  missingFields,
-}: {
-  appName: string;
-  missingFields: string[];
-}) => (
-  <GateCard title={translate('Complete your profile')}>
-    <p className="m-0 text-sm text-tertiary">
-      {translate('Missing required fields: {fields}', {
-        fields: missingFields.map(profileFieldLabel).join(', '),
-      })}
-    </p>
-    {/* The sign-in page, not the profile page: with a session and an
-        incomplete profile it opens the profile page, and that one comes back
-        here once nothing is missing (docs/micro-apps.md). */}
-    <a
-      href={createPortalLinks(appName).login()}
-      className={buttonVariants({ variant: 'primary', size: 'md' })}
-    >
-      {translate('Go to profile')}
-    </a>
-  </GateCard>
-);
-
 /** In place of an app's pages while something holds its user back. */
 export const AccountGate = ({
   appName = '',
   pending,
+  protectedMethods,
 }: {
   appName?: string;
   pending: AccountStep;
+  /** The deployment's PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS. */
+  protectedMethods?: string[];
 }) =>
   pending.step === 'terms' ? (
     <TermsStep appName={appName} />
   ) : (
-    <ProfileStep appName={appName} missingFields={pending.missingFields} />
+    <ProfileStep
+      appName={appName}
+      missingFields={pending.missingFields}
+      protectedMethods={protectedMethods}
+    />
   );

@@ -18044,11 +18044,6 @@
       "feature_area": "applicationForm"
     }
   },
-  "Complete your profile": {
-    "context": {
-      "feature_area": "shell"
-    }
-  },
   "Complete your profile to continue": {
     "context": {
       "feature_area": "organization-create"
@@ -104123,6 +104118,12 @@
       "feature_area": "feedback"
     }
   },
+  "Unable to save your profile.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "shell"
+    }
+  },
   "Unable to save {label}.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -114342,6 +114343,16 @@
       "feature_area": "call-designer"
     }
   },
+  "You cannot fill in these required fields yourself: {fields}. Contact support to have them added.": {
+    "context": {
+      "variables": {
+        "fields": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "shell"
+    }
+  },
   "You cannot see who evaluates this proposal.": {
     "context": {
       "feature_area": "evaluators"
@@ -115185,6 +115196,11 @@
       "feature_area": "expert"
     }
   },
+  "Your email address is missing. You set it on your profile page.": {
+    "context": {
+      "feature_area": "shell"
+    }
+  },
   "Your end": {
     "context": {
       "feature_area": "common"
@@ -115226,6 +115242,29 @@
   "Your identity is not confirmed by your login: it is entered here or can be edited in your profile. The business register is still checked, but staff review your application before the organization is created. To be verified automatically, sign in with a service that confirms your identity, such as a national eID.": {
     "context": {
       "feature_area": "organization-create"
+    }
+  },
+  "Your identity provider did not send: {fields}. Ask them to add this, then sign in again.": {
+    "context": {
+      "variables": {
+        "fields": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "shell"
+    }
+  },
+  "Your identity provider, {provider}, did not send: {fields}. Ask them to add this, then sign in again.": {
+    "context": {
+      "variables": {
+        "provider": {
+          "type": "unknown"
+        },
+        "fields": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "shell"
     }
   },
   "Your infrastructure lives in projects. Ask your organization to add you to one.": {
