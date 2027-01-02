@@ -138,6 +138,13 @@ export const OpenStackProvisioningConfigSection: FC<OfferingEditPanelProps> = (
               'Enable Load Balancer as a Service (Octavia) for this offering. When enabled, the Load balancers tab will be visible in the VPC Networking section.',
             )}
           />
+          <BooleanEditField
+            name="plugin_options.dns_enabled"
+            label={translate('Enable DNS')}
+            description={translate(
+              'Enable DNS as a Service (Designate) for this offering. When enabled, the DNS zones tab will be visible in the VPC Networking section.',
+            )}
+          />
           <CommaSeparatedListEditField
             name="service_attributes.dns_nameservers"
             label={translate('Default DNS servers')}

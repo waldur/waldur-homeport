@@ -58,6 +58,8 @@ const RESOURCE_TYPE_LABELS = {
   'VMware.VirtualMachine': translate('vSphere virtual machine'),
   'VMware.Disk': translate('VM disk'),
   'VMware.Port': translate('VM network adapter'),
+  'OpenStack.DnsZone': translate('DNS zone'),
+  'OpenStack.DnsRecordSet': translate('DNS record'),
 };
 
 export const formatResourceType = (resource) => {

@@ -1,15 +1,20 @@
 import { PlusCircleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { openstackTenantsCreateFloatingIp } from 'waldur-js-client';
 
+import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
-import { routerConfirmField } from '@/modal/RouterSelector';
 import { OpenStackTenant } from '@/openstack/openstack-tenant/types';
-import { AsyncActionButton } from '@/resource/actions/AsyncActionButton';
 import { validateState } from '@/resource/actions/base';
+import { DialogActionButton } from '@/resource/actions/DialogActionButton';
 import { ActionContext } from '@/resource/actions/types';
 
 import { TenantActionProps } from './types';
+
+const CreateFloatingIpDialog = lazyComponent(() =>
+  import('./CreateFloatingIpDialog').then((module) => ({
+    default: module.CreateFloatingIpDialog,
+  })),
+);
 
 function checkExternalNetwork(ctx: ActionContext<OpenStackTenant>): string {
   if (!ctx.resource.external_network_id) {
@@ -25,25 +30,12 @@ export const CreateFloatingIpAction: FC<TenantActionProps> = ({
   resource,
   refetch,
 }) => (
-  <AsyncActionButton
+  <DialogActionButton
     title={translate('Create')}
     iconNode={<PlusCircleIcon weight="bold" />}
+    modalComponent={CreateFloatingIpDialog}
     resource={resource}
     validators={validators}
-    apiMethod={(uuid, data) => {
-      const requestParams: any = {
-        path: { uuid },
-      };
-      if (data?.router) {
-        requestParams.body = { router: data.router };
-      }
-      return openstackTenantsCreateFloatingIp(requestParams);
-    }}
-    refetch={refetch}
-    hasConfirmation
-    actionTitle={translate('Create floating IP')}
-    confirmationOptions={{
-      extraField: routerConfirmField(resource.uuid),
-    }}
+    extraResolve={{ refetch }}
   />
 );

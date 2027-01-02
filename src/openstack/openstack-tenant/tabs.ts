@@ -125,6 +125,15 @@ export const OpenStackTenantTabConfiguration: ResourceTabsConfiguration = {
           ),
         },
         {
+          key: 'dns_zones',
+          title: translate('DNS zones'),
+          component: lazyComponent(() =>
+            import('../openstack-dns/DnsZonesList').then((module) => ({
+              default: module.DnsZonesList,
+            })),
+          ),
+        },
+        {
           key: 'topology',
           title: translate('Topology'),
           component: lazyComponent(() =>

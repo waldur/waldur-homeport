@@ -1,5 +1,7 @@
 import { OpenPortalAllocationActions } from '@/openportal/actions';
 import { OpenStackBackupActions } from '@/openstack/openstack-backup/actions';
+import { OpenStackDnsRecordSetActions } from '@/openstack/openstack-dns/recordSetActions';
+import { OpenStackDnsZoneActions } from '@/openstack/openstack-dns/zoneActions';
 import { OpenStackFloatingIPActions } from '@/openstack/openstack-floating-ips/actions';
 import { OpenStackLoadBalancerActions } from '@/openstack/openstack-lbaas/actions';
 import { OpenStackNetworkActions } from '@/openstack/openstack-network/actions';
@@ -29,6 +31,8 @@ export const getActions = (type) => actions[type] || [];
 
 register(OpenPortalAllocationActions);
 register(OpenStackBackupActions);
+register(OpenStackDnsRecordSetActions);
+register(OpenStackDnsZoneActions);
 register(OpenStackFloatingIPActions);
 register(OpenStackLoadBalancerActions);
 register(OpenStackNetworkActions);

@@ -100,3 +100,37 @@ describe('getResourceTabs: HPC workspace', () => {
     ]);
   });
 });
+
+describe('getResourceTabs: OpenStack tenant networking', () => {
+  const networkingKeys = (pluginOptions: any) => {
+    const tabs = getResourceTabs({
+      resource: { uuid: 'res-1', offering_type: 'OpenStack.Tenant' } as any,
+      offering: { uuid: 'off-1', plugin_options: pluginOptions } as any,
+      scope: { resource_type: 'OpenStack.Tenant' },
+      lexisLinksCount: 0,
+      robotAccountsCount: 0,
+      isStaff: false,
+    });
+    const networking: any = tabs.find((tab) => tab.key === 'networking');
+    return networking.children.map((child) => child.key);
+  };
+
+  it('leaves out DNS zones and load balancers the cloud does not offer', () => {
+    const keys = networkingKeys({});
+    expect(keys).not.toContain('dns_zones');
+    expect(keys).not.toContain('load_balancers');
+    expect(keys).toContain('networks');
+  });
+
+  it('shows DNS zones when the offering enables DNS', () => {
+    const keys = networkingKeys({ dns_enabled: true });
+    expect(keys).toContain('dns_zones');
+    expect(keys).not.toContain('load_balancers');
+  });
+
+  it('shows load balancers when the offering enables LBaaS', () => {
+    const keys = networkingKeys({ lbaas_enabled: true });
+    expect(keys).toContain('load_balancers');
+    expect(keys).not.toContain('dns_zones');
+  });
+});
