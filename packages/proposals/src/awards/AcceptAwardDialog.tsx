@@ -1,22 +1,18 @@
 import { FC } from 'react';
 import { Form } from 'react-final-form';
+import { BooleanGroup, SubmitButton } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
   AwardedResource,
+  Proposal,
   proposalProposalsCompleteWorkflowStep,
 } from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import { AlertItem, CloseDialogButton, ModalDialog } from 'waldur-ui';
 
-import { AlertItem } from 'waldur-ui';
-
-import { BooleanGroup, SubmitButton } from '@/form';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { awardedResourcesKey } from '@/proposals/awardedResources';
-import { usesCallVocabulary } from '@/proposals/presentation';
-
-import { Proposal } from '../types';
 import { proposalWorkflowStatesKey } from '../workflow/queries';
+
+import { awardedResourcesKey } from './awardedResources';
 
 /** Form values: whether each optional item is accepted, keyed by its UUID. */
 interface AcceptAwardFormValues {
@@ -41,9 +37,12 @@ const itemLabel = (item: AwardedResource) => {
 
 interface AcceptAwardDialogProps {
   resolve: {
-    proposal: Proposal;
+    proposal: Pick<Proposal, 'uuid'>;
     stepUuid: string;
     awarded: AwardedResource[];
+    /** Whether the deployment speaks of calls and proposals. The dialog opens
+     * outside the page, and so outside its presentation. */
+    callVocabulary: boolean;
     refetch(): void;
   };
 }
@@ -55,7 +54,7 @@ interface AcceptAwardDialogProps {
  * refuses here, so the dialog says so before it is sent.
  */
 export const AcceptAwardDialog: FC<AcceptAwardDialogProps> = ({ resolve }) => {
-  const { proposal, stepUuid, awarded, refetch } = resolve;
+  const { proposal, stepUuid, awarded, callVocabulary, refetch } = resolve;
   const optional = awarded.filter(isOptionalItem);
   const everyItemOptional = optional.length === awarded.length;
 
@@ -70,10 +69,10 @@ export const AcceptAwardDialog: FC<AcceptAwardDialogProps> = ({ resolve }) => {
         },
       }),
     refetch,
-    successMessage: usesCallVocabulary()
+    successMessage: callVocabulary
       ? translate('Award accepted.')
       : translate('Request accepted.'),
-    errorMessage: usesCallVocabulary()
+    errorMessage: callVocabulary
       ? translate('Unable to accept the award.')
       : translate('Unable to accept the request.'),
     invalidateQueries: [
@@ -105,9 +104,7 @@ export const AcceptAwardDialog: FC<AcceptAwardDialogProps> = ({ resolve }) => {
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={
-              usesCallVocabulary()
-                ? translate('Accept award')
-                : translate('Accept')
+              callVocabulary ? translate('Accept award') : translate('Accept')
             }
             footer={
               <>
@@ -115,7 +112,7 @@ export const AcceptAwardDialog: FC<AcceptAwardDialogProps> = ({ resolve }) => {
                 <SubmitButton
                   submitting={accept.isPending}
                   label={
-                    usesCallVocabulary()
+                    callVocabulary
                       ? translate('Accept award')
                       : translate('Accept')
                   }

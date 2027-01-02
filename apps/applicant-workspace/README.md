@@ -21,7 +21,8 @@ applicant holds no role yet, so none is asked for.
 `as_role=applicant` keeps to the proposals whose team the user is on: someone
 who also evaluates or runs calls does not see those here. The section of tasks
 is left out when nothing waits, and the sidebar counts them. Changes to submit
-open here; every other task opens the portal at the section it is done in.
+and an award to answer open here; every other task opens the portal at the
+section it is done in.
 
 ## A proposal
 
@@ -34,11 +35,18 @@ changes is saved by its button. When two people change the same field, the
 second is shown both versions and picks one (`SaveConflicts`).
 Leaving with unsaved changes asks first, and what was
 typed is kept in the tab until it is saved (`KeptInTab` in
-`packages/proposals`), files aside. Anything else is read: where the proposal is in its evaluation, and what was asked for.
+`packages/proposals`), files aside. Anything else is read: where the proposal is in its
+evaluation, what was asked for, and once the decision is released, what was
+awarded or why it was rejected.
+
+A manager of the proposal withdraws it while it is evaluated
+(`WithdrawProposalAction`), and accepts or declines its award
+(`AwardResponseActions`), by the portal's own rules. An accepted proposal links
+to its project in the portal.
 
 In the portal, which the page links to:
 
-- the response to reviews, released reports, the award and comments on a field
+- the response to reviews, released reports and comments on a field
   (waldur/waldur-homeport#923);
 - a proposal the user is not on the team of, staff included: this app never
   changes one for its applicant;

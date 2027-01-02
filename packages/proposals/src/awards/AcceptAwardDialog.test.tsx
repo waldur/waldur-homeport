@@ -1,9 +1,8 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProposalsCompleteWorkflowStep } from 'waldur-js-client';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { AcceptAwardDialog, declinedItems } from './AcceptAwardDialog';
 
@@ -29,6 +28,7 @@ const renderDialog = (awarded: any[]) =>
         proposal: { uuid: 'proposal-1', name: 'Proposal' } as any,
         stepUuid: 'step-1',
         awarded,
+        callVocabulary: true,
         refetch: vi.fn(),
       }}
     />,

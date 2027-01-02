@@ -1,12 +1,12 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { OfferingAssessment } from 'waldur-js-client';
 
-import { StandingBadge, verdictOf } from 'waldur-proposals';
+import { contributionStatusLabel } from '../outcomes';
 
-import { translate } from '@/i18n';
-import { contributionStatusLabel } from '@/proposals/workflow/constants';
-
+import { verdictOf } from './assessments';
 import { ContributionOutcomeBadge } from './ContributionOutcomeBadge';
+import { StandingBadge } from './StandingBadge';
 
 /**
  * What the per-offering assessment concluded about one requested offering:

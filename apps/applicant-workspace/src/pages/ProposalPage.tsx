@@ -2,6 +2,7 @@ import { translate } from 'waldur-i18n-runtime';
 import { Proposal } from 'waldur-js-client';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
 import {
+  ArchivedCallContext,
   canEditProposal,
   canSubmitProposal,
   ChangeRequestNotice,
@@ -78,7 +79,7 @@ const ProposalContent = ({
   const canEdit = canEditProposal(viewer, proposal);
   const isOpen = (isDraft || changeRequests.length > 0) && canEdit && !archived;
   return (
-    <>
+    <ArchivedCallContext.Provider value={archived}>
       {archived ? (
         <AlertItem
           variant="info"
@@ -112,17 +113,18 @@ const ProposalContent = ({
               callUuid={proposal.call_uuid}
             />
           ) : null}
-          <ProposalSummary proposal={proposal} />
+          <ProposalSummary proposal={proposal} refetch={refetch} />
         </>
       )}
-    </>
+    </ArchivedCallContext.Provider>
   );
 };
 
 /**
  * One proposal of the user's: the form while it is a draft or sent back for
- * changes and the user may edit it, else what was asked for, to read. The
- * response to reviews, released reports and the award are the portal's.
+ * changes and the user may edit it, else what was asked for and awarded, to
+ * read and answer. The response to reviews and released reports are the
+ * portal's.
  * Someone who is not on its team is sent there too: staff, or the call's.
  */
 export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
@@ -153,7 +155,7 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
         description={
           onTeam && data.state !== 'draft' && presentation.callVocabulary
             ? translate(
-                'The response to reviews, released reports and the award are in the portal.',
+                'The response to reviews and released reports are in the portal.',
               )
             : null
         }
