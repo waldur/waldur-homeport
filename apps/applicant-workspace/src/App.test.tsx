@@ -21,7 +21,11 @@ import {
   proposalProposalsList,
   proposalProposalsListUsersList,
   proposalProposalsResourcesList,
+  proposalProposalsReleasedReportsList,
   proposalProposalsRetrieve,
+  proposalProposalsStepChecklistRetrieve,
+  proposalProposalsStepInputsList,
+  proposalProposalsSubmitStepChecklistAnswers,
   proposalProposalsWorkflowStatesList,
   proposalPublicCallsCheckEligibilityRetrieve,
   proposalPublicCallsList,
@@ -282,12 +286,15 @@ describe('Applicant workspace', () => {
     expect(useModal().openDialog).not.toHaveBeenCalled();
   });
 
-  it('sends only changes to submit to its own page of the proposal', async () => {
+  it('opens what is done here on its own page of the proposal, the rest in the portal', async () => {
     vi.mocked(proposalMyTasksList).mockResolvedValue(
       page([
         task('changes', { needed: 'submit_changes' }),
-        task('respond', {
+        task('respond', { needed: 'respond', phase: 'evaluation' }),
+        // The response an extension asks for, after the award.
+        task('extend', {
           needed: 'respond',
+          phase: 'extension',
           target_section: 'step-response',
         }),
       ]),
@@ -297,7 +304,10 @@ describe('Applicant workspace', () => {
     expect(changes.getAttribute('href')).toBe('/proposals/p-changes/');
     expect(
       screen.getByRole('link', { name: 'Task respond' }).getAttribute('href'),
-    ).toMatch(/\/proposals\/p-respond\/#step-response$/);
+    ).toBe('/proposals/p-respond/');
+    expect(
+      screen.getByRole('link', { name: 'Task extend' }).getAttribute('href'),
+    ).toMatch(/\/proposals\/p-extend\/#step-response$/);
   });
 
   it('opens a draft in the form, to submit', async () => {
@@ -441,8 +451,39 @@ describe('Applicant workspace', () => {
       status: 'active',
     };
 
+    /** On the team, and not a manager of the proposal. */
+    const joinAsMember = async () => {
+      const { data } = await usersMeRetrieve();
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          ...data,
+          permissions: [
+            {
+              role_name: 'PROPOSAL.MEMBER',
+              scope_type: 'proposal',
+              scope_uuid: 'p1',
+            },
+          ],
+        },
+      } as any);
+      vi.mocked(rolesList).mockResolvedValue(
+        page([
+          {
+            uuid: 'role-2',
+            name: 'PROPOSAL.MEMBER',
+            content_type: 'proposal',
+            is_active: true,
+            permissions: [],
+          },
+        ]),
+      );
+    };
+
     beforeEach(() => {
       joinTeam();
+      vi.mocked(proposalProposalsReleasedReportsList).mockResolvedValue(
+        page([]),
+      );
       vi.mocked(proposalProposalsAwardedResourcesList).mockResolvedValue(
         page([award]),
       );
@@ -521,30 +562,7 @@ describe('Applicant workspace', () => {
     });
 
     it('lets a member who is no manager read and not answer', async () => {
-      const { data } = await usersMeRetrieve();
-      vi.mocked(usersMeRetrieve).mockResolvedValue({
-        data: {
-          ...data,
-          permissions: [
-            {
-              role_name: 'PROPOSAL.MEMBER',
-              scope_type: 'proposal',
-              scope_uuid: 'p1',
-            },
-          ],
-        },
-      } as any);
-      vi.mocked(rolesList).mockResolvedValue(
-        page([
-          {
-            uuid: 'role-2',
-            name: 'PROPOSAL.MEMBER',
-            content_type: 'proposal',
-            is_active: true,
-            permissions: [],
-          },
-        ]),
-      );
+      await joinAsMember();
       steps(decided, awaitsAnswer);
       openProposal({ state: 'in_review' });
       expect(await screen.findAllByText('Awarded resources')).not.toHaveLength(
@@ -552,6 +570,131 @@ describe('Applicant workspace', () => {
       );
       expect(screen.queryByRole('button', { name: /award$/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Withdraw/ })).toBeNull();
+    });
+
+    describe('the response to reviews', () => {
+      const response = {
+        kind: 'applicant_action',
+        outcome_set: 'submitted',
+        allowed_outcomes: ['submitted'],
+        status: 'active',
+        input_step_uuids: [],
+        step_name: 'Response to reviews',
+        checklist_status: { has_checklist: true, unanswered_required_count: 0 },
+      };
+
+      beforeEach(() => {
+        vi.mocked(proposalProposalsStepInputsList).mockResolvedValue(page([]));
+        vi.mocked(proposalProposalsStepChecklistRetrieve).mockResolvedValue({
+          data: {
+            questions: [
+              {
+                uuid: 'q1',
+                description: 'Your reply',
+                question_type: 'text_area',
+                required: false,
+                existing_answer: null,
+              },
+            ],
+            completion: { is_completed: false, completion_percentage: 0 },
+          },
+        } as any);
+        vi.mocked(
+          proposalProposalsSubmitStepChecklistAnswers,
+        ).mockResolvedValue({ data: {} } as any);
+        vi.mocked(proposalProposalsCompleteWorkflowStep).mockResolvedValue(
+          {} as any,
+        );
+      });
+
+      it('is given in the app, with the answers typed', async () => {
+        steps(response);
+        openProposal({ state: 'in_review', created_by_uuid: 'me' });
+        await userEvent.type(await screen.findByRole('textbox'), 'We agree.');
+        await userEvent.click(
+          screen.getByRole('button', { name: 'Submit response' }),
+        );
+        await waitFor(() =>
+          expect(proposalProposalsCompleteWorkflowStep).toHaveBeenCalledWith({
+            path: { uuid: 'p1' },
+            body: { step_uuid: 's0', outcome: 'submitted' },
+          }),
+        );
+        expect(
+          proposalProposalsSubmitStepChecklistAnswers,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: [{ question_uuid: 'q1', answer_data: 'We agree.' }],
+          }),
+        );
+      });
+
+      it('asks before the page is left with answers not saved', async () => {
+        vi.mocked(useModal().confirm).mockRejectedValue(undefined);
+        steps(response);
+        openProposal({ state: 'in_review', created_by_uuid: 'me' });
+        await userEvent.type(await screen.findByRole('textbox'), 'We');
+        await userEvent.click(
+          screen.getAllByRole('link', { name: 'My proposals' })[0],
+        );
+        await waitFor(() =>
+          expect(useModal().confirm).toHaveBeenCalledWith(
+            'Unsaved changes',
+            expect.anything(),
+            expect.anything(),
+          ),
+        );
+        expect(screen.getByRole('textbox')).toBeTruthy();
+      });
+
+      it('is left to the author by the other managers', async () => {
+        steps(response);
+        openProposal({ state: 'in_review', created_by_uuid: 'someone' });
+        expect(
+          await screen.findByText(
+            "The proposal's applicant submits the response.",
+          ),
+        ).toBeTruthy();
+        expect(screen.queryByRole('textbox')).toBeNull();
+      });
+
+      it('is read, not given, by a member who is no manager', async () => {
+        await joinAsMember();
+        steps(response);
+        openProposal({ state: 'in_review' });
+        expect(
+          await screen.findByText(
+            "The proposal's applicant submits the response.",
+          ),
+        ).toBeTruthy();
+        expect(
+          screen.queryByRole('button', { name: 'Submit response' }),
+        ).toBeNull();
+      });
+
+      it('leaves the steps of an extension to the portal', async () => {
+        steps({ ...response, run_uuid: 'run-1' });
+        openProposal({ state: 'accepted' });
+        await screen.findAllByText('Details overview');
+        expect(screen.queryAllByText('Response to reviews')).toHaveLength(0);
+      });
+    });
+
+    it('shows the reports released to the applicant', async () => {
+      steps({ kind: 'decision', status: 'active' });
+      vi.mocked(proposalProposalsReleasedReportsList).mockResolvedValue(
+        page([
+          {
+            call_step_uuid: 'cs9',
+            step_name: 'Final feedback',
+            released_at: '2026-12-01T10:00:00Z',
+            text: 'A strong proposal.',
+            contributions: [],
+          },
+        ]),
+      );
+      openProposal({ state: 'in_review' });
+      expect(await screen.findByText('A strong proposal.')).toBeTruthy();
     });
 
     it('leads from an accepted proposal to its project', async () => {

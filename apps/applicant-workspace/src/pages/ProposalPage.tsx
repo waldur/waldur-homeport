@@ -122,9 +122,8 @@ const ProposalContent = ({
 
 /**
  * One proposal of the user's: the form while it is a draft or sent back for
- * changes and the user may edit it, else what was asked for and awarded, to
- * read and answer. The response to reviews and released reports are the
- * portal's.
+ * changes and the user may edit it, else what was asked for, reviewed and
+ * awarded, to read and answer.
  * Someone who is not on its team is sent there too: staff, or the call's.
  */
 export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
@@ -132,7 +131,6 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
   const call = useProposalCall(proposal.data?.call_uuid);
   const config = useDeploymentConfig();
   const user = useProposalViewer();
-  const { presentation } = useProposalSettings();
   const { data } = proposal;
   const isLoading =
     proposal.isLoading || call.isLoading || config.isLoading || user.isLoading;
@@ -152,13 +150,6 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
         ]}
         title={data?.name ?? translate('Proposal')}
         badge={data ? <ProposalBadge state={data.state} /> : null}
-        description={
-          onTeam && data.state !== 'draft' && presentation.callVocabulary
-            ? translate(
-                'The response to reviews and released reports are in the portal.',
-              )
-            : null
-        }
         actions={onTeam ? <PortalLink proposalUuid={proposalUuid} /> : null}
       />
       <QueryState

@@ -74,6 +74,7 @@ export * from './inputs/StepAnswerValue';
 export * from './inputs/StepAnswerList';
 export * from './inputs/StepOutputs';
 export * from './inputs/EarlierReport';
+export * from './inputs/ResponseStepCard';
 export * from './expert/proposalRoles';
 export * from './stepForm/answers';
 export * from './stepForm/answerFileUploader';

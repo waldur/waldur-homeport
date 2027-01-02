@@ -1,5 +1,1 @@
-export {
-  applicantCurrentStep,
-  awaitsResults,
-  isKeptFromApplicant,
-} from 'waldur-proposals';
+export { applicantCurrentStep, awaitsResults } from 'waldur-proposals';
