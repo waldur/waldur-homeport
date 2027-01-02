@@ -19,6 +19,7 @@ import { useReviewCheck } from './ReviewCheck';
 describe('useReviewCheck', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
     vi.mocked(useUser).mockReturnValue({
       is_staff: false,
       uuid: 'user-123',
@@ -28,15 +29,107 @@ describe('useReviewCheck', () => {
   });
 
   describe('project pending reviews', () => {
-    // The project bar and Pending tasks announce it; nothing pops up.
-    it('does not open the project review by itself', async () => {
-      mockIsFeatureVisible.mockReturnValue(true);
-      vi.mocked(useProject).mockReturnValue({ uuid: 'project-123' } as any);
+    const mockProject = { uuid: 'project-123' };
 
+    it('should ask the backend for the reviews that ask this user', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockResolvedValue({
+        data: [],
+      } as any);
+
+      renderHook(() => useReviewCheck());
+
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(vi.mocked(projectPermissionsReviewsList)).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: {
+            project_uuid: 'project-123',
+            is_pending: true,
+            assigned_to_me: true,
+          },
+        }),
+      );
+    });
+
+    it('should open modal when pending review exists', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockResolvedValue({
+        data: [{ uuid: 'review-123', show_popup: true }],
+      } as any);
+
+      renderHook(() => useReviewCheck());
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(useModal().openDialog).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          resolve: { reviewId: 'review-123', scope: 'project' },
+          size: 'xl',
+        }),
+      );
+    });
+
+    it('should open modal only once per session', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockResolvedValue({
+        data: [{ uuid: 'review-123', show_popup: true }],
+      } as any);
+
+      renderHook(() => useReviewCheck()).unmount();
+      await new Promise((resolve) => setTimeout(resolve, 10));
       renderHook(() => useReviewCheck());
       await new Promise((resolve) => setTimeout(resolve, 10));
 
-      expect(projectPermissionsReviewsList).not.toHaveBeenCalled();
+      expect(useModal().openDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not open modal when the organization hides the pop-up', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockResolvedValue({
+        data: [{ uuid: 'review-123', show_popup: false }],
+      } as any);
+
+      renderHook(() => useReviewCheck());
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(useModal().openDialog).not.toHaveBeenCalled();
+    });
+
+    it('should not open modal when no pending review exists', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockResolvedValue({
+        data: [],
+      } as any);
+
+      renderHook(() => useReviewCheck());
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(useModal().openDialog).not.toHaveBeenCalled();
+    });
+
+    it('should silently handle API errors', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+      vi.mocked(useProject).mockReturnValue(mockProject as any);
+      vi.mocked(projectPermissionsReviewsList).mockRejectedValue(
+        new Error('API Error'),
+      );
+
+      // Should not throw
+      expect(() => {
+        renderHook(() => useReviewCheck());
+      }).not.toThrow();
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
       expect(useModal().openDialog).not.toHaveBeenCalled();
     });
   });
@@ -159,6 +252,46 @@ describe('useReviewCheck', () => {
   });
 
   describe('request cancellation', () => {
+    it('should cancel previous project review request when navigating to new project', async () => {
+      mockIsFeatureVisible.mockReturnValue(true);
+
+      // First request will be slow
+      let resolveFirst: (value: any) => void;
+      const firstPromise = new Promise((resolve) => {
+        resolveFirst = resolve;
+      }) as any;
+      // Second request resolves immediately
+      vi.mocked(projectPermissionsReviewsList)
+        .mockReturnValueOnce(firstPromise)
+        .mockResolvedValueOnce({
+          data: [{ uuid: 'review-B', show_popup: true }],
+        } as any);
+
+      vi.mocked(useProject).mockReturnValue({ uuid: 'project-A' } as any);
+
+      const { rerender } = renderHook(() => useReviewCheck());
+
+      // Quickly change to Project B
+      vi.mocked(useProject).mockReturnValue({ uuid: 'project-B' } as any);
+      rerender();
+
+      // Wait for Project B's request to complete
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // Now resolve Project A's request (should be ignored due to abort)
+      resolveFirst({ data: [{ uuid: 'review-A', show_popup: true }] });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      // Should only show modal for Project B, not Project A
+      expect(useModal().openDialog).toHaveBeenCalledTimes(1);
+      expect(useModal().openDialog).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          resolve: { reviewId: 'review-B', scope: 'project' },
+        }),
+      );
+    });
+
     it('should cancel previous customer review request when navigating to new customer', async () => {
       mockIsFeatureVisible.mockReturnValue(true);
       vi.mocked(useUser).mockReturnValue({
@@ -185,7 +318,9 @@ describe('useReviewCheck', () => {
       // Second request resolves immediately
       vi.mocked(customerPermissionsReviewsList)
         .mockReturnValueOnce(firstPromise)
-        .mockResolvedValueOnce({ data: [{ uuid: 'review-B' }] } as any);
+        .mockResolvedValueOnce({
+          data: [{ uuid: 'review-B', show_popup: true }],
+        } as any);
 
       vi.mocked(useCustomer).mockReturnValue({ uuid: 'customer-A' } as any);
 
@@ -199,7 +334,7 @@ describe('useReviewCheck', () => {
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       // Now resolve Customer A's request (should be ignored due to abort)
-      resolveFirst({ data: [{ uuid: 'review-A' }] });
+      resolveFirst({ data: [{ uuid: 'review-A', show_popup: true }] });
       await new Promise((resolve) => setTimeout(resolve, 10));
 
       // Should only show modal for Customer B, not Customer A

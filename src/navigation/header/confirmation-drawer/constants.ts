@@ -16,4 +16,5 @@ export const PENDING_PROVIDER_ORDERS_FILTER: MarketplaceOrdersListData['query'] 
 export const PENDING_MEMBERSHIP_REVIEWS_FILTER: ProjectPermissionsReviewsListData['query'] =
   {
     is_pending: true,
+    assigned_to_me: true,
   };

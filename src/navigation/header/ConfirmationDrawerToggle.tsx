@@ -15,7 +15,7 @@ import { DrawerExpandToolbar } from '@/drawer/DrawerExpandToolbar';
 import { DRAWER_SHELL_CLASS } from '@/drawer/shellClasses';
 import { isDrawerOpenWithClass } from '@/drawer/utils';
 import { isFeatureVisible } from '@/features/connect';
-import { CustomerFeatures, MarketplaceFeatures } from '@/FeaturesEnums';
+import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { countOrders } from '@/marketplace/common/api';
 
@@ -59,13 +59,10 @@ export const ConfirmationDrawerToggle: React.FC = () => {
               query: { state: ['pending'] },
             }).then(fetchResultCount)
           : 0;
-      const pendingMembershipReviewsCount = isFeatureVisible(
-        CustomerFeatures.show_permission_reviews,
-      )
-        ? await projectPermissionsReviewsCount({
-            query: PENDING_MEMBERSHIP_REVIEWS_FILTER,
-          }).then(fetchResultCount)
-        : 0;
+      const pendingMembershipReviewsCount =
+        await projectPermissionsReviewsCount({
+          query: PENDING_MEMBERSHIP_REVIEWS_FILTER,
+        }).then(fetchResultCount);
       return {
         pendingOrdersCount,
         pendingProvidersCount,
@@ -75,7 +72,12 @@ export const ConfirmationDrawerToggle: React.FC = () => {
     },
   });
 
-  if (!showConsumerOrders && !showProviderOrders) {
+  // Reviews reach people who cannot see orders too.
+  if (
+    !showConsumerOrders &&
+    !showProviderOrders &&
+    !counters?.pendingMembershipReviewsCount
+  ) {
     return null;
   }
 

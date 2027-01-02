@@ -4,14 +4,10 @@ import { projectsPartialUpdate, Project } from 'waldur-js-client';
 
 import { PropertyCard, PropertyList, PropertyItem } from 'waldur-ui';
 
-import { CheckOrX } from '@/core/CheckOrX';
 import { ENV } from '@/core/config';
 import { parseDate } from '@/core/dateUtils';
-import { isFeatureVisible } from '@/features/connect';
-import { CustomerFeatures } from '@/FeaturesEnums';
 import { CompactEditButton } from '@/form/CompactEditButton';
 import {
-  BooleanEditField,
   DateEditField,
   EditFieldProvider,
   MarkdownEditField,
@@ -68,6 +64,15 @@ export const ProjectGeneral: React.FC<ProjectGeneralProps> = ({ project }) => {
       throw error;
     }
   };
+
+  const organizationReviewLabel = project.customer_membership_review_enabled
+    ? translate('On')
+    : translate('Off');
+  // Empty follows the organization, so a project can go back to it.
+  const reviewOptions = [
+    { value: true, label: translate('On') },
+    { value: false, label: translate('Off') },
+  ];
 
   return (
     <EditFieldProvider scope={project} callback={updateProject}>
@@ -161,28 +166,27 @@ export const ProjectGeneral: React.FC<ProjectGeneralProps> = ({ project }) => {
             isStaffOnly
           />
 
-          {isFeatureVisible(CustomerFeatures.show_permission_reviews) && (
-            // #892 mockup: a new project field; unset follows the organization.
-            <BooleanEditField
-              name="membership_review_enabled"
-              label={translate('Review project members every quarter')}
-              description={translate(
-                'Overrides the organization setting (organization default: {value}).',
-                {
-                  value: (project as any).customer_membership_review_enabled
-                    ? translate('Enabled')
-                    : translate('Disabled'),
-                },
-              )}
-              renderValue={(v) => (
-                <CheckOrX
-                  value={
-                    v ?? (project as any).customer_membership_review_enabled
-                  }
-                />
-              )}
-            />
-          )}
+          <SelectEditField
+            name="membership_review_enabled"
+            label={translate('Review project members every quarter')}
+            description={translate(
+              'Leave empty to follow the organization ({value}).',
+              { value: organizationReviewLabel },
+            )}
+            options={reviewOptions}
+            simpleValue
+            isClearable
+            placeholder={translate('Follow the organization ({value})', {
+              value: organizationReviewLabel,
+            })}
+            renderValue={(v: boolean | null) =>
+              v === true || v === false
+                ? reviewOptions.find((option) => option.value === v).label
+                : translate('Follows the organization ({value})', {
+                    value: organizationReviewLabel,
+                  })
+            }
+          />
 
           {project.effective_end_date && project.grace_period_days > 0 && (
             <PropertyItem

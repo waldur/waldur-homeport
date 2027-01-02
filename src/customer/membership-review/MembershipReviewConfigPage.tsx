@@ -1,7 +1,11 @@
 import { CheckCircleIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Form, useFormState } from 'react-final-form';
-import { customersPartialUpdate } from 'waldur-js-client';
+import {
+  customersMembershipReview,
+  CustomerMembershipReview,
+  CustomerMembershipReviewRequest,
+} from 'waldur-js-client';
 
 import { PropertyCard, Tooltip } from 'waldur-ui';
 
@@ -9,16 +13,12 @@ import { BooleanGroup } from '@/form';
 import { SubmitButton } from '@/form/SubmitButton';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { useCustomer, useUser } from '@/workspace/hooks';
+import { useCustomer, useSetCustomer, useUser } from '@/workspace/hooks';
 import { checkIsOwnerOrStaff } from '@/workspace/selectors';
 
 const FORM_ID = 'membership-review-config-form';
 
-// #892 mockup: both settings are new organization fields.
-interface MembershipReviewConfig {
-  membership_review_enabled: boolean;
-  membership_review_emails: boolean;
-}
+type MembershipReviewConfig = CustomerMembershipReviewRequest;
 
 interface FormState {
   submitting: boolean;
@@ -41,6 +41,7 @@ const FormStateNotifier: FC<{ onChange: (state: FormState) => void }> = ({
 export const MembershipReviewConfigPage: FC = () => {
   const customer = useCustomer();
   const user = useUser();
+  const setCurrentCustomer = useSetCustomer();
   // Support users read the setting; owners and staff change it.
   const canEdit = checkIsOwnerOrStaff(customer, user);
   const [formState, setFormState] = useState<FormState>({
@@ -51,26 +52,28 @@ export const MembershipReviewConfigPage: FC = () => {
 
   const initialValues = useMemo<MembershipReviewConfig>(
     () => ({
-      membership_review_enabled: Boolean(
-        (customer as any)?.membership_review_enabled,
-      ),
-      membership_review_emails: Boolean(
-        (customer as any)?.membership_review_emails,
-      ),
+      membership_review_enabled: Boolean(customer?.membership_review_enabled),
+      membership_review_popup: customer?.membership_review_popup ?? true,
+      membership_review_emails: Boolean(customer?.membership_review_emails),
     }),
     [customer],
   );
 
-  const mutation = useManagedMutation<any, any, MembershipReviewConfig>({
-    mutationFn: (values) =>
-      customersPartialUpdate({
-        path: { uuid: customer.uuid },
-        body: values as any,
-      }),
-    successMessage: translate('Membership review settings updated.'),
-    errorMessage: translate('Unable to update membership review settings.'),
-    closeModal: false,
-  });
+  const mutation = useManagedMutation<unknown, unknown, MembershipReviewConfig>(
+    {
+      mutationFn: (values) =>
+        customersMembershipReview({
+          path: { uuid: customer.uuid },
+          body: values,
+        }),
+      // Without it the tab shows the old values until a reload.
+      onSuccess: (response: { data: CustomerMembershipReview }) =>
+        setCurrentCustomer({ ...customer, ...response.data }),
+      successMessage: translate('Membership review settings updated.'),
+      errorMessage: translate('Unable to update membership review settings.'),
+      closeModal: false,
+    },
+  );
 
   return (
     <PropertyCard
@@ -115,6 +118,16 @@ export const MembershipReviewConfigPage: FC = () => {
               )}
               readOnly={!canEdit}
             />
+            {values.membership_review_enabled && (
+              <BooleanGroup
+                name="membership_review_popup"
+                label={translate('Show the review as a pop-up')}
+                description={translate(
+                  'Once per session, when a reviewer opens the project. The project bar and Pending tasks show it either way.',
+                )}
+                readOnly={!canEdit}
+              />
+            )}
             {values.membership_review_enabled && (
               <BooleanGroup
                 name="membership_review_emails"

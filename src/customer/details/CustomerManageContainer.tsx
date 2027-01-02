@@ -184,8 +184,7 @@ export const CustomerManageContainer = () => {
               title: translate('Project digest'),
             }
           : null,
-        (userIsOwnerOrStaff || user?.is_support) &&
-        isFeatureVisible(CustomerFeatures.show_permission_reviews)
+        userIsOwnerOrStaff || user?.is_support
           ? {
               key: 'membership-review',
               component: MembershipReviewConfigPage,

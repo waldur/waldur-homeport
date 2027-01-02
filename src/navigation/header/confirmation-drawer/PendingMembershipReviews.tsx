@@ -9,7 +9,6 @@ import { Badge } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
-import { isReviewOverdue } from '@/project/MembershipReviewWarningBar';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { router } from '@/router';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
@@ -43,7 +42,7 @@ export const PendingMembershipReviews: React.FC<{}> = () => {
         {
           title: translate('State'),
           render: ({ row }) =>
-            isReviewOverdue(row.created) ? (
+            row.is_overdue ? (
               <Badge variant="warning" tone="outline">
                 {translate('Overdue')}
               </Badge>

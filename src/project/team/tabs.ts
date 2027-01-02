@@ -2,16 +2,21 @@ import { useMemo } from 'react';
 import { Project } from 'waldur-js-client';
 
 import { isFeatureVisible } from '@/features/connect';
-import { InvitationsFeatures, ProjectFeatures } from '@/FeaturesEnums';
+import { InvitationsFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { PermissionEnum } from '@/permissions/enums';
-
-import { useHasProjectPermission } from '../utils';
+import { hasPermission } from '@/permissions/hasPermission';
+import { useUser } from '@/workspace/hooks';
 
 export const useTeamTableTabs = (project: Project) => {
-  const hasProjectPermission = useHasProjectPermission(
-    PermissionEnum.REVIEW_PROJECT_MEMBERSHIP,
-  );
+  const user = useUser();
+  // Whoever may remove members reviews them, on the team or in the
+  // organization, as the backend decides.
+  const canReview = hasPermission(user, {
+    permission: PermissionEnum.DELETE_PROJECT_PERMISSION,
+    projectId: project?.uuid,
+    customerId: project?.customer_uuid,
+  });
   return useMemo(() => {
     if (!project) {
       return [];
@@ -27,12 +32,11 @@ export const useTeamTableTabs = (project: Project) => {
         title: translate('Invitations'),
         state: 'project-invitations',
       },
-      isFeatureVisible(ProjectFeatures.show_permission_reviews) &&
-        hasProjectPermission && {
-          key: 'reviews',
-          title: translate('Membership reviews'),
-          state: 'project-permissions-reviews',
-        },
+      canReview && {
+        key: 'reviews',
+        title: translate('Membership reviews'),
+        state: 'project-permissions-reviews',
+      },
       isFeatureVisible(InvitationsFeatures.show_service_accounts) && {
         key: 'project-service-accounts',
         title: translate('Service accounts'),
@@ -45,5 +49,5 @@ export const useTeamTableTabs = (project: Project) => {
           state: 'project-course-accounts',
         },
     ].filter(Boolean);
-  }, [project, hasProjectPermission]);
+  }, [project, canReview]);
 };
