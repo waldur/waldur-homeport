@@ -1,8 +1,10 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { forgetOtherUsersSessionData } from 'waldur-auth-core';
@@ -21,6 +23,10 @@ export interface CurrentUser {
   imageSrc?: string;
   token?: string;
   ipAddress: string;
+  /** The user has accepted the terms of service. */
+  termsAccepted: boolean;
+  /** The profile fields the operator requires and the user has not filled. */
+  missingProfileFields: string[];
   /** The names of the user's active roles, for the quick shortcuts menu's
    * visibility rules (see microApps.ts). */
   roleNames: string[];
@@ -76,6 +82,8 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   imageSrc: data.image ?? undefined,
   token: data.token ?? undefined,
   ipAddress: data.ip_address,
+  termsAccepted: Boolean(data.agreement_date),
+  missingProfileFields: data.profile_completeness?.missing_fields ?? [],
   roleNames: activeRoleNames(data.permissions),
   positions: data.call_positions ?? [],
   features: data.features,
@@ -88,6 +96,9 @@ const CurrentUserContext = createContext<CurrentUser | null | undefined>(
   undefined,
 );
 const CurrentUserSettledContext = createContext(false);
+const ReloadCurrentUserContext = createContext<() => Promise<void>>(() =>
+  Promise.resolve(),
+);
 
 /**
  * Constructed once, inside AppShell, rather than by each app. By the time
@@ -103,31 +114,36 @@ const CurrentUserSettledContext = createContext(false);
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [settled, setSettled] = useState(false);
+  const mounted = useRef(false);
+
+  const load = useCallback(async () => {
+    const { data } = await usersMeRetrieve();
+    if (!mounted.current || !data) return;
+    // What someone signed in before typed in this tab, and left without
+    // signing out here.
+    forgetOtherUsersSessionData(data.uuid);
+    setUser(toCurrentUser(data));
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    usersMeRetrieve()
-      .then((result) => {
-        if (cancelled || !result.data) return;
-        // What someone signed in before typed in this tab, and left without
-        // signing out here.
-        forgetOtherUsersSessionData(result.data.uuid);
-        setUser(toCurrentUser(result.data));
-      })
+    mounted.current = true;
+    load()
       .catch(() => {})
       .finally(() => {
-        if (!cancelled) setSettled(true);
+        if (mounted.current) setSettled(true);
       });
     return () => {
-      cancelled = true;
+      mounted.current = false;
     };
-  }, []);
+  }, [load]);
 
   return (
     <CurrentUserSettledContext.Provider value={settled}>
-      <CurrentUserContext.Provider value={user}>
-        {children}
-      </CurrentUserContext.Provider>
+      <ReloadCurrentUserContext.Provider value={load}>
+        <CurrentUserContext.Provider value={user}>
+          {children}
+        </CurrentUserContext.Provider>
+      </ReloadCurrentUserContext.Provider>
     </CurrentUserSettledContext.Provider>
   );
 }
@@ -139,6 +155,9 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
 export function useCurrentUserSettled(): boolean {
   return useContext(CurrentUserSettledContext);
 }
+
+/** Reads /users/me/ again, after a change to the user's own account. */
+export const useReloadCurrentUser = () => useContext(ReloadCurrentUserContext);
 
 /** Must be called from inside <AppShell> — its Provider is what fetches the value. */
 export function useCurrentUser(): CurrentUser | null {

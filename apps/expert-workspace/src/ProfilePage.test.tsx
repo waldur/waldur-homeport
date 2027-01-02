@@ -119,6 +119,7 @@ describe('Expert workspace: Profile & availability', () => {
     vi.mocked(usersMeRetrieve).mockResolvedValue({
       data: {
         uuid: 'expert-1',
+        agreement_date: '2026-01-01T00:00:00Z',
         is_staff: false,
         permissions: [],
         call_positions: ['panel_chair'],

@@ -102,6 +102,7 @@ const joinTeam = () => {
   vi.mocked(usersMeRetrieve).mockResolvedValue({
     data: {
       uuid: 'me',
+      agreement_date: '2026-01-01T00:00:00Z',
       is_staff: false,
       permissions: [
         {
@@ -153,6 +154,7 @@ describe('Applicant workspace', () => {
     vi.mocked(usersMeRetrieve).mockResolvedValue({
       data: {
         uuid: 'me',
+        agreement_date: '2026-01-01T00:00:00Z',
         is_staff: false,
         permissions: [],
         micro_apps: { 'applicant-workspace': true },

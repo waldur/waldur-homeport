@@ -17,6 +17,7 @@ const renderShell = (
   vi.mocked(usersMeRetrieve).mockResolvedValue({
     data: {
       uuid: 'u1',
+      agreement_date: '2026-01-01T00:00:00Z',
       permissions: [],
       micro_apps: { demo: available },
       features,

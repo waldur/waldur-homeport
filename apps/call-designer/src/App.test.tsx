@@ -155,6 +155,7 @@ const signIn = (permissions: object[]) =>
   vi.mocked(usersMeRetrieve).mockResolvedValue({
     data: {
       uuid: 'user-1',
+      agreement_date: '2026-01-01T00:00:00Z',
       is_staff: false,
       permissions,
       micro_apps: { 'call-designer': true },

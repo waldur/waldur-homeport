@@ -18044,6 +18044,11 @@
       "feature_area": "applicationForm"
     }
   },
+  "Complete your profile": {
+    "context": {
+      "feature_area": "shell"
+    }
+  },
   "Complete your profile to continue": {
     "context": {
       "feature_area": "organization-create"
@@ -99405,6 +99410,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "proposal"
+    }
+  },
+  "Unable to accept the terms of service.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "shell"
     }
   },
   "Unable to accept.": {
